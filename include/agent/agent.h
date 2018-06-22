@@ -6,18 +6,18 @@
 
 class Agent
 {
-    public:
-        Agent();
-        ~Agent();
-        Vector2D *position;
-        Vector2D *velocity;
-        Vector2D *goal;
+ public:
+  Agent();
+  ~Agent();
+  Vector2D *position;
+  Vector2D *velocity;
+  Vector2D *goal;
 
-        float radius;
-        float preferedSpeed;
-        float maxSpeed;
+  float radius;
+  float preferedSpeed;
+  float maxSpeed;
 
-        void printPosition();
+  void printPosition();
 };
 
 #endif //LIB_AGENT_H

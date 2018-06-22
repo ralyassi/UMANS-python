@@ -6,16 +6,16 @@
 
 class CostFunction
 {
-    public :
-        CostFunction();
+ public :
+  CostFunction();
 
-        unsigned int agentId;
-        float sigMovementCost;
-        float lambdaMovementCost;
+  unsigned int agentId;
+  float sigMovementCost;
+  float lambdaMovementCost;
 
-        float goalCost();
-        float avoidanceCost();
-        float totalCost();
+  float goalCost();
+  float avoidanceCost();
+  float totalCost();
 };
 
 #endif //LIB_COST_FUNCTION_H
