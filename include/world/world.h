@@ -11,7 +11,7 @@ class World
 
  public:
   World();
-  Vector2D* getSize(){ return size_; }
+  inline const Vector2D* getSize() const{ return size_; }
 };
 extern World world01;
 

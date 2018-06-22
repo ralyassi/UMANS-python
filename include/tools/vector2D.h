@@ -26,9 +26,9 @@ class Vector2D
     this->y_ = v->y_;
   }
 
-  float magnitude(){ return sqrt(x_ * x_ + y_ * y_); }
+  inline float magnitude() const{ return sqrt(x_ * x_ + y_ * y_); }
 
-  float sqrMagnitude(){ return x_ * x_ + y_ * y_; }
+  inline float sqrMagnitude() const{ return x_ * x_ + y_ * y_; }
 
   void normalize(){ 
     float mag = magnitude();
@@ -43,9 +43,9 @@ class Vector2D
     this->y_ = y_;
   }
 
-  float getX(){ return x_; }
+  inline float getX() const{ return x_; }
 
-  float getY(){ return y_; }
+  inline float getY() const{ return y_; }
 };
 
 #endif
