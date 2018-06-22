@@ -5,41 +5,47 @@
 
 class Vector2D
 {
-    public :
-        float x;
-        float y;
+ private:
+  float x_;
+  float y_;
 
-        Vector2D(){ 
-            x = 0.0; 
-            y = 0.0;
-        }
+ public:
 
-        Vector2D(float xx, float yy){
-            x = xx;
-            y = yy;
-        }
+  Vector2D(){ 
+    x_ = 0.0; 
+    y_ = 0.0;
+  }
 
-        Vector2D(Vector2D * v){
-            this->x = v->x;
-            this->y = v->y;
-        }
+  Vector2D(float xx, float yy){
+    x_ = xx;
+    y_ = yy;
+  }
 
-        float magnitude(){ return sqrt(x * x + y * y); }
+  Vector2D(Vector2D * v){
+    this->x_ = v->x_;
+    this->y_ = v->y_;
+  }
 
-        float sqrMagnitude(){ return x * x + y * y; }
+  inline float magnitude() const{ return sqrt(x_ * x_ + y_ * y_); }
 
-        void normalize(){ 
-            float mag = magnitude();
-            x /= mag;
-            y /= mag;
-        }
+  inline float sqrMagnitude() const{ return x_ * x_ + y_ * y_; }
 
-        float dot(Vector2D * v){ return this->x * v->x + this->y * v->y;}
+  void normalize(){ 
+    float mag = magnitude();
+    x_ /= mag;
+    y_ /= mag;
+  }
 
-        void set(float x, float y){
-            this->x = x;
-            this->y = y;
-        }
+  float dot(Vector2D * v){ return this->x_ * v->x_ + this->y_ * v->y_;}
+
+  void set(float x, float y){
+    this->x_ = x_;
+    this->y_ = y_;
+  }
+
+  inline float getX() const{ return x_; }
+
+  inline float getY() const{ return y_; }
 };
 
 #endif

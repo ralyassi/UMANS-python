@@ -5,10 +5,13 @@
 
 class World
 {
-    public :
-        World();
-        Vector2D * size;
-        bool isToric;
+ private:
+  Vector2D * size_;
+  bool isToric_;
+
+ public:
+  World();
+  inline const Vector2D* getSize() const{ return size_; }
 };
 extern World world01;
 

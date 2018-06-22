@@ -3,7 +3,7 @@
 
 class Solver
 {
-    public :
+ public:
 
 };
 
