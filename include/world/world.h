@@ -5,10 +5,12 @@
 
 class World
 {
- public :
-  World();
+ private:
   Vector2D * size_;
   bool isToric_;
+
+ public:
+  World();
 };
 extern World world01;
 

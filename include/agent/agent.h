@@ -6,9 +6,7 @@
 
 class Agent
 {
- public:
-  Agent();
-  ~Agent();
+ private:
   Vector2D *position_;
   Vector2D *velocity_;
   Vector2D *goal_;
@@ -16,6 +14,10 @@ class Agent
   float radius_;
   float preferedSpeed_;
   float maxSpeed_;
+  
+ public:
+  Agent();
+  ~Agent();
 
   void printPosition();
 };

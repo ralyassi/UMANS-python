@@ -13,13 +13,13 @@ Agent::~Agent(){
 }
 
 void Agent::printPosition(){
-  position->set(10,100);
+  position_->set(10,100);
   
-  std::cout << position->x << " " << position->y << std::endl;
-  Vector2D *v = new Vector2D(position);
+  std::cout << position_->getX() << " " << position_->getY() << std::endl;
+  Vector2D *v = new Vector2D(position_);
   v->normalize();
-  std::cout << v->x << " " << v->y << std::endl;
-  std::cout << position->dot(v) << std::endl;
+  std::cout << v->getX() << " " << v->getY() << std::endl;
+  std::cout << position_->dot(v) << std::endl;
 
-  position->set(0,0);
+  position_->set(0,0);
 }

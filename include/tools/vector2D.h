@@ -5,9 +5,11 @@
 
 class Vector2D
 {
- public :
+ private:
   float x_;
   float y_;
+
+ public:
 
   Vector2D(){ 
     x_ = 0.0; 
@@ -36,10 +38,14 @@ class Vector2D
 
   float dot(Vector2D * v){ return this->x_ * v->x_ + this->y_ * v->y_;}
 
-  void set(float x_, float y_){
+  void set(float x, float y){
     this->x_ = x_;
     this->y_ = y_;
   }
+
+  float getX(){ return x_; }
+
+  float getY(){ return y_; }
 };
 
 #endif
