@@ -9,4 +9,4 @@ link_directories( ./lib/${CMAKE_BUILD_TYPE} )
 
 file( GLOB_RECURSE source_files src/* include/* )
 
-add_executable( my_app ${source_files} )
+add_executable( my_app ${source_files} include/obstacle/Obstacle.cpp include/obstacle/Obstacle.h)
