@@ -2,7 +2,6 @@
 #include <iostream>
 #include <agent/agent.h>
 #include <costFunction/costFunction.h>
-#include <solver/solver.h>
 #include <world/world.h>
 #include <tools/vector2D.h>
 

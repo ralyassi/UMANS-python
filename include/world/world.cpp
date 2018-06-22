@@ -2,7 +2,5 @@
 
 World world01;
 
-World::World(){
-    isToric = true;
-    size = new Vector2D(100, 100);
+World::World():agents_(),obstacles_(){
 }
