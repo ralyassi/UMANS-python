@@ -7,8 +7,8 @@ class World
 {
  public :
   World();
-  Vector2D * size;
-  bool isToric;
+  Vector2D * size_;
+  bool isToric_;
 };
 extern World world01;
 

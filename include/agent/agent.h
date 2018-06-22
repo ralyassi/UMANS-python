@@ -9,13 +9,13 @@ class Agent
  public:
   Agent();
   ~Agent();
-  Vector2D *position;
-  Vector2D *velocity;
-  Vector2D *goal;
+  Vector2D *position_;
+  Vector2D *velocity_;
+  Vector2D *goal_;
 
-  float radius;
-  float preferedSpeed;
-  float maxSpeed;
+  float radius_;
+  float preferedSpeed_;
+  float maxSpeed_;
 
   void printPosition();
 };

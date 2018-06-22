@@ -6,39 +6,39 @@
 class Vector2D
 {
  public :
-  float x;
-  float y;
+  float x_;
+  float y_;
 
   Vector2D(){ 
-    x = 0.0; 
-    y = 0.0;
+    x_ = 0.0; 
+    y_ = 0.0;
   }
 
   Vector2D(float xx, float yy){
-    x = xx;
-    y = yy;
+    x_ = xx;
+    y_ = yy;
   }
 
   Vector2D(Vector2D * v){
-    this->x = v->x;
-    this->y = v->y;
+    this->x_ = v->x_;
+    this->y_ = v->y_;
   }
 
-  float magnitude(){ return sqrt(x * x + y * y); }
+  float magnitude(){ return sqrt(x_ * x_ + y_ * y_); }
 
-  float sqrMagnitude(){ return x * x + y * y; }
+  float sqrMagnitude(){ return x_ * x_ + y_ * y_; }
 
   void normalize(){ 
     float mag = magnitude();
-    x /= mag;
-    y /= mag;
+    x_ /= mag;
+    y_ /= mag;
   }
 
-  float dot(Vector2D * v){ return this->x * v->x + this->y * v->y;}
+  float dot(Vector2D * v){ return this->x_ * v->x_ + this->y_ * v->y_;}
 
-  void set(float x, float y){
-    this->x = x;
-    this->y = y;
+  void set(float x_, float y_){
+    this->x_ = x_;
+    this->y_ = y_;
   }
 };
 

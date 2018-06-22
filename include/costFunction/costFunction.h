@@ -9,9 +9,9 @@ class CostFunction
  public :
   CostFunction();
 
-  unsigned int agentId;
-  float sigMovementCost;
-  float lambdaMovementCost;
+  unsigned int agentId_;
+  float sigMovementCost_;
+  float lambdaMovementCost_;
 
   float goalCost();
   float avoidanceCost();
