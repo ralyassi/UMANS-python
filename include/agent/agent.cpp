@@ -1,15 +1,11 @@
 #include <agent/agent.h>
 
-Agent::Agent(){
-  position_ = new Vector2D(0.0,0.0);
-  velocity_ = new Vector2D(0.0,0.0);
-  goal_ = new Vector2D(0.0,0.0);
-}
-
-Agent::~Agent(){
-  delete position_;
-  delete velocity_;
-  delete goal_;
+Agent::Agent():
+  position_(0.0, 0.0),
+  velocity_(0.0, 0.0),
+  next_velocity_(0.0, 0.0),
+  goal_(0.0, 0.0)
+{
 }
 
 void Agent::printPosition(){
