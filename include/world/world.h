@@ -20,18 +20,18 @@ class World
      * @param agent_id
      * @returns a vector containing the agents located in the neighbourhood
      */
-    std::vector<Agent*> get_neighbours_of_agent(int agent_id);
+    std::vector<Agent*> getNeighboursOfAgent(int agent_id);
     /**
      * Computes each agent's new velocity
      * @param dt
      */
-    void update_all_agents(double dt);
+    void updateAllAgents(double dt);
 
     /**
      * Updates each agent's position according to their wanted new velocity,
      * managing eventual collisions
      */
-    void do_step();
+    void doStep();
 };
 extern World world01;
 

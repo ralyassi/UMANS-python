@@ -16,7 +16,6 @@ int main( int argc, char * argv[] ){
   
   std::cout << "---------------" << std::endl;
 
-  std::cout << world01.getSize()->getX() << std::endl;
 
   std::cout << "---------------" << std::endl;
 
