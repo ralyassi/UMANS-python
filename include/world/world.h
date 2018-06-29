@@ -8,24 +8,30 @@
 
 class World
 {
-    public :
-        World();
+  private:
+    std::vector<Agent*> agents_;
+    std::vector<Obstacle*> obstacles_;
 
-        std::vector<Agent*> agents_;
-        std::vector<Obstacle*> obstacles_;
+  public :
+    World();
 
-        std::vector<Agent*> get_neighbours_of_agent(int agent_id);
-        /**
-         * Computes each agent's new velocity
-         * @param dt
-         */
-        void update_all_agents(double dt);
+    /**
+     * Computes a simple neighbourhood of an agent
+     * @param agent_id
+     * @returns a vector containing the agents located in the neighbourhood
+     */
+    std::vector<Agent*> get_neighbours_of_agent(int agent_id);
+    /**
+     * Computes each agent's new velocity
+     * @param dt
+     */
+    void update_all_agents(double dt);
 
-        /**
-         * Updates each agent's position according to their wanted new velocity,
-         * managing eventual collisions
-         */
-        void do_step();
+    /**
+     * Updates each agent's position according to their wanted new velocity,
+     * managing eventual collisions
+     */
+    void do_step();
 };
 extern World world01;
 
