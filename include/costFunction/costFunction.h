@@ -3,6 +3,7 @@
 
 #include <tools/vector2D.h>
 #include <agent/agent.h>
+#include <world/world.h>
 
 class CostFunction
 {
@@ -10,6 +11,7 @@ class CostFunction
   unsigned int agentId_;
   float sigMovementCost_;
   float lambdaMovementCost_;
+  World* world_;
   
  public:
   CostFunction();
