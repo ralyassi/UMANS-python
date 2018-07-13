@@ -1,19 +1,19 @@
 #include <costFunction/costFunction.h>
 
-CostFunction::CostFunction(){
+CostFunction::CostFunction() {
   agentId_ = 0;
   sigMovementCost_ = 1.0;
   lambdaMovementCost_ = 1.0;
 }
 
-float CostFunction::goalCost(){
+float CostFunction::goalCost() {
   return 0.0;
 }
 
-float CostFunction::avoidanceCost(){
+float CostFunction::avoidanceCost() {
   return 0.0;
 }
 
-float CostFunction::totalCost(){
+float CostFunction::totalCost() {
   return 0.0;
 }
