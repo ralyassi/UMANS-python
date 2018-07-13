@@ -34,7 +34,12 @@ class Agent
    */
   void Update();
 
-  void printPosition();
+  Vector2D getPosition() const;
+  void setPosition(const Vector2D &position);
+  Vector2D getVelocity() const;
+  void setVelocity(const Vector2D &velocity);
+  Vector2D getGoal() const;
+  void setGoal(const Vector2D &goal);
 };
 
 #endif //LIB_AGENT_H

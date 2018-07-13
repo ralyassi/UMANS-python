@@ -43,9 +43,9 @@ class Vector2D
     this->y_ = y_;
   }
 
-  inline float getX() const{ return x_; }
+  inline float x() const{ return x_; }
 
-  inline float getY() const{ return y_; }
+  inline float y() const{ return y_; }
 };
 
 #endif
