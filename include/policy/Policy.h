@@ -3,7 +3,7 @@
 
 
 #include <costFunction/costFunction.h>
-#include <c++/vector>
+#include <vector>
 
 class Policy {
  private:

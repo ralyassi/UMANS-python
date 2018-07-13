@@ -10,7 +10,7 @@
 int main( int argc, char * argv[] ){
 
   Agent *a = new Agent();
-  a->printPosition();
+  //a->printPosition();
   
   
   
@@ -26,6 +26,6 @@ int main( int argc, char * argv[] ){
     agents.push_back(new Agent());
   }
 
-  agents[20]->printPosition();
+  //agents[20]->printPosition();
 
 }
