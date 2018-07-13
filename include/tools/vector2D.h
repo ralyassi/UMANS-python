@@ -48,4 +48,4 @@ class Vector2D
   inline float getY() const{ return y_; }
 };
 
-#endif
+#endif // LIB_VECTOR2D_H
