@@ -1,10 +1,10 @@
 #include <costFunction/costFunction.h>
 
-CostFunction::CostFunction(){
-  agentId_ = 0;
-  sigMovementCost_ = 1.0;
-  lambdaMovementCost_ = 1.0;
-}
+CostFunction::CostFunction():
+    agentId_(0),
+    sigMovementCost_(1.0),
+    lambdaMovementCost_(1.0)
+{}
 
 float CostFunction::goalCost(){
   return 0.0;

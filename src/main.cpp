@@ -2,7 +2,6 @@
 #include <iostream>
 #include <agent/agent.h>
 #include <costFunction/costFunction.h>
-#include <solver/solver.h>
 #include <world/world.h>
 #include <tools/vector2D.h>
 
@@ -17,7 +16,6 @@ int main( int argc, char * argv[] ){
   
   std::cout << "---------------" << std::endl;
 
-  std::cout << world01.getSize()->getX() << std::endl;
 
   std::cout << "---------------" << std::endl;
 

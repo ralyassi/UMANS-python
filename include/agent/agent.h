@@ -3,21 +3,36 @@
 
 #include <iostream>
 #include <tools/vector2D.h>
+#include <policy/Policy.h>
 
 class Agent
 {
  private:
-  Vector2D *position_;
-  Vector2D *velocity_;
-  Vector2D *goal_;
+  Vector2D position_;
+  Vector2D velocity_;
+  Vector2D next_velocity_;
+  Vector2D goal_;
 
   float radius_;
-  float preferedSpeed_;
-  float maxSpeed_;
+  float prefered_speed_;
+  float max_speed_;
+  Policy policy_;
+
+  int id_;
+  std::string color_;
   
  public:
   Agent();
-  ~Agent();
+
+  /**
+   * Ask policy for new state and update next_velocity_ accordingly
+   */
+  void getNewVelocity();
+
+  /**
+   * Updates the velocity and position of the agent
+   */
+  void Update();
 
   void printPosition();
 };
