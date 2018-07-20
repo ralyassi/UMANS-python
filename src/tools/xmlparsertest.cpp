@@ -33,7 +33,7 @@
 */
 //========================================================================
 
-#include "xmlparsertest.h"
+#include <tools/xmlparsertest.h>
 #include "math.h"
 
 void XMLParserTest::test(const std::string &filename)

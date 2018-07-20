@@ -35,7 +35,7 @@
 //========================================================================
 
 
-#include "xmlparser.h"
+#include <tools/xmlparser.h>
 
 XMLParser::XMLParser()
 {

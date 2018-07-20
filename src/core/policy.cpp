@@ -23,22 +23,8 @@
 ** Contact: crowd_group@inria.fr
 */
 
-#ifndef LIB_POLICY_H
-#define LIB_POLICY_H
+#include <core/policy.h>
 
-
-#include <costFunction/costFunction.h>
-#include <vector>
-
-class Policy {
- private:
-  std::vector<CostFunction*> cost_functions_;
-  std::vector<double> parameters_;
-
- public:
-  double getNewVelocity();
-
-};
-
-
-#endif //LIB_POLICY_H
+double Policy::getNewVelocity() {
+	return 0;
+}

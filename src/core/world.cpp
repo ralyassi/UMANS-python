@@ -23,7 +23,7 @@
 ** Contact: crowd_group@inria.fr
 */
 
-#include <world/world.h>
+#include <core/world.h>
 
 World::World()//:
   //agents_(),obstacles_()

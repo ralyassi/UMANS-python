@@ -23,48 +23,29 @@
 ** Contact: crowd_group@inria.fr
 */
 
-#ifndef LIB_AGENT_H
-#define LIB_AGENT_H
+#include <core/costFunction.h>
+#include <core/world.h>
 
-#include <iostream>
-#include <tools/vector2D.h>
-#include <policy/Policy.h>
+CostFunction::CostFunction()
+	//: agentId_(0),
+    //sigMovementCost_(1.0),
+    //lambdaMovementCost_(1.0)
+{}
 
-/**
- * Represents an agent, contains its position, speed and the policy to influence its motion.
- */
-class Agent {
- private:
-  Vector2D position_;
-  Vector2D velocity_;
-  Vector2D next_velocity_;
-  Vector2D goal_;
+CostFunction::~CostFunction() {
 
-  float radius_;
-  float prefered_speed_;
-  float max_speed_;
-  Policy policy_;
+}
 
-  int id_;
-  std::string color_;
-  
- public:
-  Agent();
+/*
+float CostFunction::goalCost() {
+  return 0.0;
+}
 
-  /**
-   * Ask policy for new state and update next_velocity_ accordingly
-   */
-  void runPolicy();
+float CostFunction::avoidanceCost() {
+  return 0.0;
+}
 
-  Vector2D getPosition() const;
-  void setPosition(const Vector2D &position);
-  Vector2D getVelocity() const;
-  void setVelocity(const Vector2D &velocity);
-  Vector2D getGoal() const;
-  void setGoal(const Vector2D &goal);
-  Vector2D getNextVelocity() const;
-  void setNextVelocity(const Vector2D &nextVelocity);
-  inline float getRadius() const { return radius_; }
-};
-
-#endif //LIB_AGENT_H
+float CostFunction::totalCost() {
+  return 0.0;
+}
+*/
