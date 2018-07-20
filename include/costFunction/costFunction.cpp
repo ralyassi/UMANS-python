@@ -6,14 +6,14 @@ CostFunction::CostFunction():
     lambdaMovementCost_(1.0)
 {}
 
-float CostFunction::goalCost(){
+float CostFunction::goalCost() {
   return 0.0;
 }
 
-float CostFunction::avoidanceCost(){
+float CostFunction::avoidanceCost() {
   return 0.0;
 }
 
-float CostFunction::totalCost(){
+float CostFunction::totalCost() {
   return 0.0;
 }

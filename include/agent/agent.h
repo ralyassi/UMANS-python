@@ -5,8 +5,7 @@
 #include <tools/vector2D.h>
 #include <policy/Policy.h>
 
-class Agent
-{
+class Agent {
  private:
   Vector2D position_;
   Vector2D velocity_;

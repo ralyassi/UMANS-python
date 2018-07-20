@@ -4,8 +4,7 @@
 #include <tools/vector2D.h>
 //#include <world/world.h>
 
-class CostFunction
-{
+class CostFunction  {
  private:
   unsigned int agentId_;
   float sigMovementCost_;

@@ -1,7 +1,7 @@
 #include <world/world.h>
 
-World::World():
-    agents_(),obstacles_()
+World::World()//:
+    //agents_(),obstacles_()
 {
     //! @warning the parameters used for initializing lqDB are not optimized, it should be determined, yet should work well
     lqDB = lqCreateDatabase2D(0, 0, 10000, 10000, 10, 10);
@@ -33,7 +33,6 @@ void World::perNeighborCallBackFunction(void *clientObject, float, void *clientQ
     std::vector<Agent*> & results = *((std::vector<Agent*>*) clientQueryState);
     results.push_back ((Agent*)clientObject);
 }
-
 
 void World::doStep()
 {
