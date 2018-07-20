@@ -34,7 +34,7 @@ void World::perNeighborCallBackFunction(void *clientObject, float, void *clientQ
     results.push_back ((Agent*)clientObject);
 }
 
-void World::doStep()
+void World::doStep(double dt)
 {
     for(size_t i=0; i<agents_.size(); i++)
     {
