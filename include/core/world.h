@@ -27,8 +27,8 @@
 #define LIB_WORLD_H
 
 #include <vector>
-#include "agent/agent.h"
-#include "obstacle/Obstacle.h"
+#include "core/agent.h"
+#include "core/obstacle.h"
 
 #include "tools/vector2D.h"
 #include "tools/lq2D.h"

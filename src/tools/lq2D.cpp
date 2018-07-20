@@ -63,7 +63,7 @@
 /* ------------------------------------------------------------------ */
 #include <stdlib.h>
 #include <float.h>
-#include "lq2D.h"
+#include <tools/lq2D.h>
 
 /* ------------------------------------------------------------------ */
 /* Allocate and initialize an LQ database, return a pointer to it.

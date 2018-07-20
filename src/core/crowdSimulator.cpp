@@ -23,6 +23,4 @@
 ** Contact: crowd_group@inria.fr
 */
 
-#include "Obstacle.h"
-
-
+#include <core/crowdSimulator.h>

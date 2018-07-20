@@ -37,4 +37,4 @@ endif (WIN32)
 
 file( GLOB_RECURSE source_files src/* include/* )
 
-add_executable( my_app ${source_files} include/obstacle/Obstacle.cpp include/obstacle/Obstacle.h include/crowdSimulator/CrowdSimulator.cpp include/crowdSimulator/CrowdSimulator.h include/policy/Policy.cpp include/policy/Policy.h)
+add_executable( my_app ${source_files} )
