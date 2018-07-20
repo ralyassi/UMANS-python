@@ -1,21 +1,42 @@
 #include <agent/agent.h>
 
 Agent::Agent():
-  position_(0.0, 0.0),
-  velocity_(0.0, 0.0),
-  next_velocity_(0.0, 0.0),
-  goal_(0.0, 0.0)
+    position_(0.0, 0.0),
+    velocity_(0.0, 0.0),
+    next_velocity_(0.0, 0.0),
+    goal_(0.0, 0.0)
 {
+
 }
 
-void Agent::printPosition(){
-  position_->set(10,100);
-  
-  std::cout << position_->getX() << " " << position_->getY() << std::endl;
-  Vector2D *v = new Vector2D(position_);
-  v->normalize();
-  std::cout << v->getX() << " " << v->getY() << std::endl;
-  std::cout << position_->dot(v) << std::endl;
-
-  position_->set(0,0);
+Vector2D Agent::getPosition() const
+{
+    return position_;
 }
+
+void Agent::setPosition(const Vector2D &position)
+{
+    position_ = position;
+}
+
+Vector2D Agent::getVelocity() const
+{
+    return velocity_;
+}
+
+void Agent::setVelocity(const Vector2D &velocity)
+{
+    velocity_ = velocity;
+}
+
+Vector2D Agent::getGoal() const
+{
+    return goal_;
+}
+
+void Agent::setGoal(const Vector2D &goal)
+{
+    goal_ = goal;
+}
+
+
