@@ -8,6 +8,11 @@
 #include "tools/vector2D.h"
 #include "tools/lq2D.h"
 
+/**
+ * Contains the state of the world (agents and obstacles).
+ * Defines the scenario (Infinite, toroidal, etc).
+ * Updates agent position and manages collisions.
+ */
 class World
 {
   private:

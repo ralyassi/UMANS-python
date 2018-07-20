@@ -9,6 +9,10 @@ Agent::Agent():
 
 }
 
+void Agent::runPolicy() {
+
+}
+
 Vector2D Agent::getPosition() const
 {
     return position_;
