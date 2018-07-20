@@ -61,6 +61,6 @@ void World::doStep(double dt)
       agents_[i]->setNextVelocity(new Vector2D(0.0, 0.0));
       lqUpdateForNewLocation(lqDB, lqProxies[i], agentPosition.x(), agentPosition.y());
     }
-    agents_[i]->Update(dt);
   }
+  updateAllAgents(dt);
 }
