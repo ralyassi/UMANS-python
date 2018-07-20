@@ -68,4 +68,14 @@ void Agent::setGoal(const Vector2D &goal)
     goal_ = goal;
 }
 
+Vector2D Agent::getNextVelocity() const
+{
+  return next_velocity_;
+}
+
+void Agent::setNextVelocity(const Vector2D &nextVelocity)
+{
+  next_velocity_ = nextVelocity;
+}
+
 

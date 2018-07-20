@@ -67,7 +67,7 @@ class World
      * Updates each agent's position according to their wanted new velocity,
      * managing eventual collisions
      */
-    void doStep();
+    void doStep(double dt);
 };
 
 #endif //LIB_WORLD_H

@@ -26,43 +26,77 @@
 #include <world/world.h>
 
 World::World()//:
-    //agents_(),obstacles_()
+  //agents_(),obstacles_()
 {
-    //! @warning the parameters used for initializing lqDB are not optimized, it should be determined, yet should work well
-    lqDB = lqCreateDatabase2D(0, 0, 10000, 10000, 10, 10);
-    lqProxies.reserve(agents_.size());
-    for (size_t i=0; i<agents_.size(); i++)
-    {
-        lqClientProxy2D *proxy = new lqClientProxy2D;
-        lqInitClientProxy2D(proxy, agents_[i]);
-        lqProxies.push_back(proxy);
-        lqUpdateForNewLocation(lqDB, proxy, agents_[i]->getPosition().x(), agents_[i]->getPosition().y());
-    }
+  //! @warning the parameters used for initializing lqDB are not optimized, it should be determined, yet should work well
+  lqDB = lqCreateDatabase2D(0, 0, 10000, 10000, 10, 10);
+  lqProxies.reserve(agents_.size());
+  for (size_t i=0; i<agents_.size(); i++)
+  {
+    lqClientProxy2D *proxy = new lqClientProxy2D;
+    lqInitClientProxy2D(proxy, agents_[i]);
+    lqProxies.push_back(proxy);
+    lqUpdateForNewLocation(lqDB, proxy, agents_[i]->getPosition().x(), agents_[i]->getPosition().y());
+  }
 }
 
 std::vector<Agent *> World::getNeighboursOfAgent(int agent_id, float search_radius)
 {
-    std::vector<Agent*> neighbors;
-    lqMapOverAllObjectsInLocality (lqDB,
-                                   agents_[agent_id]->getPosition().x(), agents_[agent_id]->getPosition().y(),
-                                   agents_[agent_id]->getVelocity().x(), agents_[agent_id]->getVelocity().y(),
-                                   search_radius,
-                                   false,
-                                   perNeighborCallBackFunction,
-                                   (void*)&neighbors);
-    return neighbors;
+  std::vector<Agent*> neighbors;
+  lqMapOverAllObjectsInLocality (lqDB,
+                                  agents_[agent_id]->getPosition().x(), agents_[agent_id]->getPosition().y(),
+                                  agents_[agent_id]->getVelocity().x(), agents_[agent_id]->getVelocity().y(),
+                                  search_radius,
+                                  false,
+                                  perNeighborCallBackFunction,
+                                  (void*)&neighbors);
+  return neighbors;
 }
 
 void World::perNeighborCallBackFunction(void *clientObject, float, void *clientQueryState)
 {
-    std::vector<Agent*> & results = *((std::vector<Agent*>*) clientQueryState);
-    results.push_back ((Agent*)clientObject);
+  std::vector<Agent*> & results = *((std::vector<Agent*>*) clientQueryState);
+  results.push_back ((Agent*)clientObject);
 }
 
-void World::doStep()
+void World::doStep(double dt)
 {
-    for(size_t i=0; i<agents_.size(); i++)
+  for (size_t i = 0; i < agents_.size(); ++i)
+  {
+    lqUpdateForNewLocation(lqDB, lqProxies[i], agents_[i]->getPosition().x() + agents_[i]->getNextVelocity().x() * dt, 
+                                               agents_[i]->getPosition().y() + agents_[i]->getNextVelocity().y() * dt);
+  }
+
+  Vector2D agentPosition;
+  Vector2D agentVelocity;
+  for (size_t i = 0; i < agents_.size(); ++i)
+  {
+    // Check for collision with nearest neighbor
+    agentPosition = agents_[i]->getPosition();
+    agentVelocity = agents_[i]->getNextVelocity();
+    if (lqFindNearestNeighborWithinRadius(lqDB,
+                                          agentPosition.x() + agentVelocity.x() * dt,
+                                          agentPosition.y() + agentVelocity.y() * dt,
+                                          agentVelocity.x() * dt, agentVelocity.y() * dt,
+                                          agents_[i]->getRadius(),
+                                          (void*)agents_[i]) != NULL)
     {
-        lqUpdateForNewLocation(lqDB, lqProxies[i], agents_[i]->getPosition().x(), agents_[i]->getPosition().y());
+      // TODO : decide of a strategy in case of collision
+      // For now, just stop the agent 
+      agents_[i]->setNextVelocity(new Vector2D(0.0, 0.0));
+      lqUpdateForNewLocation(lqDB, lqProxies[i], agentPosition.x(), agentPosition.y());
     }
+  }
+  updateAllAgents(dt);
+}
+
+void World::updateAllAgents(double dt)
+{
+  for (Agent* agent : agents_)
+  {
+    agent->setVelocity(agent->getNextVelocity());
+    //agent->getNewVelocity();
+    agent->setPosition(new Vector2D(agent->getPosition().x() + agent->getVelocity().x() * dt,
+                                    agent->getPosition().y() + agent->getVelocity().y() * dt));
+  }
 }

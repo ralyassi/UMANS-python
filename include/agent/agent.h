@@ -62,6 +62,9 @@ class Agent {
   void setVelocity(const Vector2D &velocity);
   Vector2D getGoal() const;
   void setGoal(const Vector2D &goal);
+  Vector2D getNextVelocity() const;
+  void setNextVelocity(const Vector2D &nextVelocity);
+  inline float getRadius() const { return radius_; }
 };
 
 #endif //LIB_AGENT_H
