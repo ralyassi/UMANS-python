@@ -9,6 +9,15 @@ Agent::Agent():
 
 }
 
+void Agent::Update(double deltaTime)
+{
+  velocity_ = next_velocity_;
+  // Fetch new next velocity from policy here ?
+  next_velocity_.set(0, 0);
+  position_.set(position_.x() + velocity_.x() * deltaTime, 
+                position_.y() + velocity_.y() * deltaTime);
+}
+
 Vector2D Agent::getPosition() const
 {
     return position_;

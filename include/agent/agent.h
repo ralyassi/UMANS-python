@@ -31,7 +31,7 @@ class Agent {
   /**
    * Updates the velocity and position of the agent
    */
-  void Update();
+  void Update(double deltaTime);
 
   Vector2D getPosition() const;
   void setPosition(const Vector2D &position);
