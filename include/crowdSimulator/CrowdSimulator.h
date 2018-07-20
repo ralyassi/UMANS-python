@@ -2,22 +2,33 @@
 #define LIB_CROWD_SIMULATOR_H
 
 
-#include <world/world.h>
+class World;
+#include <string>
 
-class CrowdSimulator {
+class CrowdSimulator
+{
  private:
   World* world_;
 
  public:
+  /*
+   * Class default constructor
+   */
+  CrowdSimulator();
+
+  /*
+   * Class Destructor
+   */
+  ~CrowdSimulator();
   /**
    * Loads the world from a configuration file
    */
-  void loadInitFile();
+  void loadInitFile(const std::string &filename);
 
   /**
    * Writes the result of the simulation to disk
    */
-  void writeSimulation();
+  void writeSimulation(const std::string &filename);
 
   /**
    * Runs one simulation step

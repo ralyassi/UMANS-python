@@ -42,6 +42,13 @@ class Vector2D {
     this->y_ = y_;
   }
 
+  void setX(float x) {
+      this->x_ = x;
+  }
+  void setY(float y) {
+      this->y_ = y;
+  }
+
   inline float x() const{ return x_; }
 
   inline float y() const{ return y_; }

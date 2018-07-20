@@ -10,6 +10,8 @@
 
 #include "xmlparsertest.h"
 #include "math.h"
+#include "agent/agent.h"
+#include "obstacle/Obstacle.h"
 
 void XMLParserTest::test(const std::string &filename)
 {
@@ -20,25 +22,23 @@ void XMLParserTest::test(const std::string &filename)
     size_t Nped = 1000;
     for(size_t i=0; i<Nped; i++)
     {
-        XMLParser::AgentData agent1;
-        agent1.id = i;
-        agent1.radius = 0.25;
-        agent1.pos.x = (rand()%100)/10.;
-        agent1.pos.y = (rand()%100)/10.;
-        agent1.goal.x = -(rand()%100)/10.;
-        agent1.goal.y = -(rand()%100)/10.;
-        agent1.goal_type = (rand()%2)? XMLParser::AgentData::eGoalLoc : XMLParser::AgentData::eGoalDir;
-        xml_parser_write.agents.push_back(agent1);
+        Agent *agent_i = new Agent;
+        agent_i->setId(i);
+        agent_i->setRadius(0.25);
+        agent_i->setPosition((rand()%100)/10., (rand()%100)/10.);
+        agent_i->setGoal(-(rand()%100)/10., -(rand()%100)/10.);
+        agent_i->setGoalType((rand()%2)? Agent::eGoalLoc : Agent::eGoalDir);
+        xml_parser_write.agents.push_back(agent_i);
     }
 
     size_t Nobs = 5;
     for(size_t i=0; i<Nobs; i++)
     {
-        XMLParser::ObstacleData obs_i;
-        XMLParser::Point2f p1(rand()%100,rand()%100);
-        XMLParser::Point2f p2(rand()%100,rand()%100);
-        obs_i.points.push_back(p1);
-        obs_i.points.push_back(p2);
+        Obstacle *obs_i = new Obstacle;
+        Vector2D p1(rand()%100,rand()%100);
+        Vector2D p2(rand()%100,rand()%100);
+        obs_i->appendVertex(p1);
+        obs_i->appendVertex(p2);
         xml_parser_write.obstacles.push_back(obs_i);
     }
     xml_parser_write.save(filename);
@@ -51,20 +51,28 @@ void XMLParserTest::test(const std::string &filename)
 
     for(size_t i=0; i<Nped; i++)
     {
-        assert(fabs(xml_parser_read.agents[i].pos.x - xml_parser_write.agents[i].pos.x) < eps);
-        assert(fabs(xml_parser_read.agents[i].pos.y - xml_parser_write.agents[i].pos.y) < eps);
-        assert(fabs(xml_parser_read.agents[i].goal.x - xml_parser_write.agents[i].goal.x) < eps);
-        assert(fabs(xml_parser_read.agents[i].goal.y - xml_parser_write.agents[i].goal.y) < eps);
-        assert(xml_parser_read.agents[i].goal_type == xml_parser_write.agents[i].goal_type);
+        assert(fabs(xml_parser_read.agents[i]->getPosition().x() - xml_parser_write.agents[i]->getPosition().x()) < eps);
+        assert(fabs(xml_parser_read.agents[i]->getPosition().y() - xml_parser_write.agents[i]->getPosition().y()) < eps);
+        assert(fabs(xml_parser_read.agents[i]->getGoal().x() - xml_parser_write.agents[i]->getGoal().x()) < eps);
+        assert(fabs(xml_parser_read.agents[i]->getGoal().y() - xml_parser_write.agents[i]->getGoal().y()) < eps);
+        assert(xml_parser_read.agents[i]->getGoalType() == xml_parser_write.agents[i]->getGoalType());
     }
 
     for(size_t i=0; i<Nobs; i++)
     {
-        assert(fabs(xml_parser_read.obstacles[i].points[0].x - xml_parser_write.obstacles[i].points[0].x) < eps);
-        assert(fabs(xml_parser_read.obstacles[i].points[0].y - xml_parser_write.obstacles[i].points[0].y) < eps);
-        assert(fabs(xml_parser_read.obstacles[i].points[1].x - xml_parser_write.obstacles[i].points[1].x) < eps);
-        assert(fabs(xml_parser_read.obstacles[i].points[1].y - xml_parser_write.obstacles[i].points[1].y) < eps);
+        assert(fabs(xml_parser_read.obstacles[i]->vertex(0).x() - xml_parser_write.obstacles[i]->vertex(0).x()) < eps);
+        assert(fabs(xml_parser_read.obstacles[i]->vertex(0).y() - xml_parser_write.obstacles[i]->vertex(0).y()) < eps);
+        assert(fabs(xml_parser_read.obstacles[i]->vertex(1).x() - xml_parser_write.obstacles[i]->vertex(1).x()) < eps);
+        assert(fabs(xml_parser_read.obstacles[i]->vertex(1).y() - xml_parser_write.obstacles[i]->vertex(1).y()) < eps);
     }
 
     std::cout << "Testing XML Parser finished successfully" << std::endl;
+    for(int i=0; i<xml_parser_read.agents.size(); i++)
+        delete xml_parser_read.agents[i];
+    for(int i=0; i<xml_parser_read.obstacles.size(); i++)
+        delete xml_parser_read.obstacles[i];
+    for(int i=0; i<xml_parser_write.agents.size(); i++)
+        delete xml_parser_write.agents[i];
+    for(int i=0; i<xml_parser_write.obstacles.size(); i++)
+        delete xml_parser_write.obstacles[i];
 }

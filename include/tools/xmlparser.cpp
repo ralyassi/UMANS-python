@@ -10,6 +10,10 @@
 
 
 #include "xmlparser.h"
+#include "agent/agent.h"
+#include "obstacle/Obstacle.h"
+
+namespace pt = boost::property_tree;
 
 XMLParser::XMLParser()
 {
@@ -39,22 +43,20 @@ void XMLParser::load(const std::string &filename)
         const pt::ptree & agent_nodes = tree.get_child("World.Agents");
         BOOST_FOREACH(const pt::ptree::value_type & agent_node, agent_nodes)
         {
-            AgentData agent_data;
-            agent_data.id = agent_node.second.get_child("<xmlattr>").get<int>("id");
-            agent_data.radius = agent_node.second.get_child("<xmlattr>").get<float>("rad");
+            Agent *agent_data = new Agent();
+            agent_data->setId(agent_node.second.get_child("<xmlattr>").get<int>("id"));
+            agent_data->setRadius(agent_node.second.get_child("<xmlattr>").get<float>("rad"));
 
             const pt::ptree & pos_node = agent_node.second.get_child("pos");
-            agent_data.pos.x = pos_node.get<float>("<xmlattr>.x");
-            agent_data.pos.y = pos_node.get<float>("<xmlattr>.y");
+            agent_data->setPosition(pos_node.get<float>("<xmlattr>.x"), pos_node.get<float>("<xmlattr>.y"));
 
             const pt::ptree & goal_node = agent_node.second.get_child("goal");
-            agent_data.goal.x = goal_node.get<float>("<xmlattr>.x");
-            agent_data.goal.y = goal_node.get<float>("<xmlattr>.y");
+            agent_data->setGoal(goal_node.get<float>("<xmlattr>.x"), goal_node.get<float>("<xmlattr>.y"));
             std::string goal_type_str = goal_node.get<std::string>("<xmlattr>.type");
             if(goal_type_str.compare("dir") == 0)
-                agent_data.goal_type = AgentData::eGoalDir;
+                agent_data->setGoalType(Agent::eGoalDir);
             else //if(goal_type_str.compare("loc") == 0)
-                agent_data.goal_type = AgentData::eGoalLoc;
+                agent_data->setGoalType(Agent::eGoalLoc);
             agents.push_back(agent_data);
         }
     } catch(...) {
@@ -66,13 +68,13 @@ void XMLParser::load(const std::string &filename)
         const pt::ptree & obstacle_nodes = tree.get_child("World.Obstacles");
         BOOST_FOREACH(const pt::ptree::value_type & obstacle_node, obstacle_nodes)
         {
-            ObstacleData obstacle_data;
+            Obstacle* obstacle_data = new Obstacle;
             BOOST_FOREACH(const pt::ptree::value_type & vertex_node, obstacle_node.second)
             {
-                Point2f vertex;
-                vertex.x = vertex_node.second.get<float>("<xmlattr>.x");
-                vertex.y = vertex_node.second.get<float>("<xmlattr>.y");
-                obstacle_data.points.push_back(vertex);
+                Vector2D vertex;
+                vertex.setX(vertex_node.second.get<float>("<xmlattr>.x"));
+                vertex.setY(vertex_node.second.get<float>("<xmlattr>.y"));
+                obstacle_data->appendVertex(vertex);
             }
             obstacles.push_back(obstacle_data);
         }
@@ -91,24 +93,25 @@ void XMLParser::save(const std::string &filename)
         for(size_t i=0; i<obstacles.size(); i++)
         {
             pt::ptree &obs_node = tree.add("World.Obstacles.Obstacle", "");
-            for(size_t j=0; j<obstacles[i].points.size(); j++)
+            for(size_t j=0; j<obstacles[i]->numOfVertices(); j++)
             {
                 pt::ptree &vertex_node = obs_node.add("vertex", "");
-                vertex_node.put("<xmlattr>.x", obstacles[i].points[j].x);
-                vertex_node.put("<xmlattr>.y", obstacles[i].points[j].y);
+                obstacles[i]->vertices();
+                vertex_node.put("<xmlattr>.x", obstacles[i]->vertex(j).x());
+                vertex_node.put("<xmlattr>.y", obstacles[i]->vertex(j).y());
             }
         }
 
         for(size_t i=0; i<agents.size(); i++)
         {
             pt::ptree &agent_node = tree.add("World.Agents.Agent", "");
-            agent_node.put("<xmlattr>.id", agents[i].id);
-            agent_node.put("<xmlattr>.rad", agents[i].radius);
-            agent_node.put("pos.<xmlattr>.x", agents[i].pos.x);
-            agent_node.put("pos.<xmlattr>.y", agents[i].pos.y);
-            agent_node.put("goal.<xmlattr>.x", agents[i].goal.x);
-            agent_node.put("goal.<xmlattr>.y", agents[i].goal.y);
-            agent_node.put("goal.<xmlattr>.type", (agents[i].goal_type==AgentData::eGoalDir)? "dir":"loc");
+            agent_node.put("<xmlattr>.id", agents[i]->getId());
+            agent_node.put("<xmlattr>.rad", agents[i]->getRadius());
+            agent_node.put("pos.<xmlattr>.x", agents[i]->getPosition().x());
+            agent_node.put("pos.<xmlattr>.y", agents[i]->getPosition().y());
+            agent_node.put("goal.<xmlattr>.x", agents[i]->getGoal().x());
+            agent_node.put("goal.<xmlattr>.y", agents[i]->getGoal().y());
+            agent_node.put("goal.<xmlattr>.type", (agents[i]->getGoalType()==Agent::eGoalDir)? "dir":"loc");
         }
 
         pt::write_xml(filename, tree);

@@ -6,11 +6,14 @@
 #include <policy/Policy.h>
 
 class Agent {
+public:
+  enum GoalType {eGoalDir, eGoalLoc};
  private:
   Vector2D position_;
   Vector2D velocity_;
   Vector2D next_velocity_;
   Vector2D goal_;
+  GoalType goal_type_;
 
   float radius_;
   float prefered_speed_;
@@ -33,12 +36,32 @@ class Agent {
    */
   void Update();
 
+  /*
+   * Setter Methods
+   */
   Vector2D getPosition() const;
-  void setPosition(const Vector2D &position);
   Vector2D getVelocity() const;
-  void setVelocity(const Vector2D &velocity);
   Vector2D getGoal() const;
+  int getId() const;
+  float getRadius() const;
+  float getPrefered_speed() const;
+  float getMax_speed() const;
+
+  /*
+   * Getter Methods
+   */
+  void setPosition(const Vector2D &position);
+  void setPosition(float px, float py);
+  void setVelocity(const Vector2D &velocity);
+  void setVelocity(float vx, float vy);
   void setGoal(const Vector2D &goal);
+  void setGoal(float gx, float gy);
+  void setId(int id);
+  void setRadius(float radius);
+  void setPrefered_speed(float prefered_speed);
+  void setMax_speed(float max_speed);
+  GoalType getGoalType() const;
+  void setGoalType(const GoalType&goal_type);
 };
 
 #endif //LIB_AGENT_H

@@ -28,6 +28,16 @@ std::vector<Agent *> World::getNeighboursOfAgent(int agent_id, float search_radi
     return neighbors;
 }
 
+void World::setAgents(const std::vector<Agent *> &agents)
+{
+    agents_ = agents;
+}
+
+void World::setObstacles(const std::vector<Obstacle *> &obstacles)
+{
+    obstacles_ = obstacles;
+}
+
 void World::perNeighborCallBackFunction(void *clientObject, float, void *clientQueryState)
 {
     std::vector<Agent*> & results = *((std::vector<Agent*>*) clientQueryState);

@@ -1,30 +1,25 @@
 #include <vector>
 #include <iostream>
-#include <agent/agent.h>
-#include <costFunction/costFunction.h>
-#include <world/world.h>
-#include <tools/vector2D.h>
+#include "crowdSimulator/CrowdSimulator.h"
 
-#define MAX_AGENTS          100
 
-int main( int argc, char * argv[] ){
+int main( int argc, char * argv[] )
+{
+    CrowdSimulator cs;
 
-  Agent *a = new Agent();
-  //a->printPosition();
-  
-  
-  
+    cs.loadInitFile("/home/jamirian/workspace/crowd_sim/ocsr/test_b1.xml");
+    //cs.world_
+
   std::cout << "---------------" << std::endl;
 
 
   std::cout << "---------------" << std::endl;
 
 
-  std::vector<Agent*> agents;
 
-  for(int i = 0; i < MAX_AGENTS; i++){ 
-    agents.push_back(new Agent());
-  }
+//  for(int i = 0; i < MAX_AGENTS; i++){
+//    agents.push_back(new Agent());
+//  }
 
   //agents[20]->printPosition();
 

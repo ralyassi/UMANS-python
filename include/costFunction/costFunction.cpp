@@ -1,5 +1,5 @@
 #include <costFunction/costFunction.h>
-#include <world\world.h>
+#include <world/world.h>
 
 CostFunction::CostFunction():
     agentId_(0),
