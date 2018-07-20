@@ -32,7 +32,7 @@
 
 class Policy {
  private:
-  std::vector<CostFunction> cost_functions_;
+  std::vector<CostFunction*> cost_functions_;
   std::vector<double> parameters_;
 
  public:
