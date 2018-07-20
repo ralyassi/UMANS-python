@@ -36,8 +36,31 @@ void World::perNeighborCallBackFunction(void *clientObject, float, void *clientQ
 
 void World::doStep(double dt)
 {
-    for(size_t i=0; i<agents_.size(); i++)
+  for (size_t i = 0; i < agents_.size(); ++i)
+  {
+    lqUpdateForNewLocation(lqDB, lqProxies[i], agents_[i]->getPosition().x() + agents_[i]->getNextVelocity().x() * dt, 
+                                               agents_[i]->getPosition().y() + agents_[i]->getNextVelocity().y() * dt);
+  }
+
+  Vector2D agentPosition;
+  Vector2D agentVelocity;
+  for (size_t i = 0; i < agents_.size(); ++i)
+  {
+    // Check for collision with nearest neighbor
+    agentPosition = agents_[i]->getPosition();
+    agentVelocity = agents_[i]->getNextVelocity();
+    if (lqFindNearestNeighborWithinRadius(lqDB,
+                                          agentPosition.x() + agentVelocity.x() * dt,
+                                          agentPosition.y() + agentVelocity.y() * dt,
+                                          agentVelocity.x() * dt, agentVelocity.y() * dt,
+                                          agents_[i]->getRadius(),
+                                          (void*)agents_[i]) != NULL)
     {
-        lqUpdateForNewLocation(lqDB, lqProxies[i], agents_[i]->getPosition().x(), agents_[i]->getPosition().y());
+      // TODO : decide of a strategy in case of collision
+      // For now, just stop the agent 
+      agents_[i]->setNextVelocity(new Vector2D(0.0, 0.0));
+      lqUpdateForNewLocation(lqDB, lqProxies[i], agentPosition.x(), agentPosition.y());
     }
+    agents_[i]->Update(dt);
+  }
 }
