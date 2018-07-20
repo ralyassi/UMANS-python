@@ -1,1 +1,1 @@
-README
+- windows require boost installation
