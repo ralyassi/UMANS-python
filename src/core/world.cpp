@@ -92,8 +92,9 @@ void World::doStep(double dt)
 
 void World::updateAllAgents(double dt)
 {
-  for (Agent* agent : agents_)
+  for (unsigned int i = 0; i < agents_.size(); i++)
   {
+    Agent* agent = agents_[i];
     agent->setVelocity(agent->getNextVelocity());
     //agent->getNewVelocity();
     agent->setPosition(new Vector2D(agent->getPosition().x() + agent->getVelocity().x() * dt,

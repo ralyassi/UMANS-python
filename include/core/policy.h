@@ -31,13 +31,16 @@
 #include <tools/vector2D.h>
 #include <vector>
 
+class World;
+class Agent;
+
 class Policy {
  private:
   std::vector<CostFunction*> cost_functions_;
   std::vector<double> parameters_;
 
  public:
-  Vector2D getNewVelocity();
+  Vector2D getNewVelocity(Agent* agent, World * world);
 
 };
 

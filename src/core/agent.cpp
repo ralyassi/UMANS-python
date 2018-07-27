@@ -34,8 +34,8 @@ Agent::Agent():
 
 }
 
-void Agent::runPolicy() {
-  next_velocity_ = policy_.getNewVelocity();
+void Agent::runPolicy(World* world) {
+  next_velocity_ = policy_.getNewVelocity(this, world);
 }
 
 Vector2D Agent::getPosition() const

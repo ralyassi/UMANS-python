@@ -25,6 +25,13 @@
 
 #include <core/policy.h>
 
-Vector2D Policy::getNewVelocity() {
-	return Vector2D();
+Vector2D Policy::getNewVelocity(Agent* agent, World * world) {
+    Vector2D NewVel = new Vector2D();
+
+    for(unsigned int i = 0; i < cost_functions_.size(); i++)
+    {
+        NewVel += cost_functions_[i]->GetCostFunctionGradient(agent, world).Gradient;
+    }
+
+	return NewVel;
 }
