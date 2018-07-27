@@ -1,0 +1,75 @@
+/* Crowd Simulator Engine
+** Copyright (C) 2018 - Inria Rennes - Rainbow - Julien Pettre
+** 
+** This program is free software; you can redistribute it and/or
+** modify it under the terms of the GNU General Public License
+** as published by the Free Software Foundation; either version 2
+** of the License, or (at your option) any later version.
+** 
+** This program is distributed in the hope that it will be useful,
+** but WITHOUT ANY WARRANTY; without even the implied warranty of
+** MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+** GNU General Public License for more details.
+** 
+** You should have received a copy of the GNU General Public License
+** along with this program; if not, write to the Free Software
+** Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+**
+**
+**
+** Authors: Axel Lopez Gandia, Javad Amirian, Florian Berton,
+** Julien Legros, Lucas Pelerin, Beatriz Cabrero Daniel, Fabien Grzeskowiak
+** 
+** Contact: crowd_group@inria.fr
+*/
+
+#ifndef LIB_WORLD_H
+#define LIB_WORLD_H
+
+#include <vector>
+#include "core/agent.h"
+#include "core/obstacle.h"
+
+#include "tools/vector2D.h"
+#include "tools/lq2D.h"
+
+/**
+ * Contains the state of the world (agents and obstacles).
+ * Defines the scenario (Infinite, toroidal, etc).
+ * Updates agent position and manages collisions.
+ */
+class World
+{
+  private:
+    std::vector<Agent*> agents_;
+    std::vector<Obstacle*> obstacles_;
+
+    lqInternalDB2D *lqDB;
+    std::vector<lqClientProxy2D*> lqProxies;
+    static void perNeighborCallBackFunction  (void* clientObject, float /*distanceSquared*/, void* clientQueryState);
+
+  public :
+    World();
+
+    /**
+     * Computes a simple neighbourhood of an agent
+     * @param agent_id
+     * @returns a vector containing the agents located in the neighbourhood
+     */
+    std::vector<Agent*> getNeighboursOfAgent(int agent_id, float search_radius);
+    /**
+     * Computes each agent's new velocity
+     * @param dt
+     */
+    void updateAllAgents(double dt);
+
+    /**
+     * Updates each agent's position according to their wanted new velocity,
+     * managing eventual collisions
+     */
+    void doStep(double dt);
+    void setAgents(const std::vector<Agent *> &agents);
+        void setObstacles(const std::vector<Obstacle *> &obstacles);
+};
+
+#endif //LIB_WORLD_H

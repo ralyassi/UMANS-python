@@ -1,3 +1,28 @@
+/* Crowd Simulator Engine
+** Copyright (C) 2018 - Inria Rennes - Rainbow - Julien Pettre
+** 
+** This program is free software; you can redistribute it and/or
+** modify it under the terms of the GNU General Public License
+** as published by the Free Software Foundation; either version 2
+** of the License, or (at your option) any later version.
+** 
+** This program is distributed in the hope that it will be useful,
+** but WITHOUT ANY WARRANTY; without even the implied warranty of
+** MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+** GNU General Public License for more details.
+** 
+** You should have received a copy of the GNU General Public License
+** along with this program; if not, write to the Free Software
+** Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+**
+**
+**
+** Authors: Axel Lopez Gandia, Javad Amirian, Florian Berton,
+** Julien Legros, Lucas Pelerin, Beatriz Cabrero Daniel, Fabien Grzeskowiak
+** 
+** Contact: crowd_group@inria.fr
+*/
+
 #ifndef LIB_VECTOR2D_H
 #define LIB_VECTOR2D_H
 
@@ -34,8 +59,13 @@ class Vector2D {
     x_ /= mag;
     y_ /= mag;
   }
-
+  Vector2D getnormalized() {
+	  Vector2D Result(x_, y_);
+	  Result.normalize();
+	  return Result;
+  }
   float dot(Vector2D * v) { return this->x_ * v->x_ + this->y_ * v->y_;}
+  float dot(Vector2D& v) { return this->x_ * v.x_ + this->y_ * v.y_; }
 
   void set(float x, float y) {
     this->x_ = x_;
@@ -52,6 +82,22 @@ class Vector2D {
   inline float x() const{ return x_; }
 
   inline float y() const{ return y_; }
+
+  Vector2D& operator+=(const Vector2D& rhs) {
+	  x_ += rhs.x(); y_ += rhs.y();
+	  return *this;
+  }
+  Vector2D& operator-=(const Vector2D& rhs) {
+	  x_ -= rhs.x(); y_ -= rhs.y();
+	  return *this;
+  }
+
 };
+
+Vector2D operator-(const Vector2D& lhs, const Vector2D &rhs);
+Vector2D operator+(const Vector2D &lhs, const Vector2D &rhs);
+Vector2D operator*(const float lhs, const Vector2D &rhs);
+Vector2D operator*(const Vector2D &lhs, const float rhs);
+Vector2D operator/(const Vector2D &lhs, const float rhs);
 
 #endif // LIB_VECTOR2D_H
