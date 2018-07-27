@@ -25,6 +25,6 @@
 
 #include <core/policy.h>
 
-double Policy::getNewVelocity() {
-	return 0;
+Vector2D Policy::getNewVelocity() {
+	return Vector2D();
 }
