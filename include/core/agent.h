@@ -30,6 +30,8 @@
 #include <tools/vector2D.h>
 #include <core/policy.h>
 
+class World;
+
 /**
  * Represents an agent, contains its position, speed and the policy to influence its motion.
  */
@@ -54,7 +56,7 @@ class Agent {
   /**
    * Ask policy for new state and update next_velocity_ accordingly
    */
-  void runPolicy();
+  void runPolicy(World* world);
 
   Vector2D getPosition() const;
   void setPosition(const Vector2D &position);
