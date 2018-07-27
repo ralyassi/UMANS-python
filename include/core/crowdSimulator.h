@@ -28,6 +28,8 @@
 
 
 #include <core/world.h>
+#include <core/agent.h>
+#include <fstream>
 
 class CrowdSimulator {
  private:
@@ -55,6 +57,8 @@ class CrowdSimulator {
    * @param steps
    */
   void runWorld(int steps);
+
+  void AppendPosInOutput(std::ofstream outfile, double time, Agent* agent);
 
 };
 
