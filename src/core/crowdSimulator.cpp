@@ -24,3 +24,12 @@
 */
 
 #include <core/crowdSimulator.h>
+
+
+void CrowdSimulator::AppendPosInOutput(std::ofstream outfile, double time, Agent* agent)
+{
+    if(outfile.is_open())
+    {
+        outfile << time << " " << agent->getPosition().x() << " " << agent->getPosition().y() << std::endl;
+    }  
+}
