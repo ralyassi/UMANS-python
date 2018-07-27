@@ -60,6 +60,7 @@ class Agent {
   void setPosition(const Vector2D &position);
   Vector2D getVelocity() const;
   void setVelocity(const Vector2D &velocity);
+  float getPreferdSpeed() { return prefered_speed_; };
   Vector2D getGoal() const;
   void setGoal(const Vector2D &goal);
   Vector2D getNextVelocity() const;

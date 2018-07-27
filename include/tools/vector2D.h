@@ -59,8 +59,13 @@ class Vector2D {
     x_ /= mag;
     y_ /= mag;
   }
-
+  Vector2D getnormalized() {
+	  Vector2D Result(x_, y_);
+	  Result.normalize();
+	  return Result;
+  }
   float dot(Vector2D * v) { return this->x_ * v->x_ + this->y_ * v->y_;}
+  float dot(Vector2D& v) { return this->x_ * v.x_ + this->y_ * v.y_; }
 
   void set(float x, float y) {
     this->x_ = x_;
@@ -70,6 +75,22 @@ class Vector2D {
   inline float x() const{ return x_; }
 
   inline float y() const{ return y_; }
+
+  Vector2D& operator+=(const Vector2D& rhs) {
+	  x_ += rhs.x(); y_ += rhs.y();
+	  return *this;
+  }
+  Vector2D& operator-=(const Vector2D& rhs) {
+	  x_ -= rhs.x(); y_ -= rhs.y();
+	  return *this;
+  }
+
 };
+
+Vector2D operator-(const Vector2D& lhs, const Vector2D &rhs);
+Vector2D operator+(const Vector2D &lhs, const Vector2D &rhs);
+Vector2D operator*(const float lhs, const Vector2D &rhs);
+Vector2D operator*(const Vector2D &lhs, const float rhs);
+Vector2D operator/(const Vector2D &lhs, const float rhs);
 
 #endif // LIB_VECTOR2D_H
