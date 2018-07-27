@@ -28,6 +28,7 @@
 
 
 #include <core/costFunction.h>
+#include <tools/vector2D.h>
 #include <vector>
 
 class Policy {
@@ -36,7 +37,7 @@ class Policy {
   std::vector<double> parameters_;
 
  public:
-  double getNewVelocity();
+  Vector2D getNewVelocity();
 
 };
 
