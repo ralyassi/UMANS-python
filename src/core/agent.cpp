@@ -35,7 +35,7 @@ Agent::Agent():
 }
 
 void Agent::runPolicy(World* world) {
-  next_velocity_ = policy_.getNewVelocity(this, world);
+  next_velocity_ = policy_->getNewVelocity(this, world);
 }
 
 Vector2D Agent::getPosition() const
@@ -78,4 +78,14 @@ void Agent::setNextVelocity(const Vector2D &nextVelocity)
   next_velocity_ = nextVelocity;
 }
 
+void Agent::setPreferdSpeed(float speed) {
+	prefered_speed_ = speed;
+}
 
+void Agent::setID(int id) {
+	id_ = id;
+}
+
+void Agent::setPolicy(Policy * policy) {
+	policy_ = policy;
+}

@@ -42,6 +42,8 @@ class Policy {
  public:
   Vector2D getNewVelocity(Agent* agent, World * world);
 
+  void addCostFunction(CostFunction * costFunction, float weight = 1);
+
 };
 
 
