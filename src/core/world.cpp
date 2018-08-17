@@ -61,8 +61,11 @@ void World::perNeighborCallBackFunction(void *clientObject, float, void *clientQ
 
 void World::doStep(double dt)
 {
+
   for (size_t i = 0; i < agents_.size(); ++i)
   {
+	  agents_[i]->runPolicy(this);
+
     lqUpdateForNewLocation(lqDB, lqProxies[i], agents_[i]->getPosition().x() + agents_[i]->getNextVelocity().x() * dt, 
                                                agents_[i]->getPosition().y() + agents_[i]->getNextVelocity().y() * dt);
   }
@@ -100,4 +103,14 @@ void World::updateAllAgents(double dt)
     agent->setPosition(new Vector2D(agent->getPosition().x() + agent->getVelocity().x() * dt,
                                     agent->getPosition().y() + agent->getVelocity().y() * dt));
   }
+}
+
+void World::AddAgent(Agent * newagent) {
+	agents_.push_back(newagent);
+	newagent->setID(agents_.size() - 1);
+
+	lqClientProxy2D *proxy = new lqClientProxy2D;
+	lqInitClientProxy2D(proxy, newagent);
+	lqProxies.push_back(proxy);
+	lqUpdateForNewLocation(lqDB, proxy, newagent->getPosition().x(), newagent->getPosition().y());
 }

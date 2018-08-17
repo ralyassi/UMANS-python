@@ -33,7 +33,7 @@
  * CF = ADS*(GP - AP) · AV
  * CF: Cost function, ADS: Agent Desired Speed, AP: Agent Position, GP: Goal Position, AV: Agent current Velocity.
  */
-class GoalReaching
+class GoalReaching : public CostFunction
 {
  private:
   

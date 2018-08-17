@@ -34,8 +34,11 @@
 class CrowdSimulator {
  private:
   World* world_;
+ 
+public:
+  
+	 CrowdSimulator();
 
- public:
   /**
    * Loads the world from a configuration file
    */
@@ -50,15 +53,21 @@ class CrowdSimulator {
    * Runs one simulation step
    * @param dt
    */
-  void stepWorld(int dt);
+  void stepWorld(float dt);
 
   /**
    * Runs the simulation for the specified number of steps
    * @param steps
    */
-  void runWorld(int steps);
+  void runWorld(int steps, float dt);
 
-  void AppendPosInOutput(std::ofstream outfile, double time, Agent* agent);
+  void AppendPosInOutput(std::ofstream &outfile, double time, Agent* agent);
+
+  void addAgentToSimulation(Agent * agent);
+
+  void createNewWorld(/*Type of world*/);
+
+  World * getWorld() { return world_; }
 
 };
 

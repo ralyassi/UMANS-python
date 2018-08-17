@@ -26,6 +26,9 @@
 #include <CostFunctions/goalReaching.h>
 #include <core/agent.h>
 
+#include <iostream>
+using namespace std;
+
 GoalReaching::GoalReaching() {
 
 }
@@ -43,8 +46,11 @@ CostFunctionValues GoalReaching::GetCostFunctionGradient(Agent* agent, World * w
 
 	Vector2D DesiredVelocity = (Goal - AgentPosition).getnormalized() * Speed;
 	
-	Result.Gradient = -2 * (DesiredVelocity - AgentVelocity);
-	Result.TotalCost = DesiredVelocity.dot(AgentVelocity);
+	Vector2D Delta = AgentVelocity - DesiredVelocity;
+	Result.Gradient = (AgentVelocity - DesiredVelocity);
+	Result.TotalCost = 0.5*(Delta.sqrMagnitude());
+
+//	cout << Result.Gradient.x() << " " << Result.Gradient.y() << endl;
 
 	return Result;
 }

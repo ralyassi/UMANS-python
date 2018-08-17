@@ -68,6 +68,12 @@ class World
      * managing eventual collisions
      */
     void doStep(double dt);
+
+
+	/**
+	 * 
+	 */
+	void AddAgent(Agent * newagent);
 };
 
 #endif //LIB_WORLD_H

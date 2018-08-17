@@ -25,11 +25,40 @@
 
 #include <core/crowdSimulator.h>
 
+CrowdSimulator::CrowdSimulator() {
+	createNewWorld();
+}
 
-void CrowdSimulator::AppendPosInOutput(std::ofstream outfile, double time, Agent* agent)
+void CrowdSimulator::AppendPosInOutput(std::ofstream &outfile, double time, Agent* agent)
 {
     if(outfile.is_open())
     {
         outfile << time << " " << agent->getPosition().x() << " " << agent->getPosition().y() << std::endl;
     }  
+}
+
+void CrowdSimulator::addAgentToSimulation(Agent * agent) {
+	world_->AddAgent(agent);
+}
+
+/**
+* Runs one simulation step
+* @param dt
+*/
+void CrowdSimulator::stepWorld(float dt) {
+	world_->doStep(dt);
+}
+
+/**
+* Runs the simulation for the specified number of steps
+* @param steps
+*/
+void CrowdSimulator::runWorld(int steps, float dt) {
+	for (int i = 0; i < steps; ++i) {
+		stepWorld(dt);
+	}
+}
+
+void CrowdSimulator::createNewWorld(/*Type of world*/) {
+	world_ = new World();
 }

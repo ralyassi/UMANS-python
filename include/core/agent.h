@@ -45,7 +45,7 @@ class Agent {
   float radius_;
   float prefered_speed_;
   float max_speed_;
-  Policy policy_;
+  Policy* policy_;
 
   int id_;
   std::string color_;
@@ -63,11 +63,17 @@ class Agent {
   Vector2D getVelocity() const;
   void setVelocity(const Vector2D &velocity);
   float getPreferdSpeed() { return prefered_speed_; };
+  void setPreferdSpeed(float speed);
   Vector2D getGoal() const;
   void setGoal(const Vector2D &goal);
   Vector2D getNextVelocity() const;
   void setNextVelocity(const Vector2D &nextVelocity);
   inline float getRadius() const { return radius_; }
+
+  void setID(int id);
+  int getID() { return id_; }
+
+  void setPolicy(Policy * policy);
 };
 
 #endif //LIB_AGENT_H
