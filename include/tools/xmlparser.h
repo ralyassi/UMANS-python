@@ -42,41 +42,19 @@
 #include <string>
 #include <iostream>
 
-namespace pt = boost::property_tree;
+class Agent;
+class Obstacle;
 
 class XMLParser
 {
 public:
-    struct Point2f {
-        Point2f() {}
-        Point2f(float x_, float y_):x(x_), y(y_) {}
-        float x,y;
-    };
-    struct AgentData {
-        int id;
-        float radius;
-        Point2f pos;
-        Point2f goal;
-        enum GoalType {eGoalDir, eGoalLoc} goal_type;
-
-        //! @todo: how to write coefficients in the xml file?
-        //std::vector<float> policy_coeffs;
-    };
-
-    struct ObstacleData
-    {
-        std::vector<Point2f> points;
-    };
-
-    std::vector<AgentData> agents;
-    std::vector<ObstacleData> obstacles;
-
     XMLParser();
 
     void load(const std::string &filename);
-
     void save(const std::string &filename);
 
+    std::vector<Agent*> agents;
+    std::vector<Obstacle*> obstacles;
 
 };
 

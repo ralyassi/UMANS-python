@@ -69,6 +69,9 @@ class World
      */
     void doStep(double dt);
 
+    void setAgents(const std::vector<Agent *> &agents);
+    void setObstacles(const std::vector<Obstacle *> &obstacles);
+
 
 	/**
 	 * 

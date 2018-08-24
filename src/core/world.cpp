@@ -105,6 +105,16 @@ void World::updateAllAgents(double dt)
   }
 }
 
+void World::setAgents(const std::vector<Agent *> &agents)
+{
+    agents_ = agents;
+}
+
+void World::setObstacles(const std::vector<Obstacle *> &obstacles)
+{
+    obstacles_ = obstacles;
+}
+
 void World::AddAgent(Agent * newagent) {
 	agents_.push_back(newagent);
 	newagent->setID(agents_.size() - 1);

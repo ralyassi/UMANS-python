@@ -1,16 +1,16 @@
 /* Crowd Simulator Engine
 ** Copyright (C) 2018 - Inria Rennes - Rainbow - Julien Pettre
-** 
+**
 ** This program is free software; you can redistribute it and/or
 ** modify it under the terms of the GNU General Public License
 ** as published by the Free Software Foundation; either version 2
 ** of the License, or (at your option) any later version.
-** 
+**
 ** This program is distributed in the hope that it will be useful,
 ** but WITHOUT ANY WARRANTY; without even the implied warranty of
 ** MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 ** GNU General Public License for more details.
-** 
+**
 ** You should have received a copy of the GNU General Public License
 ** along with this program; if not, write to the Free Software
 ** Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
@@ -19,7 +19,7 @@
 **
 ** Authors: Axel Lopez Gandia, Javad Amirian, Florian Berton,
 ** Julien Legros, Lucas Pelerin, Beatriz Cabrero Daniel, Fabien Grzeskowiak
-** 
+**
 ** Contact: crowd_group@inria.fr
 */
 
@@ -48,6 +48,11 @@ void Agent::setPosition(const Vector2D &position)
     position_ = position;
 }
 
+void Agent::setPosition(float px, float py)
+{
+    position_.set(px, py);
+}
+
 Vector2D Agent::getVelocity() const
 {
     return velocity_;
@@ -68,6 +73,11 @@ void Agent::setGoal(const Vector2D &goal)
     goal_ = goal;
 }
 
+void Agent::setGoal(float gx, float gy)
+{
+    goal_.set(gx, gy);
+}
+
 Vector2D Agent::getNextVelocity() const
 {
   return next_velocity_;
@@ -79,13 +89,13 @@ void Agent::setNextVelocity(const Vector2D &nextVelocity)
 }
 
 void Agent::setPreferdSpeed(float speed) {
-	prefered_speed_ = speed;
+    prefered_speed_ = speed;
 }
 
 void Agent::setID(int id) {
-	id_ = id;
+    id_ = id;
 }
 
 void Agent::setPolicy(Policy * policy) {
-	policy_ = policy;
+    policy_ = policy;
 }
