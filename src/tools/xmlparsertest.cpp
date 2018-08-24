@@ -48,11 +48,11 @@ void XMLParserTest::test(const std::string &filename)
     for(size_t i=0; i<Nped; i++)
     {
         Agent *agent_i = new Agent;
-        agent_i->setId(i);
+        agent_i->setID(i);
         agent_i->setRadius(0.25);
         agent_i->setPosition((rand()%100)/10., (rand()%100)/10.);
         agent_i->setGoal(-(rand()%100)/10., -(rand()%100)/10.);
-        agent_i->setGoalType((rand()%2)? Agent::eGoalLoc : Agent::eGoalDir);
+        //agent_i->setGoalType((rand()%2)? Agent::eGoalLoc : Agent::eGoalDir);
         xml_parser_write.agents.push_back(agent_i);
     }
 
@@ -80,7 +80,7 @@ void XMLParserTest::test(const std::string &filename)
         assert(fabs(xml_parser_read.agents[i]->getPosition().y() - xml_parser_write.agents[i]->getPosition().y()) < eps);
         assert(fabs(xml_parser_read.agents[i]->getGoal().x() - xml_parser_write.agents[i]->getGoal().x()) < eps);
         assert(fabs(xml_parser_read.agents[i]->getGoal().y() - xml_parser_write.agents[i]->getGoal().y()) < eps);
-        assert(xml_parser_read.agents[i]->getGoalType() == xml_parser_write.agents[i]->getGoalType());
+        //assert(xml_parser_read.agents[i]->getGoalType() == xml_parser_write.agents[i]->getGoalType());
     }
 
     for(size_t i=0; i<Nobs; i++)

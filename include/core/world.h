@@ -68,8 +68,15 @@ class World
      * managing eventual collisions
      */
     void doStep(double dt);
+
     void setAgents(const std::vector<Agent *> &agents);
-        void setObstacles(const std::vector<Obstacle *> &obstacles);
+    void setObstacles(const std::vector<Obstacle *> &obstacles);
+
+
+	/**
+	 * 
+	 */
+	void AddAgent(Agent * newagent);
 };
 
 #endif //LIB_WORLD_H

@@ -30,8 +30,14 @@ Vector2D Policy::getNewVelocity(Agent* agent, World * world) {
 
     for(unsigned int i = 0; i < cost_functions_.size(); i++)
     {
-        NewVel += cost_functions_[i]->GetCostFunctionGradient(agent, world).Gradient;
+
+        NewVel += -parameters_[i] * cost_functions_[i]->GetCostFunctionGradient(agent, world).Gradient;
     }
 
-    return NewVel;
+	return NewVel;
+}
+
+void Policy::addCostFunction(CostFunction * costFunction, float weight) {
+	cost_functions_.push_back(costFunction);
+	parameters_.push_back(weight);
 }

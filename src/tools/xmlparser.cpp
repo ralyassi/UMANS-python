@@ -70,7 +70,7 @@ void XMLParser::load(const std::string &filename)
         BOOST_FOREACH(const pt::ptree::value_type & agent_node, agent_nodes)
         {
             Agent *agent_data = new Agent();
-            agent_data->setId(agent_node.second.get_child("<xmlattr>").get<int>("id"));
+            agent_data->setID(agent_node.second.get_child("<xmlattr>").get<int>("id"));
             agent_data->setRadius(agent_node.second.get_child("<xmlattr>").get<float>("rad"));
 
             const pt::ptree & pos_node = agent_node.second.get_child("pos");
@@ -78,11 +78,11 @@ void XMLParser::load(const std::string &filename)
 
             const pt::ptree & goal_node = agent_node.second.get_child("goal");
             agent_data->setGoal(goal_node.get<float>("<xmlattr>.x"), goal_node.get<float>("<xmlattr>.y"));
-            std::string goal_type_str = goal_node.get<std::string>("<xmlattr>.type");
-            if(goal_type_str.compare("dir") == 0)
-                agent_data->setGoalType(Agent::eGoalDir);
-            else //if(goal_type_str.compare("loc") == 0)
-                agent_data->setGoalType(Agent::eGoalLoc);
+//            std::string goal_type_str = goal_node.get<std::string>("<xmlattr>.type");
+//            if(goal_type_str.compare("dir") == 0)
+//                agent_data->setGoalType(Agent::eGoalDir);
+//            else //if(goal_type_str.compare("loc") == 0)
+//                agent_data->setGoalType(Agent::eGoalLoc);
             agents.push_back(agent_data);
         }
     } catch(...) {
@@ -131,13 +131,13 @@ void XMLParser::save(const std::string &filename)
         for(size_t i=0; i<agents.size(); i++)
         {
             pt::ptree &agent_node = tree.add("World.Agents.Agent", "");
-            agent_node.put("<xmlattr>.id", agents[i]->getId());
+            agent_node.put("<xmlattr>.id", agents[i]->getID());
             agent_node.put("<xmlattr>.rad", agents[i]->getRadius());
             agent_node.put("pos.<xmlattr>.x", agents[i]->getPosition().x());
             agent_node.put("pos.<xmlattr>.y", agents[i]->getPosition().y());
             agent_node.put("goal.<xmlattr>.x", agents[i]->getGoal().x());
             agent_node.put("goal.<xmlattr>.y", agents[i]->getGoal().y());
-            agent_node.put("goal.<xmlattr>.type", (agents[i]->getGoalType()==Agent::eGoalDir)? "dir":"loc");
+            //agent_node.put("goal.<xmlattr>.type", (agents[i]->getGoalType()==Agent::eGoalDir)? "dir":"loc");
         }
 
         pt::write_xml(filename, tree);

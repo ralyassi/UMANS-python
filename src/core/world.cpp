@@ -61,8 +61,11 @@ void World::perNeighborCallBackFunction(void *clientObject, float, void *clientQ
 
 void World::doStep(double dt)
 {
+
   for (size_t i = 0; i < agents_.size(); ++i)
   {
+	  agents_[i]->runPolicy(this);
+
     lqUpdateForNewLocation(lqDB, lqProxies[i], agents_[i]->getPosition().x() + agents_[i]->getNextVelocity().x() * dt, 
                                                agents_[i]->getPosition().y() + agents_[i]->getNextVelocity().y() * dt);
   }
@@ -92,8 +95,9 @@ void World::doStep(double dt)
 
 void World::updateAllAgents(double dt)
 {
-  for (Agent* agent : agents_)
+  for (unsigned int i = 0; i < agents_.size(); i++)
   {
+    Agent* agent = agents_[i];
     agent->setVelocity(agent->getNextVelocity());
     //agent->getNewVelocity();
     agent->setPosition(new Vector2D(agent->getPosition().x() + agent->getVelocity().x() * dt,
@@ -109,4 +113,14 @@ void World::setAgents(const std::vector<Agent *> &agents)
 void World::setObstacles(const std::vector<Obstacle *> &obstacles)
 {
     obstacles_ = obstacles;
+}
+
+void World::AddAgent(Agent * newagent) {
+	agents_.push_back(newagent);
+	newagent->setID(agents_.size() - 1);
+
+	lqClientProxy2D *proxy = new lqClientProxy2D;
+	lqInitClientProxy2D(proxy, newagent);
+	lqProxies.push_back(proxy);
+	lqUpdateForNewLocation(lqDB, proxy, newagent->getPosition().x(), newagent->getPosition().y());
 }
