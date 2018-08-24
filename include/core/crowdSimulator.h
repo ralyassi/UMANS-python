@@ -42,7 +42,7 @@ public:
   /**
    * Loads the world from a configuration file
    */
-  void loadInitFile();
+  void loadInitFile(const std::string& filename);
 
   /**
    * Writes the result of the simulation to disk

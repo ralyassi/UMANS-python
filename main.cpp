@@ -32,8 +32,7 @@ int main( int argc, char * argv[] )
 {
     CrowdSimulator cs;
 
-    //cs.loadInitFile("/home/jamirian/workspace/crowd_sim/ocsr/test_b1.xml");
-    //cs.world_
+    cs.loadInitFile("/home/jamirian/workspace/crowd_sim/ocsr/test_b1.xml");
 
   std::cout << "---------------" << std::endl;
 
