@@ -1,16 +1,16 @@
 /* Crowd Simulator Engine
 ** Copyright (C) 2018 - Inria Rennes - Rainbow - Julien Pettre
-** 
+**
 ** This program is free software; you can redistribute it and/or
 ** modify it under the terms of the GNU General Public License
 ** as published by the Free Software Foundation; either version 2
 ** of the License, or (at your option) any later version.
-** 
+**
 ** This program is distributed in the hope that it will be useful,
 ** but WITHOUT ANY WARRANTY; without even the implied warranty of
 ** MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 ** GNU General Public License for more details.
-** 
+**
 ** You should have received a copy of the GNU General Public License
 ** along with this program; if not, write to the Free Software
 ** Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
@@ -19,14 +19,14 @@
 **
 ** Authors: Axel Lopez Gandia, Javad Amirian, Florian Berton,
 ** Julien Legros, Lucas Pelerin, Beatriz Cabrero Daniel, Fabien Grzeskowiak
-** 
+**
 ** Contact: crowd_group@inria.fr
 */
 
 #include <core/crowdSimulator.h>
 
 CrowdSimulator::CrowdSimulator() {
-	createNewWorld();
+    createNewWorld();
 }
 
 void CrowdSimulator::AppendPosInOutput(std::ofstream &outfile, double time, Agent* agent)
@@ -34,11 +34,11 @@ void CrowdSimulator::AppendPosInOutput(std::ofstream &outfile, double time, Agen
     if(outfile.is_open())
     {
         outfile << time << " " << agent->getPosition().x() << " " << agent->getPosition().y() << std::endl;
-    }  
+    }
 }
 
 void CrowdSimulator::addAgentToSimulation(Agent * agent) {
-	world_->AddAgent(agent);
+    world_->AddAgent(agent);
 }
 
 /**
@@ -46,7 +46,7 @@ void CrowdSimulator::addAgentToSimulation(Agent * agent) {
 * @param dt
 */
 void CrowdSimulator::stepWorld(float dt) {
-	world_->doStep(dt);
+    world_->doStep(dt);
 }
 
 /**
@@ -54,11 +54,11 @@ void CrowdSimulator::stepWorld(float dt) {
 * @param steps
 */
 void CrowdSimulator::runWorld(int steps, float dt) {
-	for (int i = 0; i < steps; ++i) {
-		stepWorld(dt);
-	}
+    for (int i = 0; i < steps; ++i) {
+        stepWorld(dt);
+    }
 }
 
 void CrowdSimulator::createNewWorld(/*Type of world*/) {
-	world_ = new World();
+    world_ = new World();
 }

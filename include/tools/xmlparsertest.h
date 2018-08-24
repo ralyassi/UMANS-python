@@ -40,6 +40,7 @@
 #include <boost/timer.hpp>
 #include "xmlparser.h"
 
+
 class XMLParserTest
 {
 public:
