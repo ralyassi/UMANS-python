@@ -25,7 +25,7 @@
 cmake_minimum_required( VERSION 2.8 )
 project( CrowdSimulator )
 
-set(EXECUTABLE_OUTPUT_PATH bin/${CMAKE_BUILD_TYPE})
+#set(EXECUTABLE_OUTPUT_PATH bin/${CMAKE_BUILD_TYPE})
 
 include_directories( ./include )
 
@@ -35,6 +35,7 @@ if (WIN32)
 	include_directories( C:/local )
 endif (WIN32)
 
-file( GLOB_RECURSE source_files src/* include/* )
+file( GLOB_RECURSE source_files src/* include/*)
 
-add_executable( my_app ${source_files} )
+add_executable( my_app main.cpp ${source_files} )
+add_executable(test_xmlparser ./test/test_xmlparser.cpp ${source_files})
