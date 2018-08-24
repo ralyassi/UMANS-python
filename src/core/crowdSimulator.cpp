@@ -24,9 +24,19 @@
 */
 
 #include <core/crowdSimulator.h>
+#include "tools/xmlparser.h"
 
-CrowdSimulator::CrowdSimulator() {
+CrowdSimulator::CrowdSimulator()
+{
     createNewWorld();
+}
+
+void CrowdSimulator::loadInitFile(const std::string &filename)
+{
+    XMLParser parser;
+    parser.load(filename);
+    world_->setAgents(parser.agents);
+    world_->setObstacles(parser.obstacles);
 }
 
 void CrowdSimulator::AppendPosInOutput(std::ofstream &outfile, double time, Agent* agent)
