@@ -41,3 +41,4 @@ file( GLOB_RECURSE source_files src/* include/*)
 
 add_executable( my_app main.cpp ${source_files} )
 add_executable(test_xmlparser ./test/test_xmlparser.cpp ${source_files})
+add_executable(test_socialforces ./test/SocialForcesExample.cpp ${source_files})
