@@ -25,6 +25,8 @@
 cmake_minimum_required( VERSION 2.8 )
 project( CrowdSimulator )
 
+set (CMAKE_CXX_STANDARD 11)
+
 #set(EXECUTABLE_OUTPUT_PATH bin/${CMAKE_BUILD_TYPE})
 
 include_directories( ./include )
