@@ -85,9 +85,9 @@ void World::doStep(double dt)
                                           (void*)agents_[i]) != NULL)
     {
       // TODO : decide of a strategy in case of collision
-      // For now, just stop the agent 
-      agents_[i]->setNextVelocity(new Vector2D(0.0, 0.0));
-      lqUpdateForNewLocation(lqDB, lqProxies[i], agentPosition.x(), agentPosition.y());
+      // For now, we do nothing 
+      //agents_[i]->setNextVelocity(new Vector2D(0.0, 0.0));
+      //lqUpdateForNewLocation(lqDB, lqProxies[i], agentPosition.x(), agentPosition.y());
     }
   }
   updateAllAgents(dt);

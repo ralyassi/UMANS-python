@@ -26,7 +26,12 @@
 #include <vector>
 #include <iostream>
 #include "core/crowdSimulator.h"
+#include <CostFunctions/goalReaching.h>
+#include <CostFunctions/socialforces.h>
+#include <iostream>
+#include <fstream>
 
+using namespace std;
 
 int main( int argc, char * argv[] )
 {
@@ -46,5 +51,4 @@ int main( int argc, char * argv[] )
 //  }
 
   //agents[20]->printPosition();
-
 }

@@ -43,8 +43,9 @@ void CrowdSimulator::AppendPosInOutput(std::ofstream &outfile, double time, Agen
 {
     if(outfile.is_open())
     {
-        outfile << time << " " << agent->getPosition().x() << " " << agent->getPosition().y() << std::endl;
-    }
+        outfile << time << "," << agent->getPosition().x() << "," << agent->getPosition().y() << std::endl;
+    }  
+
 }
 
 void CrowdSimulator::addAgentToSimulation(Agent * agent) {

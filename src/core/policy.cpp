@@ -24,9 +24,10 @@
 */
 
 #include <core/policy.h>
+#include <core/agent.h>
 
 Vector2D Policy::getNewVelocity(Agent* agent, World * world) {
-    Vector2D NewVel = new Vector2D();
+    Vector2D NewVel = agent->getVelocity();
 
     for(unsigned int i = 0; i < cost_functions_.size(); i++)
     {
