@@ -24,4 +24,5 @@ Contact: crowd_group@inria.fr
 
 ================================================================================
 
-- windows require boost installation
+- windows require boost installation 
+    - Precompiled binaries: https://dl.bintray.com/boostorg/release/1.67.0/binaries/
