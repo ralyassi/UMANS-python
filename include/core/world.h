@@ -43,6 +43,7 @@ class World
   private:
     std::vector<Agent*> agents_;
     std::vector<Obstacle*> obstacles_;
+    float time_;
 
     lqInternalDB2D *lqDB;
     std::vector<lqClientProxy2D*> lqProxies;
@@ -72,6 +73,9 @@ class World
     void setAgents(const std::vector<Agent *> &agents);
     void setObstacles(const std::vector<Obstacle *> &obstacles);
 
+    std::vector<Agent *> getAgents() const;
+    std::vector<Obstacle *> getObstacles() const;
+    float getTime() const;
 
 	/**
 	 * 

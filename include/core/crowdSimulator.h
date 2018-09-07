@@ -30,10 +30,12 @@
 #include <core/world.h>
 #include <core/agent.h>
 #include <fstream>
+class CSVWriter;
 
 class CrowdSimulator {
  private:
   World* world_;
+  CSVWriter* writer;
 
 public:
 
@@ -47,11 +49,13 @@ public:
   /**
    * Writes the result of the simulation to disk
    */
-  void writeSimulation();
+  void setOutputDir(const std::string& dirname);
 
   /**
    * Runs one simulation step
    * @param dt
+   * @todo: keep all the results inside this class, to be written later
+   *        or write thme instantly (super time-consuming)
    */
   void stepWorld(float dt);
 

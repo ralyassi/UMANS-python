@@ -37,13 +37,9 @@
 
 using namespace std;
 
-int main( int argc, char * argv[] ){
-	CrowdSimulator crowdSimulator;
-
-	ofstream outfile1;
-	outfile1.open("TestOut0.csv");
-	ofstream outfile2;
-	outfile2.open("TestOut1.csv");
+int main( int argc, char * argv[] )
+{
+	CrowdSimulator crowdSimulator;	
 
 	Agent * agent1 = new Agent();
 	Agent * agent2 = new Agent();
@@ -68,19 +64,13 @@ int main( int argc, char * argv[] ){
 	
 	crowdSimulator.addAgentToSimulation(agent1);
 	crowdSimulator.addAgentToSimulation(agent2);
+    crowdSimulator.setOutputDir("./output3/");
 	float dt = 0.033;
-	float time = 0;
 	int iter = 0;
 	int MAXITERATIONS = 10000;
-	while ((agent1->getPosition() - goalPos).magnitude() > 5 && iter < MAXITERATIONS)
+    while ((agent1->getPosition() - goalPos).magnitude() > 5 && iter++ < MAXITERATIONS)
 	{
 		crowdSimulator.stepWorld(dt);
-		time += dt;
-		crowdSimulator.AppendPosInOutput(outfile1, time, agent1);
-		crowdSimulator.AppendPosInOutput(outfile2, time, agent2);
-		iter++;
 	}
-	outfile1.close();
-	outfile2.close();
-	system("pause");
+    system("pause");
 }
