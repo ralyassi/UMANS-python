@@ -38,6 +38,7 @@ World::World()//:
     lqProxies.push_back(proxy);
     lqUpdateForNewLocation(lqDB, proxy, agents_[i]->getPosition().x(), agents_[i]->getPosition().y());
   }
+  time_ = 0;
 }
 
 std::vector<Agent *> World::getNeighboursOfAgent(int agent_id, float search_radius)
@@ -61,7 +62,7 @@ void World::perNeighborCallBackFunction(void *clientObject, float, void *clientQ
 
 void World::doStep(double dt)
 {
-
+  time_ += dt;
   for (size_t i = 0; i < agents_.size(); ++i)
   {
 	  agents_[i]->runPolicy(this);
@@ -113,6 +114,21 @@ void World::setAgents(const std::vector<Agent *> &agents)
 void World::setObstacles(const std::vector<Obstacle *> &obstacles)
 {
     obstacles_ = obstacles;
+}
+
+std::vector<Agent *> World::getAgents() const
+{
+    return agents_;
+}
+
+std::vector<Obstacle *> World::getObstacles() const
+{
+    return obstacles_;
+}
+
+float World::getTime() const
+{
+    return time_;
 }
 
 void World::AddAgent(Agent * newagent) {

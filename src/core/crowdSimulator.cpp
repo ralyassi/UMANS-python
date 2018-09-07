@@ -25,10 +25,12 @@
 
 #include <core/crowdSimulator.h>
 #include "tools/xmlparser.h"
+#include "tools/csvwriter.h"
 
 CrowdSimulator::CrowdSimulator()
 {
     createNewWorld();
+    writer = new CSVWriter();
 }
 
 void CrowdSimulator::loadInitFile(const std::string &filename)
@@ -37,6 +39,11 @@ void CrowdSimulator::loadInitFile(const std::string &filename)
     parser.load(filename);
     world_->setAgents(parser.agents);
     world_->setObstacles(parser.obstacles);
+}
+
+void CrowdSimulator::setOutputDir(const std::string &dirname)
+{    
+    writer->setDirectory(dirname);
 }
 
 void CrowdSimulator::AppendPosInOutput(std::ofstream &outfile, double time, Agent* agent)
@@ -56,8 +63,16 @@ void CrowdSimulator::addAgentToSimulation(Agent * agent) {
 * Runs one simulation step
 * @param dt
 */
-void CrowdSimulator::stepWorld(float dt) {
+void CrowdSimulator::stepWorld(float dt)
+{
     world_->doStep(dt);
+    float t = world_->getTime();
+    std::vector<Agent*> agents = world_->getAgents();
+    std::map<int, Vector2D> poss;
+    for(int i=0; i<agents.size(); i++)
+        poss[agents[i]->getID()] = agents[i]->getPosition();
+    writer->appendPedPositions(poss, t);
+    writer->flush(); //! @todo: should be removed after test
 }
 
 /**
