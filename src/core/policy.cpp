@@ -26,6 +26,21 @@
 #include <core/policy.h>
 #include <core/agent.h>
 
+std::vector<double> Policy::getParameters() const
+{
+    return parameters_;
+}
+
+std::vector<CostFunction *> Policy::getCostFunctions() const
+{
+    return cost_functions_;
+}
+
+int Policy::getCostFunctionCount() const
+{
+    return cost_functions_.size();
+}
+
 Vector2D Policy::getNewVelocity(Agent* agent, World * world) {
     Vector2D NewVel = agent->getVelocity();
 

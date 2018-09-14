@@ -43,16 +43,17 @@
 #include "../include/tools/xmlparser.h"
 #include "../include/core/agent.h"
 #include "../include/core/obstacle.h"
-
+#include "../include/CostFunctions/goalReaching.h"
+#include "../include/CostFunctions/socialforces.h"
 
 int main(int argc, char * argv[])
 {
-    std::string filename;
+    std::string filename = "test2.xml";
     XMLParser xml_parser_write;
     XMLParser xml_parser_read;
     float eps = 10E-8;
 
-    size_t Nped = 1000;
+    size_t Nped = 1;
     for(size_t i=0; i<Nped; i++)
     {
         Agent *agent_i = new Agent;
@@ -60,11 +61,15 @@ int main(int argc, char * argv[])
         agent_i->setRadius(0.25);
         agent_i->setPosition((rand()%100)/10., (rand()%100)/10.);
         agent_i->setGoal(-(rand()%100)/10., -(rand()%100)/10.);
+        Policy * pl = new Policy;
+        pl->addCostFunction(new SocialForces(), 0.4);
+        pl->addCostFunction(new SocialForces(), 0.6);
+        agent_i->setPolicy(pl);
         //agent_i->setGoalType((rand()%2)? Agent::eGoalLoc : Agent::eGoalDir);
         xml_parser_write.agents.push_back(agent_i);
     }
 
-    size_t Nobs = 5;
+    size_t Nobs = 1;
     for(size_t i=0; i<Nobs; i++)
     {
         Obstacle *obs_i = new Obstacle;

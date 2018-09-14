@@ -99,3 +99,8 @@ void Agent::setID(int id) {
 void Agent::setPolicy(Policy * policy) {
     policy_ = policy;
 }
+
+Policy *Agent::getPolicy() const
+{
+    return policy_;
+}
