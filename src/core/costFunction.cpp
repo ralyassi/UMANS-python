@@ -26,10 +26,20 @@
 #include <core/costFunction.h>
 #include <core/world.h>
 
+std::string CostFunction::getName() const
+{
+    return name_;
+}
+
+void CostFunction::setName(const std::string &name)
+{
+    name_ = name;
+}
+
 CostFunction::CostFunction()
-	//: agentId_(0),
-    //sigMovementCost_(1.0),
-    //lambdaMovementCost_(1.0)
+//: agentId_(0),
+//sigMovementCost_(1.0),
+//lambdaMovementCost_(1.0)
 {}
 
 CostFunction::~CostFunction() {

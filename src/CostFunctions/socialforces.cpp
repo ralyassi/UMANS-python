@@ -32,7 +32,7 @@
 using namespace std;
 
 SocialForces::SocialForces() {
-
+    name_ = "SocialForces";
 }
 
 SocialForces::~SocialForces() {

@@ -38,6 +38,8 @@
 #include "tools/xmlparser.h"
 #include "core/agent.h"
 #include "core/obstacle.h"
+#include "CostFunctions/goalReaching.h"
+#include "CostFunctions/socialforces.h"
 
 namespace pt = boost::property_tree;
 
@@ -78,6 +80,23 @@ void XMLParser::load(const std::string &filename)
 
             const pt::ptree & goal_node = agent_node.second.get_child("goal");
             agent_data->setGoal(goal_node.get<float>("<xmlattr>.x"), goal_node.get<float>("<xmlattr>.y"));
+
+            /// Read policies
+            const pt::ptree & cost_nodes = agent_node.second.get_child("policy.functions");
+            Policy* pl = new Policy;
+            //if(policy_node.get)
+            BOOST_FOREACH(const pt::ptree::value_type & cost_node, cost_nodes)
+            {
+                std::string cost_func_name = cost_node.second.get_child("<xmlattr>").get<std::string>("name");
+                float coeff = cost_node.second.get_child("<xmlattr>").get<float>("coeff");
+                if(cost_func_name == SocialForces().getName())
+                    pl->addCostFunction(new SocialForces, coeff);
+                else if(cost_func_name == GoalReaching().getName())
+                    pl->addCostFunction(new GoalReaching, coeff);
+                else { }
+            }
+            agent_data->setPolicy(pl);
+
 //            std::string goal_type_str = goal_node.get<std::string>("<xmlattr>.type");
 //            if(goal_type_str.compare("dir") == 0)
 //                agent_data->setGoalType(Agent::eGoalDir);
@@ -136,8 +155,17 @@ void XMLParser::save(const std::string &filename)
             agent_node.put("pos.<xmlattr>.x", agents[i]->getPosition().x());
             agent_node.put("pos.<xmlattr>.y", agents[i]->getPosition().y());
             agent_node.put("goal.<xmlattr>.x", agents[i]->getGoal().x());
-            agent_node.put("goal.<xmlattr>.y", agents[i]->getGoal().y());
-            //agent_node.put("goal.<xmlattr>.type", (agents[i]->getGoalType()==Agent::eGoalDir)? "dir":"loc");
+            agent_node.put("goal.<xmlattr>.y", agents[i]->getGoal().y());           
+
+            Policy* policy = agents[i]->getPolicy();
+            if(policy != NULL)
+            {
+                for(size_t j=0; j<policy->getCostFunctionCount(); j++) {
+                    pt::ptree &cost_node = agent_node.add("policy.functions.Cost", "");
+                    cost_node.put("<xmlattr>.name", policy->getCostFunctions()[j]->getName());
+                    cost_node.put("<xmlattr>.coeff", policy->getParameters()[j]);
+                }
+            }
         }
 
         pt::write_xml(filename, tree);

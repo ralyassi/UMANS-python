@@ -44,6 +44,9 @@ class Policy {
 
   void addCostFunction(CostFunction * costFunction, float weight = 1);
 
+  std::vector<double> getParameters() const;
+  std::vector<CostFunction *> getCostFunctions() const;
+  int getCostFunctionCount() const;
 };
 
 

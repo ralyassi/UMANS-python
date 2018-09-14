@@ -77,6 +77,7 @@ class Agent {
   int getID() { return id_; }
 
   void setPolicy(Policy * policy);
+  Policy* getPolicy() const;
 };
 
 #endif //LIB_AGENT_H

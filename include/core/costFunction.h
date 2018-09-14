@@ -27,6 +27,7 @@
 #define LIB_COST_FUNCTION_H
 
 #include <tools/vector2D.h>
+#include <string>
 //#include <agent/agent.h>
 //#include <world/world.h>
 
@@ -39,11 +40,12 @@ struct CostFunctionValues {
 };
 
 class CostFunction  {
- private:
+ protected:
   //unsigned int agentId_;
   //float sigMovementCost_;
   //float lambdaMovementCost_;
   //World* world_;
+    std::string name_;
   
  public:
   CostFunction();
@@ -58,6 +60,8 @@ class CostFunction  {
   //float goalCost();
   //float avoidanceCost();
   //float totalCost();
+  std::string getName() const;
+  void setName(const std::string &name);
 };
 
 #endif //LIB_COST_FUNCTION_H

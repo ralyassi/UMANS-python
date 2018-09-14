@@ -30,7 +30,7 @@
 using namespace std;
 
 GoalReaching::GoalReaching() {
-
+    name_ = "GoalReaching";
 }
 
 GoalReaching::~GoalReaching() {
