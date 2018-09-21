@@ -44,13 +44,24 @@ World::World()//:
 std::vector<Agent *> World::getNeighboursOfAgent(int agent_id, float search_radius)
 {
   std::vector<Agent*> neighbors;
-  lqMapOverAllObjectsInLocality (lqDB,
+  /*lqMapOverAllObjectsInLocality (lqDB,
                                   agents_[agent_id]->getPosition().x(), agents_[agent_id]->getPosition().y(),
                                   agents_[agent_id]->getVelocity().x(), agents_[agent_id]->getVelocity().y(),
                                   search_radius,
                                   false,
                                   perNeighborCallBackFunction,
-                                  (void*)&neighbors);
+                                  (void*)&neighbors);*/
+
+  Vector2D agentPosition = agents_[agent_id]->getPosition();
+  for (size_t i = 0; i < agents_.size(); i++)
+  {
+    Vector2D neighborPosition(agents_[i]->getPosition());
+    Vector2D distance = neighborPosition-agentPosition;
+    if ((neighborPosition - agentPosition).magnitude() < search_radius) 
+    {
+      neighbors.push_back(agents_[i]);
+    }
+  }
   return neighbors;
 }
 
