@@ -49,6 +49,8 @@ class World
     std::vector<lqClientProxy2D*> lqProxies;
     static void perNeighborCallBackFunction  (void* clientObject, float /*distanceSquared*/, void* clientQueryState);
 
+    Agent * findNearestNeighborWithinRadius(size_t agent_id, const Vector2D & agentPosition, float search_radius);
+
   public :
     World();
 
