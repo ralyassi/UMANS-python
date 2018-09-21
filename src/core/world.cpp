@@ -29,7 +29,7 @@ World::World()//:
   //agents_(),obstacles_()
 {
   //! @warning the parameters used for initializing lqDB are not optimized, it should be determined, yet should work well
-  lqDB = lqCreateDatabase2D(0, 0, 10000, 10000, 10, 10);
+  /*lqDB = lqCreateDatabase2D(0, 0, 10000, 10000, 10, 10);
   lqProxies.reserve(agents_.size());
   for (size_t i=0; i<agents_.size(); i++)
   {
@@ -37,7 +37,7 @@ World::World()//:
     lqInitClientProxy2D(proxy, agents_[i]);
     lqProxies.push_back(proxy);
     lqUpdateForNewLocation(lqDB, proxy, agents_[i]->getPosition().x(), agents_[i]->getPosition().y());
-  }
+  }*/
   time_ = 0;
 }
 
@@ -75,7 +75,7 @@ void World::perNeighborCallBackFunction(void *clientObject, float, void *clientQ
 //The behavior is probably incorrect and needs to be fixed
 Agent * World::findNearestNeighborWithinRadius(size_t agent_id, const Vector2D& agentPosition, float search_radius)
 {
-  Agent* nearestNeighbour;
+  Agent* nearestNeighbour = NULL;
   double nearestNeighbourDistance = search_radius;
 
   for (size_t i = 0; i < agents_.size(); i++)
@@ -110,8 +110,8 @@ void World::doStep(double dt)
 
   }
 
-  Vector2D agentPosition;
-  Vector2D agentVelocity;
+  /*Vector2D agentPosition;
+  Vector2D agentVelocity;*/
   for (size_t i = 0; i < agents_.size(); ++i)
   {
     // Check for collision with nearest neighbor
@@ -177,8 +177,8 @@ void World::AddAgent(Agent * newagent) {
 	agents_.push_back(newagent);
 	newagent->setID(agents_.size() - 1);
 
-	lqClientProxy2D *proxy = new lqClientProxy2D;
+	/*lqClientProxy2D *proxy = new lqClientProxy2D;
 	lqInitClientProxy2D(proxy, newagent);
 	lqProxies.push_back(proxy);
-	lqUpdateForNewLocation(lqDB, proxy, newagent->getPosition().x(), newagent->getPosition().y());
+	lqUpdateForNewLocation(lqDB, proxy, newagent->getPosition().x(), newagent->getPosition().y());*/
 }
