@@ -29,6 +29,7 @@
 #include <iostream>
 #include <tools/vector2D.h>
 #include <core/policy.h>
+#include <memory>
 
 class World;
 
@@ -45,7 +46,7 @@ class Agent {
   float radius_;
   float prefered_speed_;
   float max_speed_;
-  Policy* policy_;
+  std::shared_ptr<Policy> policy_;
 
   int id_;
   std::string color_;
@@ -76,7 +77,7 @@ class Agent {
   void setID(int id);
   int getID() { return id_; }
 
-  void setPolicy(Policy * policy);
+  void setPolicy(std::shared_ptr<Policy> &policy);
   Policy* getPolicy() const;
 };
 

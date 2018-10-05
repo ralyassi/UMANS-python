@@ -59,7 +59,7 @@ std::vector<Agent *> World::getNeighboursOfAgent(int agent_id, float search_radi
     if (i != agent_id &&
       (neighborPosition - agentPosition).magnitude() < search_radius) 
     {
-      neighbors.push_back(agents_[i]);
+      neighbors.push_back(agents_[i].get());
     }
   }
   return neighbors;
@@ -86,7 +86,7 @@ Agent * World::findNearestNeighborWithinRadius(size_t agent_id, const Vector2D& 
       distance < search_radius &&
       distance < nearestNeighbourDistance)
     {
-      nearestNeighbour = agents_[i];
+      nearestNeighbour = agents_[i].get();
       nearestNeighbourDistance = distance;
     }
   }
@@ -140,7 +140,7 @@ void World::updateAllAgents(double dt)
 {
   for (unsigned int i = 0; i < agents_.size(); i++)
   {
-    Agent* agent = agents_[i];
+    Agent* agent = agents_[i].get();
     agent->setVelocity(agent->getNextVelocity());
     //agent->getNewVelocity();
     agent->setPosition(new Vector2D(agent->getPosition().x() + agent->getVelocity().x() * dt,
@@ -148,24 +148,28 @@ void World::updateAllAgents(double dt)
   }
 }
 
-void World::setAgents(const std::vector<Agent *> &agents)
+/*void World::setAgents(const std::vector<Agent *> &agents)
 {
-    agents_ = agents;
+    //agents_ = agents;
 }
 
 void World::setObstacles(const std::vector<Obstacle *> &obstacles)
 {
     obstacles_ = obstacles;
-}
+}*/
 
 std::vector<Agent *> World::getAgents() const
 {
-    return agents_;
+	std::vector<Agent*> agents;
+	for (auto & agent : agents_) {
+		agents.push_back(agent.get());
+	}
+    return agents;
 }
 
 std::vector<Obstacle *> World::getObstacles() const
 {
-    return obstacles_;
+    return std::vector<Obstacle *>();
 }
 
 float World::getTime() const
@@ -173,12 +177,19 @@ float World::getTime() const
     return time_;
 }
 
-void World::AddAgent(Agent * newagent) {
+Agent* World::createAgent() {
+	agents_.push_back(std::make_unique<Agent>());
+	Agent* agent = agents_.back().get();
+	agent->setID(agents_.size() - 1);
+	return agent;
+}
+/*void World::AddAgent(Agent * newagent) {
 	agents_.push_back(newagent);
 	newagent->setID(agents_.size() - 1);
 
-	/*lqClientProxy2D *proxy = new lqClientProxy2D;
-	lqInitClientProxy2D(proxy, newagent);
-	lqProxies.push_back(proxy);
-	lqUpdateForNewLocation(lqDB, proxy, newagent->getPosition().x(), newagent->getPosition().y());*/
+	//lqClientProxy2D *proxy = new lqClientProxy2D;
+	//lqInitClientProxy2D(proxy, newagent);
+	//lqProxies.push_back(proxy);
+	//lqUpdateForNewLocation(lqDB, proxy, newagent->getPosition().x(), newagent->getPosition().y());
 }
+*/

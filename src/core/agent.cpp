@@ -96,11 +96,11 @@ void Agent::setID(int id) {
     id_ = id;
 }
 
-void Agent::setPolicy(Policy * policy) {
+void Agent::setPolicy(std::shared_ptr<Policy> &policy) {
     policy_ = policy;
 }
 
-Policy *Agent::getPolicy() const
+Policy* Agent::getPolicy() const
 {
-    return policy_;
+    return policy_.get();
 }
