@@ -56,8 +56,10 @@ class Vector2D {
 
   void normalize() { 
     float mag = magnitude();
-    x_ /= mag;
-    y_ /= mag;
+	if(mag > 0){
+	  x_ /= mag;
+	  y_ /= mag;
+	}
   }
   Vector2D getnormalized() {
 	  Vector2D Result(x_, y_);
