@@ -39,17 +39,12 @@
 #include "core/obstacle.h"
 #include "CostFunctions/goalReaching.h"
 #include "CostFunctions/socialforces.h"
-
+#include <fstream>
 
 XMLParser::XMLParser()
 {
 
 }
-
-void XMLParser::save(const std::string &filename)
-{
-}
-
 void XMLParser::load(const std::string &filename)
 {
   agents.clear();
@@ -117,14 +112,8 @@ void XMLParser::load(const std::string &filename)
       std::cerr << "Agent " << agentIndex << " needs a policy element" << std::endl;
       return;
     }
-    tinyxml2::XMLElement* functionsElement = policyElement->FirstChildElement("functions");
-    if (!functionsElement) {
-      std::cerr << "Agent " << agentIndex;
-      std::cerr << " needs a policy functions element" << std::endl;
-      return;
-    }
 
-    tinyxml2::XMLElement* funcElement = functionsElement->FirstChildElement();
+    tinyxml2::XMLElement* funcElement = policyElement->FirstChildElement("costfunction");
     if (!funcElement) {
       std::cerr << "Agent " << agentIndex;
       std::cerr << " needs at least one cost function element" << std::endl;
@@ -166,6 +155,59 @@ void XMLParser::load(const std::string &filename)
 
 
 
+void XMLParser::save(const std::string &filename)
+{
+  FILE * xmlFile;
+  xmlFile = fopen(filename.data(), "w");
+  if (xmlFile == NULL)
+  {
+    std::cerr << "Can't open file!" << std::endl;
+    return;
+  }
+  tinyxml2::XMLPrinter printer(xmlFile);
+  printer.OpenElement("World");
+  printer.OpenElement("Agents");
+  for (Agent* agent : agents)
+  {
+    //id and radius
+    printer.OpenElement("Agent");
+    printer.PushAttribute("id", agent->getID());
+    printer.PushAttribute("rad", agent->getRadius());
+
+    //position
+    printer.OpenElement("pos");
+    printer.PushAttribute("x", agent->getPosition().x());
+    printer.PushAttribute("y", agent->getPosition().y());
+    printer.CloseElement();
+
+    //goal
+    printer.OpenElement("goal");
+    printer.PushAttribute("x", agent->getGoal().x());
+    printer.PushAttribute("y", agent->getGoal().y());
+    printer.CloseElement();
+
+
+    //policy
+    printer.OpenElement("policy");
+    for (int i = 0; i < agent->getPolicy()->getCostFunctionCount(); ++i)
+    {
+      printer.OpenElement("costfunction");
+
+      printer.PushAttribute("name", agent->getPolicy()->getCostFunctions()[i]->getName().data());
+      printer.PushAttribute("coeff", agent->getPolicy()->getParameters()[i]);
+      printer.CloseElement();
+
+    }
+    printer.CloseElement();
+    printer.CloseElement();
+  }
+  printer.CloseElement();
+  printer.CloseElement();
+
+
+  fclose(xmlFile);
+
+}
 /*
 #include "tools/xmlparser.h"
 #include "core/agent.h"
@@ -178,89 +220,6 @@ namespace pt = boost::property_tree;
 XMLParser::XMLParser()
 {
 
-}
-
-void XMLParser::load(const std::string &filename)
-{
-    // Create empty property tree object
-    pt::ptree tree;
-    agents.clear();
-    obstacles.clear();
-
-    // Parse the XML into the property tree.
-    // If the path cannot be resolved, an exception is thrown.
-    try {
-        pt::read_xml(filename, tree);
-    }
-    catch(...) {
-        std::cerr << "Could not parse XML file!" << std::endl;
-        return;
-    }
-    try {
-        // Use get_child to find the node containing the modules, and iterate over
-        // its children. If the path cannot be resolved, get_child throws.
-        // A C++11 for-range loop would also work.
-        const pt::ptree & agent_nodes = tree.get_child("World.Agents");
-        BOOST_FOREACH(const pt::ptree::value_type & agent_node, agent_nodes)
-        {
-            Agent *agent_data = new Agent();
-            agent_data->setID(agent_node.second.get_child("<xmlattr>").get<int>("id"));
-            agent_data->setRadius(agent_node.second.get_child("<xmlattr>").get<float>("rad"));
-
-            const pt::ptree & pos_node = agent_node.second.get_child("pos");
-            agent_data->setPosition(pos_node.get<float>("<xmlattr>.x"), pos_node.get<float>("<xmlattr>.y"));
-
-            const pt::ptree & goal_node = agent_node.second.get_child("goal");
-            agent_data->setGoal(goal_node.get<float>("<xmlattr>.x"), goal_node.get<float>("<xmlattr>.y"));
-
-            /// Read policies
-            const pt::ptree & cost_nodes = agent_node.second.get_child("policy.functions");
-            Policy* pl = new Policy;
-            //if(policy_node.get)
-            BOOST_FOREACH(const pt::ptree::value_type & cost_node, cost_nodes)
-            {
-                std::string cost_func_name = cost_node.second.get_child("<xmlattr>").get<std::string>("name");
-                float coeff = cost_node.second.get_child("<xmlattr>").get<float>("coeff");
-                if(cost_func_name == SocialForces().getName())
-                    pl->addCostFunction(new SocialForces, coeff);
-                else if(cost_func_name == GoalReaching().getName())
-                    pl->addCostFunction(new GoalReaching, coeff);
-                else { }
-            }
-            agent_data->setPolicy(pl);
-
-//            std::string goal_type_str = goal_node.get<std::string>("<xmlattr>.type");
-//            if(goal_type_str.compare("dir") == 0)
-//                agent_data->setGoalType(Agent::eGoalDir);
-//            else //if(goal_type_str.compare("loc") == 0)
-//                agent_data->setGoalType(Agent::eGoalLoc);
-            agents.push_back(agent_data);
-        }
-    } catch(...) {
-        std::cerr << "Could not find any Agent in the XML file!" << std::endl;
-        return;
-    }
-
-    try {
-        const pt::ptree & obstacle_nodes = tree.get_child("World.Obstacles");
-        BOOST_FOREACH(const pt::ptree::value_type & obstacle_node, obstacle_nodes)
-        {
-            Obstacle* obstacle_data = new Obstacle;
-            BOOST_FOREACH(const pt::ptree::value_type & vertex_node, obstacle_node.second)
-            {
-                Vector2D vertex;
-                vertex.setX(vertex_node.second.get<float>("<xmlattr>.x"));
-                vertex.setY(vertex_node.second.get<float>("<xmlattr>.y"));
-                obstacle_data->appendVertex(vertex);
-            }
-            obstacles.push_back(obstacle_data);
-        }
-    }
-    catch(...) {
-        std::cout << "Could not find any Obstacle from XML file!" << std::endl;
-    }
-
-    // Use the default-value version of get to find the debug level.
 }
 
 void XMLParser::save(const std::string &filename)

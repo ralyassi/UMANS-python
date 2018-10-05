@@ -47,12 +47,12 @@
 
 int main(int argc, char * argv[])
 {
-    std::string filename = "config.xml";
+    std::string filename = "test2.xml";
     XMLParser xml_parser_write;
     XMLParser xml_parser_read;
     float eps = 10E-8;
 
-    size_t Nped = 1;
+    size_t Nped = 3;
     for(size_t i=0; i<Nped; i++)
     {
         Agent *agent_i = new Agent;
@@ -68,7 +68,7 @@ int main(int argc, char * argv[])
         xml_parser_write.agents.push_back(agent_i);
     }
 
-    size_t Nobs = 1;
+    size_t Nobs = 0;
     for(size_t i=0; i<Nobs; i++)
     {
         Obstacle *obs_i = new Obstacle;
