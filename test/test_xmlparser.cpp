@@ -38,7 +38,6 @@
 
 #include <math.h>
 #include <assert.h>
-#include <boost/timer.hpp>
 
 #include "../include/tools/xmlparser.h"
 #include "../include/core/agent.h"
@@ -48,7 +47,7 @@
 
 int main(int argc, char * argv[])
 {
-    std::string filename = "test2.xml";
+    std::string filename = "config.xml";
     XMLParser xml_parser_write;
     XMLParser xml_parser_read;
     float eps = 10E-8;

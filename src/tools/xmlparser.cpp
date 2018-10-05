@@ -33,8 +33,140 @@
   @author  Javad Amirian, (C) 2018
 */
 //========================================================================
+#include "tinyxml2.h"
+#include "tools/xmlparser.h"
+#include "core/agent.h"
+#include "core/obstacle.h"
+#include "CostFunctions/goalReaching.h"
+#include "CostFunctions/socialforces.h"
 
 
+XMLParser::XMLParser()
+{
+
+}
+
+void XMLParser::save(const std::string &filename)
+{
+}
+
+void XMLParser::load(const std::string &filename)
+{
+  agents.clear();
+  obstacles.clear();
+
+
+  // Parse the XML into the property tree.
+// If the path cannot be resolved, an exception is thrown.
+  tinyxml2::XMLDocument doc;
+  doc.LoadFile(filename.data());
+  if (doc.ErrorID()!= 0)
+  {
+    std::cerr << "Could not parse XML file!" << std::endl;
+    return;
+  }
+
+  tinyxml2::XMLHandle docHandle(&doc);
+  tinyxml2::XMLHandle agentHandle = docHandle.FirstChildElement("World").FirstChildElement("Agents").FirstChildElement("Agent");
+  if (!agentHandle.ToElement()) {
+    std::cerr << "Could not find any Agent in the XML file!" << std::endl;
+    return;
+  }
+
+  int agentIndex = 0;
+  tinyxml2::XMLElement* agentElement = agentHandle.ToElement();
+  do
+  {
+    Agent *agent_data = new Agent();
+
+    //id and radius
+    int id;
+    float radius;
+    agentElement->QueryIntAttribute("id", &id);
+    agentElement->QueryFloatAttribute("rad", &radius);
+    agent_data->setID(id);
+    agent_data->setRadius(radius);
+
+    //position
+    tinyxml2::XMLElement* positionElement = agentElement->FirstChildElement("pos");
+    if (!positionElement) {
+      std::cerr << "Agent " << agentIndex << " needs a position element"<< std::endl;
+      return;
+    }
+    float x, y;
+    positionElement->QueryFloatAttribute("x", &x);
+    positionElement->QueryFloatAttribute("y", &y);
+    agent_data->setPosition(x, y);
+
+
+
+    //goal
+    tinyxml2::XMLElement* goalElement = agentElement->FirstChildElement("goal");
+    if (!goalElement) {
+      std::cerr << "Agent " << agentIndex << " needs a goal element" << std::endl;
+      return;
+    }
+    goalElement->QueryFloatAttribute("x", &x);
+    goalElement->QueryFloatAttribute("y", &y);
+    agent_data->setGoal(x, y);
+
+
+    //policy
+    tinyxml2::XMLElement* policyElement = agentElement->FirstChildElement("policy");
+    if (!policyElement) {
+      std::cerr << "Agent " << agentIndex << " needs a policy element" << std::endl;
+      return;
+    }
+    tinyxml2::XMLElement* functionsElement = policyElement->FirstChildElement("functions");
+    if (!functionsElement) {
+      std::cerr << "Agent " << agentIndex;
+      std::cerr << " needs a policy functions element" << std::endl;
+      return;
+    }
+
+    tinyxml2::XMLElement* funcElement = functionsElement->FirstChildElement();
+    if (!funcElement) {
+      std::cerr << "Agent " << agentIndex;
+      std::cerr << " needs at least one cost function element" << std::endl;
+      return;
+    }
+
+    Policy* pl = new Policy;
+    do
+    {
+      
+      std::string costFunctionName;
+      costFunctionName = funcElement->Attribute("name");
+      float coeff;
+      funcElement->QueryFloatAttribute("coeff", &coeff);
+      if (costFunctionName == SocialForces().getName()) 
+      {
+        pl->addCostFunction(new SocialForces, coeff);
+      }
+      else if (costFunctionName == GoalReaching().getName()) 
+      {
+        pl->addCostFunction(new GoalReaching, coeff);
+      }
+      else {
+      }
+
+    } while ((funcElement = funcElement->NextSiblingElement()) != NULL);
+
+    agent_data->setPolicy(pl);
+
+
+
+    agents.push_back(agent_data);
+    ++agentIndex;
+  } while ((agentElement = agentElement->NextSiblingElement())!=NULL);
+
+
+
+}
+
+
+
+/*
 #include "tools/xmlparser.h"
 #include "core/agent.h"
 #include "core/obstacle.h"
@@ -173,3 +305,4 @@ void XMLParser::save(const std::string &filename)
         std::cerr << "Some problem occured during writing XML file!" << std::endl;
     }
 }
+*/
