@@ -45,12 +45,8 @@ XMLParser::XMLParser()
 {
 
 }
-void XMLParser::load(const std::string &filename)
+void XMLParser::load(const std::string &filename, World * world)
 {
-  agents.clear();
-  obstacles.clear();
-
-
   // Parse the XML into the property tree.
 // If the path cannot be resolved, an exception is thrown.
   tinyxml2::XMLDocument doc;
@@ -72,14 +68,14 @@ void XMLParser::load(const std::string &filename)
   tinyxml2::XMLElement* agentElement = agentHandle.ToElement();
   do
   {
-    Agent *agent_data = new Agent();
+    Agent *agent_data = world->createAgent();
 
     //id and radius
     int id;
     float radius;
     agentElement->QueryIntAttribute("id", &id);
     agentElement->QueryFloatAttribute("rad", &radius);
-    agent_data->setID(id);
+    //agent_data->setID(id); //Automatically set
     agent_data->setRadius(radius);
 
     //position
@@ -120,7 +116,7 @@ void XMLParser::load(const std::string &filename)
       return;
     }
 
-    Policy* pl = new Policy;
+    auto pl = std::make_shared<Policy>();
     do
     {
       
@@ -130,11 +126,11 @@ void XMLParser::load(const std::string &filename)
       funcElement->QueryFloatAttribute("coeff", &coeff);
       if (costFunctionName == SocialForces().getName()) 
       {
-        pl->addCostFunction(new SocialForces, coeff);
+        pl->addCostFunction(std::make_shared<SocialForces>(), coeff);
       }
       else if (costFunctionName == GoalReaching().getName()) 
       {
-        pl->addCostFunction(new GoalReaching, coeff);
+        pl->addCostFunction(std::make_shared<GoalReaching>(), coeff);
       }
       else {
       }
@@ -143,19 +139,14 @@ void XMLParser::load(const std::string &filename)
 
     agent_data->setPolicy(pl);
 
-
-
-    agents.push_back(agent_data);
     ++agentIndex;
   } while ((agentElement = agentElement->NextSiblingElement())!=NULL);
-
-
 
 }
 
 
 
-void XMLParser::save(const std::string &filename)
+void XMLParser::save(const std::string &filename, World* world)
 {
   FILE * xmlFile;
   xmlFile = fopen(filename.data(), "w");
@@ -167,7 +158,7 @@ void XMLParser::save(const std::string &filename)
   tinyxml2::XMLPrinter printer(xmlFile);
   printer.OpenElement("World");
   printer.OpenElement("Agents");
-  for (Agent* agent : agents)
+  for (Agent* agent : world->getAgents())
   {
     //id and radius
     printer.OpenElement("Agent");

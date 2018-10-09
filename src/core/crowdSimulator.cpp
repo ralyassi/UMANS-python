@@ -36,8 +36,8 @@ CrowdSimulator::CrowdSimulator()
 void CrowdSimulator::loadInitFile(const std::string &filename)
 {
     XMLParser parser;
-    parser.load(filename);
-    //world_->setAgents(parser.agents);
+    parser.load(filename, world_.get());
+	//world_->setAgents(parser.agents);
     //world_->setObstacles(parser.obstacles);
 }
 

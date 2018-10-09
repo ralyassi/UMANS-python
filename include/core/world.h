@@ -93,9 +93,8 @@ class World
     float getTime() const;
 
 	/**
-	 * 
+	 * Creates an Agent. Agents should only be created through this function.
 	 */
-	//void AddAgent(Agent * newagent);
 	Agent* createAgent();
 };
 

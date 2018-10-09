@@ -31,10 +31,10 @@ std::vector<double> Policy::getParameters() const
     return parameters_;
 }
 
-//std::vector<CostFunction *> Policy::getCostFunctions() const
-//{
-//    return cost_functions_;
-//}
+std::vector<std::shared_ptr<CostFunction> > & Policy::getCostFunctions()
+{
+    return cost_functions_;
+}
 
 int Policy::getCostFunctionCount() const
 {

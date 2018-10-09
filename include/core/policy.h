@@ -36,7 +36,7 @@ class Agent;
 
 class Policy {
  private:
-  std::vector<std::shared_ptr<CostFunction>> cost_functions_;
+  std::vector<std::shared_ptr<CostFunction> > cost_functions_;
   std::vector<double> parameters_;
 
  public:
@@ -45,7 +45,7 @@ class Policy {
   void addCostFunction(const std::shared_ptr<CostFunction>& costFunction, float weight = 1);
 
   std::vector<double> getParameters() const;
-  //std::vector<CostFunction *> getCostFunctions() const;
+  std::vector<std::shared_ptr<CostFunction> > & getCostFunctions();
   int getCostFunctionCount() const;
 };
 
