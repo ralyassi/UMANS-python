@@ -36,9 +36,9 @@ CrowdSimulator::CrowdSimulator()
 void CrowdSimulator::loadInitFile(const std::string &filename)
 {
     XMLParser parser;
-    parser.load(filename);
-    world_->setAgents(parser.agents);
-    world_->setObstacles(parser.obstacles);
+    parser.load(filename, world_.get());
+	//world_->setAgents(parser.agents);
+    //world_->setObstacles(parser.obstacles);
 }
 
 void CrowdSimulator::setOutputDir(const std::string &dirname)
@@ -55,8 +55,11 @@ void CrowdSimulator::AppendPosInOutput(std::ofstream &outfile, double time, Agen
 
 }
 
-void CrowdSimulator::addAgentToSimulation(Agent * agent) {
-    world_->AddAgent(agent);
+//void CrowdSimulator::addAgentToSimulation(Agent * agent) {
+    //world_->AddAgent(agent);
+//}
+Agent* CrowdSimulator::createAgent() {
+	return world_->createAgent();
 }
 
 /**
@@ -86,5 +89,5 @@ void CrowdSimulator::runWorld(int steps, float dt) {
 }
 
 void CrowdSimulator::createNewWorld(/*Type of world*/) {
-    world_ = new World();
+    world_ = std::make_unique<World>();
 }

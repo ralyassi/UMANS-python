@@ -29,6 +29,7 @@
 #include <iostream>
 #include <tools/vector2D.h>
 #include <core/policy.h>
+#include <memory>
 
 class World;
 
@@ -43,15 +44,20 @@ class Agent {
   Vector2D goal_;
 
   float radius_;
-  float prefered_speed_;
-  float max_speed_;
-  Policy* policy_;
+  float prefered_speed_ = 2;
+  float max_speed_ = 10;
+  std::shared_ptr<Policy> policy_;
 
   int id_;
   std::string color_;
 
- public:
+  //Private constructor only the world should create agents
   Agent();
+  friend World;
+  friend std::unique_ptr<Agent> std::make_unique<Agent>(); //Spawn agents through this function in the world class
+  void setID(int id); //the world sets the id
+ public:
+
 
   /**
    * Ask policy for new state and update next_velocity_ accordingly
@@ -73,10 +79,9 @@ class Agent {
   inline float getRadius() const { return radius_; }
   void setRadius(float radius) {radius_ = radius;}
 
-  void setID(int id);
   int getID() { return id_; }
 
-  void setPolicy(Policy * policy);
+  void setPolicy(std::shared_ptr<Policy> &policy);
   Policy* getPolicy() const;
 };
 
