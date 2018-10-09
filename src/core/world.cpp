@@ -148,16 +148,6 @@ void World::updateAllAgents(double dt)
   }
 }
 
-/*void World::setAgents(const std::vector<Agent *> &agents)
-{
-    //agents_ = agents;
-}
-
-void World::setObstacles(const std::vector<Obstacle *> &obstacles)
-{
-    obstacles_ = obstacles;
-}*/
-
 std::vector<Agent *> World::getAgents() const
 {
 	std::vector<Agent*> agents;
