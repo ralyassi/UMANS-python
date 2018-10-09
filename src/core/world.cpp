@@ -150,7 +150,10 @@ void World::updateAllAgents(double dt)
 
 void World::setAgents(const std::vector<Agent *> &agents)
 {
-    agents_ = agents;
+    //agents_ = agents;
+	for (Agent * agent : agents) {
+		AddAgent(agent);
+	}
 }
 
 void World::setObstacles(const std::vector<Obstacle *> &obstacles)

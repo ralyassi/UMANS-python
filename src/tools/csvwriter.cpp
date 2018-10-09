@@ -34,15 +34,15 @@
 //========================================================================
 
 #include "../include/tools/csvwriter.h"
-#include <boost/filesystem.hpp>
+//#include <boost/filesystem.hpp>
 #include <fstream>
 
 void CSVWriter::setDirectory(const std::string &dirname)
 {
     this->dirname_ = dirname;
-
+    /*
     if (!boost::filesystem::exists(dirname))
-        boost::filesystem::create_directory(dirname);
+        boost::filesystem::create_directory(dirname);*/
 }
 
 void CSVWriter::flush()

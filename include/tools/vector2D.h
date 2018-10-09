@@ -70,8 +70,8 @@ class Vector2D {
   float dot(Vector2D& v) { return this->x_ * v.x_ + this->y_ * v.y_; }
 
   void set(float x, float y) {
-    this->x_ = x_;
-    this->y_ = y_;
+    this->x_ = x;
+    this->y_ = y;
   }
 
   void setX(float x) {
