@@ -29,6 +29,7 @@
 #include <iostream>
 #include <tools/vector2D.h>
 #include <core/policy.h>
+#include <memory>
 
 class World;
 
