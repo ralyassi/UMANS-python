@@ -26,7 +26,7 @@
 #ifndef LIB_CROWD_SIMULATOR_H
 #define LIB_CROWD_SIMULATOR_H
 
-
+#include <memory>
 #include <core/world.h>
 #include <core/agent.h>
 #include <fstream>
@@ -34,7 +34,8 @@ class CSVWriter;
 
 class CrowdSimulator {
  private:
-  World* world_;
+
+  std::unique_ptr<World> world_;
   CSVWriter* writer;
 
 public:
@@ -67,11 +68,12 @@ public:
 
   void AppendPosInOutput(std::ofstream &outfile, double time, Agent* agent);
 
-  void addAgentToSimulation(Agent * agent);
+  //void addAgentToSimulation(Agent * agent);
+  Agent* createAgent();
 
   void createNewWorld(/*Type of world*/);
 
-  World * getWorld() { return world_; }
+  World * getWorld() { return world_.get(); }
 
 };
 

@@ -39,21 +39,18 @@
 #include <string>
 #include <iostream>
 #include <vector>
-
-
-class Agent;
-class Obstacle;
+#include "core/world.h"
 
 class XMLParser
 {
 public:
     XMLParser();
 
-    void load(const std::string &filename);
-    void save(const std::string &filename);
+    void load(const std::string &filename, World * world);
+    void save(const std::string &filename, World * world);
 
-    std::vector<Agent*> agents;
-    std::vector<Obstacle*> obstacles;
+    //std::vector<Agent*> agents;
+    //std::vector<Obstacle*> obstacles;
 
 };
 

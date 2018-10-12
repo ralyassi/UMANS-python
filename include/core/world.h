@@ -27,6 +27,7 @@
 #define LIB_WORLD_H
 
 #include <vector>
+#include <memory>
 #include "core/agent.h"
 #include "core/obstacle.h"
 
@@ -41,8 +42,12 @@
 class World
 {
   private:
-    std::vector<Agent*> agents_;
-    std::vector<Obstacle*> obstacles_;
+    //std::vector<Agent*> agents_;
+    //std::vector<Obstacle*> obstacles_;
+
+	std::vector<std::unique_ptr<Agent> > agents_;
+	std::vector<std::unique_ptr<Obstacle> > obstacles_;
+
     float time_;
 
     /*lqInternalDB2D *lqDB;
@@ -80,17 +85,17 @@ class World
      */
     void doStep(double dt);
 
-    void setAgents(const std::vector<Agent *> &agents);
-    void setObstacles(const std::vector<Obstacle *> &obstacles);
+    //void setAgents(const std::vector<Agent *> &agents);
+    //void setObstacles(const std::vector<Obstacle *> &obstacles);
 
     std::vector<Agent *> getAgents() const;
     std::vector<Obstacle *> getObstacles() const;
     float getTime() const;
 
 	/**
-	 * 
+	 * Creates an Agent. Agents should only be created through this function.
 	 */
-	void AddAgent(Agent * newagent);
+	Agent* createAgent();
 };
 
 #endif //LIB_WORLD_H

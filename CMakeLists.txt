@@ -24,12 +24,12 @@
 
 cmake_minimum_required( VERSION 2.8 )
 project( CrowdSimulator )
-set (CMAKE_CXX_STANDARD 11)
+set (CMAKE_CXX_STANDARD 14)
 
 #set(EXECUTABLE_OUTPUT_PATH bin/${CMAKE_BUILD_TYPE})
 
-set(Boost_USE_STATIC_LIBS ON)
-find_package(Boost COMPONENTS system filesystem regex REQUIRED)
+#set(Boost_USE_STATIC_LIBS ON)
+#find_package(Boost COMPONENTS system filesystem regex REQUIRED)
 include_directories( ./include )
 include_directories(./3rd-party/tinyxml/)
 

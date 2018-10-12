@@ -41,34 +41,33 @@ int main( int argc, char * argv[] )
 {
 	CrowdSimulator crowdSimulator;	
 
-	Agent * agent1 = new Agent();
-	Agent * agent2 = new Agent();
-	Policy * policy = new Policy();
-	SocialForces * socialforces = new SocialForces();
+	Agent * agent1 = crowdSimulator.createAgent();
+	Agent * agent2 = crowdSimulator.createAgent();
+	std::shared_ptr<Policy> policy = make_shared<Policy>();
+	std::shared_ptr<SocialForces> socialforces = make_shared<SocialForces>();
 
-	Vector2D goalPos(0, 10);
+	Vector2D goalPos1(0, -10);
 	policy->addCostFunction(socialforces, 0.6);
 	agent1->setPolicy(policy);
-	agent1->setPosition(Vector2D(0, 0));
+	agent1->setPosition(Vector2D(0, 5));
 	agent1->setVelocity(Vector2D(0, 0));
 	agent1->setPreferdSpeed(2);
 	agent1->setRadius(1);
-	agent1->setGoal(goalPos);
+	agent1->setGoal(goalPos1);
 
+	Vector2D goalPos2(0, 10);
 	agent2->setPolicy(policy);
-	agent2->setPosition(Vector2D(-1, 0));
+	agent2->setPosition(Vector2D(1, -5));
 	agent2->setVelocity(Vector2D(0, 0));
 	agent2->setPreferdSpeed(2);
 	agent1->setRadius(1);
-	agent2->setGoal(goalPos);
+	agent2->setGoal(goalPos2);
 	
-	crowdSimulator.addAgentToSimulation(agent1);
-	crowdSimulator.addAgentToSimulation(agent2);
     crowdSimulator.setOutputDir("./output3/");
 	float dt = 0.033;
 	int iter = 0;
 	int MAXITERATIONS = 10000;
-    while ((agent1->getPosition() - goalPos).magnitude() > 5 && iter++ < MAXITERATIONS)
+    while ((agent1->getPosition() - goalPos1).magnitude() > 0.5 && iter++ < MAXITERATIONS)
 	{
 		crowdSimulator.stepWorld(dt);
 	}

@@ -31,7 +31,7 @@ std::vector<double> Policy::getParameters() const
     return parameters_;
 }
 
-std::vector<CostFunction *> Policy::getCostFunctions() const
+std::vector<std::shared_ptr<CostFunction> > & Policy::getCostFunctions()
 {
     return cost_functions_;
 }
@@ -53,7 +53,7 @@ Vector2D Policy::getNewVelocity(Agent* agent, World * world) {
 	return NewVel;
 }
 
-void Policy::addCostFunction(CostFunction * costFunction, float weight) {
+void Policy::addCostFunction(const std::shared_ptr<CostFunction>& costFunction, float weight) {
 	cost_functions_.push_back(costFunction);
 	parameters_.push_back(weight);
 }
