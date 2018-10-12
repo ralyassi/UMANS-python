@@ -38,6 +38,7 @@
 
 #include <math.h>
 #include <assert.h>
+#include <memory>
 
 #include "../include/tools/xmlparser.h"
 #include "../include/core/agent.h"
@@ -48,26 +49,28 @@
 int main(int argc, char * argv[])
 {
     std::string filename = "test2.xml";
-    XMLParser xml_parser_write;
-    XMLParser xml_parser_read;
+    XMLParser xml_parser;
     float eps = 10E-8;
+    
+    size_t Nped = 5;
+    World saveWorld;
 
-    size_t Nped = 3;
     for(size_t i=0; i<Nped; i++)
     {
-        Agent *agent_i = new Agent;
-        agent_i->setID(i);
+      
+        Agent *agent_i = saveWorld.createAgent();
         agent_i->setRadius(0.25);
         agent_i->setPosition((rand()%100)/10., (rand()%100)/10.);
         agent_i->setGoal(-(rand()%100)/10., -(rand()%100)/10.);
-        Policy * pl = new Policy;
-        pl->addCostFunction(new SocialForces(), 0.4);
-        pl->addCostFunction(new SocialForces(), 0.6);
-        agent_i->setPolicy(pl);
+        std::shared_ptr<Policy> policy = std::make_shared<Policy>();
+        std::shared_ptr<SocialForces> socialForces = std::make_shared<SocialForces>();
+        
+        policy->addCostFunction(socialForces, 0.4);
+        policy->addCostFunction(socialForces, 0.6);
+        agent_i->setPolicy(policy);
         //agent_i->setGoalType((rand()%2)? Agent::eGoalLoc : Agent::eGoalDir);
-        xml_parser_write.agents.push_back(agent_i);
     }
-
+    /*
     size_t Nobs = 0;
     for(size_t i=0; i<Nobs; i++)
     {
@@ -78,40 +81,27 @@ int main(int argc, char * argv[])
         obs_i->appendVertex(p2);
         xml_parser_write.obstacles.push_back(obs_i);
     }
-    xml_parser_write.save(filename);
+    */
+    xml_parser.save(filename,&saveWorld);
 
+    World loadWorld;
+    xml_parser.load(filename,&loadWorld);
 
-    xml_parser_read.load(filename);
-
-    assert(xml_parser_read.agents.size() == Nped);
-    assert(xml_parser_read.obstacles.size() == Nobs);
+    assert(loadWorld.getAgents().size() == Nped);
 
     for(size_t i=0; i<Nped; i++)
     {
-        assert(fabs(xml_parser_read.agents[i]->getPosition().x() - xml_parser_write.agents[i]->getPosition().x()) < eps);
-        assert(fabs(xml_parser_read.agents[i]->getPosition().y() - xml_parser_write.agents[i]->getPosition().y()) < eps);
-        assert(fabs(xml_parser_read.agents[i]->getGoal().x() - xml_parser_write.agents[i]->getGoal().x()) < eps);
-        assert(fabs(xml_parser_read.agents[i]->getGoal().y() - xml_parser_write.agents[i]->getGoal().y()) < eps);
+        assert(fabs(loadWorld.getAgents()[i]->getPosition().x() - saveWorld.getAgents()[i]->getPosition().x()) < eps);
+        assert(fabs(loadWorld.getAgents()[i]->getPosition().y() - saveWorld.getAgents()[i]->getPosition().y()) < eps);
+        assert(fabs(loadWorld.getAgents()[i]->getGoal().x() - saveWorld.getAgents()[i]->getGoal().x()) < eps);
+        assert(fabs(loadWorld.getAgents()[i]->getGoal().y() - saveWorld.getAgents()[i]->getGoal().y()) < eps);
         //assert(xml_parser_read.agents[i]->getGoalType() == xml_parser_write.agents[i]->getGoalType());
     }
 
-    for(size_t i=0; i<Nobs; i++)
-    {
-        assert(fabs(xml_parser_read.obstacles[i]->vertex(0).x() - xml_parser_write.obstacles[i]->vertex(0).x()) < eps);
-        assert(fabs(xml_parser_read.obstacles[i]->vertex(0).y() - xml_parser_write.obstacles[i]->vertex(0).y()) < eps);
-        assert(fabs(xml_parser_read.obstacles[i]->vertex(1).x() - xml_parser_write.obstacles[i]->vertex(1).x()) < eps);
-        assert(fabs(xml_parser_read.obstacles[i]->vertex(1).y() - xml_parser_write.obstacles[i]->vertex(1).y()) < eps);
-    }
+
 
     std::cout << "Testing XML Parser finished successfully" << std::endl;
-    for(int i=0; i<xml_parser_read.agents.size(); i++)
-        delete xml_parser_read.agents[i];
-    for(int i=0; i<xml_parser_read.obstacles.size(); i++)
-        delete xml_parser_read.obstacles[i];
-    for(int i=0; i<xml_parser_write.agents.size(); i++)
-        delete xml_parser_write.agents[i];
-    for(int i=0; i<xml_parser_write.obstacles.size(); i++)
-        delete xml_parser_write.obstacles[i];
+    
 }
 
 
