@@ -65,9 +65,10 @@ int main(int argc, char * argv[])
         agent_i->setGoal(-(rand()%100)/10., -(rand()%100)/10.);
         std::shared_ptr<Policy> policy = std::make_shared<Policy>();
         std::shared_ptr<SocialForces> socialForces = std::make_shared<SocialForces>();
-        
+        std::shared_ptr<GoalReaching> goalReaching = std::make_shared<GoalReaching>();
+
         policy->addCostFunction(socialForces, 0.4);
-        policy->addCostFunction(socialForces, 0.6);
+        policy->addCostFunction(goalReaching, 0.6);
         agent_i->setPolicy(policy);
         //agent_i->setGoalType((rand()%2)? Agent::eGoalLoc : Agent::eGoalDir);
     }
@@ -96,6 +97,15 @@ int main(int argc, char * argv[])
         assert(fabs(loadCrowdSimulator.getWorld()->getAgents()[i]->getPosition().y() - saveCrowdSimulator.getWorld()->getAgents()[i]->getPosition().y()) < eps);
         assert(fabs(loadCrowdSimulator.getWorld()->getAgents()[i]->getGoal().x() - saveCrowdSimulator.getWorld()->getAgents()[i]->getGoal().x()) < eps);
         assert(fabs(loadCrowdSimulator.getWorld()->getAgents()[i]->getGoal().y() - saveCrowdSimulator.getWorld()->getAgents()[i]->getGoal().y()) < eps);
+        assert(
+            loadCrowdSimulator.getWorld()->getAgents()[i]->
+            getPolicy()->getCostFunctions()[0]->getName() == "SocialForces"
+        );
+        assert(
+            loadCrowdSimulator.getWorld()->getAgents()[i]->
+            getPolicy()->getCostFunctions()[1]->getName() == "GoalReaching"
+        );
+        
         //assert(xml_parser_read.agents[i]->getGoalType() == xml_parser_write.agents[i]->getGoalType());
     }
 

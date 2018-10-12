@@ -39,6 +39,7 @@
 #include "core/obstacle.h"
 #include "CostFunctions/goalReaching.h"
 #include "CostFunctions/socialforces.h"
+#include "core/costFunctionFactory.h"
 #include <fstream>
 
 XMLParser::XMLParser()
@@ -124,16 +125,13 @@ void XMLParser::load(const std::string &filename, World * world)
       costFunctionName = funcElement->Attribute("name");
       float coeff;
       funcElement->QueryFloatAttribute("coeff", &coeff);
-      if (costFunctionName == SocialForces().getName()) 
-      {
-        pl->addCostFunction(std::make_shared<SocialForces>(), coeff);
-      }
-      else if (costFunctionName == GoalReaching().getName()) 
-      {
-        pl->addCostFunction(std::make_shared<GoalReaching>(), coeff);
-      }
-      else {
-      }
+
+      std::shared_ptr<CostFunction> costFunction;
+      costFunction = 
+          CostFunctionFactory().CreateCostFunction(costFunctionName);
+
+      pl->addCostFunction(costFunction, coeff);
+
 
     } while ((funcElement = funcElement->NextSiblingElement()) != NULL);
 
