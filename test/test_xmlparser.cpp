@@ -41,6 +41,8 @@
 #include <memory>
 
 #include "../include/tools/xmlparser.h"
+#include "../include/core/crowdSimulator.h"
+
 #include "../include/core/agent.h"
 #include "../include/core/obstacle.h"
 #include "../include/CostFunctions/goalReaching.h"
@@ -53,12 +55,11 @@ int main(int argc, char * argv[])
     float eps = 10E-8;
     
     size_t Nped = 5;
-    World saveWorld;
-
+    CrowdSimulator saveCrowdSimulator;
     for(size_t i=0; i<Nped; i++)
     {
       
-        Agent *agent_i = saveWorld.createAgent();
+        Agent *agent_i = saveCrowdSimulator.createAgent();
         agent_i->setRadius(0.25);
         agent_i->setPosition((rand()%100)/10., (rand()%100)/10.);
         agent_i->setGoal(-(rand()%100)/10., -(rand()%100)/10.);
@@ -82,19 +83,19 @@ int main(int argc, char * argv[])
         xml_parser_write.obstacles.push_back(obs_i);
     }
     */
-    xml_parser.save(filename,&saveWorld);
+    xml_parser.save(filename,saveCrowdSimulator.getWorld());
 
-    World loadWorld;
-    xml_parser.load(filename,&loadWorld);
+    CrowdSimulator loadCrowdSimulator;
+    xml_parser.load(filename,loadCrowdSimulator.getWorld());
 
-    assert(loadWorld.getAgents().size() == Nped);
+    assert(loadCrowdSimulator.getWorld()->getAgents().size() == Nped);
 
     for(size_t i=0; i<Nped; i++)
     {
-        assert(fabs(loadWorld.getAgents()[i]->getPosition().x() - saveWorld.getAgents()[i]->getPosition().x()) < eps);
-        assert(fabs(loadWorld.getAgents()[i]->getPosition().y() - saveWorld.getAgents()[i]->getPosition().y()) < eps);
-        assert(fabs(loadWorld.getAgents()[i]->getGoal().x() - saveWorld.getAgents()[i]->getGoal().x()) < eps);
-        assert(fabs(loadWorld.getAgents()[i]->getGoal().y() - saveWorld.getAgents()[i]->getGoal().y()) < eps);
+        assert(fabs(loadCrowdSimulator.getWorld()->getAgents()[i]->getPosition().x() - saveCrowdSimulator.getWorld()->getAgents()[i]->getPosition().x()) < eps);
+        assert(fabs(loadCrowdSimulator.getWorld()->getAgents()[i]->getPosition().y() - saveCrowdSimulator.getWorld()->getAgents()[i]->getPosition().y()) < eps);
+        assert(fabs(loadCrowdSimulator.getWorld()->getAgents()[i]->getGoal().x() - saveCrowdSimulator.getWorld()->getAgents()[i]->getGoal().x()) < eps);
+        assert(fabs(loadCrowdSimulator.getWorld()->getAgents()[i]->getGoal().y() - saveCrowdSimulator.getWorld()->getAgents()[i]->getGoal().y()) < eps);
         //assert(xml_parser_read.agents[i]->getGoalType() == xml_parser_write.agents[i]->getGoalType());
     }
 
