@@ -128,7 +128,7 @@ void XMLParser::load(const std::string &filename, World * world)
 
       std::shared_ptr<CostFunction> costFunction;
       costFunction = 
-          CostFunctionFactory().CreateCostFunction(costFunctionName);
+          CostFunctionFactory::CreateCostFunction(costFunctionName);
 
       pl->addCostFunction(costFunction, coeff);
 
