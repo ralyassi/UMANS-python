@@ -41,6 +41,7 @@
 #include "CostFunctions/socialforces.h"
 #include "core/costFunctionFactory.h"
 #include <fstream>
+#include <map>
 
 XMLParser::XMLParser()
 {
@@ -59,11 +60,74 @@ void XMLParser::load(const std::string &filename, World * world)
   }
 
   tinyxml2::XMLHandle docHandle(&doc);
+
+
+  //start by parsing the policies, because the agents reference them
+  tinyxml2::XMLHandle policyHandle = docHandle.FirstChildElement("World").FirstChildElement("Policies").FirstChildElement("Policy");
+  if (!policyHandle.ToElement()) {
+      std::cerr << "Could not find any Policy nodes in the XML file!" << std::endl;
+      return;
+  }
+
+  std::map<int, std::shared_ptr<Policy>> IDToPolicyMap;
+
+
+  int policyIndex = 0;
+  tinyxml2::XMLElement* policyElement = policyHandle.ToElement();
+  do
+  {
+      auto pl = std::make_shared<Policy>();
+
+      int policyID;
+      policyElement->QueryIntAttribute("id", &policyID);
+      IDToPolicyMap[policyID] = pl;
+
+
+      tinyxml2::XMLElement* funcElement = policyElement->FirstChildElement("costfunction");
+      if (!funcElement) {
+          std::cerr << "Policy " << policyIndex;
+          std::cerr <<  "needs at least one cost function element" << std::endl;
+          return;
+      }
+
+
+
+      do
+      {
+
+          std::string costFunctionName;
+          costFunctionName = funcElement->Attribute("name");
+          float coeff;
+          funcElement->QueryFloatAttribute("coeff", &coeff);
+
+          std::shared_ptr<CostFunction> costFunction;
+          costFunction =
+              CostFunctionFactory().CreateCostFunction(costFunctionName);
+
+          pl->addCostFunction(costFunction, coeff);
+
+
+      } while ((funcElement = funcElement->NextSiblingElement()) != NULL);
+
+      ++policyIndex;
+
+
+  } while ((policyElement = policyElement->NextSiblingElement()) != NULL);
+
+
+
+
+
+
+
   tinyxml2::XMLHandle agentHandle = docHandle.FirstChildElement("World").FirstChildElement("Agents").FirstChildElement("Agent");
   if (!agentHandle.ToElement()) {
     std::cerr << "Could not find any Agent in the XML file!" << std::endl;
     return;
   }
+
+
+
 
   int agentIndex = 0;
   tinyxml2::XMLElement* agentElement = agentHandle.ToElement();
@@ -104,38 +168,24 @@ void XMLParser::load(const std::string &filename, World * world)
 
 
     //policy
-    tinyxml2::XMLElement* policyElement = agentElement->FirstChildElement("policy");
+    tinyxml2::XMLElement* policyElement = agentElement->FirstChildElement("Policy");
     if (!policyElement) {
       std::cerr << "Agent " << agentIndex << " needs a policy element" << std::endl;
       return;
     }
 
-    tinyxml2::XMLElement* funcElement = policyElement->FirstChildElement("costfunction");
-    if (!funcElement) {
-      std::cerr << "Agent " << agentIndex;
-      std::cerr << " needs at least one cost function element" << std::endl;
-      return;
+    int agentPolicyID;
+
+    policyElement->QueryIntAttribute("id", &agentPolicyID);
+
+    try {
+        IDToPolicyMap.at(agentPolicyID);
     }
-
-    auto pl = std::make_shared<Policy>();
-    do
-    {
-      
-      std::string costFunctionName;
-      costFunctionName = funcElement->Attribute("name");
-      float coeff;
-      funcElement->QueryFloatAttribute("coeff", &coeff);
-
-      std::shared_ptr<CostFunction> costFunction;
-      costFunction = 
-          CostFunctionFactory().CreateCostFunction(costFunctionName);
-
-      pl->addCostFunction(costFunction, coeff);
-
-
-    } while ((funcElement = funcElement->NextSiblingElement()) != NULL);
-
-    agent_data->setPolicy(pl);
+    catch (const std::out_of_range& e) {
+        std::cerr << "The policy with id " << agentPolicyID;
+        std::cerr << " doesn't exist" << std::endl;
+    }
+    agent_data->setPolicy(IDToPolicyMap[agentPolicyID]);
 
     ++agentIndex;
   } while ((agentElement = agentElement->NextSiblingElement())!=NULL);
