@@ -36,6 +36,9 @@ class SocialForces : public CostFunction
  private:
   
  public:
+
+	 const static std::string Name;
+
 	 float AtractorForce = 1;
 	 float RepulsionForce = 3;
 

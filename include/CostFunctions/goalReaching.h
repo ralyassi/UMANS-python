@@ -38,6 +38,8 @@ class GoalReaching : public CostFunction
  private:
   
  public:
+	 const static std::string Name;
+
 	GoalReaching();
   
   /**

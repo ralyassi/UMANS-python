@@ -31,6 +31,8 @@
 #include <iostream>
 using namespace std;
 
+const std::string GenericCost::Name = "Generic";
+
 GenericCost::GenericCost() {
     name_ = "Generic";
 }

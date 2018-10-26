@@ -1,9 +1,11 @@
-#include "../include/core/costFunctionFactory.h"
-#include "../include/CostFunctions/FOEAvoidance.h"
-#include "../include/CostFunctions/GenericCost.h"
-#include "../include/CostFunctions/goalReaching.h"
-#include "../include/CostFunctions/socialforces.h"
-#include "../include/CostFunctions/TtcaDca.h"
+#include "core/costFunctionFactory.h"
+#include "CostFunctions/FOEAvoidance.h"
+#include "CostFunctions/GenericCost.h"
+#include "CostFunctions/goalReaching.h"
+#include "CostFunctions/socialforces.h"
+#include "CostFunctions/SocialForcesAvoidance.h"
+#include "CostFunctions/SocialForcesGoalReaching.h"
+#include "CostFunctions/TtcaDca.h"
 #include <iostream>
 CostFunctionFactory::CostFunctionFactory()
 {
@@ -17,21 +19,24 @@ CostFunctionFactory::~CostFunctionFactory()
 
 std::shared_ptr<CostFunction> 
     CostFunctionFactory::CreateCostFunction(const std::string& name) {
-    if (name == GenericCost().getName()) {
+    if (name == GenericCost::Name) {
         return std::make_shared<GenericCost>();
     }
-    if (name == FOEAvoidance().getName()) {
+    if (name == FOEAvoidance::Name) {
         return std::make_shared<FOEAvoidance>();
     }
-    if (name == GenericCost().getName()) {
-        return std::make_shared<GenericCost>();
-    }
-    if (name == GoalReaching().getName()) {
+    if (name == GoalReaching::Name) {
         return std::make_shared<GoalReaching>();
     }
-    if (name == SocialForces().getName()) {
+    if (name == SocialForces::Name) {
         return std::make_shared<SocialForces>();
     }
+	if (name == SocialForcesAvoidance::Name) {
+		return std::make_shared<SocialForcesAvoidance>();
+	}
+	if (name == SocialForcesGoalReaching::Name) {
+		return std::make_shared<SocialForcesGoalReaching>();
+	}
     if (name == TtcaDcaAvoidance().getName()) {
         return std::make_shared<TtcaDcaAvoidance>();
     }

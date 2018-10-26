@@ -29,6 +29,8 @@
 #include <iostream>
 using namespace std;
 
+const std::string GoalReaching::Name = "GoalReaching";
+
 GoalReaching::GoalReaching() {
     name_ = "GoalReaching";
 }
