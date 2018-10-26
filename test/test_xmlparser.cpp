@@ -50,11 +50,12 @@
 
 int main(int argc, char * argv[])
 {
-    std::string filename = "test2.xml";
+    std::string filename = "config.xml";
     XMLParser xml_parser;
     float eps = 10E-8;
     
     size_t Nped = 5;
+    /*
     CrowdSimulator saveCrowdSimulator;
     for(size_t i=0; i<Nped; i++)
     {
@@ -72,23 +73,11 @@ int main(int argc, char * argv[])
         agent_i->setPolicy(policy);
         //agent_i->setGoalType((rand()%2)? Agent::eGoalLoc : Agent::eGoalDir);
     }
-    /*
-    size_t Nobs = 0;
-    for(size_t i=0; i<Nobs; i++)
-    {
-        Obstacle *obs_i = new Obstacle;
-        Vector2D p1(rand()%100,rand()%100);
-        Vector2D p2(rand()%100,rand()%100);
-        obs_i->appendVertex(p1);
-        obs_i->appendVertex(p2);
-        xml_parser_write.obstacles.push_back(obs_i);
-    }
-    */
     xml_parser.save(filename,saveCrowdSimulator.getWorld());
-
+    */
     CrowdSimulator loadCrowdSimulator;
     xml_parser.load(filename,loadCrowdSimulator.getWorld());
-
+    /*
     assert(loadCrowdSimulator.getWorld()->getAgents().size() == Nped);
 
     for(size_t i=0; i<Nped; i++)
@@ -108,6 +97,7 @@ int main(int argc, char * argv[])
         
         //assert(xml_parser_read.agents[i]->getGoalType() == xml_parser_write.agents[i]->getGoalType());
     }
+    */
 
 
 
