@@ -23,30 +23,38 @@
 ** Contact: crowd_group@inria.fr
 */
 
-#ifndef LIB_GOAL_REACHING_H
-#define LIB_GOAL_REACHING_H
+#include <CostFunctions/SocialForcesGoalReaching.h>
+#include <core/agent.h>
+#include <core/world.h>
 
-#include <core/costFunction.h>
+#include <algorithm>
+#include <iostream>
+using namespace std;
 
-/*
- * Performs goal reaching at the desired speed of the agent.
- * CF = ADS*(GP - AP) · AV
- * CF: Cost function, ADS: Agent Desired Speed, AP: Agent Position, GP: Goal Position, AV: Agent current Velocity.
- */
-class GoalReaching : public CostFunction
-{
- private:
-  
- public:
-	GoalReaching();
-  
-  /**
-   * Computes the value and gradient of the cost function.
-   * Return the values to the policy to update the agent.
-   */
-  virtual CostFunctionValues GetCostFunctionGradient(Agent* agent, World * world);
+const std::string SocialForcesGoalReaching::Name = "SocialForcesGoalReaching";
 
-  virtual ~GoalReaching();
-};
+SocialForcesGoalReaching::SocialForcesGoalReaching() {
+    name_ = "SocialForces";
+}
 
-#endif //LIB_GOAL_REACHING_H
+SocialForcesGoalReaching::~SocialForcesGoalReaching() {
+
+}
+
+CostFunctionValues SocialForcesGoalReaching::GetCostFunctionGradient(Agent* agent, World * world) {
+	CostFunctionValues Result;
+	Vector2D Goal = agent->getGoal();
+	Vector2D AgentPos = agent->getPosition();
+	float PreferedSpeed = agent->getPreferdSpeed();
+	Vector2D CurrentVel = agent->getVelocity();
+
+	Vector2D GoalAgent = Goal - AgentPos;
+	Vector2D GoalDir = GoalAgent.getnormalized();
+
+	Vector2D Atraction = (CurrentVel - GoalDir*PreferedSpeed);
+
+	Result.Gradient = Atraction;
+	Result.TotalCost = 0.5*(CurrentVel - GoalDir * PreferedSpeed).sqrMagnitude();
+
+	return Result;
+}

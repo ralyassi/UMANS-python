@@ -31,6 +31,8 @@
 #include <iostream>
 using namespace std;
 
+const std::string SocialForces::Name = "SocialForces";
+
 SocialForces::SocialForces() {
     name_ = "SocialForces";
 }

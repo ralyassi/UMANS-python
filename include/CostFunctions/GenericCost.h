@@ -27,6 +27,7 @@
 #define LIB_GENERIC_COST_H
 
 #include <core/costFunction.h>
+#include <string>
 
 /*
  * Empty Cost Function, use as template.
@@ -36,7 +37,7 @@ class GenericCost : public CostFunction
  private:
   
  public:
-
+	 const static std::string Name;
 	 GenericCost();
   
   /**

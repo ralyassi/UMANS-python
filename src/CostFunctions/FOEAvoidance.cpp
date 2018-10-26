@@ -34,7 +34,10 @@
 #include <memory>
 using namespace std;
 
-#define SMALL_NUMBER 0.01
+
+const std::string FOEAvoidance::Name = "FOEAvoidance";
+
+constexpr auto SMALL_NUMBER = 0.01;
 
 FOEAvoidance::FOEAvoidance() {
     name_ = "FOEAvoidance";
