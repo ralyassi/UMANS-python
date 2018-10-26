@@ -30,6 +30,7 @@
 #include <core/costFunction.h>
 #include <tools/vector2D.h>
 #include <vector>
+#include <memory>
 
 class World;
 class Agent;
