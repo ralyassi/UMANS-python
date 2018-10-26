@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<World>
+    <Agents>
+        <Agent id="0" rad="0.25">
+            <pos x="-5" y="0"/>
+            <goal x="5" y="0"/>
+			<Policy id="1"/>
+        </Agent>
+        <Agent id="1" rad="0.25">
+            <pos x="0" y="-5"/>
+            <goal x="0" y="5"/>
+            <Policy id="0"/>
+		</Agent>
+		<Agent id="2" rad="0.25">
+            <pos x="5" y="0"/>
+            <goal x="-5" y="0"/>
+            <Policy id="0"/>
+		</Agent>
+	</Agents>
+	<Policies>
+        <Policy id="0">
+            <costfunction name="FOEAvoidance" coeff="0.60000000596046448"/>
+            <costfunction name="GoalReaching" coeff="0.40000002384185791"/>
+        </Policy>
+        <Policy id="1">
+            <costfunction name="SocialForces" coeff="0.40000000596046448"/>
+            <costfunction name="GoalReaching" coeff="0.60000002384185791"/>
+		</Policy>
+	</Policies>
+</World>
