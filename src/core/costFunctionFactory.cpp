@@ -6,6 +6,7 @@
 #include "CostFunctions/SocialForcesAvoidance.h"
 #include "CostFunctions/SocialForcesGoalReaching.h"
 #include "CostFunctions/TtcaDca.h"
+#include "CostFunctions/RandomFunction.h"
 #include <iostream>
 CostFunctionFactory::CostFunctionFactory()
 {
@@ -40,6 +41,9 @@ std::shared_ptr<CostFunction>
     if (name == TtcaDcaAvoidance().getName()) {
         return std::make_shared<TtcaDcaAvoidance>();
     }
+	if (name == RandomFunction::Name) {
+		return std::make_shared<RandomFunction>();
+	}
     std::cerr << "The given cost function name does not exist" << std::endl;
     return nullptr;
 }
