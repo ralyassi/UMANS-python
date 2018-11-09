@@ -36,6 +36,7 @@ using namespace std;
 int main( int argc, char * argv[] )
 {
     CrowdSimulator cs;
+
     cs.setOutputDir("./output3/");
     cs.runConfigFile("config.xml");
 	

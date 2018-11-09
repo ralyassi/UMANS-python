@@ -67,7 +67,8 @@ class Vector2D {
 	  return Result;
   }
   float dot(Vector2D * v) { return this->x_ * v->x_ + this->y_ * v->y_;}
-  float dot(Vector2D& v) { return this->x_ * v.x_ + this->y_ * v.y_; }
+  float dot(const Vector2D& v) { return this->x_ * v.x_ + this->y_ * v.y_; }
+  //float dot(Vector2D v) { return this->x_ * v.x_ + this->y_ * v.y_; }
 
   void set(float x, float y) {
     this->x_ = x;

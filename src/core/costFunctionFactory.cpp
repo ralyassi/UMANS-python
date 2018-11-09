@@ -38,8 +38,8 @@ std::shared_ptr<CostFunction>
 	if (name == SocialForcesGoalReaching::Name) {
 		return std::make_shared<SocialForcesGoalReaching>();
 	}
-    if (name == TtcaDcaAvoidance().getName()) {
-        return std::make_shared<TtcaDcaAvoidance>();
+    if (name == TtcaDca::Name) {
+        return std::make_shared<TtcaDca>();
     }
 	if (name == RandomFunction::Name) {
 		return std::make_shared<RandomFunction>();
