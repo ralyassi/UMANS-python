@@ -27,31 +27,53 @@
 #define LIB_TTCADCA_H
 
 #include <core/costFunction.h>
+#include <string>
 
 /*
- * Performs collision avoidance.
- * 
+ * Performs collision avoidance by maximising two thing:
+ *  - Time to closest approach => ttca
+ *  - Distance to closest approach => dca
+ *
+ *  At a given time, if two agents A and B are moving in a 2D plane 
+ *  with a speed Va and Vb respectively, then if they keep this speed
+ *  fixed, there will be a time in the future called ttca when they are at the closest
+ *  distance from each other, called dca.
+ *
+ *  This cost function maximise those 2 metrics together.
  */
-class TtcaDcaAvoidance : public CostFunction
+class TtcaDca : public CostFunction
 {
  private:
-  
- public:
-	TtcaDcaAvoidance();
+     Vector2D GradDca();
+     Vector2D GradTtca();
+     float Cost(float ttca, float dca);
 
-    /* Parameters
+    /* 
+     * Parameters of the cost function
      */
     float sigDca_;
     float sigTtca_;
+  
+ public:
 
+    /*
+     * Name of the cost function, to be used in configuration file
+     */
+    const static std::string Name;
+
+	TtcaDca();
+	virtual ~TtcaDca(){};
+
+    bool setSigTtca(float sigTtca);
+    bool setSigDca(float sigDca);
+    inline float getSigDca(){ return sigDca_; }
+    inline float getSigTtca(){ return sigTtca_; }
   
   /**
    * Computes the value and gradient of the cost function.
    * Return the values to the policy to update the agent.
    */
   virtual CostFunctionValues GetCostFunctionGradient(Agent* agent, World * world);
-
-  virtual ~TtcaDcaAvoidance();
 };
 
 #endif //LIB_TTCADCA_H
