@@ -41,6 +41,18 @@ void CrowdSimulator::loadInitFile(const std::string &filename)
     //world_->setObstacles(parser.obstacles);
 }
 
+void CrowdSimulator::runConfigFile(const std::string &filename)
+{
+    XMLParser parser;
+    parser.load(filename, world_.get());
+    //world_->setAgents(parser.agents);
+    //world_->setObstacles(parser.obstacles);
+    runWorld(world_->getIterations(), world_->getDeltaTime());
+}
+
+
+
+
 void CrowdSimulator::setOutputDir(const std::string &dirname)
 {    
     writer->setDirectory(dirname);

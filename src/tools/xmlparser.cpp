@@ -61,6 +61,24 @@ void XMLParser::load(const std::string &filename, World * world)
 	tinyxml2::XMLHandle docHandle(&doc);
 
 
+  //read the simulation parameters
+  tinyxml2::XMLHandle simulationHandle = docHandle.FirstChildElement("Simulation");
+  if (tinyxml2::XMLElement* simulationElement = simulationHandle.ToElement()) {
+    int iterations;
+    simulationElement->QueryIntAttribute("iterations", &iterations);
+    world->setIterations(iterations);
+    float delta_time;
+    simulationElement->QueryFloatAttribute("delta_time", &delta_time);
+    world->setDeltaTime(delta_time);
+
+  }
+  else {
+    std::cerr << "Warning: No simulation parameters in the XML file" << std::endl;
+  }
+
+
+
+
 	//start by parsing the policies, because the agents reference them
 	tinyxml2::XMLHandle policyHandle = docHandle.FirstChildElement("World").FirstChildElement("Policies").FirstChildElement("Policy");
 	if (!policyHandle.ToElement()) {
@@ -132,15 +150,25 @@ void XMLParser::load(const std::string &filename, World * world)
 	tinyxml2::XMLElement* agentElement = agentHandle.ToElement();
 	do
 	{
+
 		Agent *agent_data = world->createAgent();
 
 		//id and radius
 		int id;
-		float radius;
+		float value;
 		agentElement->QueryIntAttribute("id", &id);
-		agentElement->QueryFloatAttribute("rad", &radius);
-		//agent_data->setID(id); //Automatically set
-		agent_data->setRadius(radius);
+        //agent_data->setID(id); //Automatically set
+
+
+		agentElement->QueryFloatAttribute("rad", &value);
+        agent_data->setRadius(value);
+        agentElement->QueryFloatAttribute("pref_speed", &value);
+        agent_data->setPreferredSpeed(value);
+        agentElement->QueryFloatAttribute("max_speed", &value);
+        agent_data->setMaximumSpeed(value);
+
+
+
 
 		//position
 		tinyxml2::XMLElement* positionElement = agentElement->FirstChildElement("pos");
