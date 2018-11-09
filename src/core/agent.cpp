@@ -88,9 +88,15 @@ void Agent::setNextVelocity(const Vector2D &nextVelocity)
   next_velocity_ = nextVelocity;
 }
 
-void Agent::setPreferdSpeed(float speed) {
-    prefered_speed_ = speed;
+void Agent::setPreferredSpeed(float speed) {
+    preferred_speed_ = speed;
 }
+
+void Agent::setMaximumSpeed(float speed) {
+    max_speed_ = speed;
+}
+
+
 
 void Agent::setID(int id) {
     id_ = id;

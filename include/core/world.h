@@ -48,6 +48,10 @@ class World
 	std::vector<std::unique_ptr<Agent> > agents_;
 	std::vector<std::unique_ptr<Obstacle> > obstacles_;
 
+  int iterations_;
+  float delta_time_;
+
+
     float time_;
 
     /*lqInternalDB2D *lqDB;
@@ -91,6 +95,11 @@ class World
     std::vector<Agent *> getAgents() const;
     std::vector<Obstacle *> getObstacles() const;
     float getTime() const;
+
+    int getIterations() const;
+    float getDeltaTime() const;
+    void setDeltaTime(float delta_time);
+    void setIterations(int iterations);
 
 	/**
 	 * Creates an Agent. Agents should only be created through this function.

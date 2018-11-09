@@ -44,7 +44,7 @@ class Agent {
   Vector2D goal_;
 
   float radius_;
-  float prefered_speed_ = 2;
+  float preferred_speed_ = 2;
   float max_speed_ = 10;
   std::shared_ptr<Policy> policy_;
 
@@ -69,8 +69,10 @@ class Agent {
   void setPosition(float px, float py);
   Vector2D getVelocity() const;
   void setVelocity(const Vector2D &velocity);
-  float getPreferdSpeed() { return prefered_speed_; };
-  void setPreferdSpeed(float speed);
+  float getPreferdSpeed() { return preferred_speed_; };
+  void setPreferredSpeed(float speed);
+  float getMaximumSpeed() { return max_speed_; };
+  void setMaximumSpeed(float speed);
   Vector2D getGoal() const;
   void setGoal(const Vector2D &goal);
   void setGoal(float gx, float gy);

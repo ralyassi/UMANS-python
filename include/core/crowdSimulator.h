@@ -48,6 +48,13 @@ public:
   void loadInitFile(const std::string& filename);
 
   /**
+  * Loads the world from a configuration file
+  * and runs the simulation
+  */
+  void runConfigFile(const std::string &filename);
+
+
+  /**
    * Writes the result of the simulation to disk
    */
   void setOutputDir(const std::string& dirname);
