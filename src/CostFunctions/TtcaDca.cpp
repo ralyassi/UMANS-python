@@ -27,90 +27,106 @@
 #include <core/world.h>
 #include <core/agent.h>
 #include <math.h>
-
+#include <limits>
 #include <iostream>
+#include "tools/Matrix.h"
 using namespace std;
 
-TtcaDcaAvoidance::TtcaDcaAvoidance() {
-    sigTtca_ = 10;
+const std::string TtcaDca::Name = "TtcaDca";
+const float eps = 0.0000001;
+
+/*
+ * Initialise parameters with default values
+ */
+TtcaDca::TtcaDca() {
+    sigTtca_ = 1.0;
     sigDca_ = 1.0;
 }
 
-TtcaDcaAvoidance::~TtcaDcaAvoidance() {
-
+bool TtcaDca::setSigTtca(float sigTtca){
+    bool success = true;
+    if(sigTtca < 0 || sigTtca > 10){ success = false; }
+    else{ sigTtca_ = sigTtca; }
+    return success;
 }
 
-CostFunctionValues TtcaDcaAvoidance::GetCostFunctionGradient(Agent* agent, World * world) {
+bool TtcaDca::setSigDca(float sigDca){
+    bool success = true;
+    if(sigDca < 0 || sigDca > 10){ success = false; }
+    else{ sigDca_ = sigDca; }
+    return success;
+}
+
+/*
+ * Compute the cost function
+ */
+float TtcaDca::Cost(float ttca, float dca){
+    return exp(-0.5*( (ttca/sigTtca_)*(ttca/sigTtca_) + (dca/sigDca_)*(dca/sigDca_) ) );
+}
+
+CostFunctionValues TtcaDca::GetCostFunctionGradient(Agent* agent, World * world) {
 
 	CostFunctionValues Result;
+	
+	Vector2D Velocity = agent->getVelocity();
+	Vector2D Vnorm = Velocity.getnormalized();
+	Matrix R(Vector2D(Vnorm.y(), -Vnorm.x()), Vnorm);
 
     Result.TotalCost = 0;
     
+    //get the neighbourhood
     std::vector<Agent* > agts = world->getNeighboursOfAgent(agent->getID(), 50);
 
+    // for each agent of the neighbourhood
     for (int i = 0; i < agts.size(); i++)
     {
-        //Vector2D relPos = agts[i]->getPosition() - agent->getPosition();
+        // Compute relative velocity and relative position
         Vector2D relPos = agent->getPosition() - agts[i]->getPosition() ;
-        //Vector2D relVelocity = agts[i]->getVelocity() - agent->getVelocity();
         Vector2D relVelocity = agent->getVelocity() - agts[i]->getVelocity() ;
 
         float ttca = 0;
         float dca = 0;
-        float Cost = 0;
         Vector2D Grad = new Vector2D(0,0);
 
-        if (relVelocity.sqrMagnitude() > 0)
+        // there is adaptation only if relative velocity is not zero
+        if (relVelocity.sqrMagnitude() > eps)
         {
-            ttca = - relPos.dot(relVelocity) / relVelocity.sqrMagnitude();
-
+            // computing ttc and dca
+            ttca = -relPos.dot(relVelocity) / relVelocity.sqrMagnitude();
             dca = (relPos + ttca * relVelocity).magnitude();
+			if (ttca < 0) continue;
 
-            float Cost = exp(-0.5*( (ttca/sigTtca_)*(ttca/sigTtca_) + (dca/sigDca_)*(dca/sigDca_) ) );
+            if(ttca < 0) continue;
 
-            Result.TotalCost += Cost / agts.size();
-
-            Vector2D tempo = new Vector2D(agent->getVelocity().y(),-agent->getVelocity().x());
-
-            Vector2D * ptr;
+            // saving the total cost
+            float cost = Cost(ttca,dca);
+            Result.TotalCost += cost / agts.size();
             
-            ptr = &tempo;
-
-            float gradTtcaAngle = -(relPos + 2*ttca*relVelocity).dot(ptr) / (relVelocity.dot(relVelocity));
-
-            *ptr = agent->getVelocity().getnormalized();
-
-            float gradTtcaSpeed = (relPos + 2*ttca*relVelocity).dot(ptr) / (relVelocity.dot(relVelocity));
-
+            // computing gradients of the cost regarding the speed and velocity of the main agent
             Vector2D velRot = new Vector2D(agent->getVelocity().y(),-agent->getVelocity().x());
-            *ptr = (gradTtcaAngle*relVelocity + ttca*velRot);
+            float gradTtcaAngle = -(relPos + 2*ttca*relVelocity).dot(velRot) / (relVelocity.dot(relVelocity));
+            float gradTtcaSpeed = (relPos + 2*ttca*relVelocity).dot(agent->getVelocity().getnormalized()) / (relVelocity.dot(relVelocity));
 
-            float gradDcaAngle = (relPos + ttca * relVelocity).dot(ptr) / dca;
-
-            *ptr = gradTtcaSpeed*relVelocity - ttca * (agent->getVelocity().getnormalized());
-
-            float gradDcaSpeed = (relPos + ttca * relVelocity).dot(ptr)/ dca;
-
-            if( dca > 0 )
-            {
-                gradDcaSpeed = (relPos + ttca * relVelocity).dot(ptr)/ dca;
+            float gradDcaAngle, gradDcaSpeed;
+            if( dca*dca > eps ) { 
+                gradDcaAngle = (relPos + ttca * relVelocity).dot(gradTtcaAngle*relVelocity + ttca*velRot) / dca;
+                gradDcaSpeed = (relPos + ttca * relVelocity).dot(gradTtcaSpeed*relVelocity - ttca * (agent->getVelocity().getnormalized()))/ dca;
             }
-            else
-            {
-                gradDcaSpeed = 2147483647;
+            else { 
+                //TODO non fixed gradient
+                gradDcaAngle = 0;//std::numeric_limits<float>::max();
+                gradDcaSpeed = 0;//std::numeric_limits<float>::max();
             }
 
-            float newSpeed = -Cost * ( gradTtcaSpeed * (ttca/(sigTtca_*sigTtca_)))
-                            -Cost * ( gradDcaSpeed * (dca/(sigDca_*sigDca_)));
-            float newAngle = -Cost * ( gradTtcaAngle * (ttca/(sigTtca_*sigTtca_)))
-                                -Cost * ( gradTtcaAngle * (dca/(sigDca_*sigDca_)));
+            float newSpeed = cost * ( gradTtcaSpeed * (ttca/(sigTtca_*sigTtca_)))
+                +cost * ( gradDcaSpeed * (dca/(sigDca_*sigDca_)));
+            float newAngle = cost * ( gradTtcaAngle * (ttca/(sigTtca_*sigTtca_)))
+                +cost * ( gradTtcaAngle * (dca/(sigDca_*sigDca_)));
 
-            Grad = new Vector2D(cos(newAngle),sin(newAngle));
-            Grad = Grad * newSpeed;
+            Grad = -1*R*Vector2D(sin(newAngle), 1 - cos(newAngle))*agent->getVelocity().magnitude();
+            Grad = Grad + newSpeed * agent->getVelocity().getnormalized();
         }
-
-        Result.Gradient = Grad / agts.size();
+        Result.Gradient -= Grad / agts.size();
     }
-
 	return Result;
 }
