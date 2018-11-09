@@ -167,6 +167,30 @@ float World::getTime() const
     return time_;
 }
 
+
+
+float World::getDeltaTime() const
+{
+  return delta_time_;
+}
+
+void World::setDeltaTime(float delta_time)
+{
+  delta_time_ = delta_time;
+}
+
+void World::setIterations(int iterations)
+{
+  iterations_ = iterations;
+}
+
+
+int World::getIterations() const
+{
+  return iterations_;
+}
+
+
 Agent* World::createAgent() {
 	agents_.push_back(std::make_unique<Agent>());
 	Agent* agent = agents_.back().get();

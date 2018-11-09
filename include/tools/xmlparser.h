@@ -47,8 +47,6 @@ public:
     XMLParser();
 
     void load(const std::string &filename, World * world);
-    void save(const std::string &filename, World * world);
-
     //std::vector<Agent*> agents;
     //std::vector<Obstacle*> obstacles;
 

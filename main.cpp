@@ -37,9 +37,10 @@ int main( int argc, char * argv[] )
 {
     CrowdSimulator cs;
 
-    cs.loadInitFile("config.xml");
-	cs.setOutputDir("./output/");
-	cs.runWorld(1000, 0.0333);
+    cs.setOutputDir("./output3/");
+    cs.runConfigFile("config.xml");
+	
+	//cs.runWorld(1000, 0.0333);
 
   std::cout << "---------------" << std::endl;
 
