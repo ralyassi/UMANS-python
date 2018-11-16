@@ -46,6 +46,33 @@ XMLParser::XMLParser()
 {
 
 }
+
+void XMLParser::loadMasterConfig(const std::string &filename, World * world){
+	// Parse the XML into the property tree.
+  // If the path cannot be resolved, an exception is thrown.
+	tinyxml2::XMLDocument doc;
+	doc.LoadFile(filename.data());
+	if (doc.ErrorID() != 0)
+	{
+		std::cerr << "Could not parse XML file!" << std::endl;
+		return;
+	}
+
+	tinyxml2::XMLHandle docHandle(&doc);
+
+    //read paths
+    tinyxml2::XMLHandle simConfigPath = docHandle.FirstChildElement("configPath");
+    if (tinyxml2::XMLElement* simConfigPathElt = simConfigPath.ToElement()) {
+        std::string path;
+        path = simConfigPathElt->Attribute("path");
+        //load actual config file
+        load(path,world);
+    }
+    else {
+    std::cerr << "Warning: No paths for configuration in the XML file" << std::endl;
+    }
+}
+
 void XMLParser::load(const std::string &filename, World * world)
 {
 	// Parse the XML into the property tree.
