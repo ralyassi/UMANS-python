@@ -38,7 +38,7 @@ int main( int argc, char * argv[] )
     CrowdSimulator cs;
 
     cs.setOutputDir("./output/");
-    cs.runConfigFile("MainConfig.xml");
+    cs.runMasterConfigFile("MainConfig.xml");
 	
 	//cs.runWorld(1000, 0.0333);
 
