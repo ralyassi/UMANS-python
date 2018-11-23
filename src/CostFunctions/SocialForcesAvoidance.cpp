@@ -58,8 +58,12 @@ CostFunctionValues SocialForcesAvoidance::GetCostFunctionGradient(Agent* agent, 
 		Vector2D eb = (other->getGoal() - other->getPosition()).getnormalized();
 
 		float B = 0.5*sqrtf(pow(R.magnitude() + (R - Vb * dt*eb).magnitude(), 2) - pow(Vb*dt, 2));
+		if (B == 0) {
+			continue;
+		}
 
-		Vector2D DB = (1/(2*B))*(pow(R.magnitude() + (R - Vb * dt*eb).magnitude(), 2) / (R.magnitude() * (R - Vb * dt*eb).magnitude()))*R;
+		//Vector2D DB = (1/(2*B))*(pow(R.magnitude() + (R - Vb * dt*eb).magnitude(), 2) / (R.magnitude() * (R - Vb * dt*eb).magnitude()))*R;
+		Vector2D DB = (1 / (8 * B))*(R.magnitude() + (R - Vb*dt*eb).magnitude())*(R.getnormalized() + (R - Vb * dt*eb).getnormalized());
 
 		Repulsion += exp(-B) * DB;
 		TotalCost += exp(-B);
