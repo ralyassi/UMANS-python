@@ -46,6 +46,7 @@ class XMLParser
 public:
     XMLParser();
 
+    void loadMasterConfig(const std::string &filename, World * world);
     void load(const std::string &filename, World * world);
     //std::vector<Agent*> agents;
     //std::vector<Obstacle*> obstacles;

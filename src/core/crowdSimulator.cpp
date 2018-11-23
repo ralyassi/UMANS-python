@@ -37,16 +37,18 @@ void CrowdSimulator::loadInitFile(const std::string &filename)
 {
     XMLParser parser;
     parser.load(filename, world_.get());
-	//world_->setAgents(parser.agents);
-    //world_->setObstacles(parser.obstacles);
+	
+}
+
+void CrowdSimulator::runMasterConfigFile(const std::string &filename) {
+	XMLParser parser;
+	parser.loadMasterConfig(filename, world_.get());
+	runWorld(world_->getIterations(), world_->getDeltaTime());
 }
 
 void CrowdSimulator::runConfigFile(const std::string &filename)
 {
-    XMLParser parser;
-    parser.load(filename, world_.get());
-    //world_->setAgents(parser.agents);
-    //world_->setObstacles(parser.obstacles);
+	loadInitFile(filename);
     runWorld(world_->getIterations(), world_->getDeltaTime());
 }
 

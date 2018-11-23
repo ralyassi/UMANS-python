@@ -45,10 +45,10 @@ CostFunctionValues SocialForcesAvoidance::GetCostFunctionGradient(Agent* agent, 
 	CostFunctionValues Result;
 	Vector2D AgentPos = agent->getPosition();
 
-	vector<Agent*> Neighbors = world->getNeighboursOfAgent(agent->getID(), 100);
+	vector<Agent*> Neighbors = world->getNeighboursOfAgent(agent->getID(), 1000);
 	
 	Vector2D Repulsion(0, 0); float TotalCost = 0;
-	float dt = 1;
+	float dt = world->getDeltaTime();
 	for (Agent* other : Neighbors) {
 		if (other == agent) {
 			continue;
@@ -58,11 +58,15 @@ CostFunctionValues SocialForcesAvoidance::GetCostFunctionGradient(Agent* agent, 
 		Vector2D eb = (other->getGoal() - other->getPosition()).getnormalized();
 
 		float B = 0.5*sqrtf(pow(R.magnitude() + (R - Vb * dt*eb).magnitude(), 2) - pow(Vb*dt, 2));
+		if (B == 0) {
+			continue;
+		}
 
-		Vector2D DB = (1/(2*B))*(pow(R.magnitude() + (R - Vb * dt*eb).magnitude(), 2) / (R.magnitude() * (R - Vb * dt*eb).magnitude()))*R;
+		//Vector2D DB = (1/(2*B))*(pow(R.magnitude() + (R - Vb * dt*eb).magnitude(), 2) / (R.magnitude() * (R - Vb * dt*eb).magnitude()))*R;
+		Vector2D DB = -(1 / (4 * B))*(R.magnitude() + (R - Vb*dt*eb).magnitude())*(R.getnormalized() + (R		 - Vb * dt*eb).getnormalized());
 
-		Repulsion += exp(-B) * DB;
-		TotalCost += exp(-B);
+		Repulsion += -exp(-B/sigma) * DB/sigma;
+		TotalCost += exp(-B/sigma);
 	}
 
 	Result.Gradient = Repulsion;

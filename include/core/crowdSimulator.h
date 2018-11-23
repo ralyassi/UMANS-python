@@ -53,6 +53,11 @@ public:
   */
   void runConfigFile(const std::string &filename);
 
+  /**
+  * Load a file with the path to multiple 
+   * configuration files and runs the simulation
+  */
+  void runMasterConfigFile(const std::string &filename);
 
   /**
    * Writes the result of the simulation to disk
