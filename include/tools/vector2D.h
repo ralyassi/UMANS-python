@@ -103,4 +103,15 @@ Vector2D operator*(const float lhs, const Vector2D &rhs);
 Vector2D operator*(const Vector2D &lhs, const float rhs);
 Vector2D operator/(const Vector2D &lhs, const float rhs);
 
+template<typename T>
+T clamp(T v, T min, T max) {
+	if (v < min) {
+		return min;
+	}
+	if (v > max) {
+		return max;
+	}
+	return v;
+}
+
 #endif // LIB_VECTOR2D_H
