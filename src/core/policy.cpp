@@ -25,11 +25,12 @@
 
 #include <core/policy.h>
 #include <core/agent.h>
+#include <core/world.h>
 
-std::vector<double> Policy::getParameters() const
+/*std::vector<double> Policy::getParameters() const
 {
     return parameters_;
-}
+}*/
 
 std::vector<std::shared_ptr<CostFunction> > & Policy::getCostFunctions()
 {
@@ -46,14 +47,13 @@ Vector2D Policy::getNewVelocity(Agent* agent, World * world) {
 
     for(unsigned int i = 0; i < cost_functions_.size(); i++)
     {
-
-        NewVel += -parameters_[i] * cost_functions_[i]->GetCostFunctionGradient(agent, world).Gradient;
+        NewVel += -1*cost_functions_[i]->GetCostFunctionGradient(agent, world).Gradient;
     }
 
-	return NewVel;
+	return NewVel.getnormalized()*clamp(NewVel.magnitude(), 0.f, agent->getMaximumSpeed());
 }
 
 void Policy::addCostFunction(const std::shared_ptr<CostFunction>& costFunction, float weight) {
+	costFunction->setCoefficient(weight);
 	cost_functions_.push_back(costFunction);
-	parameters_.push_back(weight);
 }

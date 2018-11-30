@@ -46,6 +46,10 @@ CostFunction::~CostFunction() {
 
 }
 
+void CostFunction::setCoefficient(float v) {
+	coefficient_ = v;
+}
+
 /*
 float CostFunction::goalCost() {
   return 0.0;

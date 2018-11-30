@@ -46,6 +46,7 @@ class CostFunction  {
   //float lambdaMovementCost_;
   //World* world_;
     std::string name_;
+	float coefficient_;
   
  public:
   CostFunction();
@@ -55,11 +56,9 @@ class CostFunction  {
    * Return the values to the policy to update the agent.
    */
   virtual CostFunctionValues GetCostFunctionGradient(Agent* agent, World * world) = 0;
+  void setCoefficient(float v);
 
   virtual ~CostFunction();
-  //float goalCost();
-  //float avoidanceCost();
-  //float totalCost();
   std::string getName() const;
   void setName(const std::string &name);
 };

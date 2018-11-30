@@ -38,14 +38,14 @@ class Agent;
 class Policy {
  private:
   std::vector<std::shared_ptr<CostFunction> > cost_functions_;
-  std::vector<double> parameters_;
+  //std::vector<double> parameters_;
 
  public:
   Vector2D getNewVelocity(Agent* agent, World * world);
 
   void addCostFunction(const std::shared_ptr<CostFunction>& costFunction, float weight = 1);
 
-  std::vector<double> getParameters() const;
+  //std::vector<double> getParameters() const;
   std::vector<std::shared_ptr<CostFunction> > & getCostFunctions();
   int getCostFunctionCount() const;
 };
