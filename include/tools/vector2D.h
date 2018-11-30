@@ -56,10 +56,8 @@ class Vector2D {
 
   void normalize() { 
     float mag = magnitude();
-	if(mag > 0){
-	  x_ /= mag;
-	  y_ /= mag;
-	}
+    x_ /= mag;
+    y_ /= mag;
   }
   Vector2D getnormalized() {
 	  Vector2D Result(x_, y_);
@@ -67,8 +65,7 @@ class Vector2D {
 	  return Result;
   }
   float dot(Vector2D * v) { return this->x_ * v->x_ + this->y_ * v->y_;}
-  float dot(const Vector2D& v) { return this->x_ * v.x_ + this->y_ * v.y_; }
-  //float dot(Vector2D v) { return this->x_ * v.x_ + this->y_ * v.y_; }
+  float dot(Vector2D v) { return this->x_ * v.x_ + this->y_ * v.y_; }
 
   void set(float x, float y) {
     this->x_ = x;
@@ -94,13 +91,15 @@ class Vector2D {
 	  x_ -= rhs.x(); y_ -= rhs.y();
 	  return *this;
   }
-
 };
 
-Vector2D operator-(const Vector2D& lhs, const Vector2D &rhs);
-Vector2D operator+(const Vector2D &lhs, const Vector2D &rhs);
-Vector2D operator*(const float lhs, const Vector2D &rhs);
-Vector2D operator*(const Vector2D &lhs, const float rhs);
-Vector2D operator/(const Vector2D &lhs, const float rhs);
+Vector2D operator-(Vector2D lhs, Vector2D rhs);
+Vector2D operator+(Vector2D lhs, Vector2D rhs);
+Vector2D operator*(float lhs, Vector2D rhs);
+Vector2D operator*(Vector2D lhs, float rhs);
+Vector2D operator/(Vector2D lhs, float rhs);
+Vector2D operator-(Vector2D lhs);
+double norm(Vector2D x);
+
 
 #endif // LIB_VECTOR2D_H

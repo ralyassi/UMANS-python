@@ -45,11 +45,13 @@ add_executable(my_app main.cpp ${source_files} ${tinyxml_src})
 #add_executable(test_xmlparser ./test/test_xmlparser.cpp ${source_files} ${tinyxml_src})
 #add_executable(test_socialforces ./test/SocialForcesExample.cpp ${source_files} ${tinyxml_src})
 #add_executable(test_ttcaDca ./test/DcaTtcaExample.cpp ${source_files} ${tinyxml_src})
+add_executable(test_localSearch ./test/TestLocalSearch.cpp ${source_files} ${tinyxml_src})
 
 target_link_libraries(my_app)
 #target_link_libraries(test_xmlparser)
 #target_link_libraries(test_socialforces)
 #target_link_libraries(test_ttcaDca)
+target_link_libraries(test_localSearch)
 #message(${Boost_LIBRARIES})
 #message(${Boost_LIBRARY_DIRS})
 
