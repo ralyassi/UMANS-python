@@ -31,7 +31,7 @@
 
 /*
  * Deviates the trajectory of the agent to prevent collisions.
- * Uses FOE to detect and prevent collisions.
+ * Uses FOE to detect and prevent collisions. Only angular motion.
  */
 class FOEAvoidance : public CostFunction
 {

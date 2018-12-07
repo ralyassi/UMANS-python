@@ -32,12 +32,15 @@
 #include <iostream>
 #include <vector>
 #include <memory>
+#include <algorithm>
 using namespace std;
 
 
 const std::string FOEAvoidance::Name = "FOEAvoidance";
 
 constexpr auto SMALL_NUMBER = 0.01;
+constexpr auto MIN_DISTANCE = 0.1;
+constexpr auto MIN_VELOCITY = 0.01;
 
 FOEAvoidance::FOEAvoidance() {
     name_ = "FOEAvoidance";
@@ -51,6 +54,16 @@ float sgn(float val) {
 	return (0 < val) - (val < 0);
 }
 
+
+float Importance(float ttc) {
+	if (ttc < 0.f || ttc > 10.f) {
+		return 0.f;
+	}
+	float t0 = 5, I0 = 10, a = -I0 / t0;
+	float I = a * ttc + I0;
+	return clamp(I, 0.1f, 10.f);
+	//return 1;
+}
 CostFunctionValues FOEAvoidance::GetCostFunctionGradient(Agent* agent, World * world) {
 	CostFunctionValues Result;
 	
@@ -63,7 +76,7 @@ CostFunctionValues FOEAvoidance::GetCostFunctionGradient(Agent* agent, World * w
 	float Cost = 0;
 	float gradtheta = 0;
 	float gradv = 0;
-	vector<Agent*> Neighborhs = world->getNeighboursOfAgent(agent->getID(), 25);
+	vector<Agent*> Neighborhs = world->getNeighboursOfAgent(agent->getID(), 100);
 	if (!(Velocity.magnitude() > 0)) {
 		return Result;
 	}
@@ -71,26 +84,30 @@ CostFunctionValues FOEAvoidance::GetCostFunctionGradient(Agent* agent, World * w
 		Vector2D Vel = RT*(neighborh->getVelocity() - Velocity);
 		Vector2D Pos = RT*(neighborh->getPosition() - T);
 
-		if (Pos.y() < SMALL_NUMBER || Vel.y() > SMALL_NUMBER) {
+		if (Pos.y() < MIN_DISTANCE || Vel.y() > -MIN_VELOCITY) {
 			continue;
 		}
 
 		float xf = Vel.x() / Vel.y();
 		float xg = Pos.x() / Pos.y();
 		float dx = xg - xf;
+		float ttc = -Pos.y() / Vel.y();
 
 		float sigma = ((agent->getRadius() + neighborh->getRadius()) / Pos.y()) / log(10);
 
-		float localCost = exp(-abs(dx) / sigma);
-		float localgradtheta = exp(-abs(dx) / sigma) * sgn(dx)*(xf*xf - xg * xg - (Velocity.magnitude()/(-Vel.y())))/sigma;
-		float localgradv = exp(-abs(dx) / sigma) * sgn(dx)*(-xf / (-Vel.y())) / sigma;
+		float localCost = Importance(ttc)*exp(-abs(dx) / sigma);
+		float localgradtheta = Importance(ttc)*exp(-abs(dx) / sigma) * sgn(dx)*(xf*xf - xg * xg - (Velocity.magnitude()/(-Vel.y())))/sigma;
+		float localgradv = Importance(ttc)*exp(-abs(dx) / sigma) * sgn(dx)*(-xf / (-Vel.y())) / sigma;
 		
 		gradtheta += localgradtheta;
 		gradv += localgradv;
 		Cost += localCost;
 	}
-	
-	//gradv = 0;
+	gradtheta = gradtheta * coefficient_;
+	gradv = gradv * coefficient_;
+	gradtheta = clamp(gradtheta, -0.1f, 0.1f);
+	//gradv = clamp(gradv, -1.f, 1.f);
+	gradv = 0;
 	//gradtheta = -gradtheta;
 	Result.TotalCost = Cost;
 	Result.Gradient = -1*R*((Velocity.magnitude())*Vector2D(sin(gradtheta), 1-cos(gradtheta)) + Vector2D(0,gradv));
