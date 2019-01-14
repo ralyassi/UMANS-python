@@ -35,8 +35,8 @@ class World;
 class Agent;
 
 struct CostFunctionValues {
-	float TotalCost;
-	Vector2D Gradient;
+	float TotalCost = 0;
+	Vector2D Gradient = Vector2D(0,0);
 };
 
 class CostFunction  {

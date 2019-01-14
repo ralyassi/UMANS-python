@@ -65,6 +65,9 @@ CostFunctionValues PowerLaw::GetCostFunctionGradient(Agent* agent, World * world
 			continue;
 		}
 		float tau = (b - sqrt(d)) / a;
+		if ((tau) < 0.001) {
+			continue;
+		}
 
 		float E = exp(-tau / tau0) / (tau*tau);
 
@@ -72,5 +75,7 @@ CostFunctionValues PowerLaw::GetCostFunctionGradient(Agent* agent, World * world
 		Result.TotalCost += E;
 	}
 
+	Result.Gradient = coefficient_ * Result.Gradient;
+	Result.TotalCost = coefficient_ * Result.TotalCost;
 	return Result;
 }
