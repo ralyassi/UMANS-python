@@ -33,14 +33,14 @@
 using namespace std;
 
 const std::string TtcaDca::Name = "TtcaDca";
-const float eps = 0.0000001;
+const float eps = 0.00000001;
 
 /*
  * Initialise parameters with default values
  */
 TtcaDca::TtcaDca() {
     sigTtca_ = 1.0;
-    sigDca_ = 1.0;
+    sigDca_ = 3.5;
 }
 
 bool TtcaDca::setSigTtca(float sigTtca){
@@ -96,8 +96,6 @@ CostFunctionValues TtcaDca::GetCostFunctionGradient(Agent* agent, World * world)
             dca = (relPos + ttca * relVelocity).magnitude();
 			if (ttca < 0) continue;
 
-            if(ttca < 0) continue;
-
             // saving the total cost
             float cost = Cost(ttca,dca);
             Result.TotalCost += cost / agts.size();
@@ -108,7 +106,7 @@ CostFunctionValues TtcaDca::GetCostFunctionGradient(Agent* agent, World * world)
             float gradTtcaSpeed = (relPos + 2*ttca*relVelocity).dot(agent->getVelocity().getnormalized()) / (relVelocity.dot(relVelocity));
 
             float gradDcaAngle, gradDcaSpeed;
-            if( dca*dca > eps ) { 
+            if( dca > eps || -dca > eps ) { 
                 gradDcaAngle = (relPos + ttca * relVelocity).dot(gradTtcaAngle*relVelocity + ttca*velRot) / dca;
                 gradDcaSpeed = (relPos + ttca * relVelocity).dot(gradTtcaSpeed*relVelocity - ttca * (agent->getVelocity().getnormalized()))/ dca;
             }
@@ -123,10 +121,16 @@ CostFunctionValues TtcaDca::GetCostFunctionGradient(Agent* agent, World * world)
             float newAngle = cost * ( gradTtcaAngle * (ttca/(sigTtca_*sigTtca_)))
                 +cost * ( gradTtcaAngle * (dca/(sigDca_*sigDca_)));
 
+            newSpeed *= coefficient_;
+            newAngle *= coefficient_;
+
             Grad = -1*R*Vector2D(sin(newAngle), 1 - cos(newAngle))*agent->getVelocity().magnitude();
             Grad = Grad + newSpeed * agent->getVelocity().getnormalized();
+
+            //Grad = -1*R*Vector2D(sin(newAngle), 1 - cos(newAngle))*newSpeed;
         }
-        Result.Gradient -= Grad / agts.size();
+        //Result.Gradient -= Grad / agts.size();
+        Result.Gradient -= Grad;
     }
 	return Result;
 }
