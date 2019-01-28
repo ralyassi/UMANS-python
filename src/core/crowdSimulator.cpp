@@ -96,9 +96,10 @@ void CrowdSimulator::stepWorld()
 	{
 		float t = world_->getTime();
 		const std::vector<Agent*>& agents = world_->getAgents();
+
 		std::map<int, Vector2D> poss;
-		for (int i = 0; i < agents.size(); i++)
-			poss[agents[i]->getID()] = agents[i]->getPosition();
+		for (const Agent* agent : agents)
+			poss[agent->getID()] = agent->getPosition();
 
 		writer->appendPedPositions(poss, t);
 		writer->flush(); //! @todo: should be removed after test

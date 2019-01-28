@@ -66,7 +66,7 @@ CostFunctionValues SocialForces::GetCostFunctionGradient(Agent* agent, World * w
 		float Vb = other->getPreferredSpeed();
 		const Vector2D& eb = (other->getGoal() - other->getPosition()).getnormalized();
 
-		float B = 0.5*sqrtf(pow(R.magnitude() + (R - Vb * dt*eb).magnitude(), 2) - pow(Vb*dt, 2));
+		float B = 0.5f*sqrtf(pow(R.magnitude() + (R - Vb * dt*eb).magnitude(), 2) - pow(Vb*dt, 2));
 
 		const Vector2D& DB = (1/(2*B))*(pow(R.magnitude() + (R - Vb * dt*eb).magnitude(), 2) / (R.magnitude() * (R - Vb * dt*eb).magnitude()))*R;
 

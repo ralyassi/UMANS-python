@@ -194,7 +194,7 @@ int World::getIterations() const
 Agent* World::createAgent() {
 	agents_.push_back(std::make_unique<Agent>());
 	Agent* agent = agents_.back().get();
-	agent->setID(agents_.size() - 1);
+	agent->setID((int)agents_.size() - 1);
 	return agent;
 }
 /*void World::AddAgent(Agent * newagent) {

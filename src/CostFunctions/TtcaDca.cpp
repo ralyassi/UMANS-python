@@ -33,7 +33,7 @@
 using namespace std;
 
 const std::string TtcaDca::Name = "TtcaDca";
-const float eps = 0.0000001;
+const double eps = 0.0000001;
 
 /*
  * Initialise parameters with default values
@@ -61,7 +61,7 @@ bool TtcaDca::setSigDca(float sigDca){
  * Compute the cost function
  */
 float TtcaDca::Cost(float ttca, float dca){
-    return exp(-0.5*( (ttca/sigTtca_)*(ttca/sigTtca_) + (dca/sigDca_)*(dca/sigDca_) ) );
+    return (float)exp(-0.5*( (ttca/sigTtca_)*(ttca/sigTtca_) + (dca/sigDca_)*(dca/sigDca_) ) );
 }
 
 CostFunctionValues TtcaDca::GetCostFunctionGradient(Agent* agent, World * world) {
@@ -78,7 +78,7 @@ CostFunctionValues TtcaDca::GetCostFunctionGradient(Agent* agent, World * world)
     std::vector<Agent* > agts = world->getNeighboursOfAgent(agent->getID(), 50);
 
     // for each agent of the neighbourhood
-    for (int i = 0; i < agts.size(); i++)
+    for (size_t i = 0; i < agts.size(); i++)
     {
         // Compute relative velocity and relative position
         Vector2D relPos = agent->getPosition() - agts[i]->getPosition() ;
@@ -126,7 +126,7 @@ CostFunctionValues TtcaDca::GetCostFunctionGradient(Agent* agent, World * world)
             Grad = -1*R*Vector2D(sin(newAngle), 1 - cos(newAngle))*agent->getVelocity().magnitude();
             Grad = Grad + newSpeed * agent->getVelocity().getnormalized();
         }
-        Result.Gradient -= Grad / agts.size();
+        Result.Gradient -= Grad / (float)agts.size();
     }
 	return Result;
 }

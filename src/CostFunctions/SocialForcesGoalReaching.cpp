@@ -54,7 +54,7 @@ CostFunctionValues SocialForcesGoalReaching::GetCostFunctionGradient(Agent* agen
 	const Vector2D& Attraction = (CurrentVel - GoalDir*PreferredSpeed);
 
 	Result.Gradient = Attraction;
-	Result.TotalCost = 0.5*(CurrentVel - GoalDir * PreferredSpeed).sqrMagnitude();
+	Result.TotalCost = 0.5f*(CurrentVel - GoalDir * PreferredSpeed).sqrMagnitude();
 
 	return Result;
 }
