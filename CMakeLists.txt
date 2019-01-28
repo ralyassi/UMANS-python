@@ -41,12 +41,18 @@ link_directories( ./lib/${CMAKE_BUILD_TYPE} )
 file( GLOB_RECURSE source_files src/* include/*)
 file( GLOB_RECURSE tinyxml_src 3rd-party/tinyxml/*)
 
-add_executable(my_app main.cpp ${source_files} ${tinyxml_src})
+add_library(Engine STATIC ${source_files} ${tinyxml_src})
+
+add_executable(OCSR_ConsoleApplication main.cpp)
+target_link_libraries(OCSR_ConsoleApplication Engine)
 #add_executable(test_xmlparser ./test/test_xmlparser.cpp ${source_files} ${tinyxml_src})
 #add_executable(test_socialforces ./test/SocialForcesExample.cpp ${source_files} ${tinyxml_src})
 #add_executable(test_ttcaDca ./test/DcaTtcaExample.cpp ${source_files} ${tinyxml_src})
 
-target_link_libraries(my_app)
+add_library(OCSR_Library SHARED "APIFunctions.h" "APIFunctions.cpp")
+target_link_libraries(OCSR_Library Engine)
+
+#target_link_libraries(my_app)
 #target_link_libraries(test_xmlparser)
 #target_link_libraries(test_socialforces)
 #target_link_libraries(test_ttcaDca)
