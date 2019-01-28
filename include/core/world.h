@@ -79,15 +79,14 @@ class World
     std::vector<Agent*> getNeighboursOfAgent(int agent_id, float search_radius);
     /**
      * Computes each agent's new velocity
-     * @param dt
      */
-    void updateAllAgents(double dt);
+    void updateAllAgents();
 
     /**
      * Updates each agent's position according to their wanted new velocity,
      * managing eventual collisions
      */
-    void doStep(double dt);
+    void doStep();
 
     //void setAgents(const std::vector<Agent *> &agents);
     //void setObstacles(const std::vector<Obstacle *> &obstacles);
