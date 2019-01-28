@@ -41,16 +41,16 @@ GoalReaching::~GoalReaching() {
 
 CostFunctionValues GoalReaching::GetCostFunctionGradient(Agent* agent, World * world) {
 	CostFunctionValues Result;
-	Vector2D Goal = agent->getGoal();
-	float Speed = agent->getPreferdSpeed();
-	Vector2D AgentVelocity = agent->getVelocity();
-	Vector2D AgentPosition = agent->getPosition();
+	const Vector2D& Goal = agent->getGoal();
+	const Vector2D& AgentVelocity = agent->getVelocity();
+	const Vector2D& AgentPosition = agent->getPosition();
 
-	Vector2D DesiredVelocity = (Goal - AgentPosition).getnormalized() * Speed;
+	float Speed = agent->getPreferredSpeed();
+	const Vector2D& DesiredVelocity = (Goal - AgentPosition).getnormalized() * Speed;
 	
-	Vector2D Delta = AgentVelocity - DesiredVelocity;
+	const Vector2D& Delta = AgentVelocity - DesiredVelocity;
 	Result.Gradient = (AgentVelocity - DesiredVelocity);
-	Result.TotalCost = 0.5*(Delta.sqrMagnitude());
+	Result.TotalCost = 0.5f*(Delta.sqrMagnitude());
 
 //	cout << Result.Gradient.x() << " " << Result.Gradient.y() << endl;
 

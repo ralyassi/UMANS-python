@@ -64,24 +64,24 @@ class Agent {
    */
   void runPolicy(World* world);
 
-  Vector2D getPosition() const;
+  const Vector2D& getPosition() const;
   void setPosition(const Vector2D &position);
   void setPosition(float px, float py);
-  Vector2D getVelocity() const;
+  const Vector2D& getVelocity() const;
   void setVelocity(const Vector2D &velocity);
-  float getPreferdSpeed() { return preferred_speed_; };
+  float getPreferredSpeed() const { return preferred_speed_; };
   void setPreferredSpeed(float speed);
-  float getMaximumSpeed() { return max_speed_; };
+  float getMaximumSpeed() const { return max_speed_; };
   void setMaximumSpeed(float speed);
-  Vector2D getGoal() const;
+  const Vector2D& getGoal() const;
   void setGoal(const Vector2D &goal);
   void setGoal(float gx, float gy);
-  Vector2D getNextVelocity() const;
+  const Vector2D& getNextVelocity() const;
   void setNextVelocity(const Vector2D &nextVelocity);
   inline float getRadius() const { return radius_; }
   void setRadius(float radius) {radius_ = radius;}
 
-  int getID() { return id_; }
+  int getID() const { return id_; }
 
   void setPolicy(std::shared_ptr<Policy> &policy);
   Policy* getPolicy() const;

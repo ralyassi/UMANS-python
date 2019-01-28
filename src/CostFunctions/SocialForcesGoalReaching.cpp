@@ -43,18 +43,18 @@ SocialForcesGoalReaching::~SocialForcesGoalReaching() {
 
 CostFunctionValues SocialForcesGoalReaching::GetCostFunctionGradient(Agent* agent, World * world) {
 	CostFunctionValues Result;
-	Vector2D Goal = agent->getGoal();
-	Vector2D AgentPos = agent->getPosition();
-	float PreferedSpeed = agent->getPreferdSpeed();
-	Vector2D CurrentVel = agent->getVelocity();
+	const Vector2D& Goal = agent->getGoal();
+	const Vector2D& AgentPos = agent->getPosition();
+	float PreferredSpeed = agent->getPreferredSpeed();
+	const Vector2D& CurrentVel = agent->getVelocity();
 
-	Vector2D GoalAgent = Goal - AgentPos;
-	Vector2D GoalDir = GoalAgent.getnormalized();
+	const Vector2D& GoalAgent = Goal - AgentPos;
+	const Vector2D& GoalDir = GoalAgent.getnormalized();
 
-	Vector2D Atraction = (CurrentVel - GoalDir*PreferedSpeed);
+	const Vector2D& Attraction = (CurrentVel - GoalDir*PreferredSpeed);
 
-	Result.Gradient = Atraction;
-	Result.TotalCost = 0.5*(CurrentVel - GoalDir * PreferedSpeed).sqrMagnitude();
+	Result.Gradient = Attraction;
+	Result.TotalCost = 0.5*(CurrentVel - GoalDir * PreferredSpeed).sqrMagnitude();
 
 	return Result;
 }
