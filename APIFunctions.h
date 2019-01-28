@@ -12,11 +12,13 @@ extern "C" {
 		float y;
 	};
 
-	API_FUNCTION void StartSimulation(const char* configFileName);
+	API_FUNCTION bool StartSimulation(const char* configFileName);
 
-	API_FUNCTION void DoSimulationSteps(int nrSteps);
+	API_FUNCTION bool GetSimulationTimeStep(float& result_dt);
 
-	API_FUNCTION void GetAgentPositions(AgentData*& result_agentData, int& result_nrAgents);
+	API_FUNCTION bool DoSimulationSteps(int nrSteps);
 
-	API_FUNCTION void CleanUp();
+	API_FUNCTION bool GetAgentPositions(AgentData*& result_agentData, int& result_nrAgents);
+
+	API_FUNCTION bool CleanUp();
 }

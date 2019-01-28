@@ -11,7 +11,7 @@ extern "C" {
 	AgentData* agentData;
 	size_t agentDataSize;
 
-	API_FUNCTION void StartSimulation(const char* configFileName)
+	API_FUNCTION bool StartSimulation(const char* configFileName)
 	{
 		// initialize a new crowd simulation with the given config file
 		cs = new CrowdSimulator();
@@ -20,18 +20,32 @@ extern "C" {
 		// prepare the agentData array
 		agentDataSize = std::max((size_t)4, cs->getWorld()->getAgents().size() * 2);
 		agentData = new AgentData[agentDataSize];
+
+		return true;
 	}
 
-	API_FUNCTION void DoSimulationSteps(int nrSteps)
-	{
-		if (cs != nullptr)
-			cs->runWorld(nrSteps);
-	}
-
-	API_FUNCTION void GetAgentPositions(AgentData*& result_agentData, int& result_nrAgents)
+	API_FUNCTION bool GetSimulationTimeStep(float& result_dt)
 	{
 		if (cs == nullptr)
-			return;
+			return false;
+
+		result_dt = cs->getWorld()->getDeltaTime();
+		return true;
+	}
+
+	API_FUNCTION bool DoSimulationSteps(int nrSteps)
+	{
+		if (cs == nullptr)
+			return false;
+
+		cs->runWorld(nrSteps);
+		return true;
+	}
+
+	API_FUNCTION bool GetAgentPositions(AgentData*& result_agentData, int& result_nrAgents)
+	{
+		if (cs == nullptr)
+			return false;
 
 		const auto& agents = cs->getWorld()->getAgents();
 
@@ -62,13 +76,17 @@ extern "C" {
 		// store references to these results, for the client program to use
 		result_agentData = agentData;
 		result_nrAgents = (int)agents.size();
+
+		return true;
 	}
 
-	API_FUNCTION void CleanUp()
+	API_FUNCTION bool CleanUp()
 	{
 		if (cs != nullptr)
 			delete cs;
 
 		delete[] agentData;
+
+		return true;
 	}
 }
