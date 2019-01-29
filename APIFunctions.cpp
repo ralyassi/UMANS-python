@@ -82,9 +82,10 @@ extern "C" {
 
 	API_FUNCTION bool CleanUp()
 	{
-		if (cs != nullptr)
-			delete cs;
+		if (cs == nullptr)
+			return false;
 
+		delete cs;
 		delete[] agentData;
 
 		return true;

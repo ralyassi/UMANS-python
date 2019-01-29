@@ -4,21 +4,45 @@
 #define API_FUNCTION __declspec(dllimport) 
 #endif
 
-extern "C" {
+extern "C"
+{
+	/// <summary>A struct that describes the status of a single agent in the simulation.
+	/// This struct is used for communication between the OCSR library and external applications.</summary>
 	struct AgentData
 	{
+		/// The unique ID of the agent.
 		int id;
+		/// The x coordinate of the agent at the current time.
 		float x;
+		/// The y coordinate of the agent at the current time.
 		float y;
 	};
 
+	/// <summary>Sets up a simulation based on a configuration file. 
+	/// After this function call, the simulation will be ready for its first time step.</summary>
+	/// <returns>true if the operation was successful; false otherwise, e.g. if the configuration file is invalid.</returns>
 	API_FUNCTION bool StartSimulation(const char* configFileName);
 
+	/// <summary>Gets the step size of the simulation, in seconds.</summary>
+	/// <param ref="result_dt">[out] Will store the step size of the simulation.</param>
+	/// <returns>true if the operation was successful; false otherwise, i.e. if the simulation has not been initialized (correctly) yet.</returns>
 	API_FUNCTION bool GetSimulationTimeStep(float& result_dt);
 
+	/// <summary>Performs the given number of simulation steps. 
+	/// To obtain the resulting status of the simulation, use the GetAgentPositions() function.</summary>
+	/// <param ref="nrSteps">The number of steps to perform.</param>
+	/// <returns>true if the operation was successful; false otherwise, i.e. if the simulation has not been initialized (correctly) yet.</returns>
 	API_FUNCTION bool DoSimulationSteps(int nrSteps);
 
+	/// <summary>Gets the current status of all agents in the simulation.</summary>
+	/// <param ref="result_agentData">[out] Will store a reference to an array of AgentData objects, 
+	/// where each object describes the status of a single agent.</param>
+	/// <param ref="result_nrAgents">[out] Will store the number of agents in the simulation, 
+	/// i.e. the number of useful entries in the AgentData array.</param>
+	/// <returns>true if the operation was successful; false otherwise, i.e. if the simulation has not been initialized (correctly) yet.</returns>
 	API_FUNCTION bool GetAgentPositions(AgentData*& result_agentData, int& result_nrAgents);
 
+	/// <summary>Cleans up some objects related to the simulation. Call this method just before you finish using the OCSR library.</summary>
+	/// <returns>true if the operation was successful; false otherwise, i.e. if the simulation has not been initialized (correctly) yet.</returns>
 	API_FUNCTION bool CleanUp();
 }
