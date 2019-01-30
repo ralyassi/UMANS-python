@@ -51,8 +51,9 @@ class TtcaDca : public CostFunction
     /* 
      * Parameters of the cost function
      */
-    float sigDca_;
-    float sigTtca_;
+	float sigTtca_ = 2;
+	float sigDca_ = 0.5;
+
   
  public:
 
