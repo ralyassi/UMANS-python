@@ -47,9 +47,11 @@ CostFunctionValues GoalReaching::GetCostFunctionGradient(Agent* agent, World * w
 	Vector2D AgentPosition = agent->getPosition();
 
 	Vector2D DesiredVelocity = (Goal - AgentPosition).getnormalized() * Speed;
-	
+	if ((Goal - AgentPosition).magnitude() < agent->getRadius()) {
+		DesiredVelocity = Vector2D(0, 0);
+	}
 	Vector2D Delta = AgentVelocity - DesiredVelocity;
-	Result.Gradient = coefficient_*(AgentVelocity - DesiredVelocity);
+	Result.Gradient = coefficient_ * (AgentVelocity - DesiredVelocity);
 	Result.TotalCost = 0.5*(Delta.sqrMagnitude());
 
 	return Result;
