@@ -25,50 +25,31 @@
 
 #include <core/world.h>
 
-World::World()//:
+using namespace nanoflann;
+using namespace std;
+
+World::World() : kdtree(2, *this, KDTreeSingleIndexAdaptorParams(10 /*max leaf*/))
   //agents_(),obstacles_()
 {
-  //! @warning the parameters used for initializing lqDB are not optimized, it should be determined, yet should work well
-  /*lqDB = lqCreateDatabase2D(0, 0, 10000, 10000, 10, 10);
-  lqProxies.reserve(agents_.size());
-  for (size_t i=0; i<agents_.size(); i++)
-  {
-    lqClientProxy2D *proxy = new lqClientProxy2D;
-    lqInitClientProxy2D(proxy, agents_[i]);
-    lqProxies.push_back(proxy);
-    lqUpdateForNewLocation(lqDB, proxy, agents_[i]->getPosition().x(), agents_[i]->getPosition().y());
-  }*/
   time_ = 0;
 }
 
 std::vector<Agent *> World::getNeighboursOfAgent(int agent_id, float search_radius)
 {
-  std::vector<Agent*> neighbors;
-  /*lqMapOverAllObjectsInLocality (lqDB,
-                                  agents_[agent_id]->getPosition().x(), agents_[agent_id]->getPosition().y(),
-                                  agents_[agent_id]->getVelocity().x(), agents_[agent_id]->getVelocity().y(),
-                                  search_radius,
-                                  false,
-                                  perNeighborCallBackFunction,
-                                  (void*)&neighbors);*/
-
-  Vector2D agentPosition = agents_[agent_id]->getPosition();
-  for (size_t i = 0; i < agents_.size(); i++)
-  {
-    Vector2D neighborPosition(agents_[i]->getPosition());
-    if (i != agent_id &&
-      (neighborPosition - agentPosition).magnitude() < search_radius) 
-    {
-      neighbors.push_back(agents_[i].get());
-    }
-  }
-  return neighbors;
+	return getNeighbours(agents_[agent_id]->getPosition(), search_radius);
 }
 
-void World::perNeighborCallBackFunction(void *clientObject, float, void *clientQueryState)
-{
-  std::vector<Agent*> & results = *((std::vector<Agent*>*) clientQueryState);
-  results.push_back ((Agent*)clientObject);
+std::vector<Agent*> World::getNeighbours(Vector2D position, float search_radius) {
+	float querypt[2] = { position.x(), position.y() };
+	vector<pair<size_t, float> > neighbors;
+	SearchParams params; params.sorted = false;
+	kdtree.radiusSearch(querypt, search_radius, neighbors, params);
+
+	vector<Agent*> agents;
+	for (pair<size_t, float> neighbor : neighbors) {
+		agents.push_back(agents_[neighbor.first].get());
+	}
+	return agents;
 }
 
 //Find the nearest neighbor of an agent within a radius
@@ -94,20 +75,14 @@ Agent * World::findNearestNeighborWithinRadius(size_t agent_id, const Vector2D& 
 
 }
 
-
-
 void World::doStep(double dt)
 {
+	kdtree.buildIndex();
   time_ += dt;
+  
   for (size_t i = 0; i < agents_.size(); ++i)
   {
 	  agents_[i]->runPolicy(this);
-
-    //Updates the LQ database, not needed if no LQ
-    /*lqUpdateForNewLocation(lqDB, lqProxies[i], agents_[i]->getPosition().x() + agents_[i]->getNextVelocity().x() * dt, 
-                                               agents_[i]->getPosition().y() + agents_[i]->getNextVelocity().y() * dt);
-    */
-
   }
 
   /*Vector2D agentPosition;
@@ -115,22 +90,13 @@ void World::doStep(double dt)
   for (size_t i = 0; i < agents_.size(); ++i)
   {
     // Check for collision with nearest neighbor
-    /*agentPosition = agents_[i]->getPosition();
-    agentVelocity = agents_[i]->getNextVelocity();
-    if (lqFindNearestNeighborWithinRadius(lqDB,
-                                          agentPosition.x() + agentVelocity.x() * dt,
-                                          agentPosition.y() + agentVelocity.y() * dt,
-                                          agentVelocity.x() * dt, agentVelocity.y() * dt,
-                                          agents_[i]->getRadius(),
-                                          (void*)agents_[i]) != NULL)*/
+
     //The behavior of finding the nearest neighbor is probably incorrect
     Vector2D agentNextPosition = agents_[i]->getPosition() + agents_[i]->getNextVelocity() * dt;
     if(findNearestNeighborWithinRadius(i, agentNextPosition, agents_[i]->getRadius()) != NULL)
     {
       // TODO : decide of a strategy in case of collision
       // For now, we do nothing 
-      //agents_[i]->setNextVelocity(new Vector2D(0.0, 0.0));
-      //lqUpdateForNewLocation(lqDB, lqProxies[i], agentPosition.x(), agentPosition.y());
     }
   }
   updateAllAgents(dt);
@@ -167,8 +133,6 @@ float World::getTime() const
     return time_;
 }
 
-
-
 float World::getDeltaTime() const
 {
   return delta_time_;
@@ -184,12 +148,10 @@ void World::setIterations(int iterations)
   iterations_ = iterations;
 }
 
-
 int World::getIterations() const
 {
   return iterations_;
 }
-
 
 Agent* World::createAgent() {
 	agents_.push_back(std::make_unique<Agent>());
@@ -197,13 +159,10 @@ Agent* World::createAgent() {
 	agent->setID(agents_.size() - 1);
 	return agent;
 }
-/*void World::AddAgent(Agent * newagent) {
-	agents_.push_back(newagent);
-	newagent->setID(agents_.size() - 1);
 
-	//lqClientProxy2D *proxy = new lqClientProxy2D;
-	//lqInitClientProxy2D(proxy, newagent);
-	//lqProxies.push_back(proxy);
-	//lqUpdateForNewLocation(lqDB, proxy, newagent->getPosition().x(), newagent->getPosition().y());
+Agent* World::getAgent(int id) {
+	return agents_[id].get();
 }
-*/
+int World::getNumAgents() {
+	return agents_.size();
+}

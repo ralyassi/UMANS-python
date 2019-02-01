@@ -89,7 +89,7 @@ void CrowdSimulator::stepWorld(float dt)
     for(int i=0; i<agents.size(); i++)
         poss[agents[i]->getID()] = agents[i]->getPosition();
     writer->appendPedPositions(poss, t);
-    writer->flush(); //! @todo: should be removed after test
+    //writer->flush(); //! @todo: should be removed after test
 }
 
 /**
@@ -100,6 +100,7 @@ void CrowdSimulator::runWorld(int steps, float dt) {
     for (int i = 0; i < steps; ++i) {
         stepWorld(dt);
     }
+	writer->flush();
 }
 
 void CrowdSimulator::createNewWorld(/*Type of world*/) {
