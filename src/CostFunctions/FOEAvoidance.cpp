@@ -105,7 +105,7 @@ CostFunctionValues FOEAvoidance::GetCostFunctionGradient(Agent* agent, World * w
 	}
 	gradtheta = gradtheta * coefficient_;
 	gradv = gradv * coefficient_;
-	gradtheta = clamp(gradtheta, -0.1f, 0.1f);
+	gradtheta = clamp(gradtheta, -1.5f, 1.5f);
 	//gradv = clamp(gradv, -1.f, 1.f);
 	gradv = 0;
 	//gradtheta = -gradtheta;

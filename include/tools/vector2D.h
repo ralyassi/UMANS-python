@@ -92,14 +92,16 @@ class Vector2D {
 	  x_ -= rhs.x(); y_ -= rhs.y();
 	  return *this;
   }
-
 };
 
-Vector2D operator-(const Vector2D& lhs, const Vector2D &rhs);
-Vector2D operator+(const Vector2D &lhs, const Vector2D &rhs);
-Vector2D operator*(const float lhs, const Vector2D &rhs);
-Vector2D operator*(const Vector2D &lhs, const float rhs);
-Vector2D operator/(const Vector2D &lhs, const float rhs);
+Vector2D operator-(Vector2D lhs, Vector2D rhs);
+Vector2D operator+(Vector2D lhs, Vector2D rhs);
+Vector2D operator*(float lhs, Vector2D rhs);
+Vector2D operator*(Vector2D lhs, float rhs);
+Vector2D operator/(Vector2D lhs, float rhs);
+Vector2D operator-(Vector2D lhs);
+double norm(Vector2D x);
+
 
 template<typename T>
 T clamp(T v, T min, T max) {

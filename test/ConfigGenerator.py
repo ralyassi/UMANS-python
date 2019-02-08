@@ -5,8 +5,8 @@ AgentRadius = 0.5
 AgentPreferredSpeed = 2
 AgentMaxSpeed = 3
 
-costfunctions = ["GoalReaching", "FOEAvoidance", "RandomFunction"]
-coeffs = [0.5, 3, 0.01]
+costfunctions = ["GoalReaching", "TtcaDca", "RandomFunction"]
+coeffs = [0.5, 1.5, 0.05]
 
 NumAgentsPerGroup = 50
 NumAgentsPerLane = 5
