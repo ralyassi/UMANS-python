@@ -24,21 +24,31 @@
 */
 
 
-#include <tools/vector2D.h>
+#include "tools/vector2D.h"
 
 
-Vector2D operator-(const Vector2D& lhs, const Vector2D &rhs) {
+Vector2D operator-(Vector2D lhs, Vector2D rhs) {
 	return Vector2D(lhs.x() - rhs.x(), lhs.y() - rhs.y());
 }
-Vector2D operator+(const Vector2D &lhs, const Vector2D &rhs) {
-	return Vector2D(lhs.x() + rhs.x(), lhs.y() + rhs.y());
+Vector2D operator+(Vector2D lhs, Vector2D rhs) {
+    return Vector2D(lhs.x() + rhs.x(), lhs.y() + rhs.y());
 }
-Vector2D operator*(const float lhs, const Vector2D &rhs) {
-	return Vector2D(rhs.x() * lhs, rhs.y() * lhs);
+Vector2D operator*(float lhs, Vector2D rhs) {
+    return Vector2D(rhs.x() * lhs, rhs.y() * lhs);
 }
-Vector2D operator*(const Vector2D &lhs, const float rhs) {
+Vector2D operator*(Vector2D lhs, float rhs) {
 	return rhs * lhs;
 }
-Vector2D operator/(const Vector2D &lhs, const float rhs) {
+Vector2D operator/(Vector2D lhs, float rhs) {
 	return (1.f / rhs) * lhs;
+}
+double norm(Vector2D x)
+{
+    double sum2 = x.x() * x.x() + x.y() * x.y();
+    return sqrt(sum2);
+}
+
+Vector2D operator-(Vector2D lhs)
+{
+    return Vector2D(-lhs.x(), -lhs.y());
 }
