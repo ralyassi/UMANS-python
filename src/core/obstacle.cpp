@@ -34,7 +34,7 @@ std::vector<Vector2D> Obstacle::vertices() const
 
 Vector2D Obstacle::vertex(int i)
 {
-    assert(i<vertices_.size());
+    assert(i<(int)vertices_.size());
     return vertices_[i];
 }
 
@@ -48,7 +48,7 @@ void Obstacle::appendVertex(const Vector2D &vertex)
     vertices_.push_back(vertex);
 }
 
-int Obstacle::numOfVertices() const
+int Obstacle::getNumberOfVertices() const
 {
-    return vertices_.size();
+    return (int)vertices_.size();
 }

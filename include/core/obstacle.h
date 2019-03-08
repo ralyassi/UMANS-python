@@ -35,7 +35,7 @@ class Obstacle {
 public:
     std::vector<Vector2D> vertices() const;
     Vector2D vertex(int i);
-    int numOfVertices() const;
+    int getNumberOfVertices() const;
 
     void setVertices(const std::vector<Vector2D> &vertices);
     void appendVertex(const Vector2D& vertex);

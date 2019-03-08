@@ -39,7 +39,7 @@ std::vector<std::shared_ptr<CostFunction> > & Policy::getCostFunctions()
 
 int Policy::getCostFunctionCount() const
 {
-    return cost_functions_.size();
+    return (int)cost_functions_.size();
 }
 
 Vector2D Policy::getNewVelocity(Agent* agent, World * world) {

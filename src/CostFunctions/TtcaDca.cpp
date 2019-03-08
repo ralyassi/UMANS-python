@@ -33,7 +33,7 @@
 using namespace std;
 
 const std::string TtcaDca::Name = "TtcaDca";
-const float eps = 0.00000001;
+const double eps = 0.0000001;
 
 /*
  * Initialise parameters with default values
@@ -60,7 +60,7 @@ bool TtcaDca::setSigDca(float sigDca){
  * Compute the cost function
  */
 float TtcaDca::Cost(float ttca, float dca){
-    return exp(-0.5*( (ttca/sigTtca_)*(ttca/sigTtca_) + (dca/sigDca_)*(dca/sigDca_) ) );
+    return (float)exp(-0.5*( (ttca/sigTtca_)*(ttca/sigTtca_) + (dca/sigDca_)*(dca/sigDca_) ) );
 }
 
 CostFunctionValues TtcaDca::GetCostFunctionGradient(Agent* agent, World * world) {
@@ -81,7 +81,7 @@ CostFunctionValues TtcaDca::GetCostFunctionGradient(Agent* agent, World * world)
 
 	int NumAgentsVisible = 0;
     // for each agent of the neighbourhood
-    for (int i = 0; i < agts.size(); i++)
+    for (size_t i = 0; i < agts.size(); i++)
     {
         // Compute relative velocity and relative position
         Vector2D relPos = agts[i]->getPosition() - agent->getPosition();
@@ -146,8 +146,8 @@ CostFunctionValues TtcaDca::GetCostFunctionGradient(Agent* agent, World * world)
 	
 	Result.Gradient = -1 * R*(Vector2D(sin(GradTh), 1 - cos(GradTh))*agent->getVelocity().magnitude() + Vector2D(0, GradS));
 	if (NumAgentsVisible > 0) {
-		Result.Gradient = Result.Gradient / NumAgentsVisible;
-		Result.TotalCost = Result.TotalCost / NumAgentsVisible;
+		Result.Gradient = Result.Gradient / (float)NumAgentsVisible;
+		Result.TotalCost = Result.TotalCost / (float)NumAgentsVisible;
 	}
 	return Result;
 }

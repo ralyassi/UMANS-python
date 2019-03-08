@@ -49,39 +49,39 @@ XMLParser::XMLParser()
 
 void XMLParser::loadMasterConfig(const std::string &filename, World * world){
 	// Parse the XML into the property tree.
-  // If the path cannot be resolved, an exception is thrown.
+	// If the path cannot be resolved, an exception is thrown.
 	tinyxml2::XMLDocument doc;
 	doc.LoadFile(filename.data());
 	if (doc.ErrorID() != 0)
 	{
-		std::cerr << "Could not parse XML file!" << std::endl;
+		std::cerr << "Could not load or parse XML file at " << filename << std::endl;
 		return;
 	}
 
-	tinyxml2::XMLHandle docHandle(&doc);
+    // read path of other config file
+	tinyxml2::XMLHandle simConfigPath = doc.FirstChildElement("configPath");
 
-    //read paths
-    tinyxml2::XMLHandle simConfigPath = docHandle.FirstChildElement("configPath");
-    if (tinyxml2::XMLElement* simConfigPathElt = simConfigPath.ToElement()) {
-        std::string path;
-        path = simConfigPathElt->Attribute("path");
-        //load actual config file
-        load(path,world);
-    }
-    else {
-    std::cerr << "Warning: No paths for configuration in the XML file" << std::endl;
-    }
+	if (tinyxml2::XMLElement* simConfigPathElt = simConfigPath.ToElement())
+	{
+		// Location of the config file should be relative to the location of the *main* config file.
+		// Check if the main config file lies in a subfolder.
+		auto endOfPath = filename.find_last_of('/');
+		std::string mainPath = (endOfPath < 0 ? "" : filename.substr(0, endOfPath));
+		load(mainPath + simConfigPathElt->Attribute("path"), world);
+	}
+    else
+		std::cerr << "Warning: No paths for configuration in the XML file" << std::endl;
 }
 
 void XMLParser::load(const std::string &filename, World * world)
 {
 	// Parse the XML into the property tree.
-  // If the path cannot be resolved, an exception is thrown.
+	// If the path cannot be resolved, an exception is thrown.
 	tinyxml2::XMLDocument doc;
 	doc.LoadFile(filename.data());
 	if (doc.ErrorID() != 0)
 	{
-		std::cerr << "Could not parse XML file!" << std::endl;
+		std::cerr << "Could not load or parse XML file at " << filename << std::endl;
 		return;
 	}
 
@@ -235,7 +235,7 @@ void XMLParser::load(const std::string &filename, World * world)
 		try {
 			IDToPolicyMap.at(agentPolicyID);
 		}
-		catch (const std::out_of_range& e) {
+		catch (const std::out_of_range& /*e*/) {
 			std::cerr << "The policy with id " << agentPolicyID;
 			std::cerr << " doesn't exist" << std::endl;
 		}

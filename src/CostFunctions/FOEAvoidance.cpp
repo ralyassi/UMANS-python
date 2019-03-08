@@ -51,7 +51,7 @@ FOEAvoidance::~FOEAvoidance() {
 }
 
 float sgn(float val) {
-	return (0 < val) - (val < 0);
+	return (float)((0 < val) - (val < 0));
 }
 
 
@@ -93,7 +93,7 @@ CostFunctionValues FOEAvoidance::GetCostFunctionGradient(Agent* agent, World * w
 		float dx = xg - xf;
 		float ttc = -Pos.y() / Vel.y();
 
-		float sigma = ((agent->getRadius() + neighborh->getRadius()) / Pos.y()) / log(10);
+		float sigma = (float)(((agent->getRadius() + neighborh->getRadius()) / Pos.y()) / log(10));
 
 		float localCost = Importance(ttc)*exp(-abs(dx) / sigma);
 		float localgradtheta = Importance(ttc)*exp(-abs(dx) / sigma) * sgn(dx)*(xf*xf - xg * xg - (Velocity.magnitude()/(-Vel.y())))/sigma;

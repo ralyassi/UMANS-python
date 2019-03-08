@@ -29,43 +29,51 @@
 
 CrowdSimulator::CrowdSimulator()
 {
+	writer = nullptr;
     createNewWorld();
-    writer = new CSVWriter();
 }
 
-void CrowdSimulator::loadInitFile(const std::string &filename)
+CrowdSimulator::~CrowdSimulator()
+{
+	if (writer != nullptr)
+		delete writer;
+}
+
+void CrowdSimulator::loadConfigFile(const std::string &filename)
 {
     XMLParser parser;
     parser.load(filename, world_.get());
-	
 }
 
-void CrowdSimulator::runMasterConfigFile(const std::string &filename) {
+void CrowdSimulator::loadMasterConfigFile(const std::string &filename)
+{
 	XMLParser parser;
 	parser.loadMasterConfig(filename, world_.get());
-	runWorld(world_->getIterations(), world_->getDeltaTime());
 }
 
 void CrowdSimulator::runConfigFile(const std::string &filename)
 {
-	loadInitFile(filename);
-    runWorld(world_->getIterations(), world_->getDeltaTime());
+	loadConfigFile(filename);
+	runWorld(world_->getIterations());
 }
 
-
-
+void CrowdSimulator::runMasterConfigFile(const std::string &filename)
+{
+	loadMasterConfigFile(filename);
+	runWorld(world_->getIterations());
+}
 
 void CrowdSimulator::setOutputDir(const std::string &dirname)
 {    
+	if (writer == nullptr)
+		writer = new CSVWriter();
     writer->setDirectory(dirname);
 }
 
 void CrowdSimulator::AppendPosInOutput(std::ofstream &outfile, double time, Agent* agent)
 {
-    if(outfile.is_open())
-    {
+    if (outfile.is_open())
         outfile << time << "," << agent->getPosition().x() << "," << agent->getPosition().y() << std::endl;
-    }  
 
 }
 
@@ -80,26 +88,32 @@ Agent* CrowdSimulator::createAgent() {
 * Runs one simulation step
 * @param dt
 */
-void CrowdSimulator::stepWorld(float dt)
+void CrowdSimulator::stepWorld()
 {
-    world_->doStep(dt);
-    float t = world_->getTime();
-    std::vector<Agent*> agents = world_->getAgents();
-    std::map<int, Vector2D> poss;
-    for(int i=0; i<agents.size(); i++)
-        poss[agents[i]->getID()] = agents[i]->getPosition();
-    writer->appendPedPositions(poss, t);
-    //writer->flush(); //! @todo: should be removed after test
+    world_->doStep();
+    
+	if (writer != nullptr)
+	{
+		float t = world_->getTime();
+		const std::vector<Agent*>& agents = world_->getAgents();
+
+		std::map<int, Vector2D> poss;
+		for (const Agent* agent : agents)
+			poss[agent->getID()] = agent->getPosition();
+
+		writer->appendPedPositions(poss, t);
+		//writer->flush(); //! @todo: should be removed after test
+	}
 }
 
 /**
 * Runs the simulation for the specified number of steps
 * @param steps
 */
-void CrowdSimulator::runWorld(int steps, float dt) {
-    for (int i = 0; i < steps; ++i) {
-        stepWorld(dt);
-    }
+void CrowdSimulator::runWorld(int steps)
+{
+	for (int i = 0; i < steps; ++i)
+        stepWorld();
 	writer->flush();
 }
 

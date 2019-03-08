@@ -52,12 +52,12 @@ void CSVWriter::flush()
     pos_log_.clear();
     mtx_.unlock();
 
-    for(auto itr=pos_log_copy.begin(); itr != pos_log_copy.end(); itr++) {
+    for (auto itr=pos_log_copy.begin(); itr != pos_log_copy.end(); itr++) {
         std::fstream file_i;
         int id = itr->first;
         std::string file_name = dirname_ + "output_" + std::to_string(id) + ".csv";
         file_i.open(file_name, std::ios::app);
-        for(int i=0; i<itr->second.size(); i++)
+        for (size_t i=0; i<itr->second.size(); i++)
             file_i << itr->second[i].t_ << "," << itr->second[i].x_ << "," << itr->second[i].y_ << "\n";
         file_i.close();
         itr->second.clear();

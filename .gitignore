@@ -3,6 +3,9 @@
 cmake-build-debug
 .vscode/
 build/
+/.vs
+/bin
+/release
 
 # Prerequisites
 *.d
