@@ -96,9 +96,9 @@ Agent * World::findNearestNeighborWithinRadius(size_t agent_id, const Vector2D& 
 
 
 
-void World::doStep(double dt)
+void World::doStep()
 {
-  time_ += dt;
+  time_ += delta_time_;
   for (size_t i = 0; i < agents_.size(); ++i)
   {
 	  agents_[i]->runPolicy(this);
@@ -124,7 +124,7 @@ void World::doStep(double dt)
                                           agents_[i]->getRadius(),
                                           (void*)agents_[i]) != NULL)*/
     //The behavior of finding the nearest neighbor is probably incorrect
-    Vector2D agentNextPosition = agents_[i]->getPosition() + agents_[i]->getNextVelocity() * dt;
+    Vector2D agentNextPosition = agents_[i]->getPosition() + agents_[i]->getNextVelocity() * delta_time_;
     if(findNearestNeighborWithinRadius(i, agentNextPosition, agents_[i]->getRadius()) != NULL)
     {
       // TODO : decide of a strategy in case of collision
@@ -133,27 +133,27 @@ void World::doStep(double dt)
       //lqUpdateForNewLocation(lqDB, lqProxies[i], agentPosition.x(), agentPosition.y());
     }
   }
-  updateAllAgents(dt);
+  updateAllAgents();
 }
 
-void World::updateAllAgents(double dt)
+void World::updateAllAgents()
 {
   for (unsigned int i = 0; i < agents_.size(); i++)
   {
     Agent* agent = agents_[i].get();
     agent->setVelocity(agent->getNextVelocity());
     //agent->getNewVelocity();
-    agent->setPosition(new Vector2D(agent->getPosition().x() + agent->getVelocity().x() * dt,
-                                    agent->getPosition().y() + agent->getVelocity().y() * dt));
+    agent->setPosition(new Vector2D(agent->getPosition().x() + agent->getVelocity().x() * delta_time_,
+                                    agent->getPosition().y() + agent->getVelocity().y() * delta_time_));
   }
 }
 
 std::vector<Agent *> World::getAgents() const
 {
 	std::vector<Agent*> agents;
-	for (auto & agent : agents_) {
+	for (auto & agent : agents_)
 		agents.push_back(agent.get());
-	}
+
     return agents;
 }
 
@@ -194,7 +194,7 @@ int World::getIterations() const
 Agent* World::createAgent() {
 	agents_.push_back(std::make_unique<Agent>());
 	Agent* agent = agents_.back().get();
-	agent->setID(agents_.size() - 1);
+	agent->setID((int)agents_.size() - 1);
 	return agent;
 }
 /*void World::AddAgent(Agent * newagent) {

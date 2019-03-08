@@ -50,22 +50,23 @@ class Vector2D {
     this->y_ = v->y_;
   }
 
-  inline float magnitude() const { return sqrt(x_ * x_ + y_ * y_); }
+  inline float magnitude() const { return sqrtf(x_ * x_ + y_ * y_); }
 
-  inline float sqrMagnitude() const { return x_ * x_ + y_ * y_; }
+  inline float sqrMagnitude() const { return (float)(x_ * x_ + y_ * y_); }
 
   void normalize() { 
     float mag = magnitude();
-    x_ /= mag;
-    y_ /= mag;
+	if(mag > 0){
+	  x_ /= mag;
+	  y_ /= mag;
+	}
   }
-  Vector2D getnormalized() {
+  Vector2D getnormalized() const {
 	  Vector2D Result(x_, y_);
 	  Result.normalize();
 	  return Result;
   }
-  float dot(Vector2D * v) { return this->x_ * v->x_ + this->y_ * v->y_;}
-  float dot(Vector2D v) { return this->x_ * v.x_ + this->y_ * v.y_; }
+  float dot(const Vector2D& v) const { return this->x_ * v.x_ + this->y_ * v.y_; }
 
   void set(float x, float y) {
     this->x_ = x;

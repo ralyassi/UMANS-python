@@ -43,9 +43,9 @@ SocialForcesAvoidance::~SocialForcesAvoidance() {
 
 CostFunctionValues SocialForcesAvoidance::GetCostFunctionGradient(Agent* agent, World * world) {
 	CostFunctionValues Result;
-	Vector2D AgentPos = agent->getPosition();
+	const Vector2D& AgentPos = agent->getPosition();
 
-	vector<Agent*> Neighbors = world->getNeighboursOfAgent(agent->getID(), 1000);
+	const vector<Agent*>& Neighbors = world->getNeighboursOfAgent(agent->getID(), 1000);
 	
 	Vector2D Repulsion(0, 0); float TotalCost = 0;
 	float dt = world->getDeltaTime();
@@ -53,11 +53,11 @@ CostFunctionValues SocialForcesAvoidance::GetCostFunctionGradient(Agent* agent, 
 		if (other == agent) {
 			continue;
 		}
-		Vector2D R = other->getPosition() - AgentPos;
-		float Vb = other->getPreferdSpeed();
-		Vector2D eb = (other->getGoal() - other->getPosition()).getnormalized();
+		const Vector2D& R = other->getPosition() - AgentPos;
+		float Vb = other->getPreferredSpeed();
+		const Vector2D& eb = (other->getGoal() - other->getPosition()).getnormalized();
 
-		float B = 0.5*sqrtf(pow(R.magnitude() + (R - Vb * dt*eb).magnitude(), 2) - pow(Vb*dt, 2));
+		float B = 0.5f*sqrtf(pow(R.magnitude() + (R - Vb * dt*eb).magnitude(), 2) - pow(Vb*dt, 2));
 		if (B == 0) {
 			continue;
 		}

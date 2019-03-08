@@ -43,17 +43,18 @@ SocialForces::~SocialForces() {
 
 CostFunctionValues SocialForces::GetCostFunctionGradient(Agent* agent, World * world) {
 	CostFunctionValues Result;
-	Vector2D Goal = agent->getGoal();
-	Vector2D AgentPos = agent->getPosition();
-	float PreferedSpeed = agent->getPreferdSpeed();
-	Vector2D CurrentVel = agent->getVelocity();
 
-	Vector2D GoalAgent = Goal - AgentPos;
-	Vector2D GoalDir = GoalAgent.getnormalized();
+	const Vector2D& Goal = agent->getGoal();
+	const Vector2D& AgentPos = agent->getPosition();
+	float PreferedSpeed = agent->getPreferredSpeed();
+	const Vector2D& CurrentVel = agent->getVelocity();
 
-	Vector2D Atraction = -AtractorForce*(GoalDir*PreferedSpeed - CurrentVel);
+	const Vector2D& GoalAgent = Goal - AgentPos;
+	const Vector2D& GoalDir = GoalAgent.getnormalized();
 
-	vector<Agent*> Neighbors = world->getNeighboursOfAgent(agent->getID(), 100);
+	const Vector2D& Atraction = -AtractorForce*(GoalDir*PreferedSpeed - CurrentVel);
+
+	const vector<Agent*>& Neighbors = world->getNeighboursOfAgent(agent->getID(), 100);
 	
 	Vector2D Repulsion(0, 0);
 	float dt = 1;
@@ -61,13 +62,13 @@ CostFunctionValues SocialForces::GetCostFunctionGradient(Agent* agent, World * w
 		if (other == agent) {
 			continue;
 		}
-		Vector2D R = other->getPosition() - AgentPos;
-		float Vb = other->getPreferdSpeed();
-		Vector2D eb = (other->getGoal() - other->getPosition()).getnormalized();
+		const Vector2D& R = other->getPosition() - AgentPos;
+		float Vb = other->getPreferredSpeed();
+		const Vector2D& eb = (other->getGoal() - other->getPosition()).getnormalized();
 
-		float B = 0.5*sqrtf(pow(R.magnitude() + (R - Vb * dt*eb).magnitude(), 2) - pow(Vb*dt, 2));
+		float B = 0.5f*sqrtf(pow(R.magnitude() + (R - Vb * dt*eb).magnitude(), 2) - pow(Vb*dt, 2));
 
-		Vector2D DB = (1/(2*B))*(pow(R.magnitude() + (R - Vb * dt*eb).magnitude(), 2) / (R.magnitude() * (R - Vb * dt*eb).magnitude()))*R;
+		const Vector2D& DB = (1/(2*B))*(pow(R.magnitude() + (R - Vb * dt*eb).magnitude(), 2) / (R.magnitude() * (R - Vb * dt*eb).magnitude()))*R;
 
 		Repulsion += RepulsionForce*exp(-B) * DB;
 	}

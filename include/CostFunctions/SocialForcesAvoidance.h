@@ -34,7 +34,7 @@
 class SocialForcesAvoidance : public CostFunction
 {
  private:
-	 float sigma = 0.3;
+	 float sigma = 0.3f;
  public:
 	 const static std::string Name;
 

@@ -38,7 +38,7 @@ void Agent::runPolicy(World* world) {
   next_velocity_ = policy_->getNewVelocity(this, world);
 }
 
-Vector2D Agent::getPosition() const
+const Vector2D& Agent::getPosition() const
 {
     return position_;
 }
@@ -53,7 +53,7 @@ void Agent::setPosition(float px, float py)
     position_.set(px, py);
 }
 
-Vector2D Agent::getVelocity() const
+const Vector2D& Agent::getVelocity() const
 {
     return velocity_;
 }
@@ -63,7 +63,7 @@ void Agent::setVelocity(const Vector2D &velocity)
     velocity_ = velocity;
 }
 
-Vector2D Agent::getGoal() const
+const Vector2D& Agent::getGoal() const
 {
     return goal_;
 }
@@ -78,7 +78,7 @@ void Agent::setGoal(float gx, float gy)
     goal_.set(gx, gy);
 }
 
-Vector2D Agent::getNextVelocity() const
+const Vector2D& Agent::getNextVelocity() const
 {
   return next_velocity_;
 }

@@ -41,22 +41,30 @@ class CrowdSimulator {
 public:
 
      CrowdSimulator();
+	 ~CrowdSimulator();
 
   /**
    * Loads the world from a configuration file
    */
-  void loadInitFile(const std::string& filename);
+  void loadConfigFile(const std::string& filename);
 
   /**
-  * Loads the world from a configuration file
-  * and runs the simulation
-  */
+   * Loads the world from a "master" configuration file
+   * that can contain references to other configuration files
+   */
+  void loadMasterConfigFile(const std::string& filename);
+
+  /**
+   * Loads the world from a configuration file
+   * and then runs the simulation
+   */
   void runConfigFile(const std::string &filename);
 
   /**
-  * Load a file with the path to multiple 
-   * configuration files and runs the simulation
-  */
+   * Loads the world from a "master" configuration file
+   * that can contain references to other configuration files, 
+   * and then runs the simulation
+   */
   void runMasterConfigFile(const std::string &filename);
 
   /**
@@ -70,13 +78,13 @@ public:
    * @todo: keep all the results inside this class, to be written later
    *        or write thme instantly (super time-consuming)
    */
-  void stepWorld(float dt);
+  void stepWorld();
 
   /**
    * Runs the simulation for the specified number of steps
    * @param steps
    */
-  void runWorld(int steps, float dt);
+  void runWorld(int steps);
 
   void AppendPosInOutput(std::ofstream &outfile, double time, Agent* agent);
 
