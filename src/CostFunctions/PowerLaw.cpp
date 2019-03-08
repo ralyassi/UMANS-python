@@ -25,7 +25,7 @@
 
 #include <CostFunctions/PowerLaw.h>
 #include <core/agent.h>
-#include <core/world.h>
+#include <core/worldBase.h>
 #include <tools/Matrix.h>
 
 #include <algorithm>
@@ -46,7 +46,7 @@ PowerLaw::~PowerLaw() {
 }
 
 
-CostFunctionValues PowerLaw::GetCostFunctionGradient(Agent* agent, World * world) {
+CostFunctionValues PowerLaw::GetCostFunctionGradient(Agent* agent, WorldBase * world) {
 	CostFunctionValues Result;
 	
 	Vector2D AgentPosition = agent->getPosition();

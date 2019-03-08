@@ -27,7 +27,7 @@
 #define LIB_CROWD_SIMULATOR_H
 
 #include <memory>
-#include <core/world.h>
+#include <core/worldBase.h>
 #include <core/agent.h>
 #include <fstream>
 #include "tools/csvwriter.h"
@@ -35,7 +35,7 @@
 class CrowdSimulator {
  private:
 
-  std::unique_ptr<World> world_;
+  std::unique_ptr<WorldBase> world_;
   CSVWriter writer;
 
 public:
@@ -91,9 +91,9 @@ public:
   //void addAgentToSimulation(Agent * agent);
   Agent* createAgent();
 
-  void createNewWorld(/*Type of world*/);
+  void createNewWorld(WorldType type);
 
-  World * getWorld() { return world_.get(); }
+  WorldBase * getWorld() { return world_.get(); }
 
 };
 

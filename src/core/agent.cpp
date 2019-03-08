@@ -34,7 +34,7 @@ Agent::Agent():
 
 }
 
-void Agent::runPolicy(World* world) {
+void Agent::runPolicy(WorldBase* world) {
   next_velocity_ = policy_->getNewVelocity(this, world);
 }
 

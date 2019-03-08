@@ -24,7 +24,7 @@
 */
 
 #include <CostFunctions/TtcaDca.h>
-#include <core/world.h>
+#include <core/worldBase.h>
 #include <core/agent.h>
 #include <math.h>
 #include <limits>
@@ -63,7 +63,7 @@ float TtcaDca::Cost(float ttca, float dca){
     return (float)exp(-0.5*( (ttca/sigTtca_)*(ttca/sigTtca_) + (dca/sigDca_)*(dca/sigDca_) ) );
 }
 
-CostFunctionValues TtcaDca::GetCostFunctionGradient(Agent* agent, World * world) {
+CostFunctionValues TtcaDca::GetCostFunctionGradient(Agent* agent, WorldBase * world) {
 
 	CostFunctionValues Result;
 	

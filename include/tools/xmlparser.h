@@ -39,15 +39,15 @@
 #include <string>
 #include <iostream>
 #include <vector>
-#include "core/world.h"
+#include "core/crowdSimulator.h"
 
 class XMLParser
 {
 public:
     XMLParser();
 
-    void loadMasterConfig(const std::string &filename, World * world);
-    void load(const std::string &filename, World * world);
+    void loadMasterConfig(const std::string &filename, CrowdSimulator * crowdsimulator);
+    void load(const std::string &filename, CrowdSimulator * crowdsimulator);
     //std::vector<Agent*> agents;
     //std::vector<Obstacle*> obstacles;
 

@@ -25,7 +25,7 @@
 
 #include <CostFunctions/FOEAvoidance.h>
 #include <core/agent.h>
-#include <core/world.h>
+#include <core/worldBase.h>
 #include <tools/Matrix.h>
 
 #include <algorithm>
@@ -64,7 +64,7 @@ float Importance(float ttc) {
 	return clamp(I, 0.1f, 10.f);
 	//return 1;
 }
-CostFunctionValues FOEAvoidance::GetCostFunctionGradient(Agent* agent, World * world) {
+CostFunctionValues FOEAvoidance::GetCostFunctionGradient(Agent* agent, WorldBase * world) {
 	CostFunctionValues Result;
 	
 	Vector2D Velocity = agent->getVelocity();

@@ -31,7 +31,7 @@
 //#include <agent/agent.h>
 //#include <world/world.h>
 
-class World;
+class WorldBase;
 class Agent;
 
 struct CostFunctionValues {
@@ -44,7 +44,7 @@ class CostFunction  {
   //unsigned int agentId_;
   //float sigMovementCost_;
   //float lambdaMovementCost_;
-  //World* world_;
+  //WorldBase* world_;
     std::string name_;
 	float coefficient_;
   
@@ -55,7 +55,7 @@ class CostFunction  {
    * Computes the value and gradient of the cost function.
    * Return the values to the policy to update the agent.
    */
-  virtual CostFunctionValues GetCostFunctionGradient(Agent* agent, World * world) = 0;
+  virtual CostFunctionValues GetCostFunctionGradient(Agent* agent, WorldBase * world) = 0;
   void setCoefficient(float v);
 
   virtual ~CostFunction();

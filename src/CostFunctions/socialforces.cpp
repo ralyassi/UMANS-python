@@ -25,7 +25,7 @@
 
 #include <CostFunctions/socialforces.h>
 #include <core/agent.h>
-#include <core/world.h>
+#include <core/worldBase.h>
 
 #include <algorithm>
 #include <iostream>
@@ -41,7 +41,7 @@ SocialForces::~SocialForces() {
 
 }
 
-CostFunctionValues SocialForces::GetCostFunctionGradient(Agent* agent, World * world) {
+CostFunctionValues SocialForces::GetCostFunctionGradient(Agent* agent, WorldBase * world) {
 	CostFunctionValues Result;
 
 	const Vector2D& Goal = agent->getGoal();

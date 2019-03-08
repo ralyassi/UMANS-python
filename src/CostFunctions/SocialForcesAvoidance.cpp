@@ -25,7 +25,7 @@
 
 #include <CostFunctions/SocialForcesAvoidance.h>
 #include <core/agent.h>
-#include <core/world.h>
+#include <core/worldBase.h>
 
 #include <algorithm>
 #include <iostream>
@@ -41,7 +41,7 @@ SocialForcesAvoidance::~SocialForcesAvoidance() {
 
 }
 
-CostFunctionValues SocialForcesAvoidance::GetCostFunctionGradient(Agent* agent, World * world) {
+CostFunctionValues SocialForcesAvoidance::GetCostFunctionGradient(Agent* agent, WorldBase * world) {
 	CostFunctionValues Result;
 	const Vector2D& AgentPos = agent->getPosition();
 

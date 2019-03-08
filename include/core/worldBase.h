@@ -23,25 +23,31 @@
 ** Contact: crowd_group@inria.fr
 */
 
-#ifndef LIB_WORLD_H
-#define LIB_WORLD_H
+#ifndef LIB_WORLD_BASE_H
+#define LIB_WORLD_BASE_H
 
 #include <vector>
 #include <memory>
+#include <string>
 #include "core/agent.h"
 #include "core/obstacle.h"
 
 #include "tools/vector2D.h"
 #include <nanoflann.hpp>
 
+enum WorldType { BASE, INFINITE, TORIC };
+WorldType StringToWorldType(std::string type);
 /**
  * Contains the state of the world (agents and obstacles).
  * Defines the scenario (Infinite, toroidal, etc).
  * Updates agent position and manages collisions.
  */
-class World
+class WorldBase
 {
-  private:
+public:
+  protected:
+	  
+	  const WorldType type_;
     //std::vector<Agent*> agents_;
     //std::vector<Obstacle*> obstacles_;
 
@@ -56,8 +62,8 @@ class World
 
 	//nanoflann kdtree class
 	typedef nanoflann::KDTreeSingleIndexAdaptor <
-		nanoflann::L2_Simple_Adaptor<float, World >,
-		World,
+		nanoflann::L2_Simple_Adaptor<float, WorldBase >,
+		WorldBase,
 		2 /* dim */
 	> kd_tree_t;
 	kd_tree_t kdtree;
@@ -72,7 +78,7 @@ class World
     Agent * findNearestNeighborWithinRadius(size_t agent_id, const Vector2D & agentPosition, float search_radius);
 
   public :
-    World();
+    WorldBase(WorldType type);
 
     /**
      * Computes a simple neighbourhood of an agent
@@ -81,7 +87,7 @@ class World
      */
     std::vector<Agent*> getNeighboursOfAgent(int agent_id, float search_radius);
 
-	std::vector<Agent*> getNeighbours(Vector2D position, float search_radius);
+	virtual std::vector<Agent*> getNeighbours(Vector2D position, float search_radius) = 0;
 
     /**
      * Computes each agent's new velocity
@@ -116,6 +122,9 @@ class World
 	 */
 	Agent* createAgent();
 
+	WorldType getType();
+
+	virtual ~WorldBase();
 
 	/*******Nanoflann interface********/
 	// Must return the number of data agents
@@ -151,4 +160,4 @@ class World
 	/*******End Nanoflann interface********/
 };
 
-#endif //LIB_WORLD_H
+#endif //LIB_WORLD_BASE_H

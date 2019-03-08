@@ -23,21 +23,11 @@
 ** Contact: crowd_group@inria.fr
 */
 
-//========================================================================
-/*!
-  @file		xmlparser.cpp
-  @class	XMLParser
-  @date    	22/6/2018
-  @brief
-  @author  Javad Amirian, (C) 2018
-*/
-//========================================================================
 #include "tinyxml2.h"
 #include "tools/xmlparser.h"
 #include "core/agent.h"
 #include "core/obstacle.h"
-#include "CostFunctions/goalReaching.h"
-#include "CostFunctions/socialforces.h"
+#include "core/worldBase.h"
 #include "core/costFunctionFactory.h"
 #include <fstream>
 #include <map>
@@ -47,7 +37,7 @@ XMLParser::XMLParser()
 
 }
 
-void XMLParser::loadMasterConfig(const std::string &filename, World * world){
+void XMLParser::loadMasterConfig(const std::string &filename, CrowdSimulator * crowdsimulator){
 	// Parse the XML into the property tree.
 	// If the path cannot be resolved, an exception is thrown.
 	tinyxml2::XMLDocument doc;
@@ -67,13 +57,13 @@ void XMLParser::loadMasterConfig(const std::string &filename, World * world){
 		// Check if the main config file lies in a subfolder.
 		auto endOfPath = filename.find_last_of('/');
 		std::string mainPath = (endOfPath < 0 ? "" : filename.substr(0, endOfPath));
-		load(mainPath + simConfigPathElt->Attribute("path"), world);
+		load(mainPath + simConfigPathElt->Attribute("path"), crowdsimulator);
 	}
     else
 		std::cerr << "Warning: No paths for configuration in the XML file" << std::endl;
 }
 
-void XMLParser::load(const std::string &filename, World * world)
+void XMLParser::load(const std::string &filename, CrowdSimulator * crowdsimulator)
 {
 	// Parse the XML into the property tree.
 	// If the path cannot be resolved, an exception is thrown.
@@ -87,17 +77,25 @@ void XMLParser::load(const std::string &filename, World * world)
 
 	tinyxml2::XMLHandle docHandle(&doc);
 
-
+	WorldBase * world;
   //read the simulation parameters
   tinyxml2::XMLHandle simulationHandle = docHandle.FirstChildElement("Simulation");
   if (tinyxml2::XMLElement* simulationElement = simulationHandle.ToElement()) {
+	const char* type;
+	if (simulationElement->QueryStringAttribute("worldtype", &type) == tinyxml2::XMLError::XML_SUCCESS) {
+		crowdsimulator->createNewWorld(StringToWorldType(type));
+	}
+	else {
+		std::cerr << "Warning: No worldtype in the XML file. Selecting default type (Infinite)." << std::endl;
+		crowdsimulator->createNewWorld(WorldType::INFINITE);
+	}
+	world = crowdsimulator->getWorld();
     int iterations;
     simulationElement->QueryIntAttribute("iterations", &iterations);
     world->setIterations(iterations);
     float delta_time;
     simulationElement->QueryFloatAttribute("delta_time", &delta_time);
     world->setDeltaTime(delta_time);
-
   }
   else {
     std::cerr << "Warning: No simulation parameters in the XML file" << std::endl;
@@ -181,9 +179,9 @@ void XMLParser::load(const std::string &filename, World * world)
 		Agent *agent_data = world->createAgent();
 
 		//id and radius
-		int id;
+		//int id;
 		float value;
-		agentElement->QueryIntAttribute("id", &id);
+		//agentElement->QueryIntAttribute("id", &id);
         //agent_data->setID(id); //Automatically set
 
 

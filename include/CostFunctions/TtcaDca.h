@@ -74,7 +74,7 @@ class TtcaDca : public CostFunction
    * Computes the value and gradient of the cost function.
    * Return the values to the policy to update the agent.
    */
-  virtual CostFunctionValues GetCostFunctionGradient(Agent* agent, World * world);
+  virtual CostFunctionValues GetCostFunctionGradient(Agent* agent, WorldBase * world);
 };
 
 #endif //LIB_TTCADCA_H

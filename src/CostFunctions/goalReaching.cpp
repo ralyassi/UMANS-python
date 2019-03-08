@@ -39,7 +39,7 @@ GoalReaching::~GoalReaching() {
 
 }
 
-CostFunctionValues GoalReaching::GetCostFunctionGradient(Agent* agent, World * world) {
+CostFunctionValues GoalReaching::GetCostFunctionGradient(Agent* agent, WorldBase * world) {
 	CostFunctionValues Result;
 	const Vector2D& Goal = agent->getGoal();
 	const Vector2D& AgentVelocity = agent->getVelocity();
