@@ -32,7 +32,7 @@
 #include "core/obstacle.h"
 
 #include "tools/vector2D.h"
-//#include "tools/lq2D.h"
+#include <nanoflann.hpp>
 
 /**
  * Contains the state of the world (agents and obstacles).
@@ -54,11 +54,14 @@ class World
 
     float time_;
 
-    /*lqInternalDB2D *lqDB;
-    std::vector<lqClientProxy2D*> lqProxies;*/
-    static void perNeighborCallBackFunction  (void* clientObject, float /*distanceSquared*/, void* clientQueryState);
-
-
+	//nanoflann kdtree class
+	typedef nanoflann::KDTreeSingleIndexAdaptor <
+		nanoflann::L2_Simple_Adaptor<float, World >,
+		World,
+		2 /* dim */
+	> kd_tree_t;
+	kd_tree_t kdtree;
+	
    /**
    * Finds the nearest neighbor of an agent
    * @param agent_id the id of the agent
@@ -77,6 +80,9 @@ class World
      * @returns a vector containing the agents located in the neighbourhood
      */
     std::vector<Agent*> getNeighboursOfAgent(int agent_id, float search_radius);
+
+	std::vector<Agent*> getNeighbours(Vector2D position, float search_radius);
+
     /**
      * Computes each agent's new velocity
      */
@@ -91,6 +97,11 @@ class World
     //void setAgents(const std::vector<Agent *> &agents);
     //void setObstacles(const std::vector<Obstacle *> &obstacles);
 
+	/*
+	* Get agent id.
+	*/
+	Agent* getAgent(int id);
+	int getNumAgents();
     std::vector<Agent *> getAgents() const;
     std::vector<Obstacle *> getObstacles() const;
     float getTime() const;
@@ -104,6 +115,40 @@ class World
 	 * Creates an Agent. Agents should only be created through this function.
 	 */
 	Agent* createAgent();
+
+
+	/*******Nanoflann interface********/
+	// Must return the number of data agents
+	inline size_t kdtree_get_point_count() const { return agents_.size(); }
+
+	// Returns the dim'th component of the idx'th point in the class:
+	// Since this is inlined and the "dim" argument is typically an immediate value, the
+	//  "if/else's" are actually solved at compile time.
+	inline float kdtree_get_pt(const size_t idx, const size_t dim) const
+	{
+		if (dim == 0) return agents_[idx]->getPosition().x();
+		else return agents_[idx]->getPosition().y();
+
+		/*switch (dim)
+		{
+		case 0:
+			return getAgent(idx)->getPosition().x();
+			break;
+		case 1:
+			return getAgent(idx)->getPosition().y();
+			break;
+		default:
+			return 0;
+			break;
+		}*/
+	}
+
+	// Optional bounding-box computation: return false to default to a standard bbox computation loop.
+	//   Return true if the BBOX was already computed by the class and returned in "bb" so it can be avoided to redo it again.
+	//   Look at bb.size() to find out the expected dimensionality (e.g. 2 or 3 for point clouds)
+	template <class BBOX>
+	bool kdtree_get_bbox(BBOX& /* bb */) const { return false; }
+	/*******End Nanoflann interface********/
 };
 
 #endif //LIB_WORLD_H

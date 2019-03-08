@@ -78,3 +78,7 @@ void CSVWriter::appendPedPositions(std::map<int, Vector2D> &poss, float t)
         pos_log_[itr->first].push_back(TimeAndPos(t, itr->second.x(), itr->second.y()));
     mtx_.unlock();
 }
+
+CSVWriter::~CSVWriter() {
+	flush();
+}

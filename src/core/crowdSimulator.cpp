@@ -29,14 +29,12 @@
 
 CrowdSimulator::CrowdSimulator()
 {
-	writer = nullptr;
     createNewWorld();
 }
 
 CrowdSimulator::~CrowdSimulator()
 {
-	if (writer != nullptr)
-		delete writer;
+
 }
 
 void CrowdSimulator::loadConfigFile(const std::string &filename)
@@ -65,9 +63,7 @@ void CrowdSimulator::runMasterConfigFile(const std::string &filename)
 
 void CrowdSimulator::setOutputDir(const std::string &dirname)
 {    
-	if (writer == nullptr)
-		writer = new CSVWriter();
-    writer->setDirectory(dirname);
+    writer.setDirectory(dirname);
 }
 
 void CrowdSimulator::AppendPosInOutput(std::ofstream &outfile, double time, Agent* agent)
@@ -92,18 +88,15 @@ void CrowdSimulator::stepWorld()
 {
     world_->doStep();
     
-	if (writer != nullptr)
-	{
-		float t = world_->getTime();
-		const std::vector<Agent*>& agents = world_->getAgents();
+	float t = world_->getTime();
+	const std::vector<Agent*>& agents = world_->getAgents();
 
-		std::map<int, Vector2D> poss;
-		for (const Agent* agent : agents)
-			poss[agent->getID()] = agent->getPosition();
+	std::map<int, Vector2D> poss;
+	for (const Agent* agent : agents)
+		poss[agent->getID()] = agent->getPosition();
 
-		writer->appendPedPositions(poss, t);
-		writer->flush(); //! @todo: should be removed after test
-	}
+	writer.appendPedPositions(poss, t);
+	//writer->flush(); //! @todo: should be removed after test
 }
 
 /**
@@ -114,6 +107,7 @@ void CrowdSimulator::runWorld(int steps)
 {
 	for (int i = 0; i < steps; ++i)
         stepWorld();
+	writer.flush();
 }
 
 void CrowdSimulator::createNewWorld(/*Type of world*/) {

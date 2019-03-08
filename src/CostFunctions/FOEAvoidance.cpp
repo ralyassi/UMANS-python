@@ -76,7 +76,7 @@ CostFunctionValues FOEAvoidance::GetCostFunctionGradient(Agent* agent, World * w
 	float Cost = 0;
 	float gradtheta = 0;
 	float gradv = 0;
-	vector<Agent*> Neighborhs = world->getNeighboursOfAgent(agent->getID(), 100);
+	vector<Agent*> Neighborhs = world->getNeighboursOfAgent(agent->getID(), 30);
 	if (!(Velocity.magnitude() > 0)) {
 		return Result;
 	}
@@ -105,7 +105,7 @@ CostFunctionValues FOEAvoidance::GetCostFunctionGradient(Agent* agent, World * w
 	}
 	gradtheta = gradtheta * coefficient_;
 	gradv = gradv * coefficient_;
-	gradtheta = clamp(gradtheta, -1.5f, 1.5f);
+	gradtheta = clamp(gradtheta, -0.1f, 0.1f);
 	//gradv = clamp(gradv, -1.f, 1.f);
 	gradv = 0;
 	//gradtheta = -gradtheta;
