@@ -58,7 +58,7 @@ void XMLParser::loadMasterConfig(const std::string &filename, CrowdSimulator * c
 		// Check if the main config file lies in a subfolder.
 		auto endOfPath = filename.find_last_of('/');
 		std::string mainPath = (endOfPath < 0 ? "" : filename.substr(0, endOfPath));
-		load(mainPath + simConfigPathElt->Attribute("path"), crowdsimulator);
+		load(mainPath + "/" + simConfigPathElt->Attribute("path"), crowdsimulator);
 	}
     else
 		std::cerr << "Warning: No paths for configuration in the XML file" << std::endl;

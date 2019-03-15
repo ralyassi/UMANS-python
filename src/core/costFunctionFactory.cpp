@@ -8,6 +8,7 @@
 #include "CostFunctions/TtcaDca.h"
 #include "CostFunctions/RandomFunction.h"
 #include "CostFunctions/PowerLaw.h"
+#include "CostFunctions/directionalGoalReaching.h"
 #include <iostream>
 CostFunctionFactory::CostFunctionFactory()
 {
@@ -47,6 +48,9 @@ std::shared_ptr<CostFunction>
 	}
 	if (name == PowerLaw::Name) {
 		return std::make_shared<PowerLaw>();
+	}
+	if (name == DirGoalReaching::Name) {
+		return std::make_shared<DirGoalReaching>();
 	}
     std::cerr << "The given cost function name does not exist" << std::endl;
     return nullptr;

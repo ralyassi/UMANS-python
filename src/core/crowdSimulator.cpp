@@ -98,7 +98,7 @@ void CrowdSimulator::stepWorld()
 		poss[agent->getID()] = agent->getPosition();
 
 	writer.appendPedPositions(poss, t);
-	//writer->flush(); //! @todo: should be removed after test
+	writer.flush(); //! @todo: should be removed after test
 }
 
 /**
@@ -107,8 +107,13 @@ void CrowdSimulator::stepWorld()
 */
 void CrowdSimulator::runWorld(int steps)
 {
-	for (int i = 0; i < steps; ++i)
+	int p = steps/50;
+	std::cout << "|--------------------------------------------------|100%" << std::endl << "[";
+	for (int i = 0; i < steps; ++i){
         stepWorld();
+		if(i%p == 0) std::cout << "#" << std::flush;
+	}
+	std::cout << "]" << std::endl;
 	writer.flush();
 }
 

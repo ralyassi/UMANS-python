@@ -28,6 +28,7 @@
 #include "core/crowdSimulator.h"
 #include <CostFunctions/goalReaching.h>
 #include <CostFunctions/socialforces.h>
+#include <CostFunctions/directionalGoalReaching.h>
 #include <iostream>
 #include <fstream>
 
@@ -38,11 +39,11 @@ int main( int argc, char * argv[] )
     CrowdSimulator cs;
 
     cs.setOutputDir("./output/");
-    cs.runMasterConfigFile("MainConfig.xml");
+    cs.runMasterConfigFile("./MainConfig.xml");
 	
 	//cs.runWorld(1000, 0.0333);
 
-  std::cout << "---------------" << std::endl;
+  std::cout << "Simulation done"<< std::endl;
 
 
   std::cout << "---------------" << std::endl;
