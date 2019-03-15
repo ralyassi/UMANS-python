@@ -46,9 +46,23 @@ WorldBase::WorldBase(WorldType type) : kdtree(2, *this, KDTreeSingleIndexAdaptor
   time_ = 0;
 }
 
-std::vector<Agent *> WorldBase::getNeighboursOfAgent(int agent_id, float search_radius)
+std::vector<PhantomAgent> WorldBase::getNeighboursOfAgent(int agent_id, float search_radius)
 {
 	return getNeighbours(agents_[agent_id]->getPosition(), search_radius);
+}
+
+std::vector<Agent*> WorldBase::getNeighboursFlat(Vector2D position, float search_radius) {
+	float querypt[2] = { position.x(), position.y() };
+	vector<pair<size_t, float> > neighbors;
+	SearchParams params; params.sorted = false;
+	kdtree.radiusSearch(querypt, search_radius, neighbors, params);
+
+	vector<Agent*> agents;
+	for (pair<size_t, float> neighbor : neighbors) {
+		Agent* agent = agents_[neighbor.first].get();
+		agents.push_back(agent);
+	}
+	return agents;
 }
 
 /*std::vector<Agent*> WorldBase::getNeighbours(Vector2D position, float search_radius) {

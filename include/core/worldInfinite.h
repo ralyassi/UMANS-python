@@ -48,7 +48,7 @@ class WorldInfinite : public WorldBase
   /*
   * Neighbor search in an infinite world.
   */
-  std::vector<Agent*> getNeighbours(Vector2D position, float search_radius) override;
+  std::vector<PhantomAgent> getNeighbours(Vector2D position, float search_radius) override;
 
 };
 

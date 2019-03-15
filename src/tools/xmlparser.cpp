@@ -28,6 +28,7 @@
 #include "core/agent.h"
 #include "core/obstacle.h"
 #include "core/worldBase.h"
+#include "core/worldToric.h"
 #include "core/costFunctionFactory.h"
 #include <fstream>
 #include <map>
@@ -82,14 +83,25 @@ void XMLParser::load(const std::string &filename, CrowdSimulator * crowdsimulato
   tinyxml2::XMLHandle simulationHandle = docHandle.FirstChildElement("Simulation");
   if (tinyxml2::XMLElement* simulationElement = simulationHandle.ToElement()) {
 	const char* type;
-	if (simulationElement->QueryStringAttribute("worldtype", &type) == tinyxml2::XMLError::XML_SUCCESS) {
+	if (simulationElement->QueryStringAttribute("world_type", &type) == tinyxml2::XMLError::XML_SUCCESS) {
 		crowdsimulator->createNewWorld(StringToWorldType(type));
 	}
 	else {
-		std::cerr << "Warning: No worldtype in the XML file. Selecting default type (Infinite)." << std::endl;
+		std::cerr << "Warning: No world_type in the XML file. Selecting default type (Infinite)." << std::endl;
 		crowdsimulator->createNewWorld(WorldType::INFINITE);
 	}
 	world = crowdsimulator->getWorld();
+	if (world->getType() == WorldType::TORIC) {
+		float size;
+		if (simulationElement->QueryFloatAttribute("world_size", &size) == tinyxml2::XMLError::XML_SUCCESS) {
+			WorldToric *toric = static_cast<WorldToric*>(world);
+			toric->SetWorldSize(size);
+		}
+		else {
+			std::cerr << "Error: No world_size in the XML file for toric world." << std::endl;
+			return;
+		}
+	}
     int iterations;
     simulationElement->QueryIntAttribute("iterations", &iterations);
     world->setIterations(iterations);

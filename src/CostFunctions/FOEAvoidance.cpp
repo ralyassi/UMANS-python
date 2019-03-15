@@ -76,13 +76,13 @@ CostFunctionValues FOEAvoidance::GetCostFunctionGradient(Agent* agent, WorldBase
 	float Cost = 0;
 	float gradtheta = 0;
 	float gradv = 0;
-	vector<Agent*> Neighborhs = world->getNeighboursOfAgent(agent->getID(), 30);
+	vector<PhantomAgent> Neighbors = world->getNeighboursOfAgent(agent->getID(), 30);
 	if (!(Velocity.magnitude() > 0)) {
 		return Result;
 	}
-	for (Agent * neighborh : Neighborhs) {
-		Vector2D Vel = RT*(neighborh->getVelocity() - Velocity);
-		Vector2D Pos = RT*(neighborh->getPosition() - T);
+	for (PhantomAgent& neighbor: Neighbors) {
+		Vector2D Vel = RT*(neighbor.velocity - Velocity);
+		Vector2D Pos = RT*(neighbor.position - T);
 
 		if (Pos.y() < MIN_DISTANCE || Vel.y() > -MIN_VELOCITY) {
 			continue;
@@ -93,7 +93,7 @@ CostFunctionValues FOEAvoidance::GetCostFunctionGradient(Agent* agent, WorldBase
 		float dx = xg - xf;
 		float ttc = -Pos.y() / Vel.y();
 
-		float sigma = (float)(((agent->getRadius() + neighborh->getRadius()) / Pos.y()) / log(10));
+		float sigma = (float)(((agent->getRadius() + neighbor.realAgent->getRadius()) / Pos.y()) / log(10));
 
 		float localCost = Importance(ttc)*exp(-abs(dx) / sigma);
 		float localgradtheta = Importance(ttc)*exp(-abs(dx) / sigma) * sgn(dx)*(xf*xf - xg * xg - (Velocity.magnitude()/(-Vel.y())))/sigma;

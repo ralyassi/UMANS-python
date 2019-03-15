@@ -32,15 +32,70 @@ WorldToric::WorldToric() : WorldBase(TORIC)
 {
 }
 
-std::vector<Agent*> WorldToric::getNeighbours(Vector2D position, float search_radius) {
-	float querypt[2] = { position.x(), position.y() };
-	vector<pair<size_t, float> > neighbors;
-	SearchParams params; params.sorted = false;
-	kdtree.radiusSearch(querypt, search_radius, neighbors, params);
-
-	vector<Agent*> agents;
-	for (pair<size_t, float> neighbor : neighbors) {
-		agents.push_back(agents_[neighbor.first].get());
+/*
+* Searches neighbors in a toric world.
+*/
+std::vector<PhantomAgent> WorldToric::getNeighbours(Vector2D position, float search_radius) {
+	vector<PhantomAgent> phantoms;
+	vector<Agent*> agents = getNeighboursFlat(position, search_radius);
+	for (Agent* agent : agents) {
+		phantoms.push_back(PhantomAgent(agent->getPosition(), agent->getVelocity(), agent));
 	}
-	return agents;
+	Vector2D displacement = Vector2D(2*worldSize_, 0);
+	if (position.x() - search_radius < worldSize_) {
+		agents = getNeighboursFlat(position + displacement, search_radius);
+		for (Agent* agent : agents) {
+			phantoms.push_back(PhantomAgent(agent->getPosition() - displacement, agent->getVelocity(), agent));
+		}
+	}
+	displacement = Vector2D(-2*worldSize_, 0);
+	if (position.x() + search_radius > worldSize_) {
+		agents = getNeighboursFlat(position + displacement, search_radius);
+		for (Agent* agent : agents) {
+			phantoms.push_back(PhantomAgent(agent->getPosition() - displacement, agent->getVelocity(), agent));
+		}
+	}
+	displacement = Vector2D(0, 2*worldSize_);
+	if (position.y() - search_radius < worldSize_) {
+		agents = getNeighboursFlat(position + displacement, search_radius);
+		for (Agent* agent : agents) {
+			phantoms.push_back(PhantomAgent(agent->getPosition() - displacement, agent->getVelocity(), agent));
+		}
+	}
+	displacement = Vector2D(0, -2*worldSize_);
+	if (position.x() + search_radius > worldSize_) {
+		agents = getNeighboursFlat(position + displacement, search_radius);
+		for (Agent* agent : agents) {
+			phantoms.push_back(PhantomAgent(agent->getPosition() - displacement, agent->getVelocity(), agent));
+		}
+	}
+	return phantoms;
 }
+
+void WorldToric::updateAllAgents() {
+	for (unsigned int i = 0; i < agents_.size(); i++)
+	{
+		Agent* agent = agents_[i].get();
+		agent->setVelocity(agent->getNextVelocity());
+		//agent->getNewVelocity();
+		Vector2D nextPosition = agent->getPosition() + agent->getVelocity()*delta_time_;
+		if (nextPosition.x() > worldSize_) {
+			nextPosition.setX(nextPosition.x() - 2*worldSize_);
+		}
+		else if (nextPosition.x() < -worldSize_) {
+			nextPosition.setX(nextPosition.x() + 2*worldSize_);
+		}
+		if (nextPosition.y() > worldSize_) {
+			nextPosition.setY(nextPosition.y() - 2*worldSize_);
+		}
+		else if (nextPosition.y() < -worldSize_) {
+			nextPosition.setY(nextPosition.y() + 2*worldSize_);
+		}
+		agent->setPosition(nextPosition);
+	}
+}
+
+void WorldToric::SetWorldSize(float size) {
+	worldSize_ = size;
+}
+

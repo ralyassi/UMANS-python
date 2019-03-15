@@ -32,16 +32,12 @@ WorldInfinite::WorldInfinite() : WorldBase(INFINITE)
 {
 }
 
-std::vector<Agent*> WorldInfinite::getNeighbours(Vector2D position, float search_radius) {
-	float querypt[2] = { position.x(), position.y() };
-	vector<pair<size_t, float> > neighbors;
-	SearchParams params; params.sorted = false;
-	kdtree.radiusSearch(querypt, search_radius, neighbors, params);
-
-	vector<Agent*> agents;
-	for (pair<size_t, float> neighbor : neighbors) {
-		agents.push_back(agents_[neighbor.first].get());
+std::vector<PhantomAgent> WorldInfinite::getNeighbours(Vector2D position, float search_radius) {
+	vector<Agent*> agents = getNeighboursFlat(position, search_radius);
+	vector<PhantomAgent> phantoms;
+	for (Agent* agent : agents) {
+		phantoms.push_back(PhantomAgent(agent->getPosition(), agent->getVelocity(), agent));
 	}
-	return agents;
+	return phantoms;
 }
 

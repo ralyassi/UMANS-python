@@ -53,12 +53,15 @@ CostFunctionValues PowerLaw::GetCostFunctionGradient(Agent* agent, WorldBase * w
 	Vector2D AgentVelocity = agent->getVelocity();
 	float AgentRadius = agent->getRadius();
 
-	vector<Agent*> neighborhs = world->getNeighboursOfAgent(agent->getID(), 10000);
-	for (Agent * other : neighborhs) {
-		Vector2D x = AgentPosition - other->getPosition();
-		Vector2D v = AgentVelocity - other->getVelocity();
+	vector<PhantomAgent> neighbors = world->getNeighboursOfAgent(agent->getID(), 10000);
+	for (PhantomAgent& other : neighbors) {
+		if (other.realAgent == agent) {
+			continue;
+		}
+		Vector2D x = AgentPosition - other.position;
+		Vector2D v = AgentVelocity - other.position;
 
-		float R = other->getRadius() + AgentRadius;
+		float R = other.realAgent->getRadius() + AgentRadius;
 		float a = v.dot(v), b = -x.dot(v), c = x.dot(x) - R*R;
 		float d = b * b - a * c;
 		if (d <= 0) {
