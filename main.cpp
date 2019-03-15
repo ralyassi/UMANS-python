@@ -28,6 +28,7 @@
 #include "core/crowdSimulator.h"
 #include <CostFunctions/goalReaching.h>
 #include <CostFunctions/socialforces.h>
+#include <CostFunctions/directionalGoalReaching.h>
 #include <iostream>
 #include <fstream>
 

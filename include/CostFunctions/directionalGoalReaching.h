@@ -23,8 +23,8 @@
 ** Contact: crowd_group@inria.fr
 */
 
-#ifndef LIB_GOAL_REACHING_H
-#define LIB_GOAL_REACHING_H
+#ifndef LIB_DIRGOAL_REACHING_H
+#define LIB_DIRGOAL_REACHING_H
 
 #include <core/costFunction.h>
 
@@ -51,4 +51,4 @@ class DirGoalReaching : public CostFunction
   virtual ~DirGoalReaching();
 };
 
-#endif //LIB_GOAL_REACHING_H
+#endif //LIB_DIRGOAL_REACHING_H
