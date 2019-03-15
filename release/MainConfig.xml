@@ -1,2 +1,3 @@
 <?xml version="1.0" encoding="utf-8"?>
-<configPath path="../examples/SocialForceAvoidanceDirGoalReaching/config.xml"/>
+<!-- <configPath path="./examples/SocialForceAvoidance/config.xml"/> -->
+<configPath path="../test/SocialForcesExample.xml"/>
