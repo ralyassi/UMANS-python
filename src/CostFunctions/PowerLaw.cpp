@@ -25,7 +25,7 @@
 
 #include <CostFunctions/PowerLaw.h>
 #include <core/agent.h>
-#include <core/world.h>
+#include <core/worldBase.h>
 #include <tools/Matrix.h>
 
 #include <algorithm>
@@ -46,19 +46,22 @@ PowerLaw::~PowerLaw() {
 }
 
 
-CostFunctionValues PowerLaw::GetCostFunctionGradient(Agent* agent, World * world) {
+CostFunctionValues PowerLaw::GetCostFunctionGradient(Agent* agent, WorldBase * world) {
 	CostFunctionValues Result;
 	
 	Vector2D AgentPosition = agent->getPosition();
 	Vector2D AgentVelocity = agent->getVelocity();
 	float AgentRadius = agent->getRadius();
 
-	vector<Agent*> neighborhs = world->getNeighboursOfAgent(agent->getID(), 10000);
-	for (Agent * other : neighborhs) {
-		Vector2D x = AgentPosition - other->getPosition();
-		Vector2D v = AgentVelocity - other->getVelocity();
+	vector<PhantomAgent> neighbors = world->getNeighboursOfAgent(agent->getID(), 10000);
+	for (PhantomAgent& other : neighbors) {
+		if (other.realAgent == agent) {
+			continue;
+		}
+		Vector2D x = AgentPosition - other.position;
+		Vector2D v = AgentVelocity - other.position;
 
-		float R = other->getRadius() + AgentRadius;
+		float R = other.realAgent->getRadius() + AgentRadius;
 		float a = v.dot(v), b = -x.dot(v), c = x.dot(x) - R*R;
 		float d = b * b - a * c;
 		if (d <= 0) {

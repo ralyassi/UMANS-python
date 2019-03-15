@@ -25,7 +25,7 @@
 
 #include <CostFunctions/GenericCost.h>
 #include <core/agent.h>
-#include <core/world.h>
+#include <core/worldBase.h>
 
 #include <algorithm>
 #include <iostream>
@@ -41,7 +41,7 @@ GenericCost::~GenericCost() {
 
 }
 
-CostFunctionValues GenericCost::GetCostFunctionGradient(Agent* agent, World * world) {
+CostFunctionValues GenericCost::GetCostFunctionGradient(Agent* agent, WorldBase * world) {
 	CostFunctionValues Result;
 	
 	//Here fields of Result should be filled.

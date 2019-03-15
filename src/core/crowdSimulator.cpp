@@ -26,10 +26,12 @@
 #include <core/crowdSimulator.h>
 #include "tools/xmlparser.h"
 #include "tools/csvwriter.h"
+#include "core/worldInfinite.h"
+#include "core/worldToric.h"
 
 CrowdSimulator::CrowdSimulator()
 {
-    createNewWorld();
+    //createNewWorld(WorldType::INFINITE);
 }
 
 CrowdSimulator::~CrowdSimulator()
@@ -40,13 +42,13 @@ CrowdSimulator::~CrowdSimulator()
 void CrowdSimulator::loadConfigFile(const std::string &filename)
 {
     XMLParser parser;
-    parser.load(filename, world_.get());
+    parser.load(filename, this);
 }
 
 void CrowdSimulator::loadMasterConfigFile(const std::string &filename)
 {
 	XMLParser parser;
-	parser.loadMasterConfig(filename, world_.get());
+	parser.loadMasterConfig(filename, this);
 }
 
 void CrowdSimulator::runConfigFile(const std::string &filename)
@@ -115,6 +117,20 @@ void CrowdSimulator::runWorld(int steps)
 	writer.flush();
 }
 
-void CrowdSimulator::createNewWorld(/*Type of world*/) {
-    world_ = std::make_unique<World>();
+void CrowdSimulator::createNewWorld(WorldType type) {
+	switch (type)
+	{
+	case WorldType::INFINITE:
+		world_ = std::make_unique<WorldInfinite>();
+		std::cout << "Created Infinite world" << std::endl;
+		break;
+	case WorldType::TORIC:
+		world_ = std::make_unique<WorldToric>();
+		std::cout << "Created Toric world" << std::endl;
+		break;
+	default:
+		std::cerr << "Warning: Invalid world type. Selecting default type (Infinite)" << std::endl; 
+		world_ = std::make_unique<WorldInfinite>();
+		break;
+	}
 }

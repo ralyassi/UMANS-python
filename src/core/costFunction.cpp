@@ -24,7 +24,7 @@
 */
 
 #include <core/costFunction.h>
-#include <core/world.h>
+#include <core/worldBase.h>
 
 std::string CostFunction::getName() const
 {

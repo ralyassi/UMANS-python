@@ -31,7 +31,7 @@
 #include <core/policy.h>
 #include <memory>
 
-class World;
+class WorldBase;
 
 /**
  * Represents an agent, contains its position, speed and the policy to influence its motion.
@@ -53,7 +53,7 @@ class Agent {
 
   //Private constructor only the world should create agents
   Agent();
-  friend World;
+  friend WorldBase;
   friend std::unique_ptr<Agent> std::make_unique<Agent>(); //Spawn agents through this function in the world class
   void setID(int id); //the world sets the id
  public:
@@ -62,7 +62,7 @@ class Agent {
   /**
    * Ask policy for new state and update next_velocity_ accordingly
    */
-  void runPolicy(World* world);
+  void runPolicy(WorldBase* world);
 
   const Vector2D& getPosition() const;
   void setPosition(const Vector2D &position);

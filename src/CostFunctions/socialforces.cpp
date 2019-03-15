@@ -25,7 +25,7 @@
 
 #include <CostFunctions/socialforces.h>
 #include <core/agent.h>
-#include <core/world.h>
+#include <core/worldBase.h>
 
 #include <algorithm>
 #include <iostream>
@@ -41,7 +41,7 @@ SocialForces::~SocialForces() {
 
 }
 
-CostFunctionValues SocialForces::GetCostFunctionGradient(Agent* agent, World * world) {
+CostFunctionValues SocialForces::GetCostFunctionGradient(Agent* agent, WorldBase * world) {
 	CostFunctionValues Result;
 
 	const Vector2D& Goal = agent->getGoal();
@@ -54,17 +54,17 @@ CostFunctionValues SocialForces::GetCostFunctionGradient(Agent* agent, World * w
 
 	const Vector2D& Atraction = -AtractorForce*(GoalDir*PreferedSpeed - CurrentVel);
 
-	const vector<Agent*>& Neighbors = world->getNeighboursOfAgent(agent->getID(), 100);
+	const vector<PhantomAgent> Neighbors = world->getNeighboursOfAgent(agent->getID(), 100);
 	
 	Vector2D Repulsion(0, 0);
 	float dt = 1;
-	for (Agent* other : Neighbors) {
-		if (other == agent) {
+	for (const PhantomAgent& other : Neighbors) {
+		if (other.realAgent == agent) {
 			continue;
 		}
-		const Vector2D& R = other->getPosition() - AgentPos;
-		float Vb = other->getPreferredSpeed();
-		const Vector2D& eb = (other->getGoal() - other->getPosition()).getnormalized();
+		const Vector2D& R = other.position - AgentPos;
+		float Vb = other.realAgent->getPreferredSpeed();
+		const Vector2D& eb = (other.realAgent->getGoal() - other.position).getnormalized();
 
 		float B = 0.5f*sqrtf(pow(R.magnitude() + (R - Vb * dt*eb).magnitude(), 2) - pow(Vb*dt, 2));
 

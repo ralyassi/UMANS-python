@@ -23,23 +23,49 @@
 ** Contact: crowd_group@inria.fr
 */
 
-#include <core/world.h>
+#include <core/worldBase.h>
 
 using namespace nanoflann;
 using namespace std;
 
-World::World() : kdtree(2, *this, KDTreeSingleIndexAdaptorParams(10 /*max leaf*/))
+WorldType StringToWorldType(std::string type) {
+	if (type == "Infinite") {
+		return WorldType::INFINITE;
+	}
+	else if (type == "Toric") {
+		return WorldType::TORIC;
+	}
+	else {
+		return WorldType::BASE;
+	}
+}
+
+WorldBase::WorldBase(WorldType type) : kdtree(2, *this, KDTreeSingleIndexAdaptorParams(10 /*max leaf*/)), type_(type)
   //agents_(),obstacles_()
 {
   time_ = 0;
 }
 
-std::vector<Agent *> World::getNeighboursOfAgent(int agent_id, float search_radius)
+std::vector<PhantomAgent> WorldBase::getNeighboursOfAgent(int agent_id, float search_radius)
 {
 	return getNeighbours(agents_[agent_id]->getPosition(), search_radius);
 }
 
-std::vector<Agent*> World::getNeighbours(Vector2D position, float search_radius) {
+std::vector<Agent*> WorldBase::getNeighboursFlat(Vector2D position, float search_radius) {
+	float querypt[2] = { position.x(), position.y() };
+	vector<pair<size_t, float> > neighbors;
+	SearchParams params; params.sorted = false;
+	kdtree.radiusSearch(querypt, search_radius, neighbors, params);
+
+	vector<Agent*> agents;
+	for (pair<size_t, float> neighbor : neighbors) {
+		Agent* agent = agents_[neighbor.first].get();
+		agents.push_back(agent);
+	}
+	return agents;
+}
+
+/*std::vector<Agent*> WorldBase::getNeighbours(Vector2D position, float search_radius) {
 	float querypt[2] = { position.x(), position.y() };
 	vector<pair<size_t, float> > neighbors;
 	SearchParams params; params.sorted = false;
@@ -50,11 +76,11 @@ std::vector<Agent*> World::getNeighbours(Vector2D position, float search_radius)
 		agents.push_back(agents_[neighbor.first].get());
 	}
 	return agents;
-}
+}*/
 
 //Find the nearest neighbor of an agent within a radius
 //The behavior is probably incorrect and needs to be fixed
-Agent * World::findNearestNeighborWithinRadius(size_t agent_id, const Vector2D& agentPosition, float search_radius)
+Agent * WorldBase::findNearestNeighborWithinRadius(size_t agent_id, const Vector2D& agentPosition, float search_radius)
 {
   Agent* nearestNeighbour = NULL;
   double nearestNeighbourDistance = search_radius;
@@ -75,7 +101,7 @@ Agent * World::findNearestNeighborWithinRadius(size_t agent_id, const Vector2D& 
 
 }
 
-void World::doStep()
+void WorldBase::doStep()
 {
   kdtree.buildIndex();
   time_ += delta_time_;
@@ -101,7 +127,7 @@ void World::doStep()
   updateAllAgents();
 }
 
-void World::updateAllAgents()
+void WorldBase::updateAllAgents()
 {
   for (unsigned int i = 0; i < agents_.size(); i++)
   {
@@ -113,7 +139,7 @@ void World::updateAllAgents()
   }
 }
 
-std::vector<Agent *> World::getAgents() const
+std::vector<Agent *> WorldBase::getAgents() const
 {
 	std::vector<Agent*> agents;
 	for (auto & agent : agents_)
@@ -122,46 +148,54 @@ std::vector<Agent *> World::getAgents() const
     return agents;
 }
 
-std::vector<Obstacle *> World::getObstacles() const
+std::vector<Obstacle *> WorldBase::getObstacles() const
 {
     return std::vector<Obstacle *>();
 }
 
-float World::getTime() const
+float WorldBase::getTime() const
 {
     return time_;
 }
 
-float World::getDeltaTime() const
+float WorldBase::getDeltaTime() const
 {
   return delta_time_;
 }
 
-void World::setDeltaTime(float delta_time)
+void WorldBase::setDeltaTime(float delta_time)
 {
   delta_time_ = delta_time;
 }
 
-void World::setIterations(int iterations)
+void WorldBase::setIterations(int iterations)
 {
   iterations_ = iterations;
 }
 
-int World::getIterations() const
+int WorldBase::getIterations() const
 {
   return iterations_;
 }
 
-Agent* World::createAgent() {
+Agent* WorldBase::createAgent() {
 	agents_.push_back(std::make_unique<Agent>());
 	Agent* agent = agents_.back().get();
 	agent->setID((int)agents_.size() - 1);
 	return agent;
 }
 
-Agent* World::getAgent(int id) {
+Agent* WorldBase::getAgent(int id) {
 	return agents_[id].get();
 }
-int World::getNumAgents() {
+int WorldBase::getNumAgents() {
 	return agents_.size();
+}
+
+WorldType WorldBase::getType() {
+	return type_;
+}
+
+WorldBase::~WorldBase() {
+
 }

@@ -25,7 +25,7 @@
 
 #include <core/policy.h>
 #include <core/agent.h>
-#include <core/world.h>
+#include <core/worldBase.h>
 
 /*std::vector<double> Policy::getParameters() const
 {
@@ -42,7 +42,7 @@ int Policy::getCostFunctionCount() const
     return (int)cost_functions_.size();
 }
 
-Vector2D Policy::getNewVelocity(Agent* agent, World * world) {
+Vector2D Policy::getNewVelocity(Agent* agent, WorldBase * world) {
     Vector2D NewVel = agent->getVelocity();
 
     for(unsigned int i = 0; i < cost_functions_.size(); i++)

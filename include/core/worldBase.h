@@ -23,25 +23,43 @@
 ** Contact: crowd_group@inria.fr
 */
 
-#ifndef LIB_WORLD_H
-#define LIB_WORLD_H
+#ifndef LIB_WORLD_BASE_H
+#define LIB_WORLD_BASE_H
 
 #include <vector>
 #include <memory>
+#include <string>
 #include "core/agent.h"
 #include "core/obstacle.h"
 
 #include "tools/vector2D.h"
 #include <nanoflann.hpp>
 
+/*
+* Types of world allowed.
+*/
+enum WorldType { BASE, INFINITE, TORIC };
+WorldType StringToWorldType(std::string type);
+/*
+* Define phantom agents. Neighbor queries should return instances of this struct.
+*/
+struct PhantomAgent {
+	Vector2D position; 
+	Vector2D velocity;
+	Agent * realAgent; //reference to the corresponding agent (if any)
+	PhantomAgent(Vector2D pos, Vector2D vel, Agent * agent = nullptr) : position(pos), velocity(vel), realAgent(agent){}
+	PhantomAgent() {}
+};
 /**
  * Contains the state of the world (agents and obstacles).
  * Defines the scenario (Infinite, toroidal, etc).
  * Updates agent position and manages collisions.
  */
-class World
+class WorldBase
 {
-  private:
+  protected:
+	  
+	  const WorldType type_;
     //std::vector<Agent*> agents_;
     //std::vector<Obstacle*> obstacles_;
 
@@ -53,15 +71,15 @@ class World
 
 
     float time_;
-
+	
 	//nanoflann kdtree class
 	typedef nanoflann::KDTreeSingleIndexAdaptor <
-		nanoflann::L2_Simple_Adaptor<float, World >,
-		World,
+		nanoflann::L2_Simple_Adaptor<float, WorldBase >,
+		WorldBase,
 		2 /* dim */
 	> kd_tree_t;
 	kd_tree_t kdtree;
-	
+
    /**
    * Finds the nearest neighbor of an agent
    * @param agent_id the id of the agent
@@ -72,21 +90,28 @@ class World
     Agent * findNearestNeighborWithinRadius(size_t agent_id, const Vector2D & agentPosition, float search_radius);
 
   public :
-    World();
+    WorldBase(WorldType type);
 
     /**
      * Computes a simple neighbourhood of an agent
      * @param agent_id
      * @returns a vector containing the agents located in the neighbourhood
      */
-    std::vector<Agent*> getNeighboursOfAgent(int agent_id, float search_radius);
+    std::vector<PhantomAgent> getNeighboursOfAgent(int agent_id, float search_radius);
 
-	std::vector<Agent*> getNeighbours(Vector2D position, float search_radius);
+	/*
+	* Virtual function. Every world does a different neighbor search.
+	*/
+	virtual std::vector<PhantomAgent> getNeighbours(Vector2D position, float search_radius) = 0;
+	/*
+	* Neighbor search for an infinite flat world (helper for other neighbor search functions).s
+	*/
+	std::vector<Agent*> getNeighboursFlat(Vector2D position, float search_radius);
 
     /**
-     * Computes each agent's new velocity
+     * Computes each agent's new velocity and position
      */
-    void updateAllAgents();
+    virtual void updateAllAgents();
 
     /**
      * Updates each agent's position according to their wanted new velocity,
@@ -116,6 +141,9 @@ class World
 	 */
 	Agent* createAgent();
 
+	WorldType getType();
+
+	virtual ~WorldBase();
 
 	/*******Nanoflann interface********/
 	// Must return the number of data agents
@@ -128,19 +156,6 @@ class World
 	{
 		if (dim == 0) return agents_[idx]->getPosition().x();
 		else return agents_[idx]->getPosition().y();
-
-		/*switch (dim)
-		{
-		case 0:
-			return getAgent(idx)->getPosition().x();
-			break;
-		case 1:
-			return getAgent(idx)->getPosition().y();
-			break;
-		default:
-			return 0;
-			break;
-		}*/
 	}
 
 	// Optional bounding-box computation: return false to default to a standard bbox computation loop.
@@ -151,4 +166,4 @@ class World
 	/*******End Nanoflann interface********/
 };
 
-#endif //LIB_WORLD_H
+#endif //LIB_WORLD_BASE_H

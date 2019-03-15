@@ -41,7 +41,7 @@ RandomFunction::RandomFunction() {
 RandomFunction::~RandomFunction() {
 
 }
-CostFunctionValues RandomFunction::GetCostFunctionGradient(Agent* agent, World * world) {
+CostFunctionValues RandomFunction::GetCostFunctionGradient(Agent* agent, WorldBase * world) {
 	CostFunctionValues Result;
 
 	Result.Gradient = coefficient_*Vector2D(RNGdistribution(RNGengine), RNGdistribution(RNGengine));	

@@ -32,7 +32,7 @@
 #include <vector>
 #include <memory>
 
-class World;
+class WorldBase;
 class Agent;
 
 class Policy {
@@ -41,7 +41,7 @@ class Policy {
   //std::vector<double> parameters_;
 
  public:
-  Vector2D getNewVelocity(Agent* agent, World * world);
+  Vector2D getNewVelocity(Agent* agent, WorldBase * world);
 
   void addCostFunction(const std::shared_ptr<CostFunction>& costFunction, float weight = 1);
 
