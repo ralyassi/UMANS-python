@@ -87,6 +87,10 @@ CostFunctionValues PowerLaw::GetCostFunctionGradient(Agent* agent, WorldBase * w
 void PowerLaw::parseParameters(tinyxml2::XMLElement * v)
 {
 	CostFunction::parseParameters(v);
+	float val;
+	if (v->QueryFloatAttribute("tau0", &val) == tinyxml2::XML_SUCCESS) {
+		tau0 = val;
+	}
 }
 
 REGISTER_COST_FUNCTION(PowerLaw)

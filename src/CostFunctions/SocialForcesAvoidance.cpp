@@ -80,6 +80,10 @@ CostFunctionValues SocialForcesAvoidance::GetCostFunctionGradient(Agent* agent, 
 void SocialForcesAvoidance::parseParameters(tinyxml2::XMLElement * v)
 {
 	CostFunction::parseParameters(v);
+	float val;
+	if (v->QueryFloatAttribute("sigma", &val) == tinyxml2::XML_SUCCESS) {
+		sigma = val;
+	}
 }
 
 REGISTER_COST_FUNCTION(SocialForcesAvoidance)

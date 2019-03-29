@@ -32,15 +32,16 @@
 /*
  * Deviates the trajectory of the agent to prevent collisions.
  * Uses FOE to detect and prevent collisions.
+ * Parameters: tau0
  */
 class PowerLaw : public CostFunction
 {
  private:
-  
+	 float tau0 = 3;
  public:
 	 const static std::string GetName() { return "PowerLaw"; }
 
-	 float tau0 = 3;
+
 
 	 const static std::string Name;
 	 PowerLaw();

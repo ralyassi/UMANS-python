@@ -40,19 +40,19 @@
  *  distance from each other, called dca.
  *
  *  This cost function maximise those 2 metrics together.
+ *	Parameters: sigmaTtca, sigmaDca
  */
 class TtcaDca : public CostFunction
 {
+	/*
+	 * Parameters of the cost function
+	*/
+	float sigTtca_ = 2;
+	float sigDca_ = 0.5;
  private:
      Vector2D GradDca();
      Vector2D GradTtca();
      float Cost(float ttca, float dca);
-
-    /* 
-     * Parameters of the cost function
-     */
-	float sigTtca_ = 2;
-	float sigDca_ = 0.5;
 
   
  public:
