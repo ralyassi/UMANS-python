@@ -26,29 +26,29 @@
 #include <core/crowdSimulator.h>
 #include "tools/xmlparser.h"
 #include "tools/csvwriter.h"
+#include "core/worldInfinite.h"
+#include "core/worldToric.h"
 
 CrowdSimulator::CrowdSimulator()
 {
-	writer = nullptr;
-    createNewWorld();
+    //createNewWorld(WorldType::INFINITE);
 }
 
 CrowdSimulator::~CrowdSimulator()
 {
-	if (writer != nullptr)
-		delete writer;
+
 }
 
 void CrowdSimulator::loadConfigFile(const std::string &filename)
 {
     XMLParser parser;
-    parser.load(filename, world_.get());
+    parser.load(filename, this);
 }
 
 void CrowdSimulator::loadMasterConfigFile(const std::string &filename)
 {
 	XMLParser parser;
-	parser.loadMasterConfig(filename, world_.get());
+	parser.loadMasterConfig(filename, this);
 }
 
 void CrowdSimulator::runConfigFile(const std::string &filename)
@@ -65,9 +65,7 @@ void CrowdSimulator::runMasterConfigFile(const std::string &filename)
 
 void CrowdSimulator::setOutputDir(const std::string &dirname)
 {    
-	if (writer == nullptr)
-		writer = new CSVWriter();
-    writer->setDirectory(dirname);
+    writer.setDirectory(dirname);
 }
 
 void CrowdSimulator::AppendPosInOutput(std::ofstream &outfile, double time, Agent* agent)
@@ -92,18 +90,15 @@ void CrowdSimulator::stepWorld()
 {
     world_->doStep();
     
-	if (writer != nullptr)
-	{
-		float t = world_->getTime();
-		const std::vector<Agent*>& agents = world_->getAgents();
+	float t = world_->getTime();
+	const std::vector<Agent*>& agents = world_->getAgents();
 
-		std::map<int, Vector2D> poss;
-		for (const Agent* agent : agents)
-			poss[agent->getID()] = agent->getPosition();
+	std::map<int, Vector2D> poss;
+	for (const Agent* agent : agents)
+		poss[agent->getID()] = agent->getPosition();
 
-		writer->appendPedPositions(poss, t);
-		writer->flush(); //! @todo: should be removed after test
-	}
+	writer.appendPedPositions(poss, t);
+	//writer.flush(); //! @todo: should be removed after test
 }
 
 /**
@@ -112,10 +107,30 @@ void CrowdSimulator::stepWorld()
 */
 void CrowdSimulator::runWorld(int steps)
 {
-	for (int i = 0; i < steps; ++i)
+	int p = steps/50;
+	std::cout << "|--------------------------------------------------|100%" << std::endl << "[";
+	for (int i = 0; i < steps; ++i){
         stepWorld();
+		if(i%p == 0) std::cout << "#" << std::flush;
+	}
+	std::cout << "]" << std::endl;
+	writer.flush();
 }
 
-void CrowdSimulator::createNewWorld(/*Type of world*/) {
-    world_ = std::make_unique<World>();
+void CrowdSimulator::createNewWorld(WorldType type) {
+	switch (type)
+	{
+	case WorldType::INFINITE:
+		world_ = std::make_unique<WorldInfinite>();
+		std::cout << "Created Infinite world" << std::endl;
+		break;
+	case WorldType::TORIC:
+		world_ = std::make_unique<WorldToric>();
+		std::cout << "Created Toric world" << std::endl;
+		break;
+	default:
+		std::cerr << "Warning: Invalid world type. Selecting default type (Infinite)" << std::endl; 
+		world_ = std::make_unique<WorldInfinite>();
+		break;
+	}
 }

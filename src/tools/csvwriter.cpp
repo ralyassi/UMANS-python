@@ -33,7 +33,7 @@
 */
 //========================================================================
 
-#include "../include/tools/csvwriter.h"
+#include "tools/csvwriter.h"
 //#include <boost/filesystem.hpp>
 #include <fstream>
 
@@ -77,4 +77,8 @@ void CSVWriter::appendPedPositions(std::map<int, Vector2D> &poss, float t)
     for(auto itr=poss.begin(); itr != poss.end(); itr++)
         pos_log_[itr->first].push_back(TimeAndPos(t, itr->second.x(), itr->second.y()));
     mtx_.unlock();
+}
+
+CSVWriter::~CSVWriter() {
+	flush();
 }

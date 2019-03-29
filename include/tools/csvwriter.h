@@ -74,6 +74,7 @@ public:
     void appendPedTrajectort(int pid, const std::vector<Vector2D>& traj);
     void appendTrajectories(const std::vector<std::vector<Vector2D> >& trajs);
 
+	~CSVWriter();
 };
 
 #endif // _CSV_WRITER_H

@@ -24,12 +24,13 @@
 */
 
 #include <CostFunctions/TtcaDca.h>
-#include <core/world.h>
+#include <core/worldBase.h>
 #include <core/agent.h>
 #include <math.h>
 #include <limits>
 #include <iostream>
 #include "tools/Matrix.h"
+#include "core/costFunctionFactory.h"
 using namespace std;
 
 const std::string TtcaDca::Name = "TtcaDca";
@@ -63,7 +64,7 @@ float TtcaDca::Cost(float ttca, float dca){
     return (float)exp(-0.5*( (ttca/sigTtca_)*(ttca/sigTtca_) + (dca/sigDca_)*(dca/sigDca_) ) );
 }
 
-CostFunctionValues TtcaDca::GetCostFunctionGradient(Agent* agent, World * world) {
+CostFunctionValues TtcaDca::GetCostFunctionGradient(Agent* agent, WorldBase * world) {
 
 	CostFunctionValues Result;
 	
@@ -76,16 +77,17 @@ CostFunctionValues TtcaDca::GetCostFunctionGradient(Agent* agent, World * world)
 	float GradS = 0;
     
     //get the neighbourhood
-    std::vector<Agent* > agts = world->getNeighboursOfAgent(agent->getID(), 50);
+    std::vector<PhantomAgent> agts = world->getNeighboursOfAgent(agent->getID(), 50);
 	//std::vector<Agent* > agts = world->getNeighboursOfAgent(agent->getID(), agent->getRadius()*20);
 
 	int NumAgentsVisible = 0;
     // for each agent of the neighbourhood
     for (size_t i = 0; i < agts.size(); i++)
     {
+		PhantomAgent &other = agts[i];
         // Compute relative velocity and relative position
-        Vector2D relPos = agts[i]->getPosition() - agent->getPosition();
-        Vector2D relVelocity = agts[i]->getVelocity() - agent->getVelocity();
+        Vector2D relPos = other.position - agent->getPosition();
+        Vector2D relVelocity = other.position - agent->getVelocity();
 
 		//Only see agents in front of the direction of motion
 		if (relPos.dot(agent->getVelocity()) < 0) {
@@ -151,3 +153,10 @@ CostFunctionValues TtcaDca::GetCostFunctionGradient(Agent* agent, World * world)
 	}
 	return Result;
 }
+
+void TtcaDca::parseParameters(tinyxml2::XMLElement * v)
+{
+	CostFunction::parseParameters(v);
+}
+
+REGISTER_COST_FUNCTION(TtcaDca)

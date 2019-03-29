@@ -36,6 +36,7 @@ class SocialForces : public CostFunction
  private:
   
  public:
+	 const static std::string GetName() { return "SocialForces"; }
 
 	 const static std::string Name;
 
@@ -48,7 +49,8 @@ class SocialForces : public CostFunction
    * Computes the value and gradient of the cost function.
    * Return the values to the policy to update the agent.
    */
-  virtual CostFunctionValues GetCostFunctionGradient(Agent* agent, World * world);
+  virtual CostFunctionValues GetCostFunctionGradient(Agent* agent, WorldBase * world);
+  void parseParameters(tinyxml2::XMLElement*  v) override;
 
   virtual ~SocialForces();
 };

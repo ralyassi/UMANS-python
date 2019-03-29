@@ -1,13 +1,4 @@
 #include "core/costFunctionFactory.h"
-#include "CostFunctions/FOEAvoidance.h"
-#include "CostFunctions/GenericCost.h"
-#include "CostFunctions/goalReaching.h"
-#include "CostFunctions/socialforces.h"
-#include "CostFunctions/SocialForcesAvoidance.h"
-#include "CostFunctions/SocialForcesGoalReaching.h"
-#include "CostFunctions/TtcaDca.h"
-#include "CostFunctions/RandomFunction.h"
-#include "CostFunctions/PowerLaw.h"
 #include <iostream>
 CostFunctionFactory::CostFunctionFactory()
 {
@@ -18,36 +9,38 @@ CostFunctionFactory::~CostFunctionFactory()
 {
 }
 
+CostFunctionFactory::Registry& CostFunctionFactory::GetRegistry() {
+	static Registry registry;
+	return registry;
+}
+
+void CostFunctionFactory::RegisterCostFunction(const std::string &name, Creator creator) {
+	Registry &registry = GetRegistry();
+	if (registry.count(name) > 0) {
+		std::cerr << "Error: cost function " << name << " has already been registered." << std::endl;
+		return;
+	}
+	registry[name] = creator;
+}
 
 std::shared_ptr<CostFunction> 
     CostFunctionFactory::CreateCostFunction(const std::string& name) {
-    if (name == GenericCost::Name) {
-        return std::make_shared<GenericCost>();
-    }
-    if (name == FOEAvoidance::Name) {
-        return std::make_shared<FOEAvoidance>();
-    }
-    if (name == GoalReaching::Name) {
-        return std::make_shared<GoalReaching>();
-    }
-    if (name == SocialForces::Name) {
-        return std::make_shared<SocialForces>();
-    }
-	if (name == SocialForcesAvoidance::Name) {
-		return std::make_shared<SocialForcesAvoidance>();
+    
+	Registry &registry = GetRegistry();
+	if (registry.count(name) == 0) {
+		std::cerr << "Error: cost function " << name << " does not exist, known cost functions: ";
+		for (auto &elm : registry) {
+			std::cerr << ", " << elm.first;
+		}
+		std::cerr << "." << std::endl;
+		return nullptr;
 	}
-	if (name == SocialForcesGoalReaching::Name) {
-		return std::make_shared<SocialForcesGoalReaching>();
-	}
-    if (name == TtcaDca::Name) {
-        return std::make_shared<TtcaDca>();
-    }
-	if (name == RandomFunction::Name) {
-		return std::make_shared<RandomFunction>();
-	}
-	if (name == PowerLaw::Name) {
-		return std::make_shared<PowerLaw>();
-	}
-    std::cerr << "The given cost function name does not exist" << std::endl;
-    return nullptr;
+
+	return registry[name]();
+}
+
+
+
+CostFunctionRegistrator::CostFunctionRegistrator(const std::string &name, CostFunctionFactory::Creator creator) {
+	CostFunctionFactory::RegisterCostFunction(name, creator);
 }

@@ -25,13 +25,13 @@
 
 #ifndef LIB_COST_FUNCTION_H
 #define LIB_COST_FUNCTION_H
-
+#include "tinyxml2.h"
 #include <tools/vector2D.h>
 #include <string>
 //#include <agent/agent.h>
 //#include <world/world.h>
 
-class World;
+class WorldBase;
 class Agent;
 
 struct CostFunctionValues {
@@ -39,14 +39,38 @@ struct CostFunctionValues {
 	Vector2D Gradient = Vector2D(0,0);
 };
 
+/*
+*
+* To create a new cost function you need to create a new class and derive it (public inheritance) from CostFunction.
+* Then you need to override the functions GetCostFunctionGradient(Agent* agent, WorldBase * world), parseParameters(tinyxml2::XMLElement*  v)
+* and add a new one const static std::string GetName() { return "MyCostFuncID"; }. Finally in the cpp file you must add REGISTER_COST_FUNCTION(MyNewFunction)
+* 
+  It should look like this:
+  
+  MyNewFunction.h
+  
+  class MyNewFunction : public CostFunction{
+  public:
+	const static std::string GetName() { return "MyNewFunctionId"; }
+	CostFunctionValues GetCostFunctionGradient(Agent* agent, WorldBase * world) override;
+	void parseParameters(tinyxml2::XMLElement*  v) override;
+  };
+  
+  MyNewFunction.cpp
+  REGISTER_COST_FUNCTION(MyNewFunction)
+*
+*
+*
+*
+*/
 class CostFunction  {
  protected:
   //unsigned int agentId_;
   //float sigMovementCost_;
   //float lambdaMovementCost_;
-  //World* world_;
+  //WorldBase* world_;
     std::string name_;
-	float coefficient_;
+	float coefficient_ = 1;
   
  public:
   CostFunction();
@@ -55,8 +79,11 @@ class CostFunction  {
    * Computes the value and gradient of the cost function.
    * Return the values to the policy to update the agent.
    */
-  virtual CostFunctionValues GetCostFunctionGradient(Agent* agent, World * world) = 0;
-  void setCoefficient(float v);
+  virtual CostFunctionValues GetCostFunctionGradient(Agent* agent, WorldBase * world) = 0;
+  /**
+  * Parses the parameters of the cost function.
+  */
+  virtual void parseParameters(tinyxml2::XMLElement*  v);
 
   virtual ~CostFunction();
   std::string getName() const;

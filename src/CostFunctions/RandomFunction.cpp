@@ -25,6 +25,7 @@
 
 #include <CostFunctions/RandomFunction.h>
 #include <core/agent.h>
+#include "core/costFunctionFactory.h"
 
 #include <iostream>
 using namespace std;
@@ -41,10 +42,17 @@ RandomFunction::RandomFunction() {
 RandomFunction::~RandomFunction() {
 
 }
-CostFunctionValues RandomFunction::GetCostFunctionGradient(Agent* agent, World * world) {
+CostFunctionValues RandomFunction::GetCostFunctionGradient(Agent* agent, WorldBase * world) {
 	CostFunctionValues Result;
 
 	Result.Gradient = coefficient_*Vector2D(RNGdistribution(RNGengine), RNGdistribution(RNGengine));	
 	
 	return Result;
 }
+
+void RandomFunction::parseParameters(tinyxml2::XMLElement * v)
+{
+	CostFunction::parseParameters(v);
+}
+
+REGISTER_COST_FUNCTION(RandomFunction)

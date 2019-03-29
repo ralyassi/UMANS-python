@@ -38,6 +38,7 @@ class RandomFunction : public CostFunction
 	 std::default_random_engine RNGengine;
 	 std::uniform_real_distribution<float> RNGdistribution;
  public:
+	 const static std::string GetName() { return "RandomFunction"; }
 	 int RNGSeed = 0;
 
 	 const static std::string Name;
@@ -48,7 +49,8 @@ class RandomFunction : public CostFunction
    * Computes the value and gradient of the cost function.
    * Return the values to the policy to update the agent.
    */
-  virtual CostFunctionValues GetCostFunctionGradient(Agent* agent, World * world);
+  virtual CostFunctionValues GetCostFunctionGradient(Agent* agent, WorldBase * world);
+  void parseParameters(tinyxml2::XMLElement*  v) override;
 
   virtual ~RandomFunction();
 };

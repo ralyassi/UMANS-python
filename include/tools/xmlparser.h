@@ -23,31 +23,21 @@
 ** Contact: crowd_group@inria.fr
 */
 
-//========================================================================
-/*!
-  @file		xmlparser.h
-  @class	XMLParser
-  @date    	22/6/2018
-  @brief
-  @author  Javad Amirian, (C) 2018
-*/
-//========================================================================
-
 #ifndef _XML_PARSER_H
 #define _XML_PARSER_H
 
 #include <string>
 #include <iostream>
 #include <vector>
-#include "core/world.h"
+#include "core/crowdSimulator.h"
 
 class XMLParser
 {
 public:
     XMLParser();
 
-    void loadMasterConfig(const std::string &filename, World * world);
-    void load(const std::string &filename, World * world);
+    void loadMasterConfig(const std::string &filename, CrowdSimulator * crowdsimulator);
+    void load(const std::string &filename, CrowdSimulator * crowdsimulator);
     //std::vector<Agent*> agents;
     //std::vector<Obstacle*> obstacles;
 

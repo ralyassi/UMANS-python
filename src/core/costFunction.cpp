@@ -22,9 +22,9 @@
 ** 
 ** Contact: crowd_group@inria.fr
 */
-
+#include "tinyxml2.h"
 #include <core/costFunction.h>
-#include <core/world.h>
+#include <core/worldBase.h>
 
 std::string CostFunction::getName() const
 {
@@ -46,8 +46,12 @@ CostFunction::~CostFunction() {
 
 }
 
-void CostFunction::setCoefficient(float v) {
-	coefficient_ = v;
+void CostFunction::parseParameters(tinyxml2::XMLElement*  v) {
+	float val;
+	if (v->QueryFloatAttribute("coeff", &val) == tinyxml2::XML_SUCCESS) {
+		coefficient_ = val;
+	}
+	  
 }
 
 /*
