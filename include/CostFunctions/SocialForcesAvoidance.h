@@ -29,7 +29,8 @@
 #include <core/costFunction.h>
 
 /*
- * Implements social forces algorithm.
+ * Implements social forces algorithm for collision avoidance only.
+ * Paramters: sigma
  */
 class SocialForcesAvoidance : public CostFunction
 {

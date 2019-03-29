@@ -71,7 +71,7 @@ CostFunctionValues SocialForces::GetCostFunctionGradient(Agent* agent, WorldBase
 
 		const Vector2D& DB = (1/(2*B))*(pow(R.magnitude() + (R - Vb * dt*eb).magnitude(), 2) / (R.magnitude() * (R - Vb * dt*eb).magnitude()))*R;
 
-		Repulsion += RepulsionForce*exp(-B) * DB;
+		Repulsion += RepulsionForce*exp(-B/sigma) * DB;
 	}
 
 	Result.Gradient = Atraction + Repulsion;
@@ -83,22 +83,19 @@ CostFunctionValues SocialForces::GetCostFunctionGradient(Agent* agent, WorldBase
 void SocialForces::parseParameters(tinyxml2::XMLElement * v)
 {
 	CostFunction::parseParameters(v);
+	float val;
+	if (v->QueryFloatAttribute("coeff", &val) == tinyxml2::XML_SUCCESS) {
+		coefficient_ = val;
+	}
+	if (v->QueryFloatAttribute("AtractionForce", &val) == tinyxml2::XML_SUCCESS) {
+		AtractorForce = val;
+	}
+	if (v->QueryFloatAttribute("RepulsionForce", &val) == tinyxml2::XML_SUCCESS) {
+		RepulsionForce = val;
+	}
+	if (v->QueryFloatAttribute("sigma", &val) == tinyxml2::XML_SUCCESS) {
+		sigma = val;
+	}
 }
 
 REGISTER_COST_FUNCTION(SocialForces)
-
-
-/*
-class AngryCostFunction : public CostFunction {
-public:
-	const static std::string GetName() { return "Angry"; }
-	CostFunctionValues GetCostFunctionGradient(Agent* agent, WorldBase * world) override {
-		std::cerr << "Angry" << std::endl;
-		return CostFunctionValues();
-	}
-	void parseParameters(tinyxml2::XMLElement*  v) override {
-		CostFunction::parseParameters(v);
-	}
-};
-REGISTER_COST_FUNCTION(AngryCostFunction)
-*/

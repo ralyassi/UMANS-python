@@ -157,6 +157,13 @@ CostFunctionValues TtcaDca::GetCostFunctionGradient(Agent* agent, WorldBase * wo
 void TtcaDca::parseParameters(tinyxml2::XMLElement * v)
 {
 	CostFunction::parseParameters(v);
+	float val;
+	if (v->QueryFloatAttribute("sigmaTtca", &val) == tinyxml2::XML_SUCCESS) {
+		sigTtca_ = val;
+	}
+	if (v->QueryFloatAttribute("sigmaDca", &val) == tinyxml2::XML_SUCCESS) {
+		sigDca_ = val;
+	}
 }
 
 REGISTER_COST_FUNCTION(TtcaDca)

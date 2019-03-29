@@ -29,19 +29,21 @@
 #include <core/costFunction.h>
 
 /*
- * Implements social forces algorithm.
+ * Implements social forces algorithm for collision avoidance and goal reaching at once.
+ * Parameters: AtractionForce, RepulsionForce, sigma
  */
 class SocialForces : public CostFunction
 {
  private:
-  
+	 float AtractorForce = 1;
+	 float RepulsionForce = 3;
+	 float sigma = 0.3;
  public:
 	 const static std::string GetName() { return "SocialForces"; }
 
 	 const static std::string Name;
 
-	 float AtractorForce = 1;
-	 float RepulsionForce = 3;
+
 
 	 SocialForces();
   
