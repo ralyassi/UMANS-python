@@ -98,7 +98,7 @@ void CrowdSimulator::stepWorld()
 		poss[agent->getID()] = agent->getPosition();
 
 	writer.appendPedPositions(poss, t);
-	writer.flush(); //! @todo: should be removed after test
+	//writer.flush(); //! @todo: should be removed after test
 }
 
 /**

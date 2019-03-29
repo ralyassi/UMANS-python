@@ -151,15 +151,12 @@ void XMLParser::load(const std::string &filename, CrowdSimulator * crowdsimulato
 
 			std::string costFunctionName;
 			costFunctionName = funcElement->Attribute("name");
-			float coeff;
-			funcElement->QueryFloatAttribute("coeff", &coeff);
-
 			std::shared_ptr<CostFunction> costFunction;
 			costFunction =
-				CostFunctionFactory().CreateCostFunction(costFunctionName);
-
-			pl->addCostFunction(costFunction, coeff);
-
+				CostFunctionFactory::CreateCostFunction(costFunctionName);
+			if (costFunction) {
+				pl->addCostFunction(costFunction, funcElement);
+			}
 
 		} while ((funcElement = funcElement->NextSiblingElement()) != NULL);
 

@@ -26,6 +26,7 @@
 #include <CostFunctions/socialforces.h>
 #include <core/agent.h>
 #include <core/worldBase.h>
+#include "core/costFunctionFactory.h"
 
 #include <algorithm>
 #include <iostream>
@@ -78,3 +79,26 @@ CostFunctionValues SocialForces::GetCostFunctionGradient(Agent* agent, WorldBase
 
 	return Result;
 }
+
+void SocialForces::parseParameters(tinyxml2::XMLElement * v)
+{
+	CostFunction::parseParameters(v);
+}
+
+REGISTER_COST_FUNCTION(SocialForces)
+
+
+/*
+class AngryCostFunction : public CostFunction {
+public:
+	const static std::string GetName() { return "Angry"; }
+	CostFunctionValues GetCostFunctionGradient(Agent* agent, WorldBase * world) override {
+		std::cerr << "Angry" << std::endl;
+		return CostFunctionValues();
+	}
+	void parseParameters(tinyxml2::XMLElement*  v) override {
+		CostFunction::parseParameters(v);
+	}
+};
+REGISTER_COST_FUNCTION(AngryCostFunction)
+*/

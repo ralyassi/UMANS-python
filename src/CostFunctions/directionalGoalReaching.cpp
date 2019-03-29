@@ -25,6 +25,7 @@
 
 #include <CostFunctions/directionalGoalReaching.h>
 #include <core/agent.h>
+#include "core/costFunctionFactory.h"
 
 #include <iostream>
 using namespace std;
@@ -53,3 +54,11 @@ CostFunctionValues DirGoalReaching::GetCostFunctionGradient(Agent* agent, WorldB
 
 	return Result;
 }
+
+void DirGoalReaching::parseParameters(tinyxml2::XMLElement * v)
+{
+	CostFunction::parseParameters(v);
+}
+
+
+REGISTER_COST_FUNCTION(DirGoalReaching);

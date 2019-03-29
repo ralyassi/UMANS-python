@@ -56,7 +56,8 @@ class TtcaDca : public CostFunction
 
   
  public:
-
+	
+	const static std::string GetName() { return "TtcaDca"; }
     /*
      * Name of the cost function, to be used in configuration file
      */
@@ -75,6 +76,7 @@ class TtcaDca : public CostFunction
    * Return the values to the policy to update the agent.
    */
   virtual CostFunctionValues GetCostFunctionGradient(Agent* agent, WorldBase * world);
+  void parseParameters(tinyxml2::XMLElement*  v) override;
 };
 
 #endif //LIB_TTCADCA_H

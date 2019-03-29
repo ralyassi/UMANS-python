@@ -25,6 +25,7 @@
 
 #include <CostFunctions/goalReaching.h>
 #include <core/agent.h>
+#include "core/costFunctionFactory.h"
 
 #include <iostream>
 using namespace std;
@@ -57,3 +58,10 @@ CostFunctionValues GoalReaching::GetCostFunctionGradient(Agent* agent, WorldBase
 
 	return Result;
 }
+
+void GoalReaching::parseParameters(tinyxml2::XMLElement * v)
+{
+	CostFunction::parseParameters(v);
+}
+
+REGISTER_COST_FUNCTION(GoalReaching)

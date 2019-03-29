@@ -40,7 +40,6 @@ int main( int argc, char * argv[] )
 
     cs.setOutputDir("./output/");
     cs.runMasterConfigFile("./MainConfig.xml");
-	
 	//cs.runWorld(1000, 0.0333);
 
   std::cout << "Simulation done"<< std::endl;

@@ -26,6 +26,7 @@
 #include <CostFunctions/GenericCost.h>
 #include <core/agent.h>
 #include <core/worldBase.h>
+#include "core/costFunctionFactory.h"
 
 #include <algorithm>
 #include <iostream>
@@ -50,3 +51,10 @@ CostFunctionValues GenericCost::GetCostFunctionGradient(Agent* agent, WorldBase 
 	
 	return Result;
 }
+
+void GenericCost::parseParameters(tinyxml2::XMLElement * v)
+{
+	CostFunction::parseParameters(v);
+}
+
+REGISTER_COST_FUNCTION(GenericCost)

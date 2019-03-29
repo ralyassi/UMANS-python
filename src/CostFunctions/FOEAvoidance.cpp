@@ -24,6 +24,7 @@
 */
 
 #include <CostFunctions/FOEAvoidance.h>
+#include "core/costFunctionFactory.h"
 #include <core/agent.h>
 #include <core/worldBase.h>
 #include <tools/Matrix.h>
@@ -116,3 +117,11 @@ CostFunctionValues FOEAvoidance::GetCostFunctionGradient(Agent* agent, WorldBase
 
 	return Result;
 }
+
+void FOEAvoidance::parseParameters(tinyxml2::XMLElement * v)
+{
+	CostFunction::parseParameters(v);
+}
+
+
+REGISTER_COST_FUNCTION(FOEAvoidance)

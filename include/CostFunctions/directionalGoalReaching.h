@@ -39,6 +39,7 @@ class DirGoalReaching : public CostFunction
   
  public:
 	 const static std::string Name;
+	 const static std::string GetName() { return "DirectionalGoalReaching"; }
 
 	DirGoalReaching();
   
@@ -47,6 +48,7 @@ class DirGoalReaching : public CostFunction
    * Return the values to the policy to update the agent.
    */
   virtual CostFunctionValues GetCostFunctionGradient(Agent* agent, WorldBase * world);
+  void parseParameters(tinyxml2::XMLElement*  v) override;
 
   virtual ~DirGoalReaching();
 };

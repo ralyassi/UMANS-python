@@ -23,16 +23,6 @@
 ** Contact: crowd_group@inria.fr
 */
 
-//========================================================================
-/*!
-  @file		xmlparser.h
-  @class	XMLParser
-  @date    	22/6/2018
-  @brief
-  @author  Javad Amirian, (C) 2018
-*/
-//========================================================================
-
 #ifndef _XML_PARSER_H
 #define _XML_PARSER_H
 

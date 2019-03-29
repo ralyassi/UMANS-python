@@ -26,6 +26,7 @@
 #include <CostFunctions/SocialForcesAvoidance.h>
 #include <core/agent.h>
 #include <core/worldBase.h>
+#include "core/costFunctionFactory.h"
 
 #include <algorithm>
 #include <iostream>
@@ -45,7 +46,7 @@ CostFunctionValues SocialForcesAvoidance::GetCostFunctionGradient(Agent* agent, 
 	CostFunctionValues Result;
 	const Vector2D& AgentPos = agent->getPosition();
 
-	const vector<PhantomAgent> Neighbors = world->getNeighboursOfAgent(agent->getID(), 1000);
+	const vector<PhantomAgent> Neighbors = world->getNeighboursOfAgent(agent->getID(), 2);
 	
 	Vector2D Repulsion(0, 0); float TotalCost = 0;
 	float dt = world->getDeltaTime();
@@ -75,3 +76,10 @@ CostFunctionValues SocialForcesAvoidance::GetCostFunctionGradient(Agent* agent, 
 
 	return Result;
 }
+
+void SocialForcesAvoidance::parseParameters(tinyxml2::XMLElement * v)
+{
+	CostFunction::parseParameters(v);
+}
+
+REGISTER_COST_FUNCTION(SocialForcesAvoidance)

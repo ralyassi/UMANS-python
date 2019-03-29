@@ -36,6 +36,7 @@ class SocialForcesAvoidance : public CostFunction
  private:
 	 float sigma = 0.3f;
  public:
+	 const static std::string GetName() { return "SocialForcesAvoidance"; }
 	 const static std::string Name;
 
 	 SocialForcesAvoidance();
@@ -45,6 +46,7 @@ class SocialForcesAvoidance : public CostFunction
    * Return the values to the policy to update the agent.
    */
   virtual CostFunctionValues GetCostFunctionGradient(Agent* agent, WorldBase * world);
+  void parseParameters(tinyxml2::XMLElement*  v) override;
 
   virtual ~SocialForcesAvoidance();
 };
