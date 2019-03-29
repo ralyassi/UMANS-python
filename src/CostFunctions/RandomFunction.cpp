@@ -25,6 +25,7 @@
 
 #include <CostFunctions/RandomFunction.h>
 #include <core/agent.h>
+#include "core/costFunctionFactory.h"
 
 #include <iostream>
 using namespace std;
@@ -48,3 +49,10 @@ CostFunctionValues RandomFunction::GetCostFunctionGradient(Agent* agent, WorldBa
 	
 	return Result;
 }
+
+void RandomFunction::parseParameters(tinyxml2::XMLElement * v)
+{
+	CostFunction::parseParameters(v);
+}
+
+REGISTER_COST_FUNCTION(RandomFunction)

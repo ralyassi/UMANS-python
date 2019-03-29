@@ -38,6 +38,7 @@ class FOEAvoidance : public CostFunction
  private:
   
  public:
+	 const static std::string GetName() { return "FOEAvoidance"; }
 
 	 const static std::string Name;
 	 FOEAvoidance();
@@ -47,6 +48,7 @@ class FOEAvoidance : public CostFunction
    * Return the values to the policy to update the agent.
    */
   virtual CostFunctionValues GetCostFunctionGradient(Agent* agent, WorldBase * world);
+  void parseParameters(tinyxml2::XMLElement*  v) override;
 
   virtual ~FOEAvoidance();
 };

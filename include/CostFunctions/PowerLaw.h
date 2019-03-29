@@ -38,6 +38,7 @@ class PowerLaw : public CostFunction
  private:
   
  public:
+	 const static std::string GetName() { return "PowerLaw"; }
 
 	 float tau0 = 3;
 
@@ -49,6 +50,7 @@ class PowerLaw : public CostFunction
    * Return the values to the policy to update the agent.
    */
   virtual CostFunctionValues GetCostFunctionGradient(Agent* agent, WorldBase * world);
+  void parseParameters(tinyxml2::XMLElement*  v) override;
 
   virtual ~PowerLaw();
 };

@@ -26,6 +26,7 @@
 #include <CostFunctions/SocialForcesGoalReaching.h>
 #include <core/agent.h>
 #include <core/worldBase.h>
+#include "core/costFunctionFactory.h"
 
 #include <algorithm>
 #include <iostream>
@@ -58,3 +59,10 @@ CostFunctionValues SocialForcesGoalReaching::GetCostFunctionGradient(Agent* agen
 
 	return Result;
 }
+
+void SocialForcesGoalReaching::parseParameters(tinyxml2::XMLElement * v)
+{
+	CostFunction::parseParameters(v);
+}
+
+REGISTER_COST_FUNCTION(SocialForcesGoalReaching)

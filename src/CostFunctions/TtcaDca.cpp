@@ -30,6 +30,7 @@
 #include <limits>
 #include <iostream>
 #include "tools/Matrix.h"
+#include "core/costFunctionFactory.h"
 using namespace std;
 
 const std::string TtcaDca::Name = "TtcaDca";
@@ -152,3 +153,10 @@ CostFunctionValues TtcaDca::GetCostFunctionGradient(Agent* agent, WorldBase * wo
 	}
 	return Result;
 }
+
+void TtcaDca::parseParameters(tinyxml2::XMLElement * v)
+{
+	CostFunction::parseParameters(v);
+}
+
+REGISTER_COST_FUNCTION(TtcaDca)

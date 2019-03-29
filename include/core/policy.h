@@ -26,7 +26,7 @@
 #ifndef LIB_POLICY_H
 #define LIB_POLICY_H
 
-
+#include "tinyxml2.h"
 #include <core/costFunction.h>
 #include <tools/vector2D.h>
 #include <vector>
@@ -43,7 +43,7 @@ class Policy {
  public:
   Vector2D getNewVelocity(Agent* agent, WorldBase * world);
 
-  void addCostFunction(const std::shared_ptr<CostFunction>& costFunction, float weight = 1);
+  void addCostFunction(const std::shared_ptr<CostFunction>& costFunction, tinyxml2::XMLElement* args);
 
   //std::vector<double> getParameters() const;
   std::vector<std::shared_ptr<CostFunction> > & getCostFunctions();

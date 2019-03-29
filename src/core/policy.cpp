@@ -22,7 +22,7 @@
 ** 
 ** Contact: crowd_group@inria.fr
 */
-
+#include "tinyxml2.h"
 #include <core/policy.h>
 #include <core/agent.h>
 #include <core/worldBase.h>
@@ -53,7 +53,7 @@ Vector2D Policy::getNewVelocity(Agent* agent, WorldBase * world) {
 	return NewVel.getnormalized()*clamp(NewVel.magnitude(), 0.f, agent->getMaximumSpeed());
 }
 
-void Policy::addCostFunction(const std::shared_ptr<CostFunction>& costFunction, float weight) {
-	costFunction->setCoefficient(weight);
+void Policy::addCostFunction(const std::shared_ptr<CostFunction>& costFunction, tinyxml2::XMLElement* args) {
+	costFunction->parseParameters(args);
 	cost_functions_.push_back(costFunction);
 }

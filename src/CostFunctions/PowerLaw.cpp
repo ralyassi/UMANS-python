@@ -27,6 +27,7 @@
 #include <core/agent.h>
 #include <core/worldBase.h>
 #include <tools/Matrix.h>
+#include "core/costFunctionFactory.h"
 
 #include <algorithm>
 #include <iostream>
@@ -82,3 +83,10 @@ CostFunctionValues PowerLaw::GetCostFunctionGradient(Agent* agent, WorldBase * w
 	Result.TotalCost = coefficient_ * Result.TotalCost;
 	return Result;
 }
+
+void PowerLaw::parseParameters(tinyxml2::XMLElement * v)
+{
+	CostFunction::parseParameters(v);
+}
+
+REGISTER_COST_FUNCTION(PowerLaw)
