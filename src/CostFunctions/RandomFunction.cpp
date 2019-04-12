@@ -48,9 +48,9 @@ CostFunctionValues RandomFunction::GetCostFunctionGradient(Agent* agent, WorldBa
 	return Result;
 }
 
-void RandomFunction::parseParameters(tinyxml2::XMLElement * v)
+void RandomFunction::parseParameters(const CostFunctionParameters & params)
 {
-	CostFunction::parseParameters(v);
+	CostFunction::parseParameters(params);
 }
 
 REGISTER_COST_FUNCTION(RandomFunction)

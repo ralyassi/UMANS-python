@@ -58,9 +58,9 @@ CostFunctionValues SocialForcesGoalReaching::GetCostFunctionGradient(Agent* agen
 	return Result;
 }
 
-void SocialForcesGoalReaching::parseParameters(tinyxml2::XMLElement * v)
+void SocialForcesGoalReaching::parseParameters(const CostFunctionParameters & params)
 {
-	CostFunction::parseParameters(v);
+	CostFunction::parseParameters(params);
 }
 
 REGISTER_COST_FUNCTION(SocialForcesGoalReaching)

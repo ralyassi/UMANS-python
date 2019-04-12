@@ -75,7 +75,7 @@ CostFunctionValues FOEAvoidance::GetCostFunctionGradient(Agent* agent, WorldBase
 	float Cost = 0;
 	float gradtheta = 0;
 	float gradv = 0;
-	vector<PhantomAgent> Neighbors = world->getNeighboursOfAgent(agent->getID(), 30);
+	vector<PhantomAgent> Neighbors = world->getNeighboursOfAgent(agent->getID(), range_);
 	if (!(Velocity.magnitude() > 0)) {
 		return Result;
 	}
@@ -116,9 +116,10 @@ CostFunctionValues FOEAvoidance::GetCostFunctionGradient(Agent* agent, WorldBase
 	return Result;
 }
 
-void FOEAvoidance::parseParameters(tinyxml2::XMLElement * v)
+void FOEAvoidance::parseParameters(const CostFunctionParameters & params)
 {
-	CostFunction::parseParameters(v);
+	range_ = 30;
+	CostFunction::parseParameters(params);
 }
 
 

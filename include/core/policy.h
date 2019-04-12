@@ -41,7 +41,7 @@ class Policy {
  public:
   Vector2D getNewVelocity(Agent* agent, WorldBase * world);
 
-  void addCostFunction(const std::shared_ptr<CostFunction>& costFunction, tinyxml2::XMLElement* args);
+  void addCostFunction(const std::shared_ptr<CostFunction>& costFunction, const CostFunctionParameters &params);
 
   //std::vector<double> getParameters() const;
   std::vector<std::shared_ptr<CostFunction> > & getCostFunctions();

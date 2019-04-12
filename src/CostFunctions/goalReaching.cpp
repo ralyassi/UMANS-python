@@ -57,9 +57,9 @@ CostFunctionValues GoalReaching::GetCostFunctionGradient(Agent* agent, WorldBase
 	return Result;
 }
 
-void GoalReaching::parseParameters(tinyxml2::XMLElement * v)
+void GoalReaching::parseParameters(const CostFunctionParameters & params)
 {
-	CostFunction::parseParameters(v);
+	CostFunction::parseParameters(params);
 }
 
 REGISTER_COST_FUNCTION(GoalReaching)

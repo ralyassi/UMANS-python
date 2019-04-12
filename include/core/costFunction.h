@@ -23,7 +23,7 @@
 
 #ifndef LIB_COST_FUNCTION_H
 #define LIB_COST_FUNCTION_H
-#include "tinyxml2.h"
+#include "tools/xmlparser.h"
 #include <tools/vector2D.h>
 #include <string>
 //#include <agent/agent.h>
@@ -52,7 +52,7 @@ Example:
   public:
 	const static std::string GetName() { return "MyNewFunctionId"; }
 	CostFunctionValues GetCostFunctionGradient(Agent* agent, WorldBase * world) override;
-	void parseParameters(tinyxml2::XMLElement*  v) override;
+	void parseParameters(const CostFunctionParameters & params) override;
   };
   
   MyNewFunction.cpp
@@ -60,7 +60,7 @@ Example:
   CostFunctionValues MyNewFunction::GetCostFunctionGradient(Agent* agent, WorldBase * world) {
 	//Implementation
  }
- void MyNewFunction::parseParameters(tinyxml2::XMLElement*  v) {
+ void MyNewFunction::parseParameters(const CostFunctionParameters & params) {
 	//Implementation
  }
 
@@ -77,7 +77,8 @@ class CostFunction  {
   //float lambdaMovementCost_;
   //WorldBase* world_;
     std::string name_;
-	float coefficient_ = 1;
+	float coefficient_ = 1; //tipically scaling factor of the result of the cost function
+	float range_ = 100; //range of interaction. Typically the range for neighbor search
   
  public:
   CostFunction();
@@ -90,7 +91,7 @@ class CostFunction  {
   /**
   * Parses the parameters of the cost function.
   */
-  virtual void parseParameters(tinyxml2::XMLElement*  v);
+  virtual void parseParameters(const CostFunctionParameters & params);
 
   virtual ~CostFunction();
   std::string getName() const;

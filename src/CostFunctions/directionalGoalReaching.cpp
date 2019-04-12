@@ -53,9 +53,10 @@ CostFunctionValues DirGoalReaching::GetCostFunctionGradient(Agent* agent, WorldB
 	return Result;
 }
 
-void DirGoalReaching::parseParameters(tinyxml2::XMLElement * v)
+
+void DirGoalReaching::parseParameters(const CostFunctionParameters & params)
 {
-	CostFunction::parseParameters(v);
+	CostFunction::parseParameters(params);
 }
 
 

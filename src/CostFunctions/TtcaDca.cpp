@@ -75,7 +75,7 @@ CostFunctionValues TtcaDca::GetCostFunctionGradient(Agent* agent, WorldBase * wo
 	float GradS = 0;
     
     //get the neighbourhood
-    std::vector<PhantomAgent> agts = world->getNeighboursOfAgent(agent->getID(), 50);
+    std::vector<PhantomAgent> agts = world->getNeighboursOfAgent(agent->getID(), range_);
 	//std::vector<Agent* > agts = world->getNeighboursOfAgent(agent->getID(), agent->getRadius()*20);
 
 	int NumAgentsVisible = 0;
@@ -152,16 +152,12 @@ CostFunctionValues TtcaDca::GetCostFunctionGradient(Agent* agent, WorldBase * wo
 	return Result;
 }
 
-void TtcaDca::parseParameters(tinyxml2::XMLElement * v)
+void TtcaDca::parseParameters(const CostFunctionParameters & params)
 {
-	CostFunction::parseParameters(v);
-	float val;
-	if (v->QueryFloatAttribute("sigmaTtca", &val) == tinyxml2::XML_SUCCESS) {
-		sigTtca_ = val;
-	}
-	if (v->QueryFloatAttribute("sigmaDca", &val) == tinyxml2::XML_SUCCESS) {
-		sigDca_ = val;
-	}
+	range_ = 50;
+	CostFunction::parseParameters(params);
+	params.ReadFloat("sigmaTtca", sigTtca_);
+	params.ReadFloat("sigmaDca", sigDca_);
 }
 
 REGISTER_COST_FUNCTION(TtcaDca)

@@ -53,7 +53,7 @@ CostFunctionValues SocialForces::GetCostFunctionGradient(Agent* agent, WorldBase
 
 	const Vector2D& Atraction = -AtractorForce*(GoalDir*PreferedSpeed - CurrentVel);
 
-	const vector<PhantomAgent> Neighbors = world->getNeighboursOfAgent(agent->getID(), 100);
+	const vector<PhantomAgent> Neighbors = world->getNeighboursOfAgent(agent->getID(), range_);
 	
 	Vector2D Repulsion(0, 0);
 	float dt = 1;
@@ -78,22 +78,13 @@ CostFunctionValues SocialForces::GetCostFunctionGradient(Agent* agent, WorldBase
 	return Result;
 }
 
-void SocialForces::parseParameters(tinyxml2::XMLElement * v)
+void SocialForces::parseParameters(const CostFunctionParameters & params)
 {
-	CostFunction::parseParameters(v);
-	float val;
-	if (v->QueryFloatAttribute("coeff", &val) == tinyxml2::XML_SUCCESS) {
-		coefficient_ = val;
-	}
-	if (v->QueryFloatAttribute("AtractionForce", &val) == tinyxml2::XML_SUCCESS) {
-		AtractorForce = val;
-	}
-	if (v->QueryFloatAttribute("RepulsionForce", &val) == tinyxml2::XML_SUCCESS) {
-		RepulsionForce = val;
-	}
-	if (v->QueryFloatAttribute("sigma", &val) == tinyxml2::XML_SUCCESS) {
-		sigma = val;
-	}
+	range_ = 100;
+	CostFunction::parseParameters(params);
+	params.ReadFloat("AtractionForce", AtractorForce);
+	params.ReadFloat("RepulsionForce", RepulsionForce);
+	params.ReadFloat("sigma", sigma);
 }
 
 REGISTER_COST_FUNCTION(SocialForces)

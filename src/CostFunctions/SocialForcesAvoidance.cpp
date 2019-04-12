@@ -44,7 +44,7 @@ CostFunctionValues SocialForcesAvoidance::GetCostFunctionGradient(Agent* agent, 
 	CostFunctionValues Result;
 	const Vector2D& AgentPos = agent->getPosition();
 
-	const vector<PhantomAgent> Neighbors = world->getNeighboursOfAgent(agent->getID(), 2);
+	const vector<PhantomAgent> Neighbors = world->getNeighboursOfAgent(agent->getID(), range_);
 	
 	Vector2D Repulsion(0, 0); float TotalCost = 0;
 	float dt = world->getDeltaTime();
@@ -75,13 +75,11 @@ CostFunctionValues SocialForcesAvoidance::GetCostFunctionGradient(Agent* agent, 
 	return Result;
 }
 
-void SocialForcesAvoidance::parseParameters(tinyxml2::XMLElement * v)
+void SocialForcesAvoidance::parseParameters(const CostFunctionParameters & params)
 {
-	CostFunction::parseParameters(v);
-	float val;
-	if (v->QueryFloatAttribute("sigma", &val) == tinyxml2::XML_SUCCESS) {
-		sigma = val;
-	}
+	range_ = 2;
+	CostFunction::parseParameters(params);
+	params.ReadFloat("sigma", sigma);
 }
 
 REGISTER_COST_FUNCTION(SocialForcesAvoidance)

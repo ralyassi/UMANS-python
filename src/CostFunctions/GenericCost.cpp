@@ -50,9 +50,9 @@ CostFunctionValues GenericCost::GetCostFunctionGradient(Agent* agent, WorldBase 
 	return Result;
 }
 
-void GenericCost::parseParameters(tinyxml2::XMLElement * v)
+void GenericCost::parseParameters(const CostFunctionParameters & params)
 {
-	CostFunction::parseParameters(v);
+	CostFunction::parseParameters(params);
 }
 
 REGISTER_COST_FUNCTION(GenericCost)

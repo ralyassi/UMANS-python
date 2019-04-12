@@ -27,7 +27,10 @@
 #include <string>
 #include <iostream>
 #include <vector>
-#include "core/crowdSimulator.h"
+#include "tools/vector2D.h"
+#include "tinyxml2.h"
+
+class CrowdSimulator;
 
 class XMLParser
 {
@@ -36,9 +39,24 @@ public:
 
     void loadMasterConfig(const std::string &filename, CrowdSimulator * crowdsimulator);
     void load(const std::string &filename, CrowdSimulator * crowdsimulator);
-    //std::vector<Agent*> agents;
-    //std::vector<Obstacle*> obstacles;
+};
 
+/*
+*
+* Helper class to read cost function parameters from XML file.
+*
+*/
+class CostFunctionParameters {
+	tinyxml2::XMLElement*  xml;
+public:
+	CostFunctionParameters(tinyxml2::XMLElement*  v) : xml(v) {}
+	
+	bool ReadInt(const std::string &name, int &value) const;
+	bool ReadFloat(const std::string &name, float &value) const;
+	bool ReadBool(const std::string &name, bool &value) const;
+	bool ReadString(const std::string &name, std::string &value) const;
+	//Parses a vector. In the xml each component is written as individual floats with the following format: namex=x namey=y
+	bool ReadVector(const std::string &name, Vector2D &value) const;
 };
 
 #endif // _XML_PARSER_H

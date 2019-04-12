@@ -21,13 +21,14 @@
 **	Contact : crowd_group@inria.fr
 */
 
-#include "tinyxml2.h"
+
 #include "tools/xmlparser.h"
 #include "core/agent.h"
 #include "core/obstacle.h"
 #include "core/worldBase.h"
 #include "core/worldToric.h"
 #include "core/costFunctionFactory.h"
+#include "core/crowdSimulator.h"
 #include <fstream>
 #include <map>
 
@@ -153,7 +154,7 @@ void XMLParser::load(const std::string &filename, CrowdSimulator * crowdsimulato
 			costFunction =
 				CostFunctionFactory::CreateCostFunction(costFunctionName);
 			if (costFunction) {
-				pl->addCostFunction(costFunction, funcElement);
+				pl->addCostFunction(costFunction, CostFunctionParameters(funcElement));
 			}
 
 		} while ((funcElement = funcElement->NextSiblingElement()) != NULL);
@@ -249,4 +250,47 @@ void XMLParser::load(const std::string &filename, CrowdSimulator * crowdsimulato
 		++agentIndex;
 	} while ((agentElement = agentElement->NextSiblingElement()) != NULL);
 
+}
+
+bool CostFunctionParameters::ReadInt(const std::string &name, int &value) const {
+	if (xml->QueryAttribute(name.c_str(), &value) == tinyxml2::XML_SUCCESS) {
+		return true;
+	}
+	return false;
+}
+bool CostFunctionParameters::ReadFloat(const std::string &name, float &value) const {
+	if (xml->QueryAttribute(name.c_str(), &value) == tinyxml2::XML_SUCCESS) {
+		return true;
+	}
+	return false;
+}
+bool CostFunctionParameters::ReadBool(const std::string &name, bool &value) const {
+	if (xml->QueryAttribute(name.c_str(), &value) == tinyxml2::XML_SUCCESS) {
+		return true;
+	}
+	return false;
+}
+bool CostFunctionParameters::ReadString(const std::string &name, std::string &value) const {
+	const char * str = 0;
+	if (xml->QueryStringAttribute(name.c_str(), &str) == tinyxml2::XML_SUCCESS) {
+		value = std::string(str);
+		delete[] str;
+		return true;
+	}
+	return false;
+}
+
+bool CostFunctionParameters::ReadVector(const std::string &name, Vector2D &value) const {
+	float x, y;
+	bool success = true;
+	if (!ReadFloat(name + "x", x)) {
+		success = false;
+	}
+	if (!ReadFloat(name + "y", y)) {
+		success = false;
+	}
+	if (success) {
+		value.set(x, y);
+	}
+	return success;
 }
