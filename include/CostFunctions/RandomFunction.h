@@ -49,7 +49,7 @@ class RandomFunction : public CostFunction
    * Return the values to the policy to update the agent.
    */
   virtual CostFunctionValues GetCostFunctionGradient(Agent* agent, WorldBase * world);
-  void parseParameters(tinyxml2::XMLElement*  v) override;
+  void parseParameters(const CostFunctionParameters & params) override;
 
   virtual ~RandomFunction();
 };

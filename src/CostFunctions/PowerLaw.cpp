@@ -52,7 +52,7 @@ CostFunctionValues PowerLaw::GetCostFunctionGradient(Agent* agent, WorldBase * w
 	Vector2D AgentVelocity = agent->getVelocity();
 	float AgentRadius = agent->getRadius();
 
-	vector<PhantomAgent> neighbors = world->getNeighboursOfAgent(agent->getID(), 10000);
+	vector<PhantomAgent> neighbors = world->getNeighboursOfAgent(agent->getID(), range_);
 	for (PhantomAgent& other : neighbors) {
 		if (other.realAgent == agent) {
 			continue;
@@ -82,13 +82,10 @@ CostFunctionValues PowerLaw::GetCostFunctionGradient(Agent* agent, WorldBase * w
 	return Result;
 }
 
-void PowerLaw::parseParameters(tinyxml2::XMLElement * v)
+void PowerLaw::parseParameters(const CostFunctionParameters & params)
 {
-	CostFunction::parseParameters(v);
-	float val;
-	if (v->QueryFloatAttribute("tau0", &val) == tinyxml2::XML_SUCCESS) {
-		tau0 = val;
-	}
+	CostFunction::parseParameters(params);
+	params.ReadFloat("tau0", tau0);
 }
 
 REGISTER_COST_FUNCTION(PowerLaw)

@@ -44,24 +44,9 @@ CostFunction::~CostFunction() {
 
 }
 
-void CostFunction::parseParameters(tinyxml2::XMLElement*  v) {
-	float val;
-	if (v->QueryFloatAttribute("coeff", &val) == tinyxml2::XML_SUCCESS) {
-		coefficient_ = val;
-	}
-	  
+void CostFunction::parseParameters(const CostFunctionParameters & params) {
+	coefficient_ = 1; //Default values
+	range_ = 100;
+	params.ReadFloat("coeff", coefficient_);
+	params.ReadFloat("range", range_);
 }
-
-/*
-float CostFunction::goalCost() {
-  return 0.0;
-}
-
-float CostFunction::avoidanceCost() {
-  return 0.0;
-}
-
-float CostFunction::totalCost() {
-  return 0.0;
-}
-*/
