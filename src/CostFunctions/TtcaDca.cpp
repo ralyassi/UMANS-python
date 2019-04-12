@@ -154,6 +154,7 @@ CostFunctionValues TtcaDca::GetCostFunctionGradient(Agent* agent, WorldBase * wo
 
 void TtcaDca::parseParameters(const CostFunctionParameters & params)
 {
+	range_ = 50;
 	CostFunction::parseParameters(params);
 	params.ReadFloat("sigmaTtca", sigTtca_);
 	params.ReadFloat("sigmaDca", sigDca_);

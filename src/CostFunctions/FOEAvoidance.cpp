@@ -118,6 +118,7 @@ CostFunctionValues FOEAvoidance::GetCostFunctionGradient(Agent* agent, WorldBase
 
 void FOEAvoidance::parseParameters(const CostFunctionParameters & params)
 {
+	range_ = 30;
 	CostFunction::parseParameters(params);
 }
 

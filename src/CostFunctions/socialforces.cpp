@@ -80,6 +80,7 @@ CostFunctionValues SocialForces::GetCostFunctionGradient(Agent* agent, WorldBase
 
 void SocialForces::parseParameters(const CostFunctionParameters & params)
 {
+	range_ = 100;
 	CostFunction::parseParameters(params);
 	params.ReadFloat("AtractionForce", AtractorForce);
 	params.ReadFloat("RepulsionForce", RepulsionForce);

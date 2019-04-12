@@ -77,6 +77,7 @@ CostFunctionValues SocialForcesAvoidance::GetCostFunctionGradient(Agent* agent, 
 
 void SocialForcesAvoidance::parseParameters(const CostFunctionParameters & params)
 {
+	range_ = 2;
 	CostFunction::parseParameters(params);
 	params.ReadFloat("sigma", sigma);
 }

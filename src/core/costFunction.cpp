@@ -45,8 +45,6 @@ CostFunction::~CostFunction() {
 }
 
 void CostFunction::parseParameters(const CostFunctionParameters & params) {
-	coefficient_ = 1; //Default values
-	range_ = 100;
 	params.ReadFloat("coeff", coefficient_);
 	params.ReadFloat("range", range_);
 }

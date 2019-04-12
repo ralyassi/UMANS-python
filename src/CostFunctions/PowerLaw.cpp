@@ -84,6 +84,7 @@ CostFunctionValues PowerLaw::GetCostFunctionGradient(Agent* agent, WorldBase * w
 
 void PowerLaw::parseParameters(const CostFunctionParameters & params)
 {
+	range_ = 100;
 	CostFunction::parseParameters(params);
 	params.ReadFloat("tau0", tau0);
 }
