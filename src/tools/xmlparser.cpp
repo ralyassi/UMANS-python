@@ -157,12 +157,12 @@ void XMLParser::load(const std::string &filename, CrowdSimulator * crowdsimulato
 				pl->addCostFunction(costFunction, CostFunctionParameters(funcElement));
 			}
 
-		} while ((funcElement = funcElement->NextSiblingElement()) != NULL);
+		} while ((funcElement = funcElement->NextSiblingElement()) != nullptr);
 
 		++policyIndex;
 
 
-	} while ((policyElement = policyElement->NextSiblingElement()) != NULL);
+	} while ((policyElement = policyElement->NextSiblingElement()) != nullptr);
 
 
 
@@ -248,7 +248,7 @@ void XMLParser::load(const std::string &filename, CrowdSimulator * crowdsimulato
 		agent_data->setPolicy(IDToPolicyMap[agentPolicyID]);
 
 		++agentIndex;
-	} while ((agentElement = agentElement->NextSiblingElement()) != NULL);
+	} while ((agentElement = agentElement->NextSiblingElement()) != nullptr);
 
 }
 

@@ -80,7 +80,7 @@ std::vector<Agent*> WorldBase::getNeighboursFlat(Vector2D position, float search
 //The behavior is probably incorrect and needs to be fixed
 Agent * WorldBase::findNearestNeighborWithinRadius(size_t agent_id, const Vector2D& agentPosition, float search_radius)
 {
-  Agent* nearestNeighbour = NULL;
+  Agent* nearestNeighbour = nullptr;
   double nearestNeighbourDistance = search_radius;
 
   for (size_t i = 0; i < agents_.size(); i++)
@@ -116,7 +116,7 @@ void WorldBase::doStep()
 
     //The behavior of finding the nearest neighbor is probably incorrect
     Vector2D agentNextPosition = agents_[i]->getPosition() + agents_[i]->getNextVelocity() * delta_time_;
-    if(findNearestNeighborWithinRadius(i, agentNextPosition, agents_[i]->getRadius()) != NULL)
+    if(findNearestNeighborWithinRadius(i, agentNextPosition, agents_[i]->getRadius()) != nullptr)
     {
       // TODO : decide of a strategy in case of collision
       // For now, we do nothing 
