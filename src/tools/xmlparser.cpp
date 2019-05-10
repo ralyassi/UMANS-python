@@ -57,7 +57,7 @@ void XMLParser::loadMasterConfig(const std::string &filename, CrowdSimulator * c
 		// Location of the config file should be relative to the location of the *main* config file.
 		// Check if the main config file lies in a subfolder.
 		auto endOfPath = filename.find_last_of('/');
-		std::string mainPath = (endOfPath == std::string::npos ? "" : filename.substr(0, endOfPath));
+		std::string mainPath = (endOfPath == std::string::npos ? "" : filename.substr(0, endOfPath+1));
 		load(mainPath + simConfigPathElt->Attribute("path"), crowdsimulator);
 	}
     else
