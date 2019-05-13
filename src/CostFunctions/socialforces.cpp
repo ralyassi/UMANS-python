@@ -87,4 +87,3 @@ void SocialForces::parseParameters(const CostFunctionParameters & params)
 	params.ReadFloat("sigma", sigma);
 }
 
-REGISTER_COST_FUNCTION(SocialForces)

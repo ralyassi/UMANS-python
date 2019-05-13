@@ -26,9 +26,11 @@
 #include "tools/csvwriter.h"
 #include "core/worldInfinite.h"
 #include "core/worldToric.h"
+#include "CostFunctions/costFunctionRegistration.h"
 
 CrowdSimulator::CrowdSimulator()
 {
+	RegisterCostFunctions();
     //createNewWorld(WorldType::INFINITE);
 }
 

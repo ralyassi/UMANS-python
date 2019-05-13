@@ -121,6 +121,3 @@ void FOEAvoidance::parseParameters(const CostFunctionParameters & params)
 	range_ = 30;
 	CostFunction::parseParameters(params);
 }
-
-
-REGISTER_COST_FUNCTION(FOEAvoidance)

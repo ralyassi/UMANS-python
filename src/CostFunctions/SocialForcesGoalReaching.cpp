@@ -63,4 +63,3 @@ void SocialForcesGoalReaching::parseParameters(const CostFunctionParameters & pa
 	CostFunction::parseParameters(params);
 }
 
-REGISTER_COST_FUNCTION(SocialForcesGoalReaching)

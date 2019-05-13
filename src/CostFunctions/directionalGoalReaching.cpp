@@ -23,41 +23,39 @@
 
 #include <CostFunctions/directionalGoalReaching.h>
 #include <core/agent.h>
-#include "core/costFunctionFactory.h"
 
 #include <iostream>
 using namespace std;
 
-const std::string DirGoalReaching::Name = "DirectionalGoalReaching";
 
-DirGoalReaching::DirGoalReaching() {
-    name_ = "DirectionalGoalReaching";
-}
+	const std::string DirGoalReaching::Name = "DirectionalGoalReaching";
 
-DirGoalReaching::~DirGoalReaching() {
+	DirGoalReaching::DirGoalReaching() {
+		name_ = "DirectionalGoalReaching";
+	}
 
-}
+	DirGoalReaching::~DirGoalReaching() {
 
-CostFunctionValues DirGoalReaching::GetCostFunctionGradient(Agent* agent, WorldBase * world) {
-	CostFunctionValues Result;
-	const Vector2D& Goal = agent->getGoal();
-	const Vector2D& AgentVelocity = agent->getVelocity();
+	}
 
-	float Speed = agent->getPreferredSpeed();
-	Vector2D DesiredVelocity = Goal.getnormalized() * Speed;
+	CostFunctionValues DirGoalReaching::GetCostFunctionGradient(Agent* agent, WorldBase * world) {
+		CostFunctionValues Result;
+		const Vector2D& Goal = agent->getGoal();
+		const Vector2D& AgentVelocity = agent->getVelocity();
 
-	const Vector2D& Delta = AgentVelocity - DesiredVelocity;
-	Result.Gradient = coefficient_ * Delta;
-	Result.TotalCost = 0.5f*(Delta.sqrMagnitude());
+		float Speed = agent->getPreferredSpeed();
+		Vector2D DesiredVelocity = Goal.getnormalized() * Speed;
 
-	return Result;
-}
+		const Vector2D& Delta = AgentVelocity - DesiredVelocity;
+		Result.Gradient = coefficient_ * Delta;
+		Result.TotalCost = 0.5f*(Delta.sqrMagnitude());
 
-
-void DirGoalReaching::parseParameters(const CostFunctionParameters & params)
-{
-	CostFunction::parseParameters(params);
-}
+		return Result;
+	}
 
 
-REGISTER_COST_FUNCTION(DirGoalReaching);
+	void DirGoalReaching::parseParameters(const CostFunctionParameters & params)
+	{
+		CostFunction::parseParameters(params);
+	}
+

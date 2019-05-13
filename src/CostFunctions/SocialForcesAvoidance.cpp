@@ -82,4 +82,3 @@ void SocialForcesAvoidance::parseParameters(const CostFunctionParameters & param
 	params.ReadFloat("sigma", sigma);
 }
 
-REGISTER_COST_FUNCTION(SocialForcesAvoidance)
