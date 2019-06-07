@@ -187,7 +187,7 @@ Agent* WorldBase::getAgent(int id) {
 	return agents_[id].get();
 }
 int WorldBase::getNumAgents() {
-	return agents_.size();
+	return (int)agents_.size();
 }
 
 WorldType WorldBase::getType() {
