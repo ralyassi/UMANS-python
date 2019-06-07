@@ -53,4 +53,3 @@ void RandomFunction::parseParameters(const CostFunctionParameters & params)
 	CostFunction::parseParameters(params);
 }
 
-REGISTER_COST_FUNCTION(RandomFunction)

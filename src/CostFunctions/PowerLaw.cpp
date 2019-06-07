@@ -88,5 +88,3 @@ void PowerLaw::parseParameters(const CostFunctionParameters & params)
 	CostFunction::parseParameters(params);
 	params.ReadFloat("tau0", tau0);
 }
-
-REGISTER_COST_FUNCTION(PowerLaw)
