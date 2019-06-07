@@ -160,4 +160,3 @@ void TtcaDca::parseParameters(const CostFunctionParameters & params)
 	params.ReadFloat("sigmaDca", sigDca_);
 }
 
-REGISTER_COST_FUNCTION(TtcaDca)
