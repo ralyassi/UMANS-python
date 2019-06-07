@@ -1,7 +1,9 @@
 #ifdef DLL_EXPORT
+#ifdef WIN32
 #define API_FUNCTION __declspec(dllexport) 
 #else
-#define API_FUNCTION __declspec(dllimport) 
+#define API_FUNCTION __attribute__((visibility("default")))
+#endif
 #endif
 
 extern "C"
