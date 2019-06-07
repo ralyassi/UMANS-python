@@ -40,13 +40,25 @@ link_directories( ./lib/${CMAKE_BUILD_TYPE} )
 file( GLOB_RECURSE source_files src/* include/*)
 file( GLOB_RECURSE 3rd_party 3rd-party/tinyxml/* 3rd-party/nanoflann/*)
 
-add_executable(my_app main.cpp ${source_files} ${3rd_party})
+if ("${CMAKE_CXX_COMPILER_ID}" STREQUAL "MSVC")
+else()
+#linux compatibility compiler option
+add_definitions(-fPIC)
+endif()
+
+add_library(Engine STATIC ${source_files} ${3rd_party})
+
+add_executable(OCSR_ConsoleApplication main.cpp)
+target_link_libraries(OCSR_ConsoleApplication Engine)
 #add_executable(test_xmlparser ./test/test_xmlparser.cpp ${source_files} ${3rd_party})
-#add_executable(test_socialforces ./test/SocialForcesExample.cpp ${source_files} ${3rd_party})
+#add_executable(test_socialforces ./test/SocialForcesExample.cpp ${source_files} ${tinyxml_src})
 #add_executable(test_ttcaDca ./test/DcaTtcaExample.cpp ${source_files} ${3rd_party})
 #add_executable(test_localSearch ./test/TestLocalSearch.cpp ${source_files} ${3rd_party})
 
-target_link_libraries(my_app)
+add_library(OCSR_Library SHARED "APIFunctions.h" "APIFunctions.cpp")
+target_link_libraries(OCSR_Library Engine)
+
+#target_link_libraries(my_app)
 #target_link_libraries(test_xmlparser)
 #target_link_libraries(test_socialforces)
 #target_link_libraries(test_ttcaDca)

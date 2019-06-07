@@ -28,13 +28,13 @@
 #include <core/worldBase.h>
 #include <core/agent.h>
 #include <fstream>
-#include "tools/csvwriter.h"
+class CSVWriter;
 
 class CrowdSimulator {
  private:
 
   std::unique_ptr<WorldBase> world_;
-  CSVWriter writer;
+  CSVWriter* writer;
 
 public:
 

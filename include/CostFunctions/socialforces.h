@@ -36,7 +36,7 @@ class SocialForces : public CostFunction
  private:
 	 float AtractorForce = 1;
 	 float RepulsionForce = 3;
-	 float sigma = 0.3;
+	 float sigma = 0.3f;
  public:
 	 const static std::string GetName() { return "SocialForces"; }
 
