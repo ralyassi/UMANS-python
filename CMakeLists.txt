@@ -40,6 +40,12 @@ link_directories( ./lib/${CMAKE_BUILD_TYPE} )
 file( GLOB_RECURSE source_files src/* include/*)
 file( GLOB_RECURSE 3rd_party 3rd-party/tinyxml/* 3rd-party/nanoflann/*)
 
+if ("${CMAKE_CXX_COMPILER_ID}" STREQUAL "MSVC")
+else()
+#linux compatibility compiler option
+add_definitions(-fPIC)
+endif()
+
 add_library(Engine STATIC ${source_files} ${3rd_party})
 
 add_executable(OCSR_ConsoleApplication main.cpp)
