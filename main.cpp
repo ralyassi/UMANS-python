@@ -36,25 +36,29 @@ using namespace std;
 
 int main( int argc, char * argv[] )
 {
+	std::cout << argc << std::endl;
     CrowdSimulator cs;
 	char * output = "./output/";
-//	char * masterConfigFile = "./MainConfig.xml";
-	char * masterConfigFile = "C:/Users/abonneau/Stage/OCSR/OCSR/release/MainConfig.xml";
+	char * masterConfigFile = "./MainConfig.xml";
+	
 	if (argc ==2) {
-		if (argv[1] == "-c" || argv[1] == "-h" || argv[1] == "-help") {
+	
+		if (strcmp("-h", argv[1])==0 || strcmp("-c", argv[1]) == 0 || strcmp("-help", argv[1]) == 0) {
 			std::cout <<  " The optional arguments are :  " << std::endl;
 			std::cout << argv[0] << " outputDirectory" << std::endl;
 			std::cout << argv[0] <<" outputDirectory  mainConfigDirectory/MainConfig.xml " << std::endl;
 			std::cout << argv[0] << " -c  mainConfigDirectory/MainConfig.xml " << std::endl;
 			return -1;
 		}
+
 		else {
 			output = argv[1];
 		}
+		
 	}
 
 	if (argc == 3) {
-		if (argv[1] != "-c") {
+		if (strcmp("-c", argv[1]) != 0) {
 			output = argv[1];
 		}
 		masterConfigFile = argv[2];
