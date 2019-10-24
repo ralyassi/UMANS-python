@@ -1,26 +1,25 @@
 # Crowd Simulator Engine
 # Copyright (C) 2018 - Inria Rennes - Rainbow - Julien Pettre
-# 
+#
 # This program is free software; you can redistribute it and/or
 # modify it under the terms of the GNU General Public License
-# as published by the Free Software Foundation; either version 2
+# as published by the Free Software Foundation; either version 3
 # of the License, or (at your option) any later version.
-# 
+#
 # This program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
-# 
+#
 # You should have received a copy of the GNU General Public License
-# along with this program; if not, write to the Free Software
-# Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
-#
-#
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
 #
 # Authors: Axel Lopez Gandia, Javad Amirian, Florian Berton,
-# Julien Legros, Lucas Pelerin, Beatriz Cabrero Daniel, Fabien Grzeskowiak
-# 
+# Julien Legros, Lucas Pelerin, Beatriz Cabrero Daniel, Fabien Grzeskowiak, 
+# Alicia Nicás Miquel, Alexandre Bonneau, Wouter Van toll, Benjamin Niay.
+#
 # Contact: crowd_group@inria.fr
+
 
 cmake_minimum_required( VERSION 2.8 )
 project( CrowdSimulator )
@@ -41,17 +40,29 @@ link_directories( ./lib/${CMAKE_BUILD_TYPE} )
 file( GLOB_RECURSE source_files src/* include/*)
 file( GLOB_RECURSE 3rd_party 3rd-party/tinyxml/* 3rd-party/nanoflann/*)
 
-add_executable(my_app main.cpp ${source_files} ${3rd_party})
-#add_executable(test_xmlparser ./test/test_xmlparser.cpp ${source_files} ${3rd_party})
-#add_executable(test_socialforces ./test/SocialForcesExample.cpp ${source_files} ${3rd_party})
-#add_executable(test_ttcaDca ./test/DcaTtcaExample.cpp ${source_files} ${3rd_party})
-add_executable(test_localSearch ./test/TestLocalSearch.cpp ${source_files} ${3rd_party})
+if ("${CMAKE_CXX_COMPILER_ID}" STREQUAL "MSVC")
+else()
+#linux compatibility compiler option
+add_definitions(-fPIC)
+endif()
 
-target_link_libraries(my_app)
+add_library(Engine STATIC ${source_files} ${3rd_party})
+
+add_executable(OCSR_ConsoleApplication main.cpp)
+target_link_libraries(OCSR_ConsoleApplication Engine)
+#add_executable(test_xmlparser ./test/test_xmlparser.cpp ${source_files} ${3rd_party})
+#add_executable(test_socialforces ./test/SocialForcesExample.cpp ${source_files} ${tinyxml_src})
+#add_executable(test_ttcaDca ./test/DcaTtcaExample.cpp ${source_files} ${3rd_party})
+#add_executable(test_localSearch ./test/TestLocalSearch.cpp ${source_files} ${3rd_party})
+
+add_library(OCSR_Library SHARED "APIFunctions.h" "APIFunctions.cpp")
+target_link_libraries(OCSR_Library Engine)
+
+#target_link_libraries(my_app)
 #target_link_libraries(test_xmlparser)
 #target_link_libraries(test_socialforces)
 #target_link_libraries(test_ttcaDca)
-target_link_libraries(test_localSearch)
+#target_link_libraries(test_localSearch)
 #message(${Boost_LIBRARIES})
 #message(${Boost_LIBRARY_DIRS})
 

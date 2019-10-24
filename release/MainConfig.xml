@@ -1,3 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- <configPath path="./examples/SocialForceAvoidance/config.xml"/> -->
-<configPath path="../test/SocialForcesExample.xml"/>
+<!-- <configPath path="examples/DcaTtca/TtcaDcaExample.xml"/> -->
+<!-- <configPath path="examples/FOEAvoidance/FOEAvoidanceExample.xml"/> -->
+<!-- <configPath path="examples/PowerLaw/PowerLawExample.xml"/> -->
+<!-- <configPath path="examples/Toric2/config.xml"/> -->
+<configPath path="examples/Toric2/config.xml"/>
