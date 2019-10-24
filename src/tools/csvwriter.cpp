@@ -16,7 +16,7 @@
 **
 ** Authors: Axel Lopez Gandia, Javad Amirian, Florian Berton,
 **	Julien Legros, Lucas Pelerin, Beatriz Cabrero Daniel, Fabien Grzeskowiak,
-**	Alicia Nicás Miquel, Alexandre Bonneau, Wouter Van toll, Benjamin Niay.
+**	Alicia Nicï¿½s Miquel, Alexandre Bonneau, Wouter Van toll, Benjamin Niay.
 **
 **	Contact : crowd_group@inria.fr
 */
@@ -34,11 +34,47 @@
 #include "tools/csvwriter.h"
 //#include <boost/filesystem.hpp>
 #include <fstream>
+#if defined(_WIN32)
+#include <direct.h>
+#endif
+#include <stdlib.h>
+#include <stdio.h>
+#include <sys/types.h> 
+#include <sys/stat.h>
+#include <iostream>
+#include <cstdint>
+
+bool dirExists(const std::string &path)
+{
+	struct stat info;
+
+	if (stat(path.c_str(), &info) != 0)
+		return false;
+	else if (info.st_mode & S_IFDIR)
+		return true;
+	else
+		return false;
+}
 
 void CSVWriter::setDirectory(const std::string &dirname)
 {
     this->dirname_ = dirname;
-    /*
+
+	if (!dirExists(dirname)) {
+		int nError = 0;
+#if defined(_WIN32)
+		nError = _mkdir(dirname.c_str()); // can be used on Windows
+#else 
+		mode_t nMode = 0733;
+		nError = mkdir(dirname.c_str(), nMode); // can be used on non-Windows
+#endif
+		if (nError != 0) {
+			// handle your error here
+		}
+	}
+	
+//	
+	/*
     if (!boost::filesystem::exists(dirname))
         boost::filesystem::create_directory(dirname);*/
 }
