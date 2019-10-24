@@ -16,7 +16,7 @@
 **
 ** Authors: Axel Lopez Gandia, Javad Amirian, Florian Berton,
 **	Julien Legros, Lucas Pelerin, Beatriz Cabrero Daniel, Fabien Grzeskowiak,
-**	Alicia Nicás Miquel, Alexandre Bonneau, Wouter Van toll, Benjamin Niay.
+**	Alicia Nicï¿½s Miquel, Alexandre Bonneau, Wouter Van toll, Benjamin Niay.
 **
 **	Contact : crowd_group@inria.fr
 */
@@ -118,7 +118,7 @@ void CrowdSimulator::runWorld(int steps)
 	std::cout << "|--------------------------------------------------|100%" << std::endl << "[";
 	for (int i = 0; i < steps; ++i){
         stepWorld();
-		//if(i%p == 0) std::cout << "#" << std::flush;
+		if(i%p == 0) std::cout << "#" << std::flush;
 	}
 	std::cout << "]" << std::endl;
 	if (writer != nullptr)
