@@ -33,10 +33,36 @@ using namespace std;
 
 int main( int argc, char * argv[] )
 {
+	std::cout << argc << std::endl;
     CrowdSimulator cs;
+	char * output = "./output/";
+	char * masterConfigFile = "./MainConfig.xml";
+	
+	if (argc ==2) {
+	
+		if (strcmp("-h", argv[1])==0 || strcmp("-c", argv[1]) == 0 || strcmp("-help", argv[1]) == 0) {
+			std::cout <<  " The optional arguments are :  " << std::endl;
+			std::cout << argv[0] << " outputDirectory" << std::endl;
+			std::cout << argv[0] <<" outputDirectory  mainConfigDirectory/MainConfig.xml " << std::endl;
+			std::cout << argv[0] << " -c  mainConfigDirectory/MainConfig.xml " << std::endl;
+			return -1;
+		}
 
-    cs.setOutputDir("./output/");
-    cs.runMasterConfigFile("./MainConfig.xml");
+		else {
+			output = argv[1];
+		}
+		
+	}
+
+	if (argc == 3) {
+		if (strcmp("-c", argv[1]) != 0) {
+			output = argv[1];
+		}
+		masterConfigFile = argv[2];
+
+	}
+    cs.setOutputDir(output);
+    cs.runMasterConfigFile(masterConfigFile);
 	//cs.runWorld(1000, 0.0333);
 
   std::cout << "Simulation done"<< std::endl;
