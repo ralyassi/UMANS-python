@@ -1,35 +1,34 @@
 /* Crowd Simulator Engine
-** Copyright (C) 2018 - Inria Rennes - Rainbow - Julien Pettre
+** Copyright(C) 2018 - Inria Rennes - Rainbow - Julien Pettre
 **
 ** This program is free software; you can redistribute it and/or
 ** modify it under the terms of the GNU General Public License
-** as published by the Free Software Foundation; either version 2
+** as published by the Free Software Foundation; either version 3
 ** of the License, or (at your option) any later version.
 **
 ** This program is distributed in the hope that it will be useful,
 ** but WITHOUT ANY WARRANTY; without even the implied warranty of
-** MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+** MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.See the
 ** GNU General Public License for more details.
 **
 ** You should have received a copy of the GNU General Public License
-** along with this program; if not, write to the Free Software
-** Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
-**
-**
+** along with this program.If not, see < https://www.gnu.org/licenses/>.
 **
 ** Authors: Axel Lopez Gandia, Javad Amirian, Florian Berton,
-** Julien Legros, Lucas Pelerin, Beatriz Cabrero Daniel, Fabien Grzeskowiak
+**	Julien Legros, Lucas Pelerin, Beatriz Cabrero Daniel, Fabien Grzeskowiak,
+**	Alicia Nicás Miquel, Alexandre Bonneau, Wouter Van toll, Benjamin Niay.
 **
-** Contact: crowd_group@inria.fr
+**	Contact : crowd_group@inria.fr
 */
 
-#include "tinyxml2.h"
+
 #include "tools/xmlparser.h"
 #include "core/agent.h"
 #include "core/obstacle.h"
 #include "core/worldBase.h"
 #include "core/worldToric.h"
 #include "core/costFunctionFactory.h"
+#include "core/crowdSimulator.h"
 #include <fstream>
 #include <map>
 
@@ -57,8 +56,8 @@ void XMLParser::loadMasterConfig(const std::string &filename, CrowdSimulator * c
 		// Location of the config file should be relative to the location of the *main* config file.
 		// Check if the main config file lies in a subfolder.
 		auto endOfPath = filename.find_last_of('/');
-		std::string mainPath = (endOfPath < 0 ? "" : filename.substr(0, endOfPath));
-		load(mainPath + "/" + simConfigPathElt->Attribute("path"), crowdsimulator);
+		std::string mainPath = (endOfPath == std::string::npos ? "" : filename.substr(0, endOfPath+1));
+		load(mainPath + simConfigPathElt->Attribute("path"), crowdsimulator);
 	}
     else
 		std::cerr << "Warning: No paths for configuration in the XML file" << std::endl;
@@ -155,15 +154,15 @@ void XMLParser::load(const std::string &filename, CrowdSimulator * crowdsimulato
 			costFunction =
 				CostFunctionFactory::CreateCostFunction(costFunctionName);
 			if (costFunction) {
-				pl->addCostFunction(costFunction, funcElement);
+				pl->addCostFunction(costFunction, CostFunctionParameters(funcElement));
 			}
 
-		} while ((funcElement = funcElement->NextSiblingElement()) != NULL);
+		} while ((funcElement = funcElement->NextSiblingElement()) != nullptr);
 
 		++policyIndex;
 
 
-	} while ((policyElement = policyElement->NextSiblingElement()) != NULL);
+	} while ((policyElement = policyElement->NextSiblingElement()) != nullptr);
 
 
 
@@ -249,6 +248,49 @@ void XMLParser::load(const std::string &filename, CrowdSimulator * crowdsimulato
 		agent_data->setPolicy(IDToPolicyMap[agentPolicyID]);
 
 		++agentIndex;
-	} while ((agentElement = agentElement->NextSiblingElement()) != NULL);
+	} while ((agentElement = agentElement->NextSiblingElement()) != nullptr);
 
+}
+
+bool CostFunctionParameters::ReadInt(const std::string &name, int &value) const {
+	if (xml->QueryAttribute(name.c_str(), &value) == tinyxml2::XML_SUCCESS) {
+		return true;
+	}
+	return false;
+}
+bool CostFunctionParameters::ReadFloat(const std::string &name, float &value) const {
+	if (xml->QueryAttribute(name.c_str(), &value) == tinyxml2::XML_SUCCESS) {
+		return true;
+	}
+	return false;
+}
+bool CostFunctionParameters::ReadBool(const std::string &name, bool &value) const {
+	if (xml->QueryAttribute(name.c_str(), &value) == tinyxml2::XML_SUCCESS) {
+		return true;
+	}
+	return false;
+}
+bool CostFunctionParameters::ReadString(const std::string &name, std::string &value) const {
+	const char * str = 0;
+	if (xml->QueryStringAttribute(name.c_str(), &str) == tinyxml2::XML_SUCCESS) {
+		value = std::string(str);
+		delete[] str;
+		return true;
+	}
+	return false;
+}
+
+bool CostFunctionParameters::ReadVector(const std::string &name, Vector2D &value) const {
+	float x, y;
+	bool success = true;
+	if (!ReadFloat(name + "x", x)) {
+		success = false;
+	}
+	if (!ReadFloat(name + "y", y)) {
+		success = false;
+	}
+	if (success) {
+		value.set(x, y);
+	}
+	return success;
 }
