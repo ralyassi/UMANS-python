@@ -55,9 +55,6 @@ Vector2D SocialForces::GetGradient(const Vector2D& velocity, const Agent* agent,
 	float dt = 1;
 	for (const PhantomAgent& other : Neighbors)
 	{
-		if (other.realAgent == agent)
-			continue;
-
 		const Vector2D& R = other.position - AgentPos;
 		float Vb = other.realAgent->getPreferredSpeed();
 		const Vector2D& eb = (other.realAgent->getGoal() - other.position).getnormalized();

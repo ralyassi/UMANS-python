@@ -44,9 +44,6 @@ float PowerLaw::GetCost(const Vector2D& velocity, const Agent* agent, const Worl
 	const vector<PhantomAgent>& neighbors = world->getNeighboursOfAgent(agent->getID(), range_);
 	for (const PhantomAgent& other : neighbors)
 	{
-		if (other.realAgent == agent)
-			continue;
-
 		const Vector2D& x = AgentPosition - other.position;
 		const Vector2D& v = AgentVelocity - other.position;
 
@@ -79,9 +76,6 @@ Vector2D PowerLaw::GetGradient(const Vector2D& velocity, const Agent* agent, con
 	const vector<PhantomAgent>& neighbors = world->getNeighboursOfAgent(agent->getID(), range_);
 	for (const PhantomAgent& other : neighbors)
 	{
-		if (other.realAgent == agent)
-			continue;
-
 		const Vector2D& x = AgentPosition - other.position;
 		const Vector2D& v = AgentVelocity - other.position;
 

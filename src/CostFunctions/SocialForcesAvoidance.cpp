@@ -41,9 +41,6 @@ float SocialForcesAvoidance::GetCost(const Vector2D& velocity, const Agent* agen
 
 	for (const PhantomAgent& other : Neighbors)
 	{
-		if (other.realAgent == agent)
-			continue;
-
 		const Vector2D& R = other.position - AgentPos;
 		float Vb = other.realAgent->getPreferredSpeed();
 		const Vector2D& eb = (other.realAgent->getGoal() - other.position).getnormalized();
@@ -69,9 +66,6 @@ Vector2D SocialForcesAvoidance::GetGradient(const Vector2D& velocity, const Agen
 
 	for (const PhantomAgent& other : Neighbors)
 	{
-		if (other.realAgent == agent)
-			continue;
-
 		const Vector2D& R = other.position - AgentPos;
 		float Vb = other.realAgent->getPreferredSpeed();
 		const Vector2D& eb = (other.realAgent->getGoal() - other.position).getnormalized();
