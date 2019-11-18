@@ -85,6 +85,11 @@ class WorldBase
    * @returns a pointer to the nearest neighbor of the agent, or a null pointer if none exists
    */
     Agent * findNearestNeighborWithinRadius(size_t agent_id, const Vector2D & agentPosition, float search_radius) const;
+	
+	/*
+	* Neighbor search for an infinite flat world (helper for other neighbor search functions).
+	*/
+	std::vector<Agent*> getNeighboursFlat(Vector2D position, float search_radius, const Agent* queryingAgent) const;
 
   public :
     WorldBase(WorldType type);
@@ -99,11 +104,7 @@ class WorldBase
 	/*
 	* Virtual function. Every world does a different neighbor search.
 	*/
-	virtual std::vector<PhantomAgent> getNeighbours(Vector2D position, float search_radius) const = 0;
-	/*
-	* Neighbor search for an infinite flat world (helper for other neighbor search functions).s
-	*/
-	std::vector<Agent*> getNeighboursFlat(Vector2D position, float search_radius) const;
+	virtual std::vector<PhantomAgent> getNeighbours(Vector2D position, float search_radius, const Agent* queryingAgent) const = 0;
 
     /**
      * Computes each agent's new velocity and position

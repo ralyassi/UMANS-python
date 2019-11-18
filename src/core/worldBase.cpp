@@ -46,10 +46,10 @@ WorldBase::WorldBase(WorldType type) : kdtree(2, *this, KDTreeSingleIndexAdaptor
 
 std::vector<PhantomAgent> WorldBase::getNeighboursOfAgent(int agent_id, float search_radius) const
 {
-	return getNeighbours(agents_[agent_id]->getPosition(), search_radius);
+	return getNeighbours(agents_[agent_id]->getPosition(), search_radius, agents_[agent_id].get());
 }
 
-std::vector<Agent*> WorldBase::getNeighboursFlat(Vector2D position, float search_radius) const 
+std::vector<Agent*> WorldBase::getNeighboursFlat(Vector2D position, float search_radius, const Agent* queryingAgent) const 
 {
 	float querypt[2] = { position.x(), position.y() };
 	vector<pair<size_t, float> > neighbors;
@@ -57,9 +57,11 @@ std::vector<Agent*> WorldBase::getNeighboursFlat(Vector2D position, float search
 	kdtree.radiusSearch(querypt, search_radius, neighbors, params);
 
 	vector<Agent*> agents;
-	for (pair<size_t, float> neighbor : neighbors) {
+	for (pair<size_t, float> neighbor : neighbors) 
+	{
 		Agent* agent = agents_[neighbor.first].get();
-		agents.push_back(agent);
+		if (queryingAgent == nullptr || agent != queryingAgent)
+			agents.push_back(agent);
 	}
 	return agents;
 }
@@ -78,7 +80,7 @@ std::vector<Agent*> WorldBase::getNeighboursFlat(Vector2D position, float search
 }*/
 
 //Find the nearest neighbor of an agent within a radius
-//The behavior is probably incorrect and needs to be fixed
+//TODO: The behavior is probably incorrect and needs to be fixed
 Agent * WorldBase::findNearestNeighborWithinRadius(size_t agent_id, const Vector2D& agentPosition, float search_radius) const
 {
   Agent* nearestNeighbour = nullptr;
@@ -111,7 +113,7 @@ void WorldBase::doStep()
 
   /*Vector2D agentPosition;
   Vector2D agentVelocity;*/
-  for (size_t i = 0; i < agents_.size(); ++i)
+  /*for (size_t i = 0; i < agents_.size(); ++i)
   {
     // Check for collision with nearest neighbor
 
@@ -122,7 +124,8 @@ void WorldBase::doStep()
       // TODO : decide of a strategy in case of collision
       // For now, we do nothing 
     }
-  }
+  }*/
+
   updateAllAgents();
 }
 

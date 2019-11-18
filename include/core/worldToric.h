@@ -43,13 +43,17 @@ class WorldToric : public WorldBase
 	float worldSize_;
 public:
 	WorldToric();
-	std::vector<PhantomAgent> getNeighbours(Vector2D position, float search_radius) const override;
+	std::vector<PhantomAgent> getNeighbours(Vector2D position, float search_radius, const Agent* queryingAgent) const override;
 	void SetWorldSize(float size);
 	
 	/*
 	* Toric world update, agents loop in the world of size [-worldSize, worldSize] for each axis.
 	*/
 	virtual void updateAllAgents();
+
+private:
+	void getNeighbours_displaced(Vector2D position, Vector2D displacement, float search_radius, const Agent* queryingAgent,	
+		std::vector<PhantomAgent>& result) const;
 };
 
 #endif //LIB_WORLD_TORIC_H

@@ -30,43 +30,34 @@ WorldToric::WorldToric() : WorldBase(TORIC)
 {
 }
 
+void WorldToric::getNeighbours_displaced(Vector2D position, Vector2D displacement, float search_radius, const Agent* queryingAgent,
+	std::vector<PhantomAgent>& result) const
+{
+	const vector<Agent*>& agents = getNeighboursFlat(position + displacement, search_radius, queryingAgent);
+	for (Agent* agent : agents)
+		result.push_back(PhantomAgent(agent->getPosition() - displacement, agent->getVelocity(), agent));
+}
+
 /*
 * Searches neighbors in a toric world.
 */
-std::vector<PhantomAgent> WorldToric::getNeighbours(Vector2D position, float search_radius) const {
+std::vector<PhantomAgent> WorldToric::getNeighbours(Vector2D position, float search_radius, const Agent* queryingAgent) const 
+{
 	vector<PhantomAgent> phantoms;
-	vector<Agent*> agents = getNeighboursFlat(position, search_radius);
-	for (Agent* agent : agents) {
-		phantoms.push_back(PhantomAgent(agent->getPosition(), agent->getVelocity(), agent));
-	}
-	Vector2D displacement = Vector2D(2*worldSize_, 0);
-	if (position.x() - search_radius < worldSize_) {
-		agents = getNeighboursFlat(position + displacement, search_radius);
-		for (Agent* agent : agents) {
-			phantoms.push_back(PhantomAgent(agent->getPosition() - displacement, agent->getVelocity(), agent));
-		}
-	}
-	displacement = Vector2D(-2*worldSize_, 0);
-	if (position.x() + search_radius > worldSize_) {
-		agents = getNeighboursFlat(position + displacement, search_radius);
-		for (Agent* agent : agents) {
-			phantoms.push_back(PhantomAgent(agent->getPosition() - displacement, agent->getVelocity(), agent));
-		}
-	}
-	displacement = Vector2D(0, 2*worldSize_);
-	if (position.y() - search_radius < worldSize_) {
-		agents = getNeighboursFlat(position + displacement, search_radius);
-		for (Agent* agent : agents) {
-			phantoms.push_back(PhantomAgent(agent->getPosition() - displacement, agent->getVelocity(), agent));
-		}
-	}
-	displacement = Vector2D(0, -2*worldSize_);
-	if (position.x() + search_radius > worldSize_) {
-		agents = getNeighboursFlat(position + displacement, search_radius);
-		for (Agent* agent : agents) {
-			phantoms.push_back(PhantomAgent(agent->getPosition() - displacement, agent->getVelocity(), agent));
-		}
-	}
+	getNeighbours_displaced(position, Vector2D(0, 0), search_radius, queryingAgent, phantoms);
+
+	if (position.x() - search_radius < worldSize_)
+		getNeighbours_displaced(position, Vector2D(2 * worldSize_, 0), search_radius, queryingAgent, phantoms);
+	
+	if (position.x() + search_radius > worldSize_)
+		getNeighbours_displaced(position, Vector2D(-2 * worldSize_, 0), search_radius, queryingAgent, phantoms); 
+	
+	if (position.y() - search_radius < worldSize_)
+		getNeighbours_displaced(position, Vector2D(0, 2 * worldSize_), search_radius, queryingAgent, phantoms);
+
+	if (position.x() + search_radius > worldSize_)
+		getNeighbours_displaced(position, Vector2D(0, -2 * worldSize_), search_radius, queryingAgent, phantoms);
+
 	return phantoms;
 }
 
