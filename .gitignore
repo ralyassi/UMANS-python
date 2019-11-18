@@ -40,3 +40,4 @@ build/
 
 #QtCreator Cmake
 CMakeLists.txt.user*
+/release
