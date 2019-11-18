@@ -44,12 +44,13 @@ WorldBase::WorldBase(WorldType type) : kdtree(2, *this, KDTreeSingleIndexAdaptor
   time_ = 0;
 }
 
-std::vector<PhantomAgent> WorldBase::getNeighboursOfAgent(int agent_id, float search_radius)
+std::vector<PhantomAgent> WorldBase::getNeighboursOfAgent(int agent_id, float search_radius) const
 {
 	return getNeighbours(agents_[agent_id]->getPosition(), search_radius);
 }
 
-std::vector<Agent*> WorldBase::getNeighboursFlat(Vector2D position, float search_radius) {
+std::vector<Agent*> WorldBase::getNeighboursFlat(Vector2D position, float search_radius) const 
+{
 	float querypt[2] = { position.x(), position.y() };
 	vector<pair<size_t, float> > neighbors;
 	SearchParams params; params.sorted = false;
@@ -78,7 +79,7 @@ std::vector<Agent*> WorldBase::getNeighboursFlat(Vector2D position, float search
 
 //Find the nearest neighbor of an agent within a radius
 //The behavior is probably incorrect and needs to be fixed
-Agent * WorldBase::findNearestNeighborWithinRadius(size_t agent_id, const Vector2D& agentPosition, float search_radius)
+Agent * WorldBase::findNearestNeighborWithinRadius(size_t agent_id, const Vector2D& agentPosition, float search_radius) const
 {
   Agent* nearestNeighbour = nullptr;
   double nearestNeighbourDistance = search_radius;

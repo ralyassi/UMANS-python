@@ -28,28 +28,19 @@
 #include <iostream>
 using namespace std;
 
-const std::string RandomFunction::Name = "RandomFunction";
-
-RandomFunction::RandomFunction() {
-    name_ = "RandomFunction";
+RandomFunction::RandomFunction() : CostFunction()
+{
 	RNGengine.seed(RNGSeed);
 	//Range of the distribution [-1,1]
 	RNGdistribution = uniform_real_distribution<float>(-1.f, 1.f);
 }
 
-RandomFunction::~RandomFunction() {
-
-}
-CostFunctionValues RandomFunction::GetCostFunctionGradient(Agent* agent, WorldBase * world) {
-	CostFunctionValues Result;
-
-	Result.Gradient = coefficient_*Vector2D(RNGdistribution(RNGengine), RNGdistribution(RNGengine));	
-	
-	return Result;
-}
-
-void RandomFunction::parseParameters(const CostFunctionParameters & params)
+float RandomFunction::GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world)
 {
-	CostFunction::parseParameters(params);
+	return RNGdistribution(RNGengine);
 }
 
+Vector2D RandomFunction::GetGradient(const Vector2D& velocity, const Agent* agent, const WorldBase * world)
+{
+	return Vector2D(RNGdistribution(RNGengine), RNGdistribution(RNGengine));
+}

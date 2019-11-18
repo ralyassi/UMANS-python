@@ -32,11 +32,6 @@
 class WorldBase;
 class Agent;
 
-struct CostFunctionValues {
-	float TotalCost = 0;
-	Vector2D Gradient = Vector2D(0,0);
-};
-
 /*
 *
 * To create a new cost function you need to create a new class and derive it (public inheritance) from CostFunction.
@@ -48,21 +43,36 @@ Finally in a cpp file you must add REGISTER_COST_FUNCTION(MyNewFunction)
 Example:
   MyNewFunction.h
   
-  class MyNewFunction : public CostFunction{
+  class MyNewFunction : public CostFunction {
   public:
-	const static std::string GetName() { return "MyNewFunctionId"; }
-	CostFunctionValues GetCostFunctionGradient(Agent* agent, WorldBase * world) override;
+    MyNewFunction() : CostFunction() {}
+	virtual ~MyNewFunction() {}
+	const static std::string GetName() { return "MyNewFunctionName"; }
+
+	float GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world) const override;
+
+	// optional:
+	Vector2D GetGradient(const Vector2D& velocity, const Agent* agent, const WorldBase * world) const override;
+
+	// optional: 
 	void parseParameters(const CostFunctionParameters & params) override;
   };
   
   MyNewFunction.cpp
 
-  CostFunctionValues MyNewFunction::GetCostFunctionGradient(Agent* agent, WorldBase * world) {
+  #include <CostFunctions/MyNewFunction.h>
+
+  float MyNewFunction::GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world) {
 	//Implementation
- }
- void MyNewFunction::parseParameters(const CostFunctionParameters & params) {
+  }
+
+  Vector2D MyNewFunction::GetGradient(const Vector2D& velocity, const Agent* agent, const WorldBase * world) {
 	//Implementation
- }
+  }
+
+  void MyNewFunction::parseParameters(const CostFunctionParameters & params) {
+	//Implementation
+  }
 
   REGISTER_COST_FUNCTION(MyNewFunction)
 *
@@ -72,30 +82,29 @@ Example:
 */
 class CostFunction  {
  protected:
-  //unsigned int agentId_;
-  //float sigMovementCost_;
-  //float lambdaMovementCost_;
-  //WorldBase* world_;
-    std::string name_;
-	float coefficient_ = 1; //tipically scaling factor of the result of the cost function
 	float range_ = 100; //range of interaction. Typically the range for neighbor search
   
  public:
   CostFunction();
+
+  /**
+   * Computes the cost of a given velocity.
+   */
+  virtual float GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase* world) = 0;
   
   /**
-   * Computes the value and gradient of the cost function.
-   * Return the values to the policy to update the agent.
+   * Computes the gradient of the cost function at a given velocity. 
+   * By default, this uses sampling to approximate the gradient. 
+   * Subclasses of CostFunction may choose to implement something more specific (e.g. a closed-form gradient).
    */
-  virtual CostFunctionValues GetCostFunctionGradient(Agent* agent, WorldBase * world) = 0;
+  virtual Vector2D GetGradient(const Vector2D& velocity, const Agent* agent, const WorldBase* world);
+
   /**
   * Parses the parameters of the cost function.
   */
   virtual void parseParameters(const CostFunctionParameters & params);
 
   virtual ~CostFunction();
-  std::string getName() const;
-  void setName(const std::string &name);
 };
 
 #endif //LIB_COST_FUNCTION_H

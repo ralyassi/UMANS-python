@@ -32,22 +32,13 @@
  */
 class SocialForcesGoalReaching : public CostFunction
 {
- private:
-  
- public:
-	 const static std::string GetName() { return "SocialForcesGoalReaching"; }
-	 const static std::string Name;
+public:
+	SocialForcesGoalReaching() : CostFunction() {}
+	virtual ~SocialForcesGoalReaching() {}
+	const static std::string GetName() { return "SocialForcesGoalReaching"; }
 
-	 SocialForcesGoalReaching();
-  
-  /**
-   * Computes the value and gradient of the cost function.
-   * Return the values to the policy to update the agent.
-   */
-  virtual CostFunctionValues GetCostFunctionGradient(Agent* agent, WorldBase * world);
-  void parseParameters(const CostFunctionParameters & params) override;
-
-  virtual ~SocialForcesGoalReaching();
+	virtual float GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world);
+	virtual Vector2D GetGradient(const Vector2D& velocity, const Agent* agent, const WorldBase * world);
 };
 
 #endif //LIB_SOCIAL_FORCES_GOAL_H

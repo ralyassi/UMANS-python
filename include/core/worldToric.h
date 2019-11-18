@@ -43,7 +43,7 @@ class WorldToric : public WorldBase
 	float worldSize_;
 public:
 	WorldToric();
-	std::vector<PhantomAgent> getNeighbours(Vector2D position, float search_radius) override;
+	std::vector<PhantomAgent> getNeighbours(Vector2D position, float search_radius) const override;
 	void SetWorldSize(float size);
 	
 	/*

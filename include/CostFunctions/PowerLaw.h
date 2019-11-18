@@ -34,24 +34,18 @@
  */
 class PowerLaw : public CostFunction
 {
- private:
-	 float tau0 = 3;
- public:
-	 const static std::string GetName() { return "PowerLaw"; }
+private:
+	float tau0 = 3;
 
+public:
+	PowerLaw() : CostFunction() {}
+	virtual ~PowerLaw() {}
+	const static std::string GetName() { return "PowerLaw"; }
 
+	virtual float GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world);
+	virtual Vector2D GetGradient(const Vector2D& velocity, const Agent* agent, const WorldBase * world);
 
-	 const static std::string Name;
-	 PowerLaw();
-  
-  /**
-   * Computes the value and gradient of the cost function.
-   * Return the values to the policy to update the agent.
-   */
-  virtual CostFunctionValues GetCostFunctionGradient(Agent* agent, WorldBase * world);
-  void parseParameters(const CostFunctionParameters & params) override;
-
-  virtual ~PowerLaw();
+	void parseParameters(const CostFunctionParameters & params) override;
 };
 
 #endif //LIB_POWER_LAW_H

@@ -24,16 +24,6 @@
 #include <core/costFunction.h>
 #include <core/worldBase.h>
 
-std::string CostFunction::getName() const
-{
-    return name_;
-}
-
-void CostFunction::setName(const std::string &name)
-{
-    name_ = name;
-}
-
 CostFunction::CostFunction()
 //: agentId_(0),
 //sigMovementCost_(1.0),
@@ -44,7 +34,13 @@ CostFunction::~CostFunction() {
 
 }
 
-void CostFunction::parseParameters(const CostFunctionParameters & params) {
-	params.ReadFloat("coeff", coefficient_);
+Vector2D CostFunction::GetGradient(const Vector2D& velocity, const Agent* agent, const WorldBase* world)
+{
+	// TODO: Implement numerical gradient?
+	return Vector2D(0,0);
+}
+
+void CostFunction::parseParameters(const CostFunctionParameters & params)
+{
 	params.ReadFloat("range", range_);
 }

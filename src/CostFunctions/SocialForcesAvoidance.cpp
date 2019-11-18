@@ -30,49 +30,63 @@
 #include <iostream>
 using namespace std;
 
-const std::string SocialForcesAvoidance::Name = "SocialForcesAvoidance";
-
-SocialForcesAvoidance::SocialForcesAvoidance() {
-    name_ = "SocialForces";
-}
-
-SocialForcesAvoidance::~SocialForcesAvoidance() {
-
-}
-
-CostFunctionValues SocialForcesAvoidance::GetCostFunctionGradient(Agent* agent, WorldBase * world) {
-	CostFunctionValues Result;
+float SocialForcesAvoidance::GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world)
+{
 	const Vector2D& AgentPos = agent->getPosition();
 
-	const vector<PhantomAgent> Neighbors = world->getNeighboursOfAgent(agent->getID(), range_);
+	const vector<PhantomAgent>& Neighbors = world->getNeighboursOfAgent(agent->getID(), range_);
 	
-	Vector2D Repulsion(0, 0); float TotalCost = 0;
+	float TotalCost = 0;
 	float dt = world->getDeltaTime();
-	for (const PhantomAgent& other : Neighbors) {
-		if (other.realAgent == agent) {
+
+	for (const PhantomAgent& other : Neighbors)
+	{
+		if (other.realAgent == agent)
 			continue;
-		}
+
 		const Vector2D& R = other.position - AgentPos;
 		float Vb = other.realAgent->getPreferredSpeed();
 		const Vector2D& eb = (other.realAgent->getGoal() - other.position).getnormalized();
 
 		float B = 0.5f*sqrtf(pow(R.magnitude() + (R - Vb * dt*eb).magnitude(), 2) - pow(Vb*dt, 2));
-		if (B == 0) {
+		if (B == 0)
 			continue;
-		}
 
-		//Vector2D DB = (1/(2*B))*(pow(R.magnitude() + (R - Vb * dt*eb).magnitude(), 2) / (R.magnitude() * (R - Vb * dt*eb).magnitude()))*R;
-		Vector2D DB = -(1 / (4 * B))*(R.magnitude() + (R - Vb*dt*eb).magnitude())*(R.getnormalized() + (R		 - Vb * dt*eb).getnormalized());
-
-		Repulsion += -exp(-B/sigma) * DB/sigma;
 		TotalCost += exp(-B/sigma);
 	}
 
-	Result.Gradient = Repulsion;
-	Result.TotalCost = TotalCost;
-//	cout << Result.Gradient.x() << " " << Result.Gradient.y() << endl;
+	return TotalCost;
+}
 
-	return Result;
+Vector2D SocialForcesAvoidance::GetGradient(const Vector2D& velocity, const Agent* agent, const WorldBase * world)
+{
+	const Vector2D& AgentPos = agent->getPosition();
+
+	const vector<PhantomAgent>& Neighbors = world->getNeighboursOfAgent(agent->getID(), range_);
+
+	Vector2D Repulsion(0, 0);
+	float dt = world->getDeltaTime();
+
+	for (const PhantomAgent& other : Neighbors)
+	{
+		if (other.realAgent == agent)
+			continue;
+
+		const Vector2D& R = other.position - AgentPos;
+		float Vb = other.realAgent->getPreferredSpeed();
+		const Vector2D& eb = (other.realAgent->getGoal() - other.position).getnormalized();
+
+		float B = 0.5f*sqrtf(pow(R.magnitude() + (R - Vb * dt*eb).magnitude(), 2) - pow(Vb*dt, 2));
+		if (B == 0)
+			continue;
+
+		//Vector2D DB = (1/(2*B))*(pow(R.magnitude() + (R - Vb * dt*eb).magnitude(), 2) / (R.magnitude() * (R - Vb * dt*eb).magnitude()))*R;
+		Vector2D DB = -(1 / (4 * B))*(R.magnitude() + (R - Vb * dt*eb).magnitude())*(R.getnormalized() + (R - Vb * dt*eb).getnormalized());
+
+		Repulsion += -exp(-B / sigma) * DB / sigma;
+	}
+
+	return Repulsion;
 }
 
 void SocialForcesAvoidance::parseParameters(const CostFunctionParameters & params)

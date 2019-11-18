@@ -30,18 +30,8 @@
 #include <iostream>
 using namespace std;
 
-const std::string SocialForcesGoalReaching::Name = "SocialForcesGoalReaching";
-
-SocialForcesGoalReaching::SocialForcesGoalReaching() {
-    name_ = "SocialForces";
-}
-
-SocialForcesGoalReaching::~SocialForcesGoalReaching() {
-
-}
-
-CostFunctionValues SocialForcesGoalReaching::GetCostFunctionGradient(Agent* agent, WorldBase * world) {
-	CostFunctionValues Result;
+float SocialForcesGoalReaching::GetCost(const Vector2D& velocity, const Agent * agent, const WorldBase * world)
+{
 	const Vector2D& Goal = agent->getGoal();
 	const Vector2D& AgentPos = agent->getPosition();
 	float PreferredSpeed = agent->getPreferredSpeed();
@@ -50,16 +40,21 @@ CostFunctionValues SocialForcesGoalReaching::GetCostFunctionGradient(Agent* agen
 	const Vector2D& GoalAgent = Goal - AgentPos;
 	const Vector2D& GoalDir = GoalAgent.getnormalized();
 
-	const Vector2D& Attraction = (CurrentVel - GoalDir*PreferredSpeed);
-
-	Result.Gradient = Attraction;
-	Result.TotalCost = 0.5f*(CurrentVel - GoalDir * PreferredSpeed).sqrMagnitude();
-
-	return Result;
+	float TotalCost = 0.5f*(CurrentVel - GoalDir * PreferredSpeed).sqrMagnitude();
+	return TotalCost;
 }
 
-void SocialForcesGoalReaching::parseParameters(const CostFunctionParameters & params)
+Vector2D SocialForcesGoalReaching::GetGradient(const Vector2D& velocity, const Agent * agent, const WorldBase * world)
 {
-	CostFunction::parseParameters(params);
+	const Vector2D& Goal = agent->getGoal();
+	const Vector2D& AgentPos = agent->getPosition();
+	float PreferredSpeed = agent->getPreferredSpeed();
+	const Vector2D& CurrentVel = agent->getVelocity();
+
+	const Vector2D& GoalAgent = Goal - AgentPos;
+	const Vector2D& GoalDir = GoalAgent.getnormalized();
+
+	const Vector2D& Attraction = (CurrentVel - GoalDir * PreferredSpeed);
+	return Attraction;
 }
 

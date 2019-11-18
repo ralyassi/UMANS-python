@@ -14,9 +14,8 @@
 
 bool registered = false;
 void RegisterCostFunctions() {
-	if (registered) { 
+	if (registered)
 		return;
-	}
 	registered = true;
 
 	REGISTER_COST_FUNCTION(DirGoalReaching);

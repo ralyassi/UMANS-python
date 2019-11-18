@@ -35,22 +35,16 @@
  */
 class FOEAvoidance : public CostFunction
 {
- private:
-  
  public:
-	 const static std::string GetName() { return "FOEAvoidance"; }
-
-	 const static std::string Name;
-	 FOEAvoidance();
+	FOEAvoidance() : CostFunction() {}
+	virtual ~FOEAvoidance() {}
+	const static std::string GetName() { return "FOEAvoidance"; }
   
-  /**
-   * Computes the value and gradient of the cost function.
-   * Return the values to the policy to update the agent.
-   */
-  virtual CostFunctionValues GetCostFunctionGradient(Agent* agent, WorldBase * world);
-  void parseParameters(const CostFunctionParameters & params) override;
+	virtual float GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world);
+	virtual Vector2D GetGradient(const Vector2D& velocity, const Agent* agent, const WorldBase * world);
 
-  virtual ~FOEAvoidance();
+	void parseParameters(const CostFunctionParameters & params) override;
+
 };
 
 #endif //LIB_FOE_AVOIDANCE_H

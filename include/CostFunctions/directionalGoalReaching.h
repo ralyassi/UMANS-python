@@ -35,22 +35,16 @@
  */
 class DirGoalReaching : public CostFunction
 {
- private:
-  
- public:
-	 const static std::string Name;
-	 const static std::string GetName() { return "DirectionalGoalReaching"; }
+private:
+	Vector2D getDelta(const Agent* agent) const;
 
-	DirGoalReaching();
-  
-  /**
-   * Computes the value and gradient of the cost function.
-   * Return the values to the policy to update the agent.
-   */
-  virtual CostFunctionValues GetCostFunctionGradient(Agent* agent, WorldBase * world);
-  void parseParameters(const CostFunctionParameters & params) override;
+public:
+	DirGoalReaching() : CostFunction() {}
+	virtual ~DirGoalReaching() {}
+	const static std::string GetName() { return "DirectionalGoalReaching"; }
 
-  virtual ~DirGoalReaching();
+	virtual float GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world);
+	virtual Vector2D GetGradient(const Vector2D& velocity, const Agent* agent, const WorldBase * world);
 };
 
 #endif //LIB_DIRGOAL_REACHING_H

@@ -43,39 +43,25 @@
  */
 class TtcaDca : public CostFunction
 {
+private:
 	/*
 	 * Parameters of the cost function
 	*/
 	float sigTtca_ = 2;
 	float sigDca_ = 0.5;
- private:
-     Vector2D GradDca();
-     Vector2D GradTtca();
-     float Cost(float ttca, float dca);
 
-  
- public:
-	
+    float neighborCost(float ttca, float dca) const;
+
+public:
+	TtcaDca() : CostFunction() {}
+	virtual ~TtcaDca() {}
 	const static std::string GetName() { return "TtcaDca"; }
-    /*
-     * Name of the cost function, to be used in configuration file
-     */
-    const static std::string Name;
 
-	TtcaDca();
-	virtual ~TtcaDca(){};
+	virtual float GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world);
+	virtual Vector2D GetGradient(const Vector2D& velocity, const Agent* agent, const WorldBase * world);
 
-    bool setSigTtca(float sigTtca);
-    bool setSigDca(float sigDca);
-    inline float getSigDca(){ return sigDca_; }
-    inline float getSigTtca(){ return sigTtca_; }
-  
-  /**
-   * Computes the value and gradient of the cost function.
-   * Return the values to the policy to update the agent.
-   */
-  virtual CostFunctionValues GetCostFunctionGradient(Agent* agent, WorldBase * world);
-  void parseParameters(const CostFunctionParameters & params) override;
+	void parseParameters(const CostFunctionParameters & params) override;
+
 };
 
 #endif //LIB_TTCADCA_H

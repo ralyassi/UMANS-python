@@ -20,12 +20,13 @@
 **
 **	Contact : crowd_group@inria.fr
 */
+
 #include "core/costFunctionFactory.h"
 #include <iostream>
+
 CostFunctionFactory::CostFunctionFactory()
 {
 }
-
 
 CostFunctionFactory::~CostFunctionFactory()
 {
@@ -60,8 +61,6 @@ std::shared_ptr<CostFunction>
 
 	return registry[name]();
 }
-
-
 
 CostFunctionRegistrator::CostFunctionRegistrator(const std::string &name, CostFunctionFactory::Creator creator) {
 	CostFunctionFactory::RegisterCostFunction(name, creator);

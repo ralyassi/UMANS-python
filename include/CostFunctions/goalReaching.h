@@ -34,22 +34,13 @@
  */
 class GoalReaching : public CostFunction
 {
- private:
-  
- public:
-	 const static std::string GetName() { return "GoalReaching"; }
-	 const static std::string Name;
+public:
+	GoalReaching() : CostFunction() {}
+	virtual ~GoalReaching() {}
+	const static std::string GetName() { return "GoalReaching"; }
 
-	GoalReaching();
-  
-  /**
-   * Computes the value and gradient of the cost function.
-   * Return the values to the policy to update the agent.
-   */
-  virtual CostFunctionValues GetCostFunctionGradient(Agent* agent, WorldBase * world);
-  void parseParameters(const CostFunctionParameters & params) override;
-
-  virtual ~GoalReaching();
+	virtual float GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world);
+	virtual Vector2D GetGradient(const Vector2D& velocity, const Agent* agent, const WorldBase * world);
 };
 
 #endif //LIB_GOAL_REACHING_H

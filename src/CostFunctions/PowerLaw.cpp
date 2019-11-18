@@ -33,53 +33,74 @@
 #include <memory>
 using namespace std;
 
-
-const std::string PowerLaw::Name = "PowerLaw";
-
-PowerLaw::PowerLaw() {
-    name_ = "PowerLaw";
-}
-
-PowerLaw::~PowerLaw() {
-
-}
-
-
-CostFunctionValues PowerLaw::GetCostFunctionGradient(Agent* agent, WorldBase * world) {
-	CostFunctionValues Result;
+float PowerLaw::GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world)
+{
+	float Cost = 0;
 	
-	Vector2D AgentPosition = agent->getPosition();
-	Vector2D AgentVelocity = agent->getVelocity();
+	const Vector2D& AgentPosition = agent->getPosition();
+	const Vector2D& AgentVelocity = agent->getVelocity();
 	float AgentRadius = agent->getRadius();
 
-	vector<PhantomAgent> neighbors = world->getNeighboursOfAgent(agent->getID(), range_);
-	for (PhantomAgent& other : neighbors) {
-		if (other.realAgent == agent) {
+	const vector<PhantomAgent>& neighbors = world->getNeighboursOfAgent(agent->getID(), range_);
+	for (const PhantomAgent& other : neighbors)
+	{
+		if (other.realAgent == agent)
 			continue;
-		}
-		Vector2D x = AgentPosition - other.position;
-		Vector2D v = AgentVelocity - other.position;
+
+		const Vector2D& x = AgentPosition - other.position;
+		const Vector2D& v = AgentVelocity - other.position;
 
 		float R = other.realAgent->getRadius() + AgentRadius;
-		float a = v.dot(v), b = -x.dot(v), c = x.dot(x) - R*R;
+		float a = v.dot(v), b = -x.dot(v), c = x.dot(x) - R * R;
 		float d = b * b - a * c;
-		if (d <= 0) {
+		if (d <= 0)
 			continue;
-		}
+
 		float tau = (b - sqrt(d)) / a;
-		if ((tau) < 0.001) {
+		if (tau < 0.001)
 			continue;
-		}
 
 		float E = exp(-tau / tau0) / (tau*tau);
 
-		Result.Gradient += E / a * (2 / tau + 1 / tau0)*(v - (a*x + b * v) / sqrt(d));
-		Result.TotalCost += E;
+		Cost += E;
 	}
 
-	Result.Gradient = coefficient_ * Result.Gradient;
-	Result.TotalCost = coefficient_ * Result.TotalCost;
-	return Result;
+	return Cost;
+}
+
+Vector2D PowerLaw::GetGradient(const Vector2D& velocity, const Agent* agent, const WorldBase * world)
+{
+	Vector2D Gradient(0, 0);
+	
+	const Vector2D& AgentPosition = agent->getPosition();
+	const Vector2D& AgentVelocity = agent->getVelocity();
+	float AgentRadius = agent->getRadius();
+
+	const vector<PhantomAgent>& neighbors = world->getNeighboursOfAgent(agent->getID(), range_);
+	for (const PhantomAgent& other : neighbors)
+	{
+		if (other.realAgent == agent)
+			continue;
+
+		const Vector2D& x = AgentPosition - other.position;
+		const Vector2D& v = AgentVelocity - other.position;
+
+		float R = other.realAgent->getRadius() + AgentRadius;
+		float a = v.dot(v), b = -x.dot(v), c = x.dot(x) - R * R;
+		float d = b * b - a * c;
+		if (d <= 0)
+			continue;
+
+		float tau = (b - sqrt(d)) / a;
+		if (tau < 0.001)
+			continue;
+
+		float E = exp(-tau / tau0) / (tau*tau);
+
+		Gradient += E / a * (2 / tau + 1 / tau0)*(v - (a*x + b * v) / sqrt(d));
+	}
+
+	return Gradient;
 }
 
 void PowerLaw::parseParameters(const CostFunctionParameters & params)

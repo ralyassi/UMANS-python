@@ -30,19 +30,15 @@
 #include <iostream>
 using namespace std;
 
-const std::string SocialForces::Name = "SocialForces";
-
-SocialForces::SocialForces() {
-    name_ = "SocialForces";
+float SocialForces::GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world)
+{
+	// For social forces, the cost value itself does not matter; only the gradient is relevant!
+	/// TODO: we may want to implement an actual function here, just for completeness.
+	return 0;
 }
 
-SocialForces::~SocialForces() {
-
-}
-
-CostFunctionValues SocialForces::GetCostFunctionGradient(Agent* agent, WorldBase * world) {
-	CostFunctionValues Result;
-
+Vector2D SocialForces::GetGradient(const Vector2D& velocity, const Agent* agent, const WorldBase * world) 
+{
 	const Vector2D& Goal = agent->getGoal();
 	const Vector2D& AgentPos = agent->getPosition();
 	float PreferedSpeed = agent->getPreferredSpeed();
@@ -51,16 +47,17 @@ CostFunctionValues SocialForces::GetCostFunctionGradient(Agent* agent, WorldBase
 	const Vector2D& GoalAgent = Goal - AgentPos;
 	const Vector2D& GoalDir = GoalAgent.getnormalized();
 
-	const Vector2D& Atraction = -AtractorForce*(GoalDir*PreferedSpeed - CurrentVel);
+	const Vector2D& Attraction = -AttractorForce*(GoalDir*PreferedSpeed - CurrentVel);
 
-	const vector<PhantomAgent> Neighbors = world->getNeighboursOfAgent(agent->getID(), range_);
+	const vector<PhantomAgent>& Neighbors = world->getNeighboursOfAgent(agent->getID(), range_);
 	
 	Vector2D Repulsion(0, 0);
 	float dt = 1;
-	for (const PhantomAgent& other : Neighbors) {
-		if (other.realAgent == agent) {
+	for (const PhantomAgent& other : Neighbors)
+	{
+		if (other.realAgent == agent)
 			continue;
-		}
+
 		const Vector2D& R = other.position - AgentPos;
 		float Vb = other.realAgent->getPreferredSpeed();
 		const Vector2D& eb = (other.realAgent->getGoal() - other.position).getnormalized();
@@ -72,18 +69,14 @@ CostFunctionValues SocialForces::GetCostFunctionGradient(Agent* agent, WorldBase
 		Repulsion += RepulsionForce*exp(-B/sigma) * DB;
 	}
 
-	Result.Gradient = Atraction + Repulsion;
-//	cout << Result.Gradient.x() << " " << Result.Gradient.y() << endl;
-
-	return Result;
+	return Attraction + Repulsion;
 }
 
 void SocialForces::parseParameters(const CostFunctionParameters & params)
 {
 	range_ = 100;
 	CostFunction::parseParameters(params);
-	params.ReadFloat("AtractionForce", AtractorForce);
+	params.ReadFloat("AtractionForce", AttractorForce);
 	params.ReadFloat("RepulsionForce", RepulsionForce);
 	params.ReadFloat("sigma", sigma);
 }
-

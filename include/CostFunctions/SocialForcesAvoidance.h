@@ -33,22 +33,18 @@
  */
 class SocialForcesAvoidance : public CostFunction
 {
- private:
-	 float sigma = 0.3f;
- public:
-	 const static std::string GetName() { return "SocialForcesAvoidance"; }
-	 const static std::string Name;
+private:
+	float sigma = 0.3f;
 
-	 SocialForcesAvoidance();
-  
-  /**
-   * Computes the value and gradient of the cost function.
-   * Return the values to the policy to update the agent.
-   */
-  virtual CostFunctionValues GetCostFunctionGradient(Agent* agent, WorldBase * world);
-  void parseParameters(const CostFunctionParameters & params) override;
+public:
+	SocialForcesAvoidance() : CostFunction() {}
+	virtual ~SocialForcesAvoidance() {}
+	const static std::string GetName() { return "SocialForcesAvoidance"; }
 
-  virtual ~SocialForcesAvoidance();
+	virtual float GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world);
+	virtual Vector2D GetGradient(const Vector2D& velocity, const Agent* agent, const WorldBase * world);
+
+	void parseParameters(const CostFunctionParameters & params) override;
 };
 
 #endif //LIB_SOCIAL_FORCES_AVOIDANCE_H

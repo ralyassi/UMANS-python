@@ -30,27 +30,24 @@
 #include <iostream>
 using namespace std;
 
-const std::string GenericCost::Name = "Generic";
-
-GenericCost::GenericCost() {
-    name_ = "Generic";
+float GenericCost::GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world)
+{
+	// Here you should compute a scalar that indicates the "cost" of using the given velocity.
+	return 0;
 }
 
-GenericCost::~GenericCost() {
-
-}
-
-CostFunctionValues GenericCost::GetCostFunctionGradient(Agent* agent, WorldBase * world) {
-	CostFunctionValues Result;
-	
-	//Here fields of Result should be filled.
-	//Result.TotalCost contains the total cost of the function.
-	//Result.Gradient contains the gradient that will drive the agent.
-	
-	return Result;
+Vector2D GenericCost::GetGradient(const Vector2D& velocity, const Agent* agent, const WorldBase * world)
+{
+	// Here you should compute a 2D vector that is the gradient of the cost function at the given velocity.
+	// If you do not know how to compute this, you can also leave out this method entirely, 
+	// and then the parent class will automatically compute a numerical approximation of the gradient.
+	// This is the same behavior as calling the parent version yourself:
+	return CostFunction::GetGradient(velocity, agent, world);
 }
 
 void GenericCost::parseParameters(const CostFunctionParameters & params)
 {
+	// Here you may read custom parameters from "params", and call the parent version of parseParameters().
+	// If you plan to do nothing except calling the parent version, you can also leave out this method entirely.
 	CostFunction::parseParameters(params);
 }

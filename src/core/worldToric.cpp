@@ -33,7 +33,7 @@ WorldToric::WorldToric() : WorldBase(TORIC)
 /*
 * Searches neighbors in a toric world.
 */
-std::vector<PhantomAgent> WorldToric::getNeighbours(Vector2D position, float search_radius) {
+std::vector<PhantomAgent> WorldToric::getNeighbours(Vector2D position, float search_radius) const {
 	vector<PhantomAgent> phantoms;
 	vector<Agent*> agents = getNeighboursFlat(position, search_radius);
 	for (Agent* agent : agents) {

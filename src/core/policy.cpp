@@ -40,18 +40,25 @@ int Policy::getCostFunctionCount() const
     return (int)cost_functions_.size();
 }
 
-Vector2D Policy::getNewVelocity(Agent* agent, WorldBase * world) {
-    Vector2D NewVel = agent->getVelocity();
+Vector2D Policy::getNewVelocity(Agent* agent, WorldBase * world)
+{
+    const Vector2D& CurrentVelocity = agent->getVelocity();
+	Vector2D TotalGradient(0, 0);
 
-    for(unsigned int i = 0; i < cost_functions_.size(); i++)
+    for (unsigned int i = 0; i < cost_functions_.size(); i++)
     {
-        NewVel += -1*cost_functions_[i]->GetCostFunctionGradient(agent, world).Gradient;
+		TotalGradient += cost_functions_[i]->GetGradient(CurrentVelocity, agent, world);
     }
 
-	return NewVel.getnormalized()*clamp(NewVel.magnitude(), 0.f, agent->getMaximumSpeed());
+	// the total gradient is an acceleration vector, so it suggests a change in velocity
+	Vector2D NewVelocity = CurrentVelocity + TotalGradient * world->getDeltaTime();
+
+	// clamp the velocity to a maximum speed, and return the result
+	return NewVelocity.getnormalized()*clamp(NewVelocity.magnitude(), 0.f, agent->getMaximumSpeed());
 }
 
-void Policy::addCostFunction(const std::shared_ptr<CostFunction>& costFunction, const CostFunctionParameters &params) {
+void Policy::addCostFunction(const std::shared_ptr<CostFunction>& costFunction, const CostFunctionParameters &params)
+{
 	costFunction->parseParameters(params);
 	cost_functions_.push_back(costFunction);
 }

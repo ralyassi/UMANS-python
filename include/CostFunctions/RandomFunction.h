@@ -33,25 +33,18 @@
  */
 class RandomFunction : public CostFunction
 {
- private:
-	 std::default_random_engine RNGengine;
-	 std::uniform_real_distribution<float> RNGdistribution;
- public:
-	 const static std::string GetName() { return "RandomFunction"; }
-	 int RNGSeed = 0;
+private:
+	std::default_random_engine RNGengine;
+	std::uniform_real_distribution<float> RNGdistribution;
+	int RNGSeed = 0;
 
-	 const static std::string Name;
+public:
+	RandomFunction();
+	virtual ~RandomFunction() {}
+	const static std::string GetName() { return "RandomFunction"; }
 
-	 RandomFunction();
-  
-  /**
-   * Computes the value and gradient of the cost function.
-   * Return the values to the policy to update the agent.
-   */
-  virtual CostFunctionValues GetCostFunctionGradient(Agent* agent, WorldBase * world);
-  void parseParameters(const CostFunctionParameters & params) override;
-
-  virtual ~RandomFunction();
+	virtual float GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world);
+	virtual Vector2D GetGradient(const Vector2D& velocity, const Agent* agent, const WorldBase * world);
 };
 
 #endif //LIB_RANDOM_FUNCTION_H
