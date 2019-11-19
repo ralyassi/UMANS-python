@@ -108,3 +108,13 @@ Policy* Agent::getPolicy() const
 {
     return policy_.get();
 }
+
+Vector2D Agent::ComputePreferredVelocity() const
+{
+	const Vector2D toGoal(goal_ - position_);
+
+	if (toGoal.sqrMagnitude() < radius_ * radius_)
+		return Vector2D(0, 0);
+
+	return toGoal.getnormalized() * preferred_speed_;
+}

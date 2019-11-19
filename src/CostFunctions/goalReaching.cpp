@@ -30,19 +30,7 @@ using namespace std;
 
 Vector2D getDelta(const Agent* agent)
 {
-	const Vector2D& Goal = agent->getGoal();
-	const Vector2D& AgentVelocity = agent->getVelocity();
-	const Vector2D& AgentPosition = agent->getPosition();
-
-	float Speed = agent->getPreferredSpeed();
-	Vector2D DesiredVelocity;
-	if ((Goal - AgentPosition).magnitude() < agent->getRadius())
-		DesiredVelocity = Vector2D(0, 0);
-	else
-		DesiredVelocity = (Goal - AgentPosition).getnormalized() * Speed;
-
-	const Vector2D& Delta = AgentVelocity - DesiredVelocity;
-	return Delta;
+	return agent->getVelocity() - agent->ComputePreferredVelocity();
 }
 
 float GoalReaching::GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world)

@@ -77,12 +77,14 @@ class Agent {
   const Vector2D& getNextVelocity() const;
   void setNextVelocity(const Vector2D &nextVelocity);
   inline float getRadius() const { return radius_; }
-  void setRadius(float radius) {radius_ = radius;}
+  void setRadius(float radius) { radius_ = radius; }
 
   int getID() const { return id_; }
 
   void setPolicy(std::shared_ptr<Policy> &policy);
   Policy* getPolicy() const;
+
+  Vector2D ComputePreferredVelocity() const;
 };
 
 #endif //LIB_AGENT_H
