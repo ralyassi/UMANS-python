@@ -46,8 +46,9 @@ float TtcaDca::GetCost(const Vector2D& velocity, const Agent* agent, const World
 {
 	float TotalCost = 0; 
 	
-	Vector2D Velocity = agent->getVelocity();
-	Vector2D Vnorm = Velocity.getnormalized();
+	const float Radius = agent->getRadius();
+	const Vector2D& Position = agent->getPosition();
+	const Vector2D& Velocity = agent->getVelocity();
 
 	//get the neighbourhood
 	std::vector<PhantomAgent>& agts = world->getNeighboursOfAgent(agent->getID(), range_);
@@ -57,25 +58,27 @@ float TtcaDca::GetCost(const Vector2D& velocity, const Agent* agent, const World
 	for (size_t i = 0; i < agts.size(); i++)
 	{
 		PhantomAgent &other = agts[i];
+
 		// Compute relative velocity and relative position
-		Vector2D relPos = other.position - agent->getPosition();
-		Vector2D relVelocity = other.position - agent->getVelocity();
+		const Vector2D& relPos = other.position - Position;
+		const Vector2D& relVelocity = other.velocity - Velocity;
 
 		// Only see agents in front of the direction of motion
-		if (relPos.dot(agent->getVelocity()) < 0)
+		if (relPos.dot(Velocity) < 0)
 			continue;
 
 		// there is adaptation only if relative velocity is not zero
 		if (relVelocity.sqrMagnitude() > eps)
 		{
 			// computing ttc and dca
-			float ttca = -relPos.dot(relVelocity) / relVelocity.sqrMagnitude();
-			Vector2D vdca = (relPos + ttca * relVelocity);
-			float dca = vdca.magnitude();
-			if (ttca < 0) continue;
+			const auto& ttca_dca = ComputeTimeAndDistanceToClosestApproach(
+				Radius, Position, Velocity, 
+				other.realAgent->getRadius(), other.position, other.velocity);
 
-			// saving the total cost
-			float cost = neighborCost(ttca, dca) / relPos.sqrMagnitude(); //simulate num of pixels of an agent in screen
+			if (ttca_dca.first < 0) continue;
+
+			// computing the cost for this neighbor
+			float cost = neighborCost(ttca_dca.first, ttca_dca.second) / relPos.sqrMagnitude(); //simulate num of pixels of an agent in screen
 			TotalCost += cost;
 
 			++NumAgentsVisible;
@@ -90,10 +93,14 @@ float TtcaDca::GetCost(const Vector2D& velocity, const Agent* agent, const World
 
 Vector2D TtcaDca::GetGradient(const Vector2D& velocity, const Agent* agent, const WorldBase * world)
 {
-	Vector2D TotalGradient;
-
 	float GradTh = 0;
 	float GradS = 0;
+
+	const float Radius = agent->getRadius();
+	const Vector2D& Position = agent->getPosition();
+	const Vector2D& Velocity = agent->getVelocity();
+	const Vector2D& VelNorm = Velocity.getnormalized();
+	const Vector2D VelRot(Velocity.y(), -Velocity.x());
     
     //get the neighbourhood
     std::vector<PhantomAgent>& agts = world->getNeighboursOfAgent(agent->getID(), range_);
@@ -103,41 +110,44 @@ Vector2D TtcaDca::GetGradient(const Vector2D& velocity, const Agent* agent, cons
     for (size_t i = 0; i < agts.size(); i++)
     {
 		PhantomAgent &other = agts[i];
-        // Compute relative velocity and relative position
-        Vector2D relPos = other.position - agent->getPosition();
-        Vector2D relVelocity = other.position - agent->getVelocity();
+
+		// Compute relative velocity and relative position
+		const Vector2D& relPos = other.position - Position;
+		const Vector2D& relVelocity = other.velocity - Velocity;
+		
 
 		// Only see agents in front of the direction of motion
-		if (relPos.dot(agent->getVelocity()) < 0)
+		if (relPos.dot(Velocity) < 0)
 			continue;
 
-        float ttca = 0;
-        float dca = 0;
-		Vector2D vdca = Vector2D(0, 0);
-
         // there is adaptation only if relative velocity is not zero
-        if (relVelocity.sqrMagnitude() > eps)
+		float relVelocitySqrMagnitude = relVelocity.sqrMagnitude();
+        if (relVelocitySqrMagnitude > eps)
         {
-            // computing ttc and dca
-            ttca = -relPos.dot(relVelocity) / relVelocity.sqrMagnitude();
-			vdca = (relPos + ttca * relVelocity);
-            dca = vdca.magnitude();
+			// computing ttc and dca
+			const auto& ttca_dca = ComputeTimeAndDistanceToClosestApproach(
+				Radius, Position, Velocity,
+				other.realAgent->getRadius(), other.position, other.velocity);
+			float ttca = ttca_dca.first;
+			float dca = ttca_dca.second;
+
 			if (ttca < 0) continue;
 
-            // saving the total cost
-            float cost = neighborCost(ttca,dca);
+			const Vector2D& vdca = (relPos + ttca * relVelocity);
+
+            // compute the cost based on TTCA and DCA
+            float cost = neighborCost(ttca, dca);
             
             // computing gradients of the cost regarding the speed and velocity of the main agent
-            Vector2D velRot = Vector2D(agent->getVelocity().y(),-agent->getVelocity().x());
-            float gradTtcaAngle = -(relPos + 2*ttca*relVelocity).dot(velRot) / (relVelocity.dot(relVelocity));
-            float gradTtcaSpeed = (relPos + 2*ttca*relVelocity).dot(agent->getVelocity().getnormalized()) / (relVelocity.dot(relVelocity));
+			
+            float gradTtcaAngle = -(relPos + 2*ttca*relVelocity).dot(VelRot) / relVelocitySqrMagnitude;
+            float gradTtcaSpeed = (relPos + 2*ttca*relVelocity).dot(VelNorm) / relVelocitySqrMagnitude;
 
             float gradDcaAngle, gradDcaSpeed;
-            //if( dca > eps || -dca > eps )
-			if(abs(dca) > eps)
+			if (abs(dca) > eps)
 			{
-                gradDcaAngle = (vdca).dot(gradTtcaAngle*relVelocity + ttca*velRot) / dca;
-                gradDcaSpeed = (vdca).dot(gradTtcaSpeed*relVelocity - ttca * (agent->getVelocity().getnormalized()))/ dca;
+                gradDcaAngle = vdca.dot(gradTtcaAngle*relVelocity + ttca * VelRot) / dca;
+                gradDcaSpeed = vdca.dot(gradTtcaSpeed*relVelocity - ttca * VelNorm) / dca;
             }
             else 
 			{ 
@@ -155,15 +165,15 @@ Vector2D TtcaDca::GetGradient(const Vector2D& velocity, const Agent* agent, cons
 			++NumAgentsVisible;
         }
     }
+
 	//GradTh *= coefficient_;
 	//GradS *= coefficient_; 
-	GradS = 0; //Not working 
+	GradS = 0; // TODO: Not working?
 	GradTh = clamp(GradTh, -1.f, 1.f);
 
-	// translate the gradient back to Euclidean space
-	Vector2D Vnorm = agent->getVelocity().getnormalized();
-	Matrix R(Vector2D(Vnorm.y(), -Vnorm.x()), Vnorm);
-	Vector2D Gradient = -1 * R*(Vector2D(sin(GradTh), 1 - cos(GradTh))*agent->getVelocity().magnitude() + Vector2D(0, GradS));
+	// transform the gradient back to Euclidean space
+	Matrix R(Vector2D(VelNorm.y(), -VelNorm.x()), VelNorm);
+	Vector2D Gradient = -1 * R*(Vector2D(sin(GradTh), 1 - cos(GradTh))*Velocity.magnitude() + Vector2D(0, GradS));
 
 	if (NumAgentsVisible > 0)
 		Gradient = Gradient / (float)NumAgentsVisible;

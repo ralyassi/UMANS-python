@@ -31,7 +31,8 @@
 /*
  * Performs a directional goal reaching at the desired speed of the agent.
  * CF = AV - ADS*GD
- * CF: Cost function, ADS: Agent Desired Speed, AV: Agent current Velocity.
+ * CF: Cost function, ADS: Agent Desired Speed, AV: Agent current Velocity, GD: Agent Goal.
+ * In this case, the agent's goal is assumed to be just a directional vector, and not a position in the world.
  */
 class DirGoalReaching : public CostFunction
 {

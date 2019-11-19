@@ -24,7 +24,7 @@
 #include <core/costFunction.h>
 #include <core/worldBase.h>
 
-const double MaxDouble = std::numeric_limits<double>::max();
+const float MaxFloat = std::numeric_limits<float>::max();
 
 CostFunction::CostFunction()
 //: agentId_(0),
@@ -49,9 +49,9 @@ void CostFunction::parseParameters(const CostFunctionParameters & params)
 
 // Solves a quadratic equation of the form ax^2 + bx + c = 0.
 // Returns the number of solutions, and possibly fills in answer1 and answer2 depending on the number of solutions.
-int solveQuadraticEquation(double a, double b, double c, double& answer1, double& answer2)
+int solveQuadraticEquation(float a, float b, float c, float& answer1, float& answer2)
 {
-	const double D = b * b - 4 * a*c;
+	const float D = b * b - 4 * a*c;
 	if (D < 0)
 		return 0;
 	if (D == 0)
@@ -61,15 +61,15 @@ int solveQuadraticEquation(double a, double b, double c, double& answer1, double
 	}
 	else
 	{
-		const double minusBdiv2A = -b / (2 * a);
-		const double sqrtDdiv2A = sqrt(D) / (2 * a);
+		const float minusBdiv2A = -b / (2 * a);
+		const float sqrtDdiv2A = sqrt(D) / (2 * a);
 		answer1 = minusBdiv2A + sqrtDdiv2A;
 		answer2 = minusBdiv2A - sqrtDdiv2A;
 		return 2;
 	}
 }
 
-double CostFunction::ComputeTimeToCollision(
+float CostFunction::ComputeTimeToCollision(
 	const float radius1, const Vector2D& position1, const Vector2D& velocity1,
 	const float radius2, const Vector2D& position2, const Vector2D& velocity2) const
 {
@@ -90,17 +90,31 @@ double CostFunction::ComputeTimeToCollision(
 	// =>   V.x^2*t^2 + 2*P.x*V.x*t + P.x^2 + (same for .y) = R^2
 	// =>   (V.x*V.x + V.y*V.y) * t^2 + 2*(P.x*V.x + P.y*V.y) * t + (P.x*P.x + P.y*P.y) = R^2
 	// =>   (V.V)*t^2 + 2*(P.)*t + (P.P) = R^2
-	const double a = VDiff.dot(VDiff);
-	const double b = 2 * PDiff.dot(VDiff);
-	const double c = PDiff.dot(PDiff) - RadiiSq;
+	const float a = VDiff.dot(VDiff);
+	const float b = 2 * PDiff.dot(VDiff);
+	const float c = PDiff.dot(PDiff) - RadiiSq;
 
-	double t1 = MaxDouble, t2 = MaxDouble;
+	float t1 = MaxFloat, t2 = MaxFloat;
 	const int nrSolutions = solveQuadraticEquation(a, b, c, t1, t2);
 
 	// ignore solutions that lie in the past
-	if (t1 < 0) t1 = MaxDouble;
-	if (t2 < 0) t2 = MaxDouble;
+	if (t1 < 0) t1 = MaxFloat;
+	if (t2 < 0) t2 = MaxFloat;
 
 	// choose the solution that occurs first; could be MaxDouble if there are no solutions
 	return std::min(t1, t2);
+}
+
+std::pair<float, float> CostFunction::ComputeTimeAndDistanceToClosestApproach(
+	const float radius1, const Vector2D& position1, const Vector2D& velocity1,
+	const float radius2, const Vector2D& position2, const Vector2D& velocity2) const
+{
+	const Vector2D dp(position2 - position1);
+	const Vector2D dv(velocity2 - velocity1);
+
+	// Source: Dutra et al, "Gradient-based steering for vision-based crowd simulation algorithms", 2016.
+	float ttca = (dv.sqrMagnitude() == 0 ? 0 : -dp.dot(dv) / dv.sqrMagnitude());
+	float dca = (dp + dv * ttca).magnitude() - radius1 - radius2;
+
+	return { ttca, dca };
 }
