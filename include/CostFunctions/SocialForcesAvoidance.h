@@ -25,24 +25,23 @@
 #ifndef LIB_SOCIAL_FORCES_AVOIDANCE_H
 #define LIB_SOCIAL_FORCES_AVOIDANCE_H
 
-#include <core/costFunction.h>
+#include <CostFunctions/ForceBasedFunction.h>
 
 /*
  * Implements social forces algorithm for collision avoidance only.
  * Paramters: sigma
  */
-class SocialForcesAvoidance : public CostFunction
+class SocialForcesAvoidance : public ForceBasedFunction
 {
 private:
 	float sigma = 0.3f;
 
 public:
-	SocialForcesAvoidance() : CostFunction() {}
+	SocialForcesAvoidance() : ForceBasedFunction() {}
 	virtual ~SocialForcesAvoidance() {}
 	const static std::string GetName() { return "SocialForcesAvoidance"; }
 
-	virtual float GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world);
-	virtual Vector2D GetGradient(const Vector2D& velocity, const Agent* agent, const WorldBase * world);
+	virtual Vector2D ComputeForce(const Agent* agent, const WorldBase* world) const override;
 
 	void parseParameters(const CostFunctionParameters & params) override;
 };

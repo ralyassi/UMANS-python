@@ -24,26 +24,26 @@
 #ifndef LIB_POWER_LAW_H
 #define LIB_POWER_LAW_H
 
-#include <core/costFunction.h>
+#include <CostFunctions/ForceBasedFunction.h>
 #include <string>
 
 /*
- * Deviates the trajectory of the agent to prevent collisions.
- * Uses FOE to detect and prevent collisions.
+ * Implements the navigation method described in the paper
+ * "Universal Power Law Governing Pedestrian Interactions" (Karamouzas et al. 2014).
  * Parameters: tau0
  */
-class PowerLaw : public CostFunction
+class PowerLaw : public ForceBasedFunction
 {
 private:
+	float k = 1.5f;
 	float tau0 = 3;
 
 public:
-	PowerLaw() : CostFunction() {}
+	PowerLaw() : ForceBasedFunction() {}
 	virtual ~PowerLaw() {}
 	const static std::string GetName() { return "PowerLaw"; }
 
-	virtual float GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world);
-	virtual Vector2D GetGradient(const Vector2D& velocity, const Agent* agent, const WorldBase * world);
+	virtual Vector2D ComputeForce(const Agent* agent, const WorldBase * world) const override;
 
 	void parseParameters(const CostFunctionParameters & params) override;
 };

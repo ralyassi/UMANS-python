@@ -105,6 +105,13 @@ class CostFunction  {
   virtual void parseParameters(const CostFunctionParameters & params);
 
   virtual ~CostFunction();
+
+protected:
+
+	/* Computes the expected time to collision of two disk-shaped agents with two hypothetical velocities. */
+	double ComputeTimeToCollision(
+		const float radius1, const Vector2D& position1, const Vector2D& velocity1, 
+		const float radius2, const Vector2D& position2, const Vector2D& velocity2) const;
 };
 
 #endif //LIB_COST_FUNCTION_H

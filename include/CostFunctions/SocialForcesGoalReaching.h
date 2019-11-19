@@ -25,20 +25,19 @@
 #ifndef LIB_SOCIAL_FORCES_GOAL_H
 #define LIB_SOCIAL_FORCES_GOAL_H
 
-#include <core/costFunction.h>
+#include <CostFunctions/ForceBasedFunction.h>
 
 /*
- * Implements social forces algorithm.
+ * Implements only the "goal reaching" component of social forces algorithm.
  */
-class SocialForcesGoalReaching : public CostFunction
+class SocialForcesGoalReaching : public ForceBasedFunction
 {
 public:
-	SocialForcesGoalReaching() : CostFunction() {}
+	SocialForcesGoalReaching() : ForceBasedFunction() {}
 	virtual ~SocialForcesGoalReaching() {}
 	const static std::string GetName() { return "SocialForcesGoalReaching"; }
 
-	virtual float GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world);
-	virtual Vector2D GetGradient(const Vector2D& velocity, const Agent* agent, const WorldBase * world);
+	virtual Vector2D ComputeForce(const Agent* agent, const WorldBase * world) const override;
 };
 
 #endif //LIB_SOCIAL_FORCES_GOAL_H

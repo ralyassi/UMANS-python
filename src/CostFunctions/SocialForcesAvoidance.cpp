@@ -30,32 +30,7 @@
 #include <iostream>
 using namespace std;
 
-float SocialForcesAvoidance::GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world)
-{
-	const Vector2D& AgentPos = agent->getPosition();
-
-	const vector<PhantomAgent>& Neighbors = world->getNeighboursOfAgent(agent->getID(), range_);
-	
-	float TotalCost = 0;
-	float dt = world->getDeltaTime();
-
-	for (const PhantomAgent& other : Neighbors)
-	{
-		const Vector2D& R = other.position - AgentPos;
-		float Vb = other.realAgent->getPreferredSpeed();
-		const Vector2D& eb = (other.realAgent->getGoal() - other.position).getnormalized();
-
-		float B = 0.5f*sqrtf(pow(R.magnitude() + (R - Vb * dt*eb).magnitude(), 2) - pow(Vb*dt, 2));
-		if (B == 0)
-			continue;
-
-		TotalCost += exp(-B/sigma);
-	}
-
-	return TotalCost;
-}
-
-Vector2D SocialForcesAvoidance::GetGradient(const Vector2D& velocity, const Agent* agent, const WorldBase * world)
+Vector2D SocialForcesAvoidance::ComputeForce(const Agent* agent, const WorldBase * world) const
 {
 	const Vector2D& AgentPos = agent->getPosition();
 

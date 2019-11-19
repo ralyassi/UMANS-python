@@ -30,14 +30,7 @@
 #include <iostream>
 using namespace std;
 
-float SocialForces::GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world)
-{
-	// For social forces, the cost value itself does not matter; only the gradient is relevant!
-	/// TODO: we may want to implement an actual function here, just for completeness.
-	return 0;
-}
-
-Vector2D SocialForces::GetGradient(const Vector2D& velocity, const Agent* agent, const WorldBase * world) 
+Vector2D SocialForces::ComputeForce(const Agent* agent, const WorldBase * world) const
 {
 	const Vector2D& Goal = agent->getGoal();
 	const Vector2D& AgentPos = agent->getPosition();
@@ -47,7 +40,7 @@ Vector2D SocialForces::GetGradient(const Vector2D& velocity, const Agent* agent,
 	const Vector2D& GoalAgent = Goal - AgentPos;
 	const Vector2D& GoalDir = GoalAgent.getnormalized();
 
-	const Vector2D& Attraction = -AttractorForce*(GoalDir*PreferedSpeed - CurrentVel);
+	const Vector2D& Attraction = -AttractionForceScale *(GoalDir*PreferedSpeed - CurrentVel);
 
 	const vector<PhantomAgent>& Neighbors = world->getNeighboursOfAgent(agent->getID(), range_);
 	
@@ -63,7 +56,7 @@ Vector2D SocialForces::GetGradient(const Vector2D& velocity, const Agent* agent,
 
 		const Vector2D& DB = (1/(2*B))*(pow(R.magnitude() + (R - Vb * dt*eb).magnitude(), 2) / (R.magnitude() * (R - Vb * dt*eb).magnitude()))*R;
 
-		Repulsion += RepulsionForce*exp(-B/sigma) * DB;
+		Repulsion += RepulsionForceScale * exp(-B/sigma) * DB;
 	}
 
 	return Attraction + Repulsion;
@@ -73,7 +66,7 @@ void SocialForces::parseParameters(const CostFunctionParameters & params)
 {
 	range_ = 100;
 	CostFunction::parseParameters(params);
-	params.ReadFloat("AtractionForce", AttractorForce);
-	params.ReadFloat("RepulsionForce", RepulsionForce);
+	params.ReadFloat("AtractionForce", AttractionForceScale);
+	params.ReadFloat("RepulsionForce", RepulsionForceScale);
 	params.ReadFloat("sigma", sigma);
 }

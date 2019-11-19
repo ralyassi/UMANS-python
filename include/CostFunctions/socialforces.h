@@ -25,26 +25,25 @@
 #ifndef LIB_SOCIAL_FORCES_H
 #define LIB_SOCIAL_FORCES_H
 
-#include <core/costFunction.h>
+#include <CostFunctions/ForceBasedFunction.h>
 
 /*
  * Implements social forces algorithm for collision avoidance and goal reaching at once.
  * Parameters: AtractionForce, RepulsionForce, sigma
  */
-class SocialForces : public CostFunction
+class SocialForces : public ForceBasedFunction
 {
 private:
-	float AttractorForce = 1;
-	float RepulsionForce = 3;
+	float AttractionForceScale = 1;
+	float RepulsionForceScale = 3;
 	float sigma = 0.3f;
 
 public:
-	SocialForces() : CostFunction() {}
+	SocialForces() : ForceBasedFunction() {}
 	virtual ~SocialForces() {}
 	const static std::string GetName() { return "SocialForces"; }
 
-	virtual float GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world);
-	virtual Vector2D GetGradient(const Vector2D& velocity, const Agent* agent, const WorldBase * world);
+	virtual Vector2D ComputeForce(const Agent* agent, const WorldBase* world) const override;
 
 	void parseParameters(const CostFunctionParameters & params) override;
 };

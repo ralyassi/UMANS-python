@@ -30,21 +30,7 @@
 #include <iostream>
 using namespace std;
 
-float SocialForcesGoalReaching::GetCost(const Vector2D& velocity, const Agent * agent, const WorldBase * world)
-{
-	const Vector2D& Goal = agent->getGoal();
-	const Vector2D& AgentPos = agent->getPosition();
-	float PreferredSpeed = agent->getPreferredSpeed();
-	const Vector2D& CurrentVel = agent->getVelocity();
-
-	const Vector2D& GoalAgent = Goal - AgentPos;
-	const Vector2D& GoalDir = GoalAgent.getnormalized();
-
-	float TotalCost = 0.5f*(CurrentVel - GoalDir * PreferredSpeed).sqrMagnitude();
-	return TotalCost;
-}
-
-Vector2D SocialForcesGoalReaching::GetGradient(const Vector2D& velocity, const Agent * agent, const WorldBase * world)
+Vector2D SocialForcesGoalReaching::ComputeForce(const Agent * agent, const WorldBase * world) const
 {
 	const Vector2D& Goal = agent->getGoal();
 	const Vector2D& AgentPos = agent->getPosition();
