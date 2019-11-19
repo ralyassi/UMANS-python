@@ -48,7 +48,6 @@ float TtcaDca::GetCost(const Vector2D& velocity, const Agent* agent, const World
 	
 	const float Radius = agent->getRadius();
 	const Vector2D& Position = agent->getPosition();
-	const Vector2D& Velocity = agent->getVelocity();
 
 	//get the neighbourhood
 	std::vector<PhantomAgent>& agts = world->getNeighboursOfAgent(agent->getID(), range_);
@@ -61,10 +60,10 @@ float TtcaDca::GetCost(const Vector2D& velocity, const Agent* agent, const World
 
 		// Compute relative velocity and relative position
 		const Vector2D& relPos = other.position - Position;
-		const Vector2D& relVelocity = other.velocity - Velocity;
+		const Vector2D& relVelocity = other.velocity - velocity;
 
 		// Only see agents in front of the direction of motion
-		if (relPos.dot(Velocity) < 0)
+		if (relPos.dot(velocity) < 0)
 			continue;
 
 		// there is adaptation only if relative velocity is not zero
@@ -72,7 +71,7 @@ float TtcaDca::GetCost(const Vector2D& velocity, const Agent* agent, const World
 		{
 			// computing ttc and dca
 			const auto& ttca_dca = ComputeTimeAndDistanceToClosestApproach(
-				Radius, Position, Velocity, 
+				Radius, Position, velocity, 
 				other.realAgent->getRadius(), other.position, other.velocity);
 
 			if (ttca_dca.first < 0) continue;
@@ -98,9 +97,8 @@ Vector2D TtcaDca::GetGradient(const Vector2D& velocity, const Agent* agent, cons
 
 	const float Radius = agent->getRadius();
 	const Vector2D& Position = agent->getPosition();
-	const Vector2D& Velocity = agent->getVelocity();
-	const Vector2D& VelNorm = Velocity.getnormalized();
-	const Vector2D VelRot(Velocity.y(), -Velocity.x());
+	const Vector2D& VelNorm = velocity.getnormalized();
+	const Vector2D VelRot(velocity.y(), -velocity.x());
     
     //get the neighbourhood
     std::vector<PhantomAgent>& agts = world->getNeighboursOfAgent(agent->getID(), range_);
@@ -113,11 +111,10 @@ Vector2D TtcaDca::GetGradient(const Vector2D& velocity, const Agent* agent, cons
 
 		// Compute relative velocity and relative position
 		const Vector2D& relPos = other.position - Position;
-		const Vector2D& relVelocity = other.velocity - Velocity;
-		
+		const Vector2D& relVelocity = other.velocity - velocity;
 
 		// Only see agents in front of the direction of motion
-		if (relPos.dot(Velocity) < 0)
+		if (relPos.dot(velocity) < 0)
 			continue;
 
         // there is adaptation only if relative velocity is not zero
@@ -126,7 +123,7 @@ Vector2D TtcaDca::GetGradient(const Vector2D& velocity, const Agent* agent, cons
         {
 			// computing ttc and dca
 			const auto& ttca_dca = ComputeTimeAndDistanceToClosestApproach(
-				Radius, Position, Velocity,
+				Radius, Position, velocity,
 				other.realAgent->getRadius(), other.position, other.velocity);
 			float ttca = ttca_dca.first;
 			float dca = ttca_dca.second;
@@ -173,7 +170,7 @@ Vector2D TtcaDca::GetGradient(const Vector2D& velocity, const Agent* agent, cons
 
 	// transform the gradient back to Euclidean space
 	Matrix R(Vector2D(VelNorm.y(), -VelNorm.x()), VelNorm);
-	Vector2D Gradient = -1 * R*(Vector2D(sin(GradTh), 1 - cos(GradTh))*Velocity.magnitude() + Vector2D(0, GradS));
+	Vector2D Gradient = -1 * R*(Vector2D(sin(GradTh), 1 - cos(GradTh))*velocity.magnitude() + Vector2D(0, GradS));
 
 	if (NumAgentsVisible > 0)
 		Gradient = Gradient / (float)NumAgentsVisible;
