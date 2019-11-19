@@ -52,7 +52,8 @@ float TtcaDca::GetCost(const Vector2D& velocity, const Agent* agent, const World
 	//get the neighbourhood
 	std::vector<PhantomAgent>& agts = world->getNeighboursOfAgent(agent->getID(), range_);
 
-	int NumAgentsVisible = 0;
+	float totalScale = 0;
+
 	// for each agent of the neighbourhood
 	for (size_t i = 0; i < agts.size(); i++)
 	{
@@ -77,15 +78,16 @@ float TtcaDca::GetCost(const Vector2D& velocity, const Agent* agent, const World
 			if (ttca_dca.first < 0) continue;
 
 			// computing the cost for this neighbor
-			float cost = neighborCost(ttca_dca.first, ttca_dca.second) / relPos.sqrMagnitude(); //simulate num of pixels of an agent in screen
-			TotalCost += cost;
+			float scale = 1 / relPos.sqrMagnitude(); //simulate num of pixels of an agent in screen
+			totalScale += scale;
 
-			++NumAgentsVisible;
+			float cost = neighborCost(ttca_dca.first, ttca_dca.second) * scale; 
+			TotalCost += cost;
 		}
 	}
 	
-	if (NumAgentsVisible > 0)
-		TotalCost /= (float)NumAgentsVisible;
+	if (totalScale > 0)
+		TotalCost /= totalScale;
 	
 	return TotalCost;
 }
@@ -103,7 +105,8 @@ Vector2D TtcaDca::GetGradient(const Vector2D& velocity, const Agent* agent, cons
     //get the neighbourhood
     std::vector<PhantomAgent>& agts = world->getNeighboursOfAgent(agent->getID(), range_);
 
-	int NumAgentsVisible = 0;
+	float totalScale = 0;
+
     // for each agent of the neighbourhood
     for (size_t i = 0; i < agts.size(); i++)
     {
@@ -136,9 +139,11 @@ Vector2D TtcaDca::GetGradient(const Vector2D& velocity, const Agent* agent, cons
             float cost = neighborCost(ttca, dca);
             
             // computing gradients of the cost regarding the speed and velocity of the main agent
+			float scale = 1 / relVelocitySqrMagnitude; // simulate number of pixels
+			totalScale += scale;
 			
-            float gradTtcaAngle = -(relPos + 2*ttca*relVelocity).dot(VelRot) / relVelocitySqrMagnitude;
-            float gradTtcaSpeed = (relPos + 2*ttca*relVelocity).dot(VelNorm) / relVelocitySqrMagnitude;
+            float gradTtcaAngle = -(relPos + 2*ttca*relVelocity).dot(VelRot) * scale;
+            float gradTtcaSpeed = (relPos + 2*ttca*relVelocity).dot(VelNorm) * scale;
 
             float gradDcaAngle, gradDcaSpeed;
 			if (abs(dca) > eps)
@@ -158,22 +163,20 @@ Vector2D TtcaDca::GetGradient(const Vector2D& velocity, const Agent* agent, cons
 
 			GradTh += gradCAngle;
 			GradS += gradCSpeed;
-
-			++NumAgentsVisible;
         }
     }
 
 	//GradTh *= coefficient_;
 	//GradS *= coefficient_; 
-	GradS = 0; // TODO: Not working?
+	//GradS = 0; // Not working?
 	GradTh = clamp(GradTh, -1.f, 1.f);
 
 	// transform the gradient back to Euclidean space
 	Matrix R(Vector2D(VelNorm.y(), -VelNorm.x()), VelNorm);
 	Vector2D Gradient = -1 * R*(Vector2D(sin(GradTh), 1 - cos(GradTh))*velocity.magnitude() + Vector2D(0, GradS));
 
-	if (NumAgentsVisible > 0)
-		Gradient = Gradient / (float)NumAgentsVisible;
+	if (totalScale > 0)
+		Gradient = Gradient / totalScale;
 
 	return Gradient;
 }
