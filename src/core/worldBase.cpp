@@ -135,9 +135,7 @@ void WorldBase::updateAllAgents()
   {
     Agent* agent = agents_[i].get();
     agent->setVelocity(agent->getNextVelocity());
-    //agent->getNewVelocity();
-    agent->setPosition(new Vector2D(agent->getPosition().x() + agent->getVelocity().x() * delta_time_,
-                                    agent->getPosition().y() + agent->getVelocity().y() * delta_time_));
+	agent->setPosition(agent->getPosition() + agent->getVelocity() * delta_time_);
   }
 }
 
