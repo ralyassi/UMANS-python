@@ -41,9 +41,9 @@ class Agent {
   Vector2D next_velocity_;
   Vector2D goal_;
 
-  float radius_;
-  float preferred_speed_ = 2;
-  float max_speed_ = 10;
+  float radius_ = 0.24f;
+  float preferred_speed_ = 1.4f;
+  float max_speed_ = 1.8f;
   std::shared_ptr<Policy> policy_;
 
   int id_;
