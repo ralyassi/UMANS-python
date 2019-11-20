@@ -123,7 +123,7 @@ Vector2D FOEAvoidance::GetGradient(const Vector2D& velocity, const Agent* agent,
 		gradv += localgradv;
 	}
 
-	gradtheta = clamp(gradtheta, -0.1f, 0.1f);
+	gradtheta = coefficient_ * clamp(gradtheta, -0.1f, 0.1f);
 	//gradtheta = -gradtheta;
 	//gradv = clamp(gradv, -1.f, 1.f);
 	gradv = 0;

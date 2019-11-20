@@ -51,7 +51,7 @@ Vector2D Policy::getNewVelocity(Agent* agent, WorldBase * world)
     }
 
 	// the total gradient is an acceleration vector, so it suggests a change in velocity
-	Vector2D NewVelocity = CurrentVelocity + TotalGradient * world->getDeltaTime();
+	Vector2D NewVelocity = CurrentVelocity - TotalGradient * world->getDeltaTime();
 
 	// clamp the velocity to a maximum speed, and return the result
 	return NewVelocity.getnormalized()*clamp(NewVelocity.magnitude(), 0.f, agent->getMaximumSpeed());

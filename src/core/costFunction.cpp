@@ -44,6 +44,7 @@ Vector2D CostFunction::GetGradient(const Vector2D& velocity, const Agent* agent,
 
 void CostFunction::parseParameters(const CostFunctionParameters & params)
 {
+	params.ReadFloat("coeff", coefficient_);
 	params.ReadFloat("range", range_);
 }
 

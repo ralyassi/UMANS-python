@@ -178,7 +178,7 @@ Vector2D TtcaDca::GetGradient(const Vector2D& velocity, const Agent* agent, cons
 	if (totalScale > 0)
 		Gradient = Gradient / totalScale;
 
-	return Gradient;
+	return coefficient_*Gradient;
 }
 
 void TtcaDca::parseParameters(const CostFunctionParameters & params)

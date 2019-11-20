@@ -83,6 +83,7 @@ Example:
 class CostFunction  {
  protected:
 	float range_ = 100; //range of interaction. Typically the range for neighbor search
+	float coefficient_ = 1;
   
  public:
   CostFunction();
