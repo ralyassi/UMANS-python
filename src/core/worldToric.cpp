@@ -66,20 +66,21 @@ void WorldToric::updateAllAgents() {
 	{
 		Agent* agent = agents_[i].get();
 		agent->setVelocity(agent->getNextVelocity());
-		//agent->getNewVelocity();
+		
+		// compute the new position (forward Euler integration)
 		Vector2D nextPosition = agent->getPosition() + agent->getVelocity()*delta_time_;
-		if (nextPosition.x() > worldSize_) {
+
+		// check if the agent has crossed the bounding rectangle, warp it to the other side
+		if (nextPosition.x() > worldSize_)
 			nextPosition.setX(nextPosition.x() - 2*worldSize_);
-		}
-		else if (nextPosition.x() < -worldSize_) {
+		else if (nextPosition.x() < -worldSize_)
 			nextPosition.setX(nextPosition.x() + 2*worldSize_);
-		}
-		if (nextPosition.y() > worldSize_) {
+		if (nextPosition.y() > worldSize_)
 			nextPosition.setY(nextPosition.y() - 2*worldSize_);
-		}
-		else if (nextPosition.y() < -worldSize_) {
+		else if (nextPosition.y() < -worldSize_)
 			nextPosition.setY(nextPosition.y() + 2*worldSize_);
-		}
+
+		// apply the position
 		agent->setPosition(nextPosition);
 	}
 }
