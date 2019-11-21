@@ -54,20 +54,19 @@ float Importance(float ttc) {
 
 float FOEAvoidance::GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world) {
 
+	if (velocity.magnitude() == 0)
+		return 0; 
+	
 	const Vector2D& Position = agent->getPosition();
-	const Vector2D& Velocity = agent->getVelocity();
-	const Vector2D& Vnorm = Velocity.getnormalized();
+	const Vector2D& Vnorm = velocity.getnormalized();
 	Matrix R(Vector2D(Vnorm.y(), -Vnorm.x()), Vnorm);
 	const Matrix& RT = R.transpose();
-
-	if (Velocity.magnitude() == 0)
-		return 0;
 
 	float Cost = 0;
 	const vector<PhantomAgent>& Neighbors = world->getNeighboursOfAgent(agent->getID(), range_);
 	for (const PhantomAgent& neighbor : Neighbors)
 	{
-		Vector2D Vel = RT * (neighbor.velocity - Velocity);
+		Vector2D Vel = RT * (neighbor.velocity - velocity);
 		Vector2D Pos = RT * (neighbor.position - Position);
 
 		if (Pos.y() < MIN_DISTANCE || Vel.y() > -MIN_VELOCITY)
@@ -90,21 +89,20 @@ float FOEAvoidance::GetCost(const Vector2D& velocity, const Agent* agent, const 
 
 Vector2D FOEAvoidance::GetGradient(const Vector2D& velocity, const Agent* agent, const WorldBase * world) {
 
-	const Vector2D& Velocity = agent->getVelocity();
-	const Vector2D& Vnorm = Velocity.getnormalized();
+	if (velocity.magnitude() == 0)
+		return 0; 
+
+	const Vector2D& Position = agent->getPosition();
+	const Vector2D& Vnorm = velocity.getnormalized();
 	Matrix R(Vector2D(Vnorm.y(), -Vnorm.x()), Vnorm);
 	const Matrix& RT = R.transpose();
-	Vector2D T(agent->getPosition());
-
-	if (Velocity.magnitude() == 0)
-		return 0;
 
 	float gradtheta = 0, gradv = 0;
 	const vector<PhantomAgent>& Neighbors = world->getNeighboursOfAgent(agent->getID(), range_);
 	for (const PhantomAgent& neighbor : Neighbors)
 	{
-		Vector2D Vel = RT * (neighbor.velocity - Velocity);
-		Vector2D Pos = RT * (neighbor.position - T);
+		Vector2D Vel = RT * (neighbor.velocity - velocity);
+		Vector2D Pos = RT * (neighbor.position - Position);
 
 		if (Pos.y() < MIN_DISTANCE || Vel.y() > -MIN_VELOCITY)
 			continue;
@@ -116,7 +114,7 @@ Vector2D FOEAvoidance::GetGradient(const Vector2D& velocity, const Agent* agent,
 
 		float sigma = (float)(((agent->getRadius() + neighbor.realAgent->getRadius()) / Pos.y()) / log(10));
 
-		float localgradtheta = Importance(ttc)*exp(-abs(dx) / sigma) * sgn(dx)*(xf*xf - xg * xg - (Velocity.magnitude() / (-Vel.y()))) / sigma;
+		float localgradtheta = Importance(ttc)*exp(-abs(dx) / sigma) * sgn(dx)*(xf*xf - xg * xg - (velocity.magnitude() / (-Vel.y()))) / sigma;
 		float localgradv = Importance(ttc)*exp(-abs(dx) / sigma) * sgn(dx)*(-xf / (-Vel.y())) / sigma;
 
 		gradtheta += localgradtheta;
@@ -126,9 +124,9 @@ Vector2D FOEAvoidance::GetGradient(const Vector2D& velocity, const Agent* agent,
 	gradtheta = coefficient_ * clamp(gradtheta, -0.1f, 0.1f);
 	//gradtheta = -gradtheta;
 	//gradv = clamp(gradv, -1.f, 1.f);
-	gradv = 0;
+	//gradv = 0;
 
-	return -1 * R*((Velocity.magnitude())*Vector2D(sin(gradtheta), 1 - cos(gradtheta)) + Vector2D(0, gradv));
+	return -1 * R*(velocity.magnitude()*Vector2D(sin(gradtheta), 1 - cos(gradtheta)) + Vector2D(0, gradv));
 
 	//cout << "Dv: " << gradv << " Dth: " << gradtheta << endl;
 }
