@@ -134,6 +134,14 @@ void XMLParser::load(const std::string &filename, CrowdSimulator * crowdsimulato
 		int policyID;
 		policyElement->QueryIntAttribute("id", &policyID);
 		IDToPolicyMap[policyID] = pl;
+		std::string OptMethod = policyElement->Attribute("OptimizationMethod");
+		OptimizationMethod method = MethodFromString(OptMethod);
+		if (method == OptimizationMethod::ERROR) {
+			std::cerr << "Policy " << policyIndex;
+			std::cerr << " Optimization method invalid." << std::endl;
+			return;
+		}
+		pl->setOptimizationMethod(method);
 
 
 		tinyxml2::XMLElement* funcElement = policyElement->FirstChildElement("costfunction");

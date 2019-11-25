@@ -42,7 +42,7 @@ int Policy::getCostFunctionCount() const
 
 Vector2D Policy::getNewVelocity(Agent* agent, WorldBase * world)
 {
-    const Vector2D& CurrentVelocity = agent->getVelocity();
+    /*const Vector2D& CurrentVelocity = agent->getVelocity();
 	Vector2D TotalGradient(0, 0);
 
     for (unsigned int i = 0; i < cost_functions_.size(); i++)
@@ -54,11 +54,88 @@ Vector2D Policy::getNewVelocity(Agent* agent, WorldBase * world)
 	Vector2D NewVelocity = CurrentVelocity - TotalGradient * world->getDeltaTime();
 
 	// clamp the velocity to a maximum speed, and return the result
+	return NewVelocity.getnormalized()*clamp(NewVelocity.magnitude(), 0.f, agent->getMaximumSpeed());*/
+	switch (optimizationMethod_)
+	{
+	case GRADIENT:
+		return getNewVelocityGradient(agent, world);
+		break;
+	case SAMPLING:
+		return getNewVelocitySampling(agent, world);
+		break;
+	case GLOBAL:
+		return getNewVelocityGlobal(agent, world);
+		break;
+	case ERROR:
+	default:
+		return Vector2D(0, 0);
+		break;
+	}
+}
+Vector2D Policy::getNewVelocityGradient(Agent* agent, WorldBase * world) {
+	const Vector2D& CurrentVelocity = agent->getVelocity();
+	Vector2D TotalGradient(0, 0);
+
+	for (unsigned int i = 0; i < cost_functions_.size(); i++)
+	{
+		TotalGradient += cost_functions_[i]->GetGradient(CurrentVelocity, agent, world);
+	}
+
+	// the total gradient is an acceleration vector, so it suggests a change in velocity
+	Vector2D NewVelocity = CurrentVelocity - TotalGradient * world->getDeltaTime();
+
+	// clamp the velocity to a maximum speed, and return the result
 	return NewVelocity.getnormalized()*clamp(NewVelocity.magnitude(), 0.f, agent->getMaximumSpeed());
+}
+Vector2D Policy::getNewVelocityGlobal(Agent* agent, WorldBase * world) {
+	//Implement global approach
+	std::cout << "global" << std::endl;
+	return Vector2D(0, 0);
+}
+Vector2D Policy::getNewVelocitySampling(Agent* agent, WorldBase * world) {
+	//Implement sampling
+	std::cout << "sampling" << std::endl;
+	return Vector2D(0, 0);
 }
 
 void Policy::addCostFunction(const std::shared_ptr<CostFunction>& costFunction, const CostFunctionParameters &params)
 {
 	costFunction->parseParameters(params);
 	cost_functions_.push_back(costFunction);
+}
+
+void Policy::setOptimizationMethod(OptimizationMethod method) {
+	optimizationMethod_ = method;
+}
+
+OptimizationMethod MethodFromString(const std::string &method) {
+	if (method == "gradient") {
+		return OptimizationMethod::GRADIENT;
+	}
+	else if (method == "sampling") {
+		return OptimizationMethod::SAMPLING;
+	}
+	else if (method == "global") {
+		return OptimizationMethod::GLOBAL;
+	}
+	else {
+		return OptimizationMethod::ERROR;
+	}
+}
+std::string MethodToString(const OptimizationMethod &method) {
+	switch (method)
+	{
+	case OptimizationMethod::GRADIENT:
+		return "gradient";
+		break;
+	case OptimizationMethod::SAMPLING:
+		return "sampling";
+		break;
+	case OptimizationMethod::GLOBAL:
+		return "global";
+		break;
+	default:
+		return "error";
+		break;
+	}
 }

@@ -29,23 +29,39 @@
 #include <tools/vector2D.h>
 #include <vector>
 #include <memory>
+#include <string>
 
 class WorldBase;
 class Agent;
+
+enum OptimizationMethod {
+	GRADIENT,
+	SAMPLING,
+	GLOBAL, 
+	ERROR
+};
+OptimizationMethod MethodFromString(const std::string &method);
+std::string MethodToString(const OptimizationMethod &method);
 
 class Policy {
  private:
   std::vector<std::shared_ptr<CostFunction> > cost_functions_;
   //std::vector<double> parameters_;
+  OptimizationMethod optimizationMethod_ = OptimizationMethod::GRADIENT;
 
  public:
   Vector2D getNewVelocity(Agent* agent, WorldBase * world);
+  Vector2D getNewVelocityGradient(Agent* agent, WorldBase * world);
+  Vector2D getNewVelocityGlobal(Agent* agent, WorldBase * world);
+  Vector2D getNewVelocitySampling(Agent* agent, WorldBase * world);
 
   void addCostFunction(const std::shared_ptr<CostFunction>& costFunction, const CostFunctionParameters &params);
 
   //std::vector<double> getParameters() const;
   std::vector<std::shared_ptr<CostFunction> > & getCostFunctions();
   int getCostFunctionCount() const;
+
+  void setOptimizationMethod(OptimizationMethod method);
 };
 
 
