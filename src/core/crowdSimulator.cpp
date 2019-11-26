@@ -28,7 +28,7 @@
 #include "core/worldToric.h"
 #include "CostFunctions/costFunctionRegistration.h"
 
-CrowdSimulator::CrowdSimulator()
+CrowdSimulator::CrowdSimulator(bool isConsoleApplication) : isConsoleApplication_(isConsoleApplication)
 {
 	RegisterCostFunctions();
     //createNewWorld(WorldType::INFINITE);
@@ -115,12 +115,19 @@ void CrowdSimulator::stepWorld()
 void CrowdSimulator::runWorld(int steps)
 {
 	int p = steps/50;
-	std::cout << "|--------------------------------------------------|100%" << std::endl << "[";
-	for (int i = 0; i < steps; ++i){
+
+	if (isConsoleApplication_)
+		std::cout << "|--------------------------------------------------|100%" << std::endl << "[";
+	for (int i = 0; i < steps; ++i)
+	{
         stepWorld();
-		if(i%p == 0) std::cout << "#" << std::flush;
+		if (isConsoleApplication_ && i%p == 0) 
+			std::cout << "#" << std::flush;
 	}
-	std::cout << "]" << std::endl;
+	
+	if (isConsoleApplication_)
+		std::cout << "]" << std::endl;
+
 	if (writer != nullptr)
 		writer->flush();
 }

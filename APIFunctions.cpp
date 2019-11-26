@@ -14,7 +14,7 @@ extern "C" {
 	API_FUNCTION bool StartSimulation(const char* configFileName)
 	{
 		// initialize a new crowd simulation with the given config file
-		cs = new CrowdSimulator();
+		cs = new CrowdSimulator(false);
 		cs->loadMasterConfigFile(std::string(configFileName));
 
 		// prepare the agentData array

@@ -27,8 +27,6 @@
 #include <tools/vector2D.h>
 #include <string>
 #include <map>
-//#include <agent/agent.h>
-//#include <world/world.h>
 
 class WorldBase;
 class Agent;
@@ -128,7 +126,7 @@ public:
 	  const SamplingParameters& params, const CostFunctionList& costFunctions);
 
   /**
-  * Parses the parameters of the cost function.
+   * Parses the parameters of the cost function.
   */
   virtual void parseParameters(const CostFunctionParameters & params);
 
@@ -136,7 +134,10 @@ public:
 
 protected:
 
-	/* Computes (or re-uses) the list of neighboring agents, based on this cost function's "radius" parameter. */
+	/* Computes (or re-uses) the list of neighboring agents, based on this cost function's "radius" parameter. 
+	 * Whenever possible, please use this function instead of world->getNeighborsOfAgent(), 
+	 * to prevent repeating the same query.
+	*/
 	const std::vector<PhantomAgent>& GetNeighborsOfAgent(const Agent* agent, const WorldBase* world);
 
 	/* Computes the expected time to collision of two disk-shaped agents with two hypothetical velocities. */

@@ -35,10 +35,11 @@ class CrowdSimulator {
 
   std::unique_ptr<WorldBase> world_;
   CSVWriter* writer;
+  bool isConsoleApplication_;
 
 public:
 
-     CrowdSimulator();
+     CrowdSimulator(bool isConsoleApplication = true);
 	 ~CrowdSimulator();
 
   /**
