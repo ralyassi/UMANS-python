@@ -26,15 +26,8 @@
 
 const float MaxFloat = std::numeric_limits<float>::max();
 
-CostFunction::CostFunction()
-//: agentId_(0),
-//sigMovementCost_(1.0),
-//lambdaMovementCost_(1.0)
-{}
-
-CostFunction::~CostFunction() {
-
-}
+CostFunction::CostFunction() {}
+CostFunction::~CostFunction() {}
 
 Vector2D CostFunction::GetGradient(const Vector2D& velocity, const Agent* agent, const WorldBase* world)
 {
@@ -157,6 +150,20 @@ Vector2D CostFunction::ApproximateGlobalMinimumBySampling(const Agent* agent, co
 	// --- Return the velocity with the lowest cost
 
 	return bestVelocity;
+}
+
+const std::vector<PhantomAgent>& CostFunction::GetNeighborsOfAgent(const Agent* agent, const WorldBase* world)
+{
+	// try to find a previously stored list of neighbors
+	const auto& agentID = agent->getID();
+	auto& findIt = neighborsOfAgents.find(agentID);
+
+	// if this list wasn't found, or if it is outdated, compute a new one, and store it for later
+	if (findIt == neighborsOfAgents.end() || findIt->second.first != world->getTime())
+		neighborsOfAgents[agentID] = { world->getTime(), world->getNeighboursOfAgent(agentID, range_) };
+
+	// return the (newly?) stored list of neighbors
+	return neighborsOfAgents[agentID].second;
 }
 
 void CostFunction::parseParameters(const CostFunctionParameters & params)

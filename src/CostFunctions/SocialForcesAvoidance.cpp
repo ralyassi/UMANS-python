@@ -30,16 +30,15 @@
 #include <iostream>
 using namespace std;
 
-Vector2D SocialForcesAvoidance::ComputeForce(const Agent* agent, const WorldBase * world) const
+Vector2D SocialForcesAvoidance::ComputeForce(const Agent* agent, const WorldBase * world)
 {
 	const Vector2D& AgentPos = agent->getPosition();
-
-	const vector<PhantomAgent>& Neighbors = world->getNeighboursOfAgent(agent->getID(), range_);
-
 	Vector2D Repulsion(0, 0);
 	float dt = world->getDeltaTime();
 
-	for (const PhantomAgent& other : Neighbors)
+	// for the repulsive force, sum up the forces imposed by all neighbors
+	const auto& neighbors = GetNeighborsOfAgent(agent, world);
+	for (const PhantomAgent& other : neighbors)
 	{
 		const Vector2D& R = other.position - AgentPos;
 		float Vb = other.realAgent->getPreferredSpeed();

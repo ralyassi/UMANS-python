@@ -37,7 +37,7 @@ public:
 	virtual ~SocialForcesGoalReaching() {}
 	const static std::string GetName() { return "SocialForcesGoalReaching"; }
 
-	virtual Vector2D ComputeForce(const Agent* agent, const WorldBase * world) const override;
+	virtual Vector2D ComputeForce(const Agent* agent, const WorldBase * world) override;
 };
 
 #endif //LIB_SOCIAL_FORCES_GOAL_H

@@ -33,7 +33,7 @@
 #include <memory>
 using namespace std;
 
-Vector2D PowerLaw::ComputeForce(const Agent* agent, const WorldBase * world) const
+Vector2D PowerLaw::ComputeForce(const Agent* agent, const WorldBase * world) 
 {
 	Vector2D Result(0, 0);
 	
@@ -41,7 +41,7 @@ Vector2D PowerLaw::ComputeForce(const Agent* agent, const WorldBase * world) con
 	const Vector2D& AgentVelocity = agent->getVelocity();
 	float AgentRadius = agent->getRadius();
 
-	const vector<PhantomAgent>& neighbors = world->getNeighboursOfAgent(agent->getID(), range_);
+	const auto& neighbors = GetNeighborsOfAgent(agent, world);
 	for (const PhantomAgent& other : neighbors)
 	{
 		// We have a separate function for computing the time to collision.

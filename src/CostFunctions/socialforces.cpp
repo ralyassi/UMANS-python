@@ -30,7 +30,7 @@
 #include <iostream>
 using namespace std;
 
-Vector2D SocialForces::ComputeForce(const Agent* agent, const WorldBase * world) const
+Vector2D SocialForces::ComputeForce(const Agent* agent, const WorldBase * world)
 {
 	const Vector2D& Goal = agent->getGoal();
 	const Vector2D& AgentPos = agent->getPosition();
@@ -42,11 +42,12 @@ Vector2D SocialForces::ComputeForce(const Agent* agent, const WorldBase * world)
 
 	const Vector2D& Attraction = -AttractionForceScale *(GoalDir*PreferedSpeed - CurrentVel);
 
-	const vector<PhantomAgent>& Neighbors = world->getNeighboursOfAgent(agent->getID(), range_);
-	
 	Vector2D Repulsion(0, 0);
-	float dt = 1;
-	for (const PhantomAgent& other : Neighbors)
+	float dt = 1; 
+	
+	// for the repulsive force, sum up the forces imposed by all neighbors
+	const auto& neighbors = GetNeighborsOfAgent(agent, world);
+	for (const PhantomAgent& other : neighbors)
 	{
 		const Vector2D& R = other.position - AgentPos;
 		float Vb = other.realAgent->getPreferredSpeed();

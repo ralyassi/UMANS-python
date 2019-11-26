@@ -26,6 +26,7 @@
 #include "tools/xmlparser.h"
 #include <tools/vector2D.h>
 #include <string>
+#include <map>
 //#include <agent/agent.h>
 //#include <world/world.h>
 
@@ -33,6 +34,7 @@ class WorldBase;
 class Agent;
 class CostFunction;
 struct SamplingParameters;
+struct PhantomAgent;
 
 typedef std::vector<std::shared_ptr<CostFunction> > CostFunctionList;
 
@@ -84,12 +86,17 @@ Example:
 *
 *
 */
-class CostFunction  {
- protected:
-	float range_ = 100; //range of interaction. Typically the range for neighbor search
+class CostFunction
+{
+protected:
+	float range_ = 10; // range of interaction. Typically the range for neighbor search
 	float coefficient_ = 1;
+
+	// Cached lists of nearest neighbors for agents.
+	// This prevents having to do the same nearest-neighbor query many times.
+	std::map<int, std::pair<float, std::vector<PhantomAgent>>> neighborsOfAgents;
   
- public:
+public:
   CostFunction();
 
   /**
@@ -128,6 +135,9 @@ class CostFunction  {
   virtual ~CostFunction();
 
 protected:
+
+	/* Computes (or re-uses) the list of neighboring agents, based on this cost function's "radius" parameter. */
+	const std::vector<PhantomAgent>& GetNeighborsOfAgent(const Agent* agent, const WorldBase* world);
 
 	/* Computes the expected time to collision of two disk-shaped agents with two hypothetical velocities. */
 	float ComputeTimeToCollision(

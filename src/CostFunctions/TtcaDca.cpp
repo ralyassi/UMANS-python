@@ -44,24 +44,19 @@ float TtcaDca::neighborCost(float ttca, float dca) const
 
 float TtcaDca::GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world)
 {
-	float TotalCost = 0; 
-	
 	const float Radius = agent->getRadius();
 	const Vector2D& Position = agent->getPosition();
 
-	//get the neighbourhood
-	std::vector<PhantomAgent>& agts = world->getNeighboursOfAgent(agent->getID(), range_);
-
+	float TotalCost = 0; 
 	float totalScale = 0;
 
 	// for each agent of the neighbourhood
-	for (size_t i = 0; i < agts.size(); i++)
+	const auto& neighbors = GetNeighborsOfAgent(agent, world);
+	for (const auto& neighbor : neighbors)
 	{
-		PhantomAgent &other = agts[i];
-
 		// Compute relative velocity and relative position
-		const Vector2D& relPos = other.position - Position;
-		const Vector2D& relVelocity = other.velocity - velocity;
+		const Vector2D& relPos = neighbor.position - Position;
+		const Vector2D& relVelocity = neighbor.velocity - velocity;
 
 		// Only see agents in front of the direction of motion
 		if (relPos.dot(velocity) < 0)
@@ -73,7 +68,7 @@ float TtcaDca::GetCost(const Vector2D& velocity, const Agent* agent, const World
 			// computing ttc and dca
 			const auto& ttca_dca = ComputeTimeAndDistanceToClosestApproach(
 				Radius, Position, velocity, 
-				other.realAgent->getRadius(), other.position, other.velocity);
+				neighbor.realAgent->getRadius(), neighbor.position, neighbor.velocity);
 
 			if (ttca_dca.first < 0) continue;
 
@@ -94,27 +89,22 @@ float TtcaDca::GetCost(const Vector2D& velocity, const Agent* agent, const World
 
 Vector2D TtcaDca::GetGradient(const Vector2D& velocity, const Agent* agent, const WorldBase * world)
 {
-	float GradTh = 0;
-	float GradS = 0;
-
 	const float Radius = agent->getRadius();
 	const Vector2D& Position = agent->getPosition();
 	const Vector2D& VelNorm = velocity.getnormalized();
 	const Vector2D VelRot(velocity.y(), -velocity.x());
     
-    //get the neighbourhood
-    std::vector<PhantomAgent>& agts = world->getNeighboursOfAgent(agent->getID(), range_);
-
+	float GradTh = 0;
+	float GradS = 0;
 	float totalScale = 0;
 
     // for each agent of the neighbourhood
-    for (size_t i = 0; i < agts.size(); i++)
+	const auto& neighbors = GetNeighborsOfAgent(agent, world);
+	for (const auto& neighbor : neighbors)
     {
-		PhantomAgent &other = agts[i];
-
 		// Compute relative velocity and relative position
-		const Vector2D& relPos = other.position - Position;
-		const Vector2D& relVelocity = other.velocity - velocity;
+		const Vector2D& relPos = neighbor.position - Position;
+		const Vector2D& relVelocity = neighbor.velocity - velocity;
 
 		// Only see agents in front of the direction of motion
 		if (relPos.dot(velocity) < 0)
@@ -127,7 +117,7 @@ Vector2D TtcaDca::GetGradient(const Vector2D& velocity, const Agent* agent, cons
 			// computing ttc and dca
 			const auto& ttca_dca = ComputeTimeAndDistanceToClosestApproach(
 				Radius, Position, velocity,
-				other.realAgent->getRadius(), other.position, other.velocity);
+				neighbor.realAgent->getRadius(), neighbor.position, neighbor.velocity);
 			float ttca = ttca_dca.first;
 			float dca = ttca_dca.second;
 

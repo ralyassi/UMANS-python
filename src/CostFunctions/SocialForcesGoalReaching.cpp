@@ -30,7 +30,7 @@
 #include <iostream>
 using namespace std;
 
-Vector2D SocialForcesGoalReaching::ComputeForce(const Agent * agent, const WorldBase * world) const
+Vector2D SocialForcesGoalReaching::ComputeForce(const Agent * agent, const WorldBase * world) 
 {
 	const Vector2D& Goal = agent->getGoal();
 	const Vector2D& AgentPos = agent->getPosition();

@@ -43,7 +43,7 @@ public:
 	virtual ~SocialForces() {}
 	const static std::string GetName() { return "SocialForces"; }
 
-	virtual Vector2D ComputeForce(const Agent* agent, const WorldBase* world) const override;
+	virtual Vector2D ComputeForce(const Agent* agent, const WorldBase* world) override;
 
 	void parseParameters(const CostFunctionParameters & params) override;
 };

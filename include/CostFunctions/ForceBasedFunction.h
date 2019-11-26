@@ -43,7 +43,7 @@ public:
 	virtual Vector2D GetGradient(const Vector2D& velocity, const Agent* agent, const WorldBase * world);
 
 protected:
-	virtual Vector2D ComputeForce(const Agent* agent, const WorldBase* world) const = 0;
+	virtual Vector2D ComputeForce(const Agent* agent, const WorldBase* world) = 0;
 };
 
 #endif //LIB_FORCE_BASED_FUNCTION_H
