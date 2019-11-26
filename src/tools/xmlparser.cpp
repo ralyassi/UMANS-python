@@ -147,15 +147,35 @@ void XMLParser::load(const std::string &filename, CrowdSimulator * crowdsimulato
 		//Sampling parameters
 		if (method == OptimizationMethod::SAMPLING) {
 			SamplingParameters params;
-			policyElement->QueryAttribute("angle", &params.angle);
-			policyElement->QueryAttribute("speedSamples", &params.speedSamples);
-			policyElement->QueryAttribute("angleSamples", &params.angleSamples);
-			policyElement->QueryAttribute("randomSamples", &params.randomSamples);
+			policyElement->QueryAttribute("Angle", &params.angle);
+			policyElement->QueryAttribute("SpeedSamples", &params.speedSamples);
+			policyElement->QueryAttribute("AngleSamples", &params.angleSamples);
+			policyElement->QueryAttribute("RandomSamples", &params.randomSamples);
 
-			std::string baseconestr = policyElement->Attribute("base cone");
-			std::string baseconedirstr = policyElement->Attribute("base cone direction");
-			std::string samplingradiusstr = policyElement->Attribute("sampling radius type");
-			std::string samplingtypestr = policyElement->Attribute("sampling type");
+			const char * res = policyElement->Attribute("BaseCone");
+			std::string baseconestr = "null";
+			if (res != NULL) {
+				baseconestr = res;
+			}
+			res = policyElement->Attribute("BaseConeDirection");
+			std::string baseconedirstr = "null";
+			if (res != NULL) {
+				baseconedirstr = res;
+			}
+			res = policyElement->Attribute("SamplingRadiusType");
+			std::string samplingradiusstr = "null";
+			if (res != NULL) {
+				samplingradiusstr = res;
+			}
+			res = policyElement->Attribute("SamplingType");
+			std::string samplingtypestr = "null";
+			if (res != NULL) {
+				samplingtypestr = res;
+			}
+			//std::string baseconestr = policyElement->Attribute("BaseCone");
+			//std::string baseconedirstr = policyElement->Attribute("BaseConeDirection");
+			//std::string samplingradiusstr = policyElement->Attribute("SamplingRadiusType");
+			//std::string samplingtypestr = policyElement->Attribute("SamplingType");
 			
 			if (baseconestr != "null") {
 				BaseCone method = BaseConeFromString(baseconestr);
