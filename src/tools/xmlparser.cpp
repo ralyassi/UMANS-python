@@ -134,89 +134,69 @@ void XMLParser::load(const std::string &filename, CrowdSimulator * crowdsimulato
 		int policyID;
 		policyElement->QueryIntAttribute("id", &policyID);
 		IDToPolicyMap[policyID] = pl;
-		//Optimization method
-		std::string OptMethod = policyElement->Attribute("OptimizationMethod");
-		OptimizationMethod method = MethodFromString(OptMethod);
-		if (method == OptimizationMethod::ERROR) {
-			std::cerr << "Policy " << policyIndex;
-			std::cerr << " Optimization method invalid." << std::endl;
+
+		// Optimization method
+		OptimizationMethod method = OptimizationMethodFromString(policyElement->Attribute("OptimizationMethod"));
+		if (method == OptimizationMethod::ERROR)
+		{
+			std::cerr << "Policy " << policyIndex << ": Optimization method invalid." << std::endl;
 			return;
 		}
 		pl->setOptimizationMethod(method);
 
-		//Sampling parameters
-		if (method == OptimizationMethod::SAMPLING) {
+		// Sampling parameters
+		if (method == OptimizationMethod::SAMPLING)
+		{
 			SamplingParameters params;
-			policyElement->QueryAttribute("Angle", &params.angle);
+			policyElement->QueryAttribute("SamplingAngle", &params.angle);
 			policyElement->QueryAttribute("SpeedSamples", &params.speedSamples);
 			policyElement->QueryAttribute("AngleSamples", &params.angleSamples);
 			policyElement->QueryAttribute("RandomSamples", &params.randomSamples);
 
-			const char * res = policyElement->Attribute("BaseCone");
-			std::string baseconestr = "null";
-			if (res != NULL) {
-				baseconestr = res;
+			// base velocity (= origin of the cone or circle being sampled)
+			const char * res = policyElement->Attribute("SamplingBase");
+			if (res != nullptr)
+			{
+				SamplingBase method = SamplingBaseFromString(res);
+				if (method == SamplingBase::ERROR)
+					std::cerr << "Policy " << policyIndex << ": sampling base invalid, using default (zero)." << std::endl;
+				else
+					params.base = method;
 			}
-			res = policyElement->Attribute("BaseConeDirection");
-			std::string baseconedirstr = "null";
-			if (res != NULL) {
-				baseconedirstr = res;
+
+			// base direction (= central direction of the cone or circle)
+			res = policyElement->Attribute("SamplingBaseDirection");
+			if (res != nullptr)
+			{
+				SamplingBaseDirection method = SamplingBaseDirectionFromString(res);
+				if (method == SamplingBaseDirection::ERROR)
+					std::cerr << "Policy " << policyIndex << ": sampling base direction invalid, using default (current velocity)." << std::endl;
+				else
+					params.baseDirection = method;
 			}
-			res = policyElement->Attribute("SamplingRadiusType");
-			std::string samplingradiusstr = "null";
-			if (res != NULL) {
-				samplingradiusstr = res;
+
+			// radius (= radius of the cone or circle)
+			res = policyElement->Attribute("SamplingRadius");
+			if (res != nullptr)
+			{
+				SamplingRadius method = SamplingRadiusFromString(res);
+				if (method == SamplingRadius::ERROR)
+					std::cerr << "Policy " << policyIndex << ": sampling radius type invalid, using default (preferred speed)." << std::endl;
+				else
+					params.radius = method;
 			}
+
+			// type of sampling (= random or regular)
 			res = policyElement->Attribute("SamplingType");
-			std::string samplingtypestr = "null";
-			if (res != NULL) {
-				samplingtypestr = res;
-			}
-			//std::string baseconestr = policyElement->Attribute("BaseCone");
-			//std::string baseconedirstr = policyElement->Attribute("BaseConeDirection");
-			//std::string samplingradiusstr = policyElement->Attribute("SamplingRadiusType");
-			//std::string samplingtypestr = policyElement->Attribute("SamplingType");
-			
-			if (baseconestr != "null") {
-				BaseCone method = BaseConeFromString(baseconestr);
-				if (method == BaseCone::ERROR) {
-					std::cerr << "Policy " << policyIndex;
-					std::cerr << " base cone invalid, using default (zero)." << std::endl;
-				}
-				else {
-					params.baseCone = method;
-				}
-			}
-			if (baseconestr != "null") {
-				BaseConeDirection method = BaseConeDirectionFromString(baseconedirstr);
-				if (method == BaseConeDirection::ERROR) {
-					std::cerr << "Policy " << policyIndex;
-					std::cerr << " base cone direction invalid, using default (current velocity)." << std::endl;
-				}
-				else {
-					params.baseConeDirection = method;
-				}
-			}
-			if (baseconestr != "null") {
-				SamplingRadius method = SamplingRadiusFromString(samplingradiusstr);
-				if (method == SamplingRadius::ERROR) {
-					std::cerr << "Policy " << policyIndex;
-					std::cerr << " sampling radius type invalid, using default (preferred speed)." << std::endl;
-				}
-				else {
-					params.samplingRadius = method;
-				}
-			}
-			if (baseconestr != "null") {
-				SamplingType method = SamplingTypeFromString(samplingtypestr);
-				if (method == SamplingType::ERROR) {
-					std::cerr << "Policy " << policyIndex;
-					std::cerr << " sampling type invalid, using default (regular)." << std::endl;
-				}
-				else {
+			if (res != nullptr)
+			{
+				SamplingType method = SamplingTypeFromString(res);
+				if (method == SamplingType::ERROR)
+					std::cerr << "Policy " << policyIndex << ": sampling type invalid, using default (regular)." << std::endl;
+				else
 					params.type = method;
-				}
 			}
+
 			pl->setSamplingParameters(params);
 		}
 

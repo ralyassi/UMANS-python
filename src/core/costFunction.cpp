@@ -42,6 +42,15 @@ Vector2D CostFunction::GetGradient(const Vector2D& velocity, const Agent* agent,
 	return Vector2D(0,0);
 }
 
+Vector2D CostFunction::GetGlobalMinimum(const Agent* agent, const WorldBase* world)
+{
+	// By default, we approximate the global optimum via sampling.
+	const auto& params = SamplingParameters::ApproximateGlobalOptimization();
+
+	// TODO: Implement the actual sampling
+	return Vector2D(0, 0);
+}
+
 void CostFunction::parseParameters(const CostFunctionParameters & params)
 {
 	params.ReadFloat("coeff", coefficient_);
@@ -75,8 +84,8 @@ float CostFunction::ComputeTimeToCollision(
 	const float radius2, const Vector2D& position2, const Vector2D& velocity2) const
 {
 	const Vector2D PDiff(position1 - position2);
-	const double Radii = radius1 + radius2;
-	const double RadiiSq = Radii * Radii;
+	const float Radii = radius1 + radius2;
+	const float RadiiSq = Radii * Radii;
 
 	// is there already a collision now?
 	if (PDiff.sqrMagnitude() <= RadiiSq)

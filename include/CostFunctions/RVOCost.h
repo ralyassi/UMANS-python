@@ -35,6 +35,7 @@ class RVOCost : public CostFunction
 {
 private:
 	float w = 1; // weight in the cost function
+	float maxAcceleration; // implies a maximum difference to the agent's current velocity
 
 public:
 	RVOCost() : CostFunction() {}

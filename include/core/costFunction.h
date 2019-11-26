@@ -92,13 +92,20 @@ class CostFunction  {
    * Computes the cost of a given velocity.
    */
   virtual float GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase* world) = 0;
-  
+
   /**
-   * Computes the gradient of the cost function at a given velocity. 
-   * By default, this uses sampling to approximate the gradient. 
+   * Computes the gradient of the cost function at a given velocity.
+   * By default, this uses sampling to approximate the gradient.
    * Subclasses of CostFunction may choose to implement something more specific (e.g. a closed-form gradient).
    */
   virtual Vector2D GetGradient(const Vector2D& velocity, const Agent* agent, const WorldBase* world);
+
+  /**
+   * Computes the global minimum of the cost function, i.e. the velocity with minimum cost.
+   * By default, this uses sampling to approximate the global minimum.
+   * Subclasses of CostFunction may choose to implement a better (e.g. closed-form) solution.
+   */
+  virtual Vector2D GetGlobalMinimum(const Agent* agent, const WorldBase* world);
 
   /**
   * Parses the parameters of the cost function.

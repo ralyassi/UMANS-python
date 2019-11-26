@@ -34,27 +34,46 @@
 class WorldBase;
 class Agent;
 
-enum class OptimizationMethod {GRADIENT,SAMPLING,GLOBAL,ERROR = -1};
-OptimizationMethod MethodFromString(const std::string &method);
-std::string MethodToString(const OptimizationMethod &method);
-enum class BaseCone{ ZERO, CURRENT_VELOCITY, ERROR = -1};
-BaseCone BaseConeFromString(const std::string &method);
-enum class BaseConeDirection {UNIT, CURRENT_VELOCITY, PREFERRED_VELOCITY, ERROR = -1};
-BaseConeDirection BaseConeDirectionFromString(const std::string &method);
-enum class SamplingType {REGULAR, RANDOM, ERROR = -1};
+enum class OptimizationMethod { GRADIENT, SAMPLING, GLOBAL, ERROR = -1 };
+OptimizationMethod OptimizationMethodFromString(const std::string &method);
+//std::string MethodToString(const OptimizationMethod &method);
+
+enum class SamplingBase { ZERO, CURRENT_VELOCITY, ERROR = -1 };
+SamplingBase SamplingBaseFromString(const std::string &method);
+
+enum class SamplingBaseDirection {UNIT, CURRENT_VELOCITY, PREFERRED_VELOCITY, ERROR = -1 };
+SamplingBaseDirection SamplingBaseDirectionFromString(const std::string &method);
+
+enum class SamplingType { REGULAR, RANDOM, ERROR = -1 };
 SamplingType SamplingTypeFromString(const std::string &method);
-enum class SamplingRadius{ PREFERRED_SPEED, MAXIMUM_SPEED, MAXIMUM_ACCELERATION, ERROR = -1};
+
+enum class SamplingRadius{ PREFERRED_SPEED, MAXIMUM_SPEED, MAXIMUM_ACCELERATION, ERROR = -1 };
 SamplingRadius SamplingRadiusFromString(const std::string &method);
 
-struct SamplingParameters {
+struct SamplingParameters
+{
 	float angle = 180;
-	BaseCone baseCone = BaseCone::ZERO;
-	BaseConeDirection baseConeDirection = BaseConeDirection::CURRENT_VELOCITY;
-	SamplingRadius samplingRadius = SamplingRadius::PREFERRED_SPEED;
+	SamplingBase base = SamplingBase::ZERO;
+	SamplingBaseDirection baseDirection = SamplingBaseDirection::CURRENT_VELOCITY;
+	SamplingRadius radius = SamplingRadius::PREFERRED_SPEED;
 	SamplingType type = SamplingType::REGULAR;
 	int speedSamples = 4;
 	int angleSamples = 11;
 	int randomSamples = 100;
+
+	/// Returns a SamplingParameters object with the default settings for approximating global optimization.
+	static SamplingParameters ApproximateGlobalOptimization()
+	{
+		SamplingParameters params;
+		params.type = SamplingType::REGULAR;
+		params.angle = 360;
+		params.angleSamples = 36;
+		params.speedSamples = 5;
+		params.base = SamplingBase::ZERO;
+		params.baseDirection = SamplingBaseDirection::UNIT;
+		params.radius = SamplingRadius::MAXIMUM_SPEED;
+		return params;
+	}
 };
 
 class Policy {
@@ -68,7 +87,7 @@ class Policy {
   Vector2D getNewVelocity(Agent* agent, WorldBase * world);
   Vector2D getNewVelocityGradient(Agent* agent, WorldBase * world);
   Vector2D getNewVelocityGlobal(Agent* agent, WorldBase * world);
-  Vector2D getNewVelocitySampling(Agent* agent, WorldBase * world);
+  Vector2D getNewVelocitySampling(Agent* agent, WorldBase * world, const SamplingParameters& params);
 
   void addCostFunction(const std::shared_ptr<CostFunction>& costFunction, const CostFunctionParameters &params);
 

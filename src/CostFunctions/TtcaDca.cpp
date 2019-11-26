@@ -142,8 +142,9 @@ Vector2D TtcaDca::GetGradient(const Vector2D& velocity, const Agent* agent, cons
 			float scale = 1 / relVelocitySqrMagnitude; // simulate number of pixels
 			totalScale += scale;
 			
-            float gradTtcaAngle = -(relPos + 2*ttca*relVelocity).dot(VelRot) * scale;
-            float gradTtcaSpeed = (relPos + 2*ttca*relVelocity).dot(VelNorm) * scale;
+			const Vector2D& rel = (relPos + 2 * ttca*relVelocity);
+            float gradTtcaAngle = -rel.dot(VelRot) * scale;
+            float gradTtcaSpeed = rel.dot(VelNorm) * scale;
 
             float gradDcaAngle, gradDcaSpeed;
 			if (abs(dca) > eps)
@@ -158,8 +159,10 @@ Vector2D TtcaDca::GetGradient(const Vector2D& velocity, const Agent* agent, cons
                 gradDcaSpeed = 0;//std::numeric_limits<float>::max();
             }
 
-            float gradCSpeed = -cost * ( gradTtcaSpeed * (ttca/(sigTtca_*sigTtca_)) +  gradDcaSpeed * (dca/(sigDca_*sigDca_)));
-            float gradCAngle = -cost * ( gradTtcaAngle * (ttca/(sigTtca_*sigTtca_)) + gradDcaAngle * (dca/(sigDca_*sigDca_)));
+			float ttcaFrac = ttca / (sigTtca_*sigTtca_);
+			float dcaFrac = dca / (sigDca_*sigDca_);
+            float gradCSpeed = -cost * gradTtcaSpeed * ttcaFrac + gradDcaSpeed * dcaFrac;
+            float gradCAngle = -cost * gradTtcaAngle * ttcaFrac + gradDcaAngle * dcaFrac;
 
 			GradTh += gradCAngle;
 			GradS += gradCSpeed;
