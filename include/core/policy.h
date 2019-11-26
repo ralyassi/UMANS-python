@@ -34,20 +34,35 @@
 class WorldBase;
 class Agent;
 
-enum OptimizationMethod {
-	GRADIENT,
-	SAMPLING,
-	GLOBAL, 
-	ERROR
-};
+enum class OptimizationMethod {GRADIENT,SAMPLING,GLOBAL,ERROR = -1};
 OptimizationMethod MethodFromString(const std::string &method);
 std::string MethodToString(const OptimizationMethod &method);
+enum class BaseCone{ ZERO, CURRENT_VELOCITY, ERROR = -1};
+BaseCone BaseConeFromString(const std::string &method);
+enum class BaseConeDirection {UNIT, CURRENT_VELOCITY, PREFERRED_VELOCITY, ERROR = -1};
+BaseConeDirection BaseConeDirectionFromString(const std::string &method);
+enum class SamplingType {REGULAR, RANDOM, ERROR = -1};
+SamplingType SamplingTypeFromString(const std::string &method);
+enum class SamplingRadius{ PREFERRED_SPEED, MAXIMUM_SPEED, MAXIMUM_ACCELERATION, ERROR = -1};
+SamplingRadius SamplingRadiusFromString(const std::string &method);
+
+struct SamplingParameters {
+	float angle = 180;
+	BaseCone baseCone = BaseCone::ZERO;
+	BaseConeDirection baseConeDirection = BaseConeDirection::CURRENT_VELOCITY;
+	SamplingRadius samplingRadius = SamplingRadius::PREFERRED_SPEED;
+	SamplingType type = SamplingType::REGULAR;
+	int speedSamples = 4;
+	int angleSamples = 11;
+	int randomSamples = 100;
+};
 
 class Policy {
  private:
   std::vector<std::shared_ptr<CostFunction> > cost_functions_;
   //std::vector<double> parameters_;
   OptimizationMethod optimizationMethod_ = OptimizationMethod::GRADIENT;
+  SamplingParameters samplingParameters_;
 
  public:
   Vector2D getNewVelocity(Agent* agent, WorldBase * world);
@@ -61,7 +76,8 @@ class Policy {
   std::vector<std::shared_ptr<CostFunction> > & getCostFunctions();
   int getCostFunctionCount() const;
 
-  void setOptimizationMethod(OptimizationMethod method);
+  void setOptimizationMethod(const OptimizationMethod &method);
+  void setSamplingParameters(const SamplingParameters &params);
 };
 
 

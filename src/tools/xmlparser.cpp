@@ -134,6 +134,7 @@ void XMLParser::load(const std::string &filename, CrowdSimulator * crowdsimulato
 		int policyID;
 		policyElement->QueryIntAttribute("id", &policyID);
 		IDToPolicyMap[policyID] = pl;
+		//Optimization method
 		std::string OptMethod = policyElement->Attribute("OptimizationMethod");
 		OptimizationMethod method = MethodFromString(OptMethod);
 		if (method == OptimizationMethod::ERROR) {
@@ -142,6 +143,62 @@ void XMLParser::load(const std::string &filename, CrowdSimulator * crowdsimulato
 			return;
 		}
 		pl->setOptimizationMethod(method);
+
+		//Sampling parameters
+		if (method == OptimizationMethod::SAMPLING) {
+			SamplingParameters params;
+			policyElement->QueryAttribute("angle", &params.angle);
+			policyElement->QueryAttribute("speedSamples", &params.speedSamples);
+			policyElement->QueryAttribute("angleSamples", &params.angleSamples);
+			policyElement->QueryAttribute("randomSamples", &params.randomSamples);
+
+			std::string baseconestr = policyElement->Attribute("base cone");
+			std::string baseconedirstr = policyElement->Attribute("base cone direction");
+			std::string samplingradiusstr = policyElement->Attribute("sampling radius type");
+			std::string samplingtypestr = policyElement->Attribute("sampling type");
+			
+			if (baseconestr != "null") {
+				BaseCone method = BaseConeFromString(baseconestr);
+				if (method == BaseCone::ERROR) {
+					std::cerr << "Policy " << policyIndex;
+					std::cerr << " base cone invalid, using default (zero)." << std::endl;
+				}
+				else {
+					params.baseCone = method;
+				}
+			}
+			if (baseconestr != "null") {
+				BaseConeDirection method = BaseConeDirectionFromString(baseconedirstr);
+				if (method == BaseConeDirection::ERROR) {
+					std::cerr << "Policy " << policyIndex;
+					std::cerr << " base cone direction invalid, using default (current velocity)." << std::endl;
+				}
+				else {
+					params.baseConeDirection = method;
+				}
+			}
+			if (baseconestr != "null") {
+				SamplingRadius method = SamplingRadiusFromString(samplingradiusstr);
+				if (method == SamplingRadius::ERROR) {
+					std::cerr << "Policy " << policyIndex;
+					std::cerr << " sampling radius type invalid, using default (preferred speed)." << std::endl;
+				}
+				else {
+					params.samplingRadius = method;
+				}
+			}
+			if (baseconestr != "null") {
+				SamplingType method = SamplingTypeFromString(samplingtypestr);
+				if (method == SamplingType::ERROR) {
+					std::cerr << "Policy " << policyIndex;
+					std::cerr << " sampling type invalid, using default (regular)." << std::endl;
+				}
+				else {
+					params.type = method;
+				}
+			}
+			pl->setSamplingParameters(params);
+		}
 
 
 		tinyxml2::XMLElement* funcElement = policyElement->FirstChildElement("costfunction");

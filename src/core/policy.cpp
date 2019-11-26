@@ -57,16 +57,16 @@ Vector2D Policy::getNewVelocity(Agent* agent, WorldBase * world)
 	return NewVelocity.getnormalized()*clamp(NewVelocity.magnitude(), 0.f, agent->getMaximumSpeed());*/
 	switch (optimizationMethod_)
 	{
-	case GRADIENT:
+	case OptimizationMethod::GRADIENT:
 		return getNewVelocityGradient(agent, world);
 		break;
-	case SAMPLING:
+	case OptimizationMethod::SAMPLING:
 		return getNewVelocitySampling(agent, world);
 		break;
-	case GLOBAL:
+	case OptimizationMethod::GLOBAL:
 		return getNewVelocityGlobal(agent, world);
 		break;
-	case ERROR:
+	case OptimizationMethod::ERROR:
 	default:
 		return Vector2D(0, 0);
 		break;
@@ -104,8 +104,11 @@ void Policy::addCostFunction(const std::shared_ptr<CostFunction>& costFunction, 
 	cost_functions_.push_back(costFunction);
 }
 
-void Policy::setOptimizationMethod(OptimizationMethod method) {
+void Policy::setOptimizationMethod(const OptimizationMethod &method) {
 	optimizationMethod_ = method;
+}
+void Policy::setSamplingParameters(const SamplingParameters &params) {
+	samplingParameters_ = params;
 }
 
 OptimizationMethod MethodFromString(const std::string &method) {
@@ -138,4 +141,47 @@ std::string MethodToString(const OptimizationMethod &method) {
 		return "error";
 		break;
 	}
+}
+
+BaseCone BaseConeFromString(const std::string &method) {
+	if (method == "zero") {
+		return BaseCone::ZERO;
+	}
+	else if (method == "current velocity") {
+		return BaseCone::CURRENT_VELOCITY;
+	}
+	return BaseCone::ERROR;
+}
+BaseConeDirection BaseConeDirectionFromString(const std::string &method) {
+	if (method == "unit") {
+		return BaseConeDirection::UNIT;
+	}
+	else if (method == "current velocity") {
+		return BaseConeDirection::CURRENT_VELOCITY;
+	}
+	else if (method == "preferred velocity") {
+		return BaseConeDirection::PREFERRED_VELOCITY;
+	}
+	return BaseConeDirection::ERROR;
+}
+SamplingType SamplingTypeFromString(const std::string &method) {
+	if (method == "regular") {
+		return SamplingType::REGULAR;
+	}
+	else if (method == "random") {
+		return SamplingType::RANDOM;
+	}
+	return SamplingType::ERROR;
+}
+SamplingRadius SamplingRadiusFromString(const std::string &method) {
+	if (method == "preferred speed") {
+		return SamplingRadius::PREFERRED_SPEED;
+	}
+	else if (method == "maxmium speed") {
+		return SamplingRadius::MAXIMUM_SPEED;
+	}
+	else if (method == "maximum acceleration") {
+		return SamplingRadius::MAXIMUM_ACCELERATION;
+	}
+	return SamplingRadius::ERROR;
 }
