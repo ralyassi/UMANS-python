@@ -91,9 +91,8 @@ Vector2D Policy::getNewVelocityGlobal(Agent* agent, WorldBase * world)
 /// Computes a new velocity for an agent by approaching the global minimum of a cost function via sampling.
 Vector2D Policy::getNewVelocitySampling(Agent* agent, WorldBase * world, const SamplingParameters& params)
 {
-	// TODO: Implement sampling
-	std::cout << "sampling" << std::endl;
-	return Vector2D(0, 0);
+	//std::cout << "sampling" << std::endl;
+	return CostFunction::ApproximateGlobalMinimumBySampling(agent, world, params, cost_functions_);
 }
 
 void Policy::addCostFunction(const std::shared_ptr<CostFunction>& costFunction, const CostFunctionParameters &params)
@@ -102,10 +101,13 @@ void Policy::addCostFunction(const std::shared_ptr<CostFunction>& costFunction, 
 	cost_functions_.push_back(costFunction);
 }
 
-void Policy::setOptimizationMethod(const OptimizationMethod &method) {
+void Policy::setOptimizationMethod(const OptimizationMethod &method)
+{
 	optimizationMethod_ = method;
 }
-void Policy::setSamplingParameters(const SamplingParameters &params) {
+
+void Policy::setSamplingParameters(const SamplingParameters &params)
+{
 	samplingParameters_ = params;
 }
 

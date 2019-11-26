@@ -100,6 +100,16 @@ Vector2D operator/(Vector2D lhs, float rhs);
 Vector2D operator-(Vector2D lhs);
 double norm(Vector2D x);
 
+inline Vector2D rotateCounterClockwise(const Vector2D& v, float radians)
+{
+	const float Cos = cos(radians), Sin = sin(radians);
+	return Vector2D(Cos*v.x() - Sin * v.y(), Sin*v.x() + Cos * v.y());
+}
+
+inline Vector2D rotateCounterClockwiseAroundPoint(const Vector2D& v, const Vector2D& pivot, float radians)
+{
+	return pivot + rotateCounterClockwise(v - pivot, radians);
+}
 
 template<typename T>
 T clamp(T v, T min, T max) {

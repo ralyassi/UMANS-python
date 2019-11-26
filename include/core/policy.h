@@ -78,10 +78,10 @@ struct SamplingParameters
 
 class Policy {
  private:
-  std::vector<std::shared_ptr<CostFunction> > cost_functions_;
-  //std::vector<double> parameters_;
-  OptimizationMethod optimizationMethod_ = OptimizationMethod::GRADIENT;
-  SamplingParameters samplingParameters_;
+	 CostFunctionList cost_functions_;
+	//std::vector<double> parameters_;
+	OptimizationMethod optimizationMethod_ = OptimizationMethod::GRADIENT;
+	SamplingParameters samplingParameters_;
 
  public:
   Vector2D getNewVelocity(Agent* agent, WorldBase * world);

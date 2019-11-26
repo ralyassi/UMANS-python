@@ -45,10 +45,118 @@ Vector2D CostFunction::GetGradient(const Vector2D& velocity, const Agent* agent,
 Vector2D CostFunction::GetGlobalMinimum(const Agent* agent, const WorldBase* world)
 {
 	// By default, we approximate the global optimum via sampling.
-	const auto& params = SamplingParameters::ApproximateGlobalOptimization();
+	return ApproximateGlobalMinimumBySampling(
+		agent, world, 
+		SamplingParameters::ApproximateGlobalOptimization(), 
+		{ std::shared_ptr<CostFunction>(this) }
+	);
+}
 
-	// TODO: Implement the actual sampling
-	return Vector2D(0, 0);
+float GetRandomNumber(float minValue, float maxValue)
+{
+	int range = (int)((maxValue - minValue) * 1000);
+	float val = (std::rand() % range) / 1000.0f;
+	return minValue + val;
+}
+
+Vector2D CostFunction::ApproximateGlobalMinimumBySampling(const Agent* agent, const WorldBase* world,
+	const SamplingParameters& params, const CostFunctionList& costFunctions)
+{
+	// --- Compute the range in which samples will be taken.
+
+	// compute the base of the cone, or center of the circle
+	Vector2D base(0,0);
+	if (params.base == SamplingBase::ZERO) base = Vector2D(0, 0);
+	else if (params.base == SamplingBase::CURRENT_VELOCITY) base = agent->getVelocity();
+
+	// compute the radius of the cone/circle
+	float radius;
+	if (params.radius == SamplingRadius::PREFERRED_SPEED) radius = agent->getPreferredSpeed();
+	else if (params.radius == SamplingRadius::MAXIMUM_SPEED) radius = agent->getMaximumSpeed();
+	else if (params.radius == SamplingRadius::MAXIMUM_ACCELERATION)
+	{
+		const float maxAcceleration = 0.5; // TODO: turn into a parameter?
+		radius = maxAcceleration / world->getDeltaTime();
+	}
+
+	// compute the base direction (a unit vector)
+	Vector2D baseDirection(1, 0);
+	if (params.baseDirection == SamplingBaseDirection::UNIT) baseDirection = Vector2D(1, 0);
+	else if (params.baseDirection == SamplingBaseDirection::CURRENT_VELOCITY) baseDirection = agent->getVelocity().getnormalized();
+	else if (params.baseDirection == SamplingBaseDirection::PREFERRED_VELOCITY) baseDirection = agent->ComputePreferredVelocity().getnormalized();
+
+	// compute the maximum angle to the base direction, in radians
+	const double PI = 3.1415926535897;
+	float maxAngle = (float)(params.angle / 360.0 * PI); // params.angle stores the full range (in deg); we want half of it (in rad)
+
+	// --- Option 1: Random sampling
+
+	Vector2D bestVelocity(0, 0);
+	float bestCost = MaxFloat;
+
+	if (params.type == SamplingType::RANDOM)
+	{
+		for (int i = 0; i < params.randomSamples; ++i)
+		{
+			// create a random velocity in the cone/circle
+			float randomAngle = GetRandomNumber(-maxAngle, maxAngle);
+			float randomLength = GetRandomNumber(0, radius);
+			const Vector2D& velocity = base + rotateCounterClockwise(baseDirection, randomAngle) * randomLength;
+
+			// compute the cost for this velocity
+			float totalCost = 0;
+			for (auto& costFunction : costFunctions)
+				totalCost += costFunction->GetCost(velocity, agent, world);
+
+			// check if this cost is better than the minimum so far
+			if (totalCost < bestCost)
+			{
+				bestVelocity = velocity;
+				bestCost = totalCost;
+			}
+		}
+	}
+
+	// --- Option 2: Regular sampling
+
+	else if (params.type == SamplingType::REGULAR)
+	{
+		// compute the difference in angle and length per iteration
+		const float startAngle = -maxAngle;
+		const float endAngle = maxAngle;
+		const float deltaAngle = (endAngle - startAngle) / (params.angleSamples - 1);
+		const float deltaLength = radius / params.speedSamples;
+
+		// speed samples
+		for (int s = 1; s <= params.speedSamples; ++s)
+		{
+			const float candidateLength = deltaLength * s;
+			float candidateAngle = startAngle;
+
+			// angle samples
+			for (int a = 0; a < params.angleSamples; ++a, candidateAngle += deltaAngle)
+			{
+				// construct the candidate velocity
+				const Vector2D& velocity = base + rotateCounterClockwise(baseDirection, candidateAngle) * candidateLength;
+
+				// compute the cost for this velocity
+				float totalCost = 0;
+				for (auto& costFunction : costFunctions)
+					totalCost += costFunction->GetCost(velocity, agent, world);
+
+				// check if this cost is better than the minimum so far
+				if (totalCost < bestCost)
+				{
+					bestVelocity = velocity;
+					bestCost = totalCost;
+				}
+			}
+		}
+	}
+
+	// --- Return the velocity with the lowest cost
+
+	return bestVelocity;
 }
 
 void CostFunction::parseParameters(const CostFunctionParameters & params)

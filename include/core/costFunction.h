@@ -31,6 +31,10 @@
 
 class WorldBase;
 class Agent;
+class CostFunction;
+struct SamplingParameters;
+
+typedef std::vector<std::shared_ptr<CostFunction> > CostFunctionList;
 
 /*
 *
@@ -106,6 +110,15 @@ class CostFunction  {
    * Subclasses of CostFunction may choose to implement a better (e.g. closed-form) solution.
    */
   virtual Vector2D GetGlobalMinimum(const Agent* agent, const WorldBase* world);
+
+  /**
+   * Uses sampling to approximate the global minimum of a list of cost functions.
+   * This function tries out several candidate velocities (sampled according to 'params'), 
+   * computes the total cost for each candidate (combining all functions in 'costFunctions'), 
+   * and returns the velocity with the lowest cost.
+  */
+  static Vector2D ApproximateGlobalMinimumBySampling(const Agent* agent, const WorldBase* world, 
+	  const SamplingParameters& params, const CostFunctionList& costFunctions);
 
   /**
   * Parses the parameters of the cost function.
