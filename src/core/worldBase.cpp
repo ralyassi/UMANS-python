@@ -104,39 +104,25 @@ Agent * WorldBase::findNearestNeighborWithinRadius(size_t agent_id, const Vector
 
 void WorldBase::doStep()
 {
-  kdtree.buildIndex();
-  time_ += delta_time_;
-  for (size_t i = 0; i < agents_.size(); ++i)
-  {
-	  agents_[i]->runPolicy(this);
-  }
+	kdtree.buildIndex();
+	time_ += delta_time_;
 
-  /*Vector2D agentPosition;
-  Vector2D agentVelocity;*/
-  /*for (size_t i = 0; i < agents_.size(); ++i)
-  {
-    // Check for collision with nearest neighbor
+#pragma omp parallel for
+	for (int i = 0; i < (int)agents_.size(); ++i)
+		agents_[i]->runPolicy(this);
 
-    //The behavior of finding the nearest neighbor is probably incorrect
-    Vector2D agentNextPosition = agents_[i]->getPosition() + agents_[i]->getNextVelocity() * delta_time_;
-    if(findNearestNeighborWithinRadius(i, agentNextPosition, agents_[i]->getRadius()) != nullptr)
-    {
-      // TODO : decide of a strategy in case of collision
-      // For now, we do nothing 
-    }
-  }*/
-
-  updateAllAgents();
+	updateAllAgents();
 }
 
 void WorldBase::updateAllAgents()
 {
-  for (unsigned int i = 0; i < agents_.size(); i++)
-  {
-    Agent* agent = agents_[i].get();
-    agent->setVelocity(agent->getNextVelocity());
-	agent->setPosition(agent->getPosition() + agent->getVelocity() * delta_time_);
-  }
+#pragma omp parallel for
+	for (int i = 0; i < (int)agents_.size(); i++)
+	{
+		Agent* agent = agents_[i].get();
+		agent->setVelocity(agent->getNextVelocity());
+		agent->setPosition(agent->getPosition() + agent->getVelocity() * delta_time_);
+	}
 }
 
 std::vector<Agent *> WorldBase::getAgents() const

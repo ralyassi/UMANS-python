@@ -27,6 +27,8 @@ set (CMAKE_CXX_STANDARD 14)
 
 #set(EXECUTABLE_OUTPUT_PATH bin/${CMAKE_BUILD_TYPE})
 
+# === include 3rd-party code
+
 #set(Boost_USE_STATIC_LIBS ON)
 #find_package(Boost COMPONENTS system filesystem regex REQUIRED)
 include_directories( ./include )
@@ -40,13 +42,26 @@ link_directories( ./lib/${CMAKE_BUILD_TYPE} )
 file( GLOB_RECURSE source_files src/* include/*)
 file( GLOB_RECURSE 3rd_party 3rd-party/tinyxml/* 3rd-party/nanoflann/*)
 
+# === use multithreading?
+
+option(OCSR_USE_MULTITHREADING "Allow the program to use multiple parallel threads" ON)
+if (OCSR_USE_MULTITHREADING)
+	if (MSVC)
+      set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /MP /openmp")
+    endif (MSVC)
+endif(OCSR_USE_MULTITHREADING)
+
 if ("${CMAKE_CXX_COMPILER_ID}" STREQUAL "MSVC")
 else()
 #linux compatibility compiler option
 add_definitions(-fPIC)
 endif()
 
+# === Engine project: a static library that performs the simulation
+
 add_library(Engine STATIC ${source_files} ${3rd_party})
+
+# === Console application
 
 IF (WIN32)
 add_executable(OCSR_ConsoleApplication_windows main.cpp)
@@ -56,21 +71,12 @@ add_executable(OCSR_ConsoleApplication_linux main.cpp)
 target_link_libraries(OCSR_ConsoleApplication_linux Engine)
 ENDIF()
 
-#add_executable(test_xmlparser ./test/test_xmlparser.cpp ${source_files} ${3rd_party})
-#add_executable(test_socialforces ./test/SocialForcesExample.cpp ${source_files} ${tinyxml_src})
-#add_executable(test_ttcaDca ./test/DcaTtcaExample.cpp ${source_files} ${3rd_party})
-#add_executable(test_localSearch ./test/TestLocalSearch.cpp ${source_files} ${3rd_party})
+# === Dynamic library (e.g. a DLL on Windows) to include into other programs
 
 add_library(OCSR_Library SHARED "APIFunctions.h" "APIFunctions.cpp")
 target_link_libraries(OCSR_Library Engine)
 
-#target_link_libraries(my_app)
-#target_link_libraries(test_xmlparser)
-#target_link_libraries(test_socialforces)
-#target_link_libraries(test_ttcaDca)
-#target_link_libraries(test_localSearch)
-#message(${Boost_LIBRARIES})
-#message(${Boost_LIBRARY_DIRS})
+# === Clean up the project's directory structure
 
 foreach(_source IN ITEMS ${source_files})
     get_filename_component(_source_path "${_source}" PATH)
