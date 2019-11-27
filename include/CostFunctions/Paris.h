@@ -1,0 +1,71 @@
+/* Crowd Simulator Engine
+** Copyright(C) 2018 - Inria Rennes - Rainbow - Julien Pettre
+**
+** This program is free software; you can redistribute it and/or
+** modify it under the terms of the GNU General Public License
+** as published by the Free Software Foundation; either version 3
+** of the License, or (at your option) any later version.
+**
+** This program is distributed in the hope that it will be useful,
+** but WITHOUT ANY WARRANTY; without even the implied warranty of
+** MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.See the
+** GNU General Public License for more details.
+**
+** You should have received a copy of the GNU General Public License
+** along with this program.If not, see < https://www.gnu.org/licenses/>.
+**
+** Authors: Axel Lopez Gandia, Javad Amirian, Florian Berton,
+**	Julien Legros, Lucas Pelerin, Beatriz Cabrero Daniel, Fabien Grzeskowiak,
+**	Alicia Nicás Miquel, Alexandre Bonneau, Wouter Van toll, Benjamin Niay.
+**
+**	Contact : crowd_group@inria.fr
+*/
+
+
+#ifndef LIB_PARIS_H
+#define LIB_PARIS_H
+
+#include <core/costFunction.h>
+#include <string>
+
+/*
+ * A cost fuction that replicates the collision-avoidance algorithm by Paris et al. (2007).
+ */
+class Paris : public CostFunction
+{
+	struct NeighborAvoidanceRange
+	{
+		float t1, t2, s1, s2;
+		NeighborAvoidanceRange(float t1, float t2, float s1, float s2) : t1(t1), t2(t2), s1(s1), s2(s2) {}
+	};
+
+	typedef std::vector<NeighborAvoidanceRange> NeighborAvoidanceRangeList;
+
+private:
+	float w_a = 0.5f; // weight in the cost function
+	float w_b = 0;
+	float t_max = 8; // maximum time to collision
+
+public:
+	Paris() : CostFunction() {}
+	virtual ~Paris() {}
+	const static std::string GetName() { return "Paris"; }
+
+	virtual float GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world);
+
+	void parseParameters(const CostFunctionParameters & params) override;
+
+private:
+	std::pair<float, float> Paris::ComputeT1andT2(const Vector2D& origin, const Vector2D& velocity, const Vector2D& point, const float radius) const;
+	NeighborAvoidanceRange ComputeNeighborAvoidanceRange(const Vector2D& direction, const Agent* agent, const PhantomAgent& neighbor) const;
+	NeighborAvoidanceRangeList ComputeAllNeighborAvoidanceRanges(const Vector2D& direction, const Agent* agent, const NeighborList& neighbors) const;
+
+	float GetDirectionCost(const Vector2D& direction, const Agent* agent, const NeighborAvoidanceRangeList& avoidanceTimes) const;
+	float GetSpeedDeviationCost(const float speed, const Vector2D& direction, const Agent* agent, const NeighborAvoidanceRangeList& avoidanceRanges) const;
+
+	float CSpeed(const float preferredSpeed, const NeighborAvoidanceRange& avoidance) const;
+	float CPred(const NeighborAvoidanceRange& avoidance) const;
+	float CAngle(const Vector2D& direction, const Vector2D& preferredVelocity) const;
+};
+
+#endif //LIB_RVO_COST_H

@@ -39,7 +39,7 @@ float RVOCost::GetCost(const Vector2D& velocity, const Agent* agent, const World
 	// compute the smallest time to collision among all neighboring agents
 	float minTTC = std::numeric_limits<float>::max();
 
-	const auto& neighbors = world->getNeighboursOfAgent(agent->getID(), range_);
+	const auto& neighbors = GetNeighborsOfAgent(agent, world);
 	for (const auto& neighbor : neighbors)
 	{
 		// compute time to collision with this neighbor
@@ -57,7 +57,6 @@ float RVOCost::GetCost(const Vector2D& velocity, const Agent* agent, const World
 
 void RVOCost::parseParameters(const CostFunctionParameters & params)
 {
-	range_ = 2;
 	CostFunction::parseParameters(params);
 	params.ReadFloat("w", w);
 }

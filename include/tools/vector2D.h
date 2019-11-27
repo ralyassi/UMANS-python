@@ -82,14 +82,17 @@ class Vector2D {
 
   inline float y() const{ return y_; }
 
-  Vector2D& operator+=(const Vector2D& rhs) {
+  inline Vector2D& operator+=(const Vector2D& rhs) {
 	  x_ += rhs.x(); y_ += rhs.y();
 	  return *this;
   }
-  Vector2D& operator-=(const Vector2D& rhs) {
+  
+  inline Vector2D& operator-=(const Vector2D& rhs) {
 	  x_ -= rhs.x(); y_ -= rhs.y();
 	  return *this;
   }
+
+  inline bool isZero() const { return x_ == 0 && y_ == 0; }
 };
 
 Vector2D operator-(Vector2D lhs, Vector2D rhs);
@@ -111,6 +114,20 @@ inline Vector2D rotateCounterClockwiseAroundPoint(const Vector2D& v, const Vecto
 	return pivot + rotateCounterClockwise(v - pivot, radians);
 }
 
+inline float cosAngle(const Vector2D& va, const Vector2D& vb)
+{
+	const double lengths = va.magnitude() * vb.magnitude();
+	if (lengths == 0)
+		return 0;
+
+	return (float)(va.dot(vb) / lengths);
+}
+
+inline float angle(const Vector2D& va, const Vector2D& vb)
+{
+	return acosf(cosAngle(va, vb));
+}
+
 template<typename T>
 T clamp(T v, T min, T max) {
 	if (v < min) {
@@ -120,6 +137,31 @@ T clamp(T v, T min, T max) {
 		return max;
 	}
 	return v;
+}
+
+inline bool getLineIntersection(const Vector2D& a, const Vector2D& b, const Vector2D& c, const Vector2D& d,	Vector2D& result)
+{
+	// Line AB represented as a1x + b1y = c1 
+	double a1 = b.y() - a.y();
+	double b1 = a.x() - b.x();
+	double c1 = a1 * a.x() + b1 * a.y();
+
+	// Line CD represented as a2x + b2y = c2 
+	double a2 = d.y() - c.y();
+	double b2 = c.x() - d.x();
+	double c2 = a2 * c.x() + b2 * c.y();
+
+	double determinant = a1 * b2 - a2 * b1;
+
+	if (fabs(determinant) < 0.00001) // The lines are parallel.
+		return false;
+	
+	result = Vector2D(
+		(float)((b2*c1 - b1 * c2) / determinant),
+		(float)((a1*c2 - a2 * c1) / determinant)
+	);
+
+	return true;
 }
 
 #endif // LIB_VECTOR2D_H

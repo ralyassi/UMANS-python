@@ -24,8 +24,6 @@
 #include <core/costFunction.h>
 #include <core/worldBase.h>
 
-const float MaxFloat = std::numeric_limits<float>::max();
-
 CostFunction::CostFunction() {}
 CostFunction::~CostFunction() {}
 
@@ -174,7 +172,7 @@ void CostFunction::parseParameters(const CostFunctionParameters & params)
 
 // Solves a quadratic equation of the form ax^2 + bx + c = 0.
 // Returns the number of solutions, and possibly fills in answer1 and answer2 depending on the number of solutions.
-int solveQuadraticEquation(float a, float b, float c, float& answer1, float& answer2)
+int CostFunction::SolveQuadraticEquation(float a, float b, float c, float& answer1, float& answer2) const
 {
 	const float D = b * b - 4 * a*c;
 	if (D < 0)
@@ -220,7 +218,7 @@ float CostFunction::ComputeTimeToCollision(
 	const float c = PDiff.dot(PDiff) - RadiiSq;
 
 	float t1 = MaxFloat, t2 = MaxFloat;
-	const int nrSolutions = solveQuadraticEquation(a, b, c, t1, t2);
+	const int nrSolutions = SolveQuadraticEquation(a, b, c, t1, t2);
 
 	// ignore solutions that lie in the past
 	if (t1 < 0) t1 = MaxFloat;

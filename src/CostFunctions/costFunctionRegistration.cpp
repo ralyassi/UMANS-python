@@ -12,6 +12,7 @@
 #include "CostFunctions/SocialForcesGoalReaching.h"
 #include "CostFunctions/TtcaDca.h"
 #include "CostFunctions/RVOCost.h"
+#include "CostFunctions/Paris.h"
 
 bool registered = false;
 void RegisterCostFunctions() {
@@ -30,5 +31,6 @@ void RegisterCostFunctions() {
 	REGISTER_COST_FUNCTION(SocialForcesGoalReaching);
 	REGISTER_COST_FUNCTION(TtcaDca);
 	REGISTER_COST_FUNCTION(RVOCost);
+	REGISTER_COST_FUNCTION(Paris);
 
 }

@@ -34,7 +34,10 @@ class CostFunction;
 struct SamplingParameters;
 struct PhantomAgent;
 
+typedef std::vector<PhantomAgent> NeighborList;
 typedef std::vector<std::shared_ptr<CostFunction> > CostFunctionList;
+
+const float MaxFloat = std::numeric_limits<float>::max();
 
 /*
 *
@@ -92,7 +95,7 @@ protected:
 
 	// Cached lists of nearest neighbors for agents.
 	// This prevents having to do the same nearest-neighbor query many times.
-	std::map<int, std::pair<float, std::vector<PhantomAgent>>> neighborsOfAgents;
+	std::map<int, std::pair<float, NeighborList>> neighborsOfAgents;
   
 public:
   CostFunction();
@@ -138,7 +141,9 @@ protected:
 	 * Whenever possible, please use this function instead of world->getNeighborsOfAgent(), 
 	 * to prevent repeating the same query.
 	*/
-	const std::vector<PhantomAgent>& GetNeighborsOfAgent(const Agent* agent, const WorldBase* world);
+	const NeighborList& GetNeighborsOfAgent(const Agent* agent, const WorldBase* world);
+
+	int SolveQuadraticEquation(float a, float b, float c, float& answer1, float& answer2) const;
 
 	/* Computes the expected time to collision of two disk-shaped agents with two hypothetical velocities. */
 	float ComputeTimeToCollision(
