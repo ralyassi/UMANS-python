@@ -150,6 +150,11 @@ protected:
 		const float radius1, const Vector2D& position1, const Vector2D& velocity1, 
 		const float radius2, const Vector2D& position2, const Vector2D& velocity2) const;
 
+	/* Computes the expected time to the first collision with a set of neighboring agents. */
+	float ComputeTimeToFirstCollision(
+		const float radius, const Vector2D& position, const Vector2D& velocity, 
+		const NeighborList& neighbors, bool ignoreCurrentCollisions = true) const;
+
 	/* Computes the expected time at which the distance between two agents is minimal, and the value of this distance. */
 	std::pair<float, float> ComputeTimeAndDistanceToClosestApproach(
 		const float radius1, const Vector2D& position1, const Vector2D& velocity1,

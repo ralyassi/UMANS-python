@@ -66,7 +66,7 @@ double LocalSearch::backtr(Vector2D &x0, Vector2D grad, double (*F)(Vector2D), d
 
     // positive direction (+)alpha
     double alpha = alpha_0;
-    while (F(Xk+alpha*dk)>F(Xk)-gamma*alpha*alpha*pow(norm(dk),2))
+    while (F(Xk+(float)alpha*dk)>F(Xk)-gamma*alpha*alpha*pow(norm(dk),2))
     {
         if (alpha*norm(dk) < rhok)
             alpha  = 0;      //        % <-- failure to search for a value of alpha nonzero
@@ -75,11 +75,11 @@ double LocalSearch::backtr(Vector2D &x0, Vector2D grad, double (*F)(Vector2D), d
     }
 
     double alpha1 = alpha;
-    double F1 = F(Xk+alpha1*dk)-(F(Xk)-gamma*alpha1*alpha1*pow(norm(dk),2));
+    double F1 = F(Xk+(float)alpha1*dk)-(F(Xk)-gamma*alpha1*alpha1*pow(norm(dk),2));
 
     // negative direction (-)alpha
     alpha = alpha_0;
-    while (F(Xk-alpha*dk)>F(Xk)-gamma*alpha*alpha*pow(norm(dk),2))
+    while (F(Xk-(float)alpha*dk)>F(Xk)-gamma*alpha*alpha*pow(norm(dk),2))
     {
         if (alpha*norm(dk) < rhok)
             alpha   = 0;    //          % <-- failure to search for a value of alpha nonzero
@@ -88,7 +88,7 @@ double LocalSearch::backtr(Vector2D &x0, Vector2D grad, double (*F)(Vector2D), d
     }
 
     double alpha2 = -alpha;
-    double F2 = F(Xk+alpha2*dk)-(F(Xk)-gamma*alpha2*alpha2*pow(norm(dk),2));
+    double F2 = F(Xk+(float)alpha2*dk)-(F(Xk)-gamma*alpha2*alpha2*pow(norm(dk),2));
     // choice of the value of alpha for which it is provided with sufficient reduction
     if (F1<F2)
         alpha = alpha1;

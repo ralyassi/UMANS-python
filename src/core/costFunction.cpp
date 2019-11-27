@@ -228,6 +228,26 @@ float CostFunction::ComputeTimeToCollision(
 	return std::min(t1, t2);
 }
 
+float CostFunction::ComputeTimeToFirstCollision(const float radius, const Vector2D& position, const Vector2D& velocity, 
+	const NeighborList& neighbors, bool ignoreCurrentCollisions) const
+{
+	float minTTC = MaxFloat;
+
+	for (const auto& neighbor : neighbors)
+	{
+		float ttc = ComputeTimeToCollision(radius, position, velocity, neighbor.realAgent->getRadius(), neighbor.position, neighbor.velocity);
+		
+		// ignore current collisions?
+		if (ignoreCurrentCollisions && ttc == 0)
+			continue;
+
+		if (ttc < minTTC)
+			minTTC = ttc;
+	}
+
+	return minTTC;
+}
+
 std::pair<float, float> CostFunction::ComputeTimeAndDistanceToClosestApproach(
 	const float radius1, const Vector2D& position1, const Vector2D& velocity1,
 	const float radius2, const Vector2D& position2, const Vector2D& velocity2) const

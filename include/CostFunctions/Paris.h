@@ -68,4 +68,4 @@ private:
 	float CAngle(const Vector2D& direction, const Vector2D& preferredVelocity) const;
 };
 
-#endif //LIB_RVO_COST_H
+#endif //LIB_PARIS_H

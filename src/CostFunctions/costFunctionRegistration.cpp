@@ -11,13 +11,16 @@
 #include "CostFunctions/SocialForcesAvoidance.h"
 #include "CostFunctions/SocialForcesGoalReaching.h"
 #include "CostFunctions/TtcaDca.h"
-#include "CostFunctions/RVOCost.h"
+#include "CostFunctions/RVO.h"
 #include "CostFunctions/Paris.h"
+#include "CostFunctions/PLEdestrians.h"
 
 bool registered = false;
-void RegisterCostFunctions() {
+void RegisterCostFunctions()
+{
 	if (registered)
 		return;
+
 	registered = true;
 
 	REGISTER_COST_FUNCTION(DirGoalReaching);
@@ -30,7 +33,7 @@ void RegisterCostFunctions() {
 	REGISTER_COST_FUNCTION(SocialForcesAvoidance);
 	REGISTER_COST_FUNCTION(SocialForcesGoalReaching);
 	REGISTER_COST_FUNCTION(TtcaDca);
-	REGISTER_COST_FUNCTION(RVOCost);
+	REGISTER_COST_FUNCTION(RVO);
 	REGISTER_COST_FUNCTION(Paris);
-
+	REGISTER_COST_FUNCTION(PLEdestrians);
 }

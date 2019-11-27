@@ -21,42 +21,28 @@
 **	Contact : crowd_group@inria.fr
 */
 
-#include <CostFunctions/RVOCost.h>
+#include <CostFunctions/PLEdestrians.h>
 #include <core/worldBase.h>
 #include <core/agent.h>
 #include "core/costFunctionFactory.h"
 
 using namespace std;
 
-float RVOCost::GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world)
+float PLEdestrians::GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world)
 {
-	float radius = agent->getRadius();
-	const Vector2D& position = agent->getPosition();
-	const Vector2D& RVOVelocity = 2 * velocity - agent->getVelocity();
-	
-	const Vector2D& vDiff = agent->ComputePreferredVelocity() - velocity;
+	float ttc = ComputeTimeToFirstCollision(agent->getRadius(), agent->getPosition(), velocity, GetNeighborsOfAgent(agent, world));
+	if (ttc < t_min)
+		return MaxFloat;
 
-	// compute the smallest time to collision among all neighboring agents
-	float minTTC = std::numeric_limits<float>::max();
-
-	const auto& neighbors = GetNeighborsOfAgent(agent, world);
-	for (const auto& neighbor : neighbors)
-	{
-		// compute time to collision with this neighbor
-		auto ttc = ComputeTimeToCollision(
-			radius, position, RVOVelocity,
-			neighbor.realAgent->getRadius(), neighbor.position, neighbor.velocity);
-
-		// update the smallest TTC?
-		if (ttc < minTTC)
-			minTTC = ttc;
-	}
-
-	return w / minTTC * vDiff.magnitude();
+	return t_max * (w_a + w_b * velocity.sqrMagnitude())
+		+ 2 * (agent->getGoal() - agent->getPosition() - t_max * velocity).magnitude() * sqrt(w_a*w_b);
 }
 
-void RVOCost::parseParameters(const CostFunctionParameters & params)
+void PLEdestrians::parseParameters(const CostFunctionParameters & params)
 {
 	CostFunction::parseParameters(params);
-	params.ReadFloat("w", w);
+	params.ReadFloat("w_a", w_a);
+	params.ReadFloat("w_b", w_b);
+	params.ReadFloat("t_min", t_min);
+	params.ReadFloat("t_max", t_max);
 }

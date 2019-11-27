@@ -22,29 +22,33 @@
 */
 
 
-#ifndef LIB_RVO_COST_H
-#define LIB_RVO_COST_H
+#ifndef LIB_PLEDESTRIANS_H
+#define LIB_PLEDESTRIANS_H
 
 #include <core/costFunction.h>
 #include <string>
 
 /*
- * The cost fuction used by the original implementation of RVO (Reciprocal Velocity Obstacles).
+ * The cost fuction used by the original implementation of PLEdestrians (Guy et al. 2010).
  */
-class RVOCost : public CostFunction
+class PLEdestrians : public CostFunction
 {
 private:
-	float w = 1; // weight in the cost function
+	float w_a = 2.23f; // weight in the cost function
+	float w_b = 1.26f;
+	float t_min = 0.5f;
+	float t_max = 3;
+
 	float maxAcceleration; // implies a maximum difference to the agent's current velocity
 
 public:
-	RVOCost() : CostFunction() {}
-	virtual ~RVOCost() {}
-	const static std::string GetName() { return "RVOCost"; }
+	PLEdestrians() : CostFunction() {}
+	virtual ~PLEdestrians() {}
+	const static std::string GetName() { return "PLEdestrians"; }
 
 	virtual float GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world);
 
 	void parseParameters(const CostFunctionParameters & params) override;
 };
 
-#endif //LIB_RVO_COST_H
+#endif //LIB_PLEDESTRIANS_H

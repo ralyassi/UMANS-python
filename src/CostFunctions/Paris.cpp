@@ -39,9 +39,11 @@ float Paris::GetCost(const Vector2D& velocity, const Agent* agent, const WorldBa
 	// the agent will avoid a neighbor by passing in front of it (before t1) or behind it (after t2).
 	const auto& neighborAvoidanceTimes = ComputeAllNeighborAvoidanceRanges(direction, agent, neighbors);
 
-	return 1000 * GetDirectionCost(direction, agent, neighborAvoidanceTimes)
-		+ 0.001f * (velocity - agent->ComputePreferredVelocity()).magnitude()
-		+ GetSpeedDeviationCost(velocity.magnitude(), direction, agent, neighborAvoidanceTimes);
+	float directionCost = GetDirectionCost(direction, agent, neighborAvoidanceTimes);
+	float speedDeviationCost = GetSpeedDeviationCost(velocity.magnitude(), direction, agent, neighborAvoidanceTimes);
+	float diffToPreferred = (velocity - agent->ComputePreferredVelocity()).magnitude();
+
+	return 1000 * directionCost + speedDeviationCost + 0.001f * diffToPreferred;
 }
 
 std::pair<float, float> Paris::ComputeT1andT2(const Vector2D& origin, const Vector2D& velocity, const Vector2D& point, const float radius) const
@@ -93,7 +95,7 @@ std::pair<float, float> Paris::ComputeT1andT2(const Vector2D& origin, const Vect
 Paris::NeighborAvoidanceRange Paris::ComputeNeighborAvoidanceRange(const Vector2D& direction, const Agent* agent, const PhantomAgent& neighbor) const
 {
 	const auto& agentPos = agent->getPosition();
-	const float radii = agent->getRadius() + neighbor.realAgent->getRadius();
+	const float radius1 = agent->getRadius(), radius2 = neighbor.realAgent->getRadius();
 
 	// Find the point where the trajectories of 'agent' and 'neighbor' intersect
 	Vector2D X;
@@ -102,17 +104,30 @@ Paris::NeighborAvoidanceRange Paris::ComputeNeighborAvoidanceRange(const Vector2
 		neighbor.position, neighbor.position + neighbor.velocity, 
 		X);
 
-	// if there is no intersection, return a dummy range
+	// If there is no intersection, two things could be going on:
+	// a) the agents are not on collision course, and this direction is entirely safe;
+	// b) the agents are on collision course even though X is not well-defined, and this direction may not be safe after all.
 	if (!intersects)
-		return NeighborAvoidanceRange(t_max, 0, 0, std::numeric_limits<float>::max());
+	{
+		// check if the agents are on collision course
+		float ttc = ComputeTimeToCollision(radius1, agentPos, direction, radius2, neighbor.position, neighbor.velocity);
+
+		// if not (or if it's too far in the future), this direction is fine
+		if (ttc > t_max)
+			return NeighborAvoidanceRange(t_max, 0, 0, std::numeric_limits<float>::max());
+
+		// otherwise, there will be a collision, and this direction is not fine
+		else return NeighborAvoidanceRange(0, t_max, std::numeric_limits<float>::max(), 0);
+	}
+		
 
 	// if the intersection is behind 'agent', ignore it as well
-	const auto& t12_agent = ComputeT1andT2(agentPos, agent->getVelocity(), X, radii); 
+	const auto& t12_agent = ComputeT1andT2(agentPos, agent->getVelocity(), X, radius1+radius2); 
 	if (t12_agent.first == t_max)
 		return NeighborAvoidanceRange(t_max, 0, 0, std::numeric_limits<float>::max());
 	
 	// compute t1 and t2, the times at which 'neighbor' starts and stops touching the point X
-	const auto& t12 = ComputeT1andT2(neighbor.position, neighbor.velocity, X, radii);
+	const auto& t12 = ComputeT1andT2(neighbor.position, neighbor.velocity, X, radius1 + radius2);
 
 	// compute s1 and s2, the speeds that 'agent' should use to reach X after exactly t1 and t2 seconds
 	float distToX = (X - agentPos).magnitude();
@@ -162,7 +177,8 @@ float Paris::GetDirectionCost(const Vector2D& direction, const Agent* agent, con
 		sum_CSpeed_CPred += CSpeed(preferredSpeed, neighbor) * CPred(neighbor);
 
 	// compute the average
-	sum_CSpeed_CPred /= avoidanceTimes.size();
+	if (!avoidanceTimes.empty())
+		sum_CSpeed_CPred /= avoidanceTimes.size();
 	
 	// return a weighted average of the speed component and the angle component
 	return w_a * sum_CSpeed_CPred + (1 - w_a) * CAngle(direction, preferredVelocity);
