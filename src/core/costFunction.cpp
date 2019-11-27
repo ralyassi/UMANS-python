@@ -117,7 +117,7 @@ Vector2D CostFunction::ApproximateGlobalMinimumBySampling(const Agent* agent, co
 		// compute the difference in angle and length per iteration
 		const float startAngle = -maxAngle;
 		const float endAngle = maxAngle;
-		const float deltaAngle = (endAngle - startAngle) / (params.angleSamples - 1);
+		const float deltaAngle = (endAngle - startAngle) / (params.angle == 360 ? params.angleSamples : (params.angleSamples - 1));
 		const float deltaLength = radius / params.speedSamples;
 
 		// speed samples

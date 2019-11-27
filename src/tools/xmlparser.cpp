@@ -136,7 +136,8 @@ void XMLParser::load(const std::string &filename, CrowdSimulator * crowdsimulato
 		IDToPolicyMap[policyID] = pl;
 
 		// Optimization method
-		OptimizationMethod method = OptimizationMethodFromString(policyElement->Attribute("OptimizationMethod"));
+		auto methodName = policyElement->Attribute("OptimizationMethod");
+		OptimizationMethod method = OptimizationMethodFromString(methodName == nullptr ? "" : methodName);
 		if (method == OptimizationMethod::ERROR)
 		{
 			std::cerr << "Policy " << policyIndex << ": Optimization method invalid." << std::endl;

@@ -102,8 +102,8 @@ double norm(Vector2D x);
 
 inline Vector2D rotateCounterClockwise(const Vector2D& v, float radians)
 {
-	const float Cos = cos(radians), Sin = sin(radians);
-	return Vector2D(Cos*v.x() - Sin * v.y(), Sin*v.x() + Cos * v.y());
+	const double Cos = cos(radians), Sin = sin(radians);
+	return Vector2D((float)(Cos*v.x() - Sin * v.y()), (float)(Sin*v.x() + Cos * v.y()));
 }
 
 inline Vector2D rotateCounterClockwiseAroundPoint(const Vector2D& v, const Vector2D& pivot, float radians)
