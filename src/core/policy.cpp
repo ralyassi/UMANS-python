@@ -42,6 +42,9 @@ int Policy::getCostFunctionCount() const
 
 Vector2D Policy::getNewVelocity(Agent* agent, WorldBase * world)
 {
+	if (agent->ComputePreferredVelocity().isZero())
+		return Vector2D(0, 0);
+
     switch (optimizationMethod_)
 	{
 	case OptimizationMethod::GRADIENT:
