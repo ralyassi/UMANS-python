@@ -37,8 +37,8 @@ AgentKDTree::~AgentKDTree()
 std::vector<size_t> AgentKDTree::FindAllAgentsInRange(const Vector2D& position, const float radius, const Agent* agentToIgnore) const
 {
 	// do a radius search in the kd-tree
-	float q[2] = { position.x(), position.y() };
-	std::vector<std::pair<size_t, float>> result_indicesAndDistances;
+	double q[2] = { position.x(), position.y() };
+	std::vector<std::pair<size_t, double>> result_indicesAndDistances;
 	auto nrResults = kdTree->radiusSearch(q, radius*radius, result_indicesAndDistances, nanoflann::SearchParams());
 
 	// convert the result to a list of agent IDs, possibly ignoring a certain agent
@@ -67,10 +67,10 @@ std::vector<size_t> AgentKDTree::FindKNearestAgents(const Vector2D& position, co
 		++kSearch;
 
 	// do a knn search in the kd-tree
-	float q[2] = { position.x(), position.y() };
+	double q[2] = { position.x(), position.y() };
 	std::vector<size_t> result_indices(kSearch);
-	std::vector<float> result_distances(kSearch);
-	std::vector<std::pair<size_t, float>> result_indicesAndDistances;
+	std::vector<double> result_distances(kSearch);
+	std::vector<std::pair<size_t, double>> result_indicesAndDistances;
 	auto nrResults = kdTree->knnSearch(q, kSearch, &result_indices[0], &result_distances[0]);
 
 	// convert the result to a list of agent IDs, possibly ignoring a certain agent

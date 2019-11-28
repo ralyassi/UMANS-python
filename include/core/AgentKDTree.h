@@ -60,7 +60,7 @@ struct AgentPointCloud
 };
 
 typedef nanoflann::KDTreeSingleIndexAdaptor<
-	nanoflann::L2_Simple_Adaptor<float, AgentPointCloud>,
+	nanoflann::L2_Simple_Adaptor<double, AgentPointCloud>,
 	AgentPointCloud, 2> NanoflannKDTree;
 
 class AgentKDTree

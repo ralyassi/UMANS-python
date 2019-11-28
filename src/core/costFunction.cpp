@@ -77,7 +77,6 @@ Vector2D CostFunction::ApproximateGlobalMinimumBySampling(const Agent* agent, co
 	else if (params.baseDirection == SamplingBaseDirection::PREFERRED_VELOCITY) baseDirection = agent->ComputePreferredVelocity().getnormalized();
 
 	// compute the maximum angle to the base direction, in radians
-	const double PI = 3.1415926535897;
 	float maxAngle = (float)(params.angle / 360.0 * PI); // params.angle stores the full range (in deg); we want half of it (in rad)
 
 	// --- Option 1: Random sampling

@@ -26,6 +26,8 @@
 
 #include <math.h>
 
+const double PI = 3.1415926535897;
+
 class Vector2D {
  private:
   float x_;
@@ -114,18 +116,18 @@ inline Vector2D rotateCounterClockwiseAroundPoint(const Vector2D& v, const Vecto
 	return pivot + rotateCounterClockwise(v - pivot, radians);
 }
 
-inline float cosAngle(const Vector2D& va, const Vector2D& vb)
+inline float angle(const Vector2D& va, const Vector2D& vb)
 {
 	const double lengths = va.magnitude() * vb.magnitude();
 	if (lengths == 0)
 		return 0;
 
-	return (float)(va.dot(vb) / lengths);
+	return (float)acos(va.dot(vb) / lengths);
 }
 
-inline float angle(const Vector2D& va, const Vector2D& vb)
+inline float cosAngle(const Vector2D& va, const Vector2D& vb)
 {
-	return acosf(cosAngle(va, vb));
+	return cosf(angle(va, vb));
 }
 
 template<typename T>
