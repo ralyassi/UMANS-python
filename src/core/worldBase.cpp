@@ -38,10 +38,10 @@ WorldType StringToWorldType(std::string type) {
 	}
 }
 
-WorldBase::WorldBase(WorldType type) : kdtree(2, *this, KDTreeSingleIndexAdaptorParams(10 /*max leaf*/)), type_(type)
-  //agents_(),obstacles_()
+WorldBase::WorldBase(WorldType type) : type_(type)
 {
-  time_ = 0;
+	time_ = 0;
+	agentKDTree = nullptr;
 }
 
 std::vector<PhantomAgent> WorldBase::getNeighboursOfAgent(int agent_id, float search_radius) const
@@ -49,68 +49,47 @@ std::vector<PhantomAgent> WorldBase::getNeighboursOfAgent(int agent_id, float se
 	return getNeighbours(agents_[agent_id]->getPosition(), search_radius, agents_[agent_id].get());
 }
 
-std::vector<Agent*> WorldBase::getNeighboursFlat(Vector2D position, float search_radius, const Agent* queryingAgent) const 
+std::vector<Agent*> WorldBase::getNeighboursFlat(const Vector2D& position, float search_radius, const Agent* queryingAgent) const
 {
-	float querypt[2] = { position.x(), position.y() };
-	vector<pair<size_t, float> > neighbors;
-	SearchParams params; params.sorted = false;
-	kdtree.radiusSearch(querypt, search_radius, neighbors, params);
+	// get the IDs of neighbors
+	const auto& agentIDs = agentKDTree->FindAllAgentsInRange(position, search_radius, queryingAgent);
 
-	vector<Agent*> agents;
-	for (pair<size_t, float> neighbor : neighbors) 
-	{
-		Agent* agent = agents_[neighbor.first].get();
-		if (queryingAgent == nullptr || agent != queryingAgent)
-			agents.push_back(agent);
-	}
-	return agents;
+	// convert them to agent pointers
+	std::vector<Agent*> result;
+	for (const auto& ID : agentIDs)
+		result.push_back(agents_[ID].get());
+
+	return result;
 }
 
-/*std::vector<Agent*> WorldBase::getNeighbours(Vector2D position, float search_radius) {
-	float querypt[2] = { position.x(), position.y() };
-	vector<pair<size_t, float> > neighbors;
-	SearchParams params; params.sorted = false;
-	kdtree.radiusSearch(querypt, search_radius, neighbors, params);
-
-	vector<Agent*> agents;
-	for (pair<size_t, float> neighbor : neighbors) {
-		agents.push_back(agents_[neighbor.first].get());
-	}
-	return agents;
-}*/
-
-//Find the nearest neighbor of an agent within a radius
-//TODO: The behavior is probably incorrect and needs to be fixed
-Agent * WorldBase::findNearestNeighborWithinRadius(size_t agent_id, const Vector2D& agentPosition, float search_radius) const
+// Find the nearest neighbor of an agent within a radius
+Agent* WorldBase::findNearestNeighborWithinRadius(const Vector2D& position, float search_radius, const Agent* queryingAgent) const
 {
-  Agent* nearestNeighbour = nullptr;
-  double nearestNeighbourDistance = search_radius;
+	// get the ID of the nearest neighbor
+	const auto& agentIDs = agentKDTree->FindKNearestAgents(position, 1, queryingAgent);
 
-  for (size_t i = 0; i < agents_.size(); i++)
-  {
-    Vector2D neighborPosition(agents_[i]->getPosition());
-    double distance = (neighborPosition - agentPosition).magnitude();
-    if (agent_id != i &&
-      distance < search_radius &&
-      distance < nearestNeighbourDistance)
-    {
-      nearestNeighbour = agents_[i].get();
-      nearestNeighbourDistance = distance;
-    }
-  }
-  return nearestNeighbour;
+	if (agentIDs.empty())
+		return nullptr;
 
+	// the list should contain 1 result; convert that ID to an agent pointer
+	return agents_[agentIDs[0]].get();
 }
 
 void WorldBase::doStep()
 {
-	kdtree.buildIndex();
 	time_ += delta_time_;
+	
+	// 1. build the KD tree for nearest-neighbor computations
+	if (agentKDTree != nullptr)
+		delete agentKDTree;
+	agentKDTree = new AgentKDTree(agents_);
 
+	// 2. perform local navigation for each agent, to compute a new velocity for them
 #pragma omp parallel for
 	for (int i = 0; i < (int)agents_.size(); ++i)
 		agents_[i]->runPolicy(this);
 
+	// 3. move all agents to their new positions
 	updateAllAgents();
 }
 
@@ -182,6 +161,8 @@ WorldType WorldBase::getType() {
 	return type_;
 }
 
-WorldBase::~WorldBase() {
-
+WorldBase::~WorldBase()
+{
+	if (agentKDTree != nullptr)
+		delete agentKDTree;
 }

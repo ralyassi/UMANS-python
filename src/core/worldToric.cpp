@@ -43,6 +43,9 @@ void WorldToric::getNeighbours_displaced(Vector2D position, Vector2D displacemen
 */
 std::vector<PhantomAgent> WorldToric::getNeighbours(Vector2D position, float search_radius, const Agent* queryingAgent) const 
 {
+	// TODO: This function may be incorrect if the agent is close to a *corner*.
+	// I have the feeling there should be up to 9 queries here, instead of 5.
+
 	vector<PhantomAgent> phantoms;
 	getNeighbours_displaced(position, Vector2D(0, 0), search_radius, queryingAgent, phantoms);
 
@@ -61,8 +64,10 @@ std::vector<PhantomAgent> WorldToric::getNeighbours(Vector2D position, float sea
 	return phantoms;
 }
 
-void WorldToric::updateAllAgents() {
-	for (unsigned int i = 0; i < agents_.size(); i++)
+void WorldToric::updateAllAgents()
+{
+#pragma omp parallel for
+	for (int i = 0; i < (int)agents_.size(); i++)
 	{
 		Agent* agent = agents_[i].get();
 		agent->setVelocity(agent->getNextVelocity());

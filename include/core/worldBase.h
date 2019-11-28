@@ -26,11 +26,11 @@
 #include <vector>
 #include <memory>
 #include <string>
+
 #include "core/agent.h"
 #include "core/obstacle.h"
 
-#include "tools/vector2D.h"
-#include <nanoflann.hpp>
+#include "core/AgentKDTree.h"
 
 /*
 * Types of world allowed.
@@ -63,33 +63,25 @@ class WorldBase
 	std::vector<std::unique_ptr<Agent> > agents_;
 	std::vector<std::unique_ptr<Obstacle> > obstacles_;
 
-  int iterations_;
-  float delta_time_;
-
-
+	int iterations_;
+	float delta_time_;
     float time_;
 	
-	//nanoflann kdtree class
-	typedef nanoflann::KDTreeSingleIndexAdaptor <
-		nanoflann::L2_Simple_Adaptor<float, WorldBase >,
-		WorldBase,
-		2 /* dim */
-	> kd_tree_t;
-	kd_tree_t kdtree;
+	AgentKDTree* agentKDTree;
 
    /**
    * Finds the nearest neighbor of an agent
-   * @param agent_id the id of the agent
-   * @param agentPosition the center of the neighborhood search
+   * @param position the center of the neighborhood search
    * @param search_radius
+   * @param queryingAgent (optional) a pointer to the agent performing the query
    * @returns a pointer to the nearest neighbor of the agent, or a null pointer if none exists
    */
-    Agent * findNearestNeighborWithinRadius(size_t agent_id, const Vector2D & agentPosition, float search_radius) const;
+    Agent* findNearestNeighborWithinRadius(const Vector2D& position, float search_radius, const Agent* queryingAgent) const;
 	
 	/*
 	* Neighbor search for an infinite flat world (helper for other neighbor search functions).
 	*/
-	std::vector<Agent*> getNeighboursFlat(Vector2D position, float search_radius, const Agent* queryingAgent) const;
+	std::vector<Agent*> getNeighboursFlat(const Vector2D& position, float search_radius, const Agent* queryingAgent) const;
 
   public :
     WorldBase(WorldType type);

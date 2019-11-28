@@ -1,0 +1,91 @@
+/* Crowd Simulator Engine
+** Copyright(C) 2018 - Inria Rennes - Rainbow - Julien Pettre
+**
+** This program is free software; you can redistribute it and/or
+** modify it under the terms of the GNU General Public License
+** as published by the Free Software Foundation; either version 3
+** of the License, or (at your option) any later version.
+**
+** This program is distributed in the hope that it will be useful,
+** but WITHOUT ANY WARRANTY; without even the implied warranty of
+** MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.See the
+** GNU General Public License for more details.
+**
+** You should have received a copy of the GNU General Public License
+** along with this program.If not, see < https://www.gnu.org/licenses/>.
+**
+** Authors: Axel Lopez Gandia, Javad Amirian, Florian Berton,
+**	Julien Legros, Lucas Pelerin, Beatriz Cabrero Daniel, Fabien Grzeskowiak,
+**	Alicia Nicás Miquel, Alexandre Bonneau, Wouter Van toll, Benjamin Niay.
+**
+**	Contact : crowd_group@inria.fr
+*/
+
+#include <core/AgentKDTree.h>
+
+AgentKDTree::AgentKDTree(const std::vector<std::unique_ptr<Agent>>& agents) : pointCloud(agents)
+{
+	kdTree = new NanoflannKDTree(2, pointCloud);
+	kdTree->buildIndex();
+}
+
+AgentKDTree::~AgentKDTree()
+{
+	delete kdTree;
+}
+
+std::vector<size_t> AgentKDTree::FindAllAgentsInRange(const Vector2D& position, const float radius, const Agent* agentToIgnore) const
+{
+	// do a radius search in the kd-tree
+	float q[2] = { position.x(), position.y() };
+	std::vector<std::pair<size_t, float>> result_indicesAndDistances;
+	auto nrResults = kdTree->radiusSearch(q, radius*radius, result_indicesAndDistances, nanoflann::SearchParams());
+
+	// convert the result to a list of agent IDs, possibly ignoring a certain agent
+	std::vector<size_t> result; 
+	for (size_t i = 0; i < nrResults; ++i)
+	{
+		const size_t pointCloudIndex = result_indicesAndDistances[i].first;
+		const size_t agentID = pointCloud.agentPositions[pointCloudIndex].first;
+		if (agentToIgnore != nullptr && agentID == agentToIgnore->getID())
+			continue;
+		result.push_back(agentID);
+	}
+
+	return result;
+}
+
+std::vector<size_t> AgentKDTree::FindKNearestAgents(const Vector2D& position, const size_t k, const Agent* agentToIgnore) const
+{
+	std::vector<size_t> result;
+	if (k == 0)
+		return result;
+		
+	// when we want to ignore a certain agent, actually look for 1 agent more; we'll filter out the desired agent later
+	size_t kSearch = k;
+	if (agentToIgnore != nullptr)
+		++kSearch;
+
+	// do a knn search in the kd-tree
+	float q[2] = { position.x(), position.y() };
+	std::vector<size_t> result_indices(kSearch);
+	std::vector<float> result_distances(kSearch);
+	std::vector<std::pair<size_t, float>> result_indicesAndDistances;
+	auto nrResults = kdTree->knnSearch(q, kSearch, &result_indices[0], &result_distances[0]);
+
+	// convert the result to a list of agent IDs, possibly ignoring a certain agent
+	for (size_t i = 0; i < nrResults; ++i)
+	{
+		const size_t pointCloudIndex = result_indices[i];
+		const size_t agentID = pointCloud.agentPositions[pointCloudIndex].first;
+		if (agentToIgnore != nullptr && agentID == agentToIgnore->getID())
+			continue;
+		result.push_back(agentID);
+
+		// if we've reached k results now (which may be the case if agentToIgnore is not part of the result), ignore the farthest neighbor
+		if (result.size() == k)
+			break;
+	}
+
+	return result;
+}
