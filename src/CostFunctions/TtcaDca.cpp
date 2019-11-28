@@ -166,7 +166,7 @@ Vector2D TtcaDca::GetGradient(const Vector2D& velocity, const Agent* agent, cons
 
 	// transform the gradient back to Euclidean space
 	Matrix R(Vector2D(VelNorm.y(), -VelNorm.x()), VelNorm);
-	Vector2D Gradient = -1 * R*(Vector2D(sin(GradTh), 1 - cos(GradTh))*velocity.magnitude() + Vector2D(0, GradS));
+	Vector2D Gradient = R*(Vector2D(sin(GradTh), 1 - cos(GradTh))*velocity.magnitude() + Vector2D(0, GradS));
 
 	if (totalScale > 0)
 		Gradient = Gradient / totalScale;
