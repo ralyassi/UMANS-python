@@ -25,19 +25,19 @@
 #ifndef LIB_SOCIAL_FORCES_GOAL_H
 #define LIB_SOCIAL_FORCES_GOAL_H
 
-#include <CostFunctions/ForceBasedFunction.h>
+#include <CostFunctions/socialforces.h>
 
 /*
  * Implements only the "goal reaching" component of social forces algorithm.
  */
-class SocialForcesGoalReaching : public ForceBasedFunction
+class SocialForcesGoalReaching : public SocialForces
 {
 public:
-	SocialForcesGoalReaching() : ForceBasedFunction() {}
+	SocialForcesGoalReaching() : SocialForces() {}
 	virtual ~SocialForcesGoalReaching() {}
 	const static std::string GetName() { return "SocialForcesGoalReaching"; }
 
-	virtual Vector2D ComputeForce(const Agent* agent, const WorldBase * world) override;
+	virtual Vector2D ComputeRepulsionForce(const Agent* agent, const PhantomAgent& other) const override;
 };
 
 #endif //LIB_SOCIAL_FORCES_GOAL_H

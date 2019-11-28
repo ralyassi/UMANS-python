@@ -43,7 +43,7 @@ public:
 	virtual ~PowerLaw() {}
 	const static std::string GetName() { return "PowerLaw"; }
 
-	virtual Vector2D ComputeForce(const Agent* agent, const WorldBase * world) override;
+	virtual Vector2D ComputeRepulsionForce(const Agent* agent, const PhantomAgent& other) const override;
 
 	void parseParameters(const CostFunctionParameters & params) override;
 };

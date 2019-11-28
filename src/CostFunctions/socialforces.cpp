@@ -30,44 +30,30 @@
 #include <iostream>
 using namespace std;
 
-Vector2D SocialForces::ComputeForce(const Agent* agent, const WorldBase * world)
+Vector2D SocialForces::ComputeRepulsionForce(const Agent* agent, const PhantomAgent& other) const
 {
-	const Vector2D& Goal = agent->getGoal();
-	const Vector2D& AgentPos = agent->getPosition();
-	float PreferedSpeed = agent->getPreferredSpeed();
-	const Vector2D& CurrentVel = agent->getVelocity();
+	const Vector2D& R = agent->getPosition() - other.position;
+	float Vb = other.velocity.magnitude();
+	const Vector2D& eb = other.realAgent->ComputePreferredVelocity().getnormalized();
 
-	const Vector2D& GoalAgent = Goal - AgentPos;
-	const Vector2D& GoalDir = GoalAgent.getnormalized();
+	// B = semi-minor axis of an ellipse, describing the repulsive potential
+	float magR = R.magnitude();
+	float magR2 = (R - Vb * repulsion_dt*eb).magnitude();
+	float B = 0.5f*sqrtf(pow(magR + magR2, 2) - pow(Vb*repulsion_dt, 2));
+	if (B < 0.001)
+		return Vector2D(0,0);
 
-	const Vector2D& Attraction = -AttractionForceScale *(GoalDir*PreferedSpeed - CurrentVel);
+	// Potential = repulsion_scale * e^(-b / repulsion_sigma)
+	// Derivative = repulsion_scale * e^(-b / sigma) * DB, where DB = the following:
+	const Vector2D& DB = (1 / (4 * B))*(pow(magR + magR2, 2) / (magR * magR2))*R;
 
-	Vector2D Repulsion(0, 0);
-	float dt = 1; 
-	
-	// for the repulsive force, sum up the forces imposed by all neighbors
-	const auto& neighbors = GetNeighborsOfAgent(agent, world);
-	for (const PhantomAgent& other : neighbors)
-	{
-		const Vector2D& R = other.position - AgentPos;
-		float Vb = other.realAgent->getPreferredSpeed();
-		const Vector2D& eb = (other.realAgent->getGoal() - other.position).getnormalized();
-
-		float B = 0.5f*sqrtf(pow(R.magnitude() + (R - Vb * dt*eb).magnitude(), 2) - pow(Vb*dt, 2));
-
-		const Vector2D& DB = (1/(2*B))*(pow(R.magnitude() + (R - Vb * dt*eb).magnitude(), 2) / (R.magnitude() * (R - Vb * dt*eb).magnitude()))*R;
-
-		Repulsion += RepulsionForceScale * exp(-B/sigma) * DB;
-	}
-
-	return Attraction + Repulsion;
+	return repulsion_scale * exp(-B / repulsion_sigma) * DB;
 }
 
 void SocialForces::parseParameters(const CostFunctionParameters & params)
 {
-	range_ = 100;
-	CostFunction::parseParameters(params);
-	params.ReadFloat("AtractionForce", AttractionForceScale);
-	params.ReadFloat("RepulsionForce", RepulsionForceScale);
-	params.ReadFloat("sigma", sigma);
+	ForceBasedFunction::parseParameters(params);
+	params.ReadFloat("repulsion_dt", repulsion_dt);
+	params.ReadFloat("repulsion_scale", repulsion_scale);
+	params.ReadFloat("repulsion_sigma", repulsion_sigma);
 }

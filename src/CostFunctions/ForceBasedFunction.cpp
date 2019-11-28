@@ -43,3 +43,29 @@ Vector2D ForceBasedFunction::GetGradient(const Vector2D& velocity, const Agent* 
 {
 	return -1 * ComputeForce(agent, world);
 }
+
+Vector2D ForceBasedFunction::ComputeForce(const Agent* agent, const WorldBase * world)
+{
+	// attraction force to the goal
+	const Vector2D& Attraction = ComputeAttractionForce(agent);
+
+	// repulsive forces from neighbors
+	Vector2D Repulsion(0, 0);
+	const auto& neighbors = GetNeighborsOfAgent(agent, world);
+	for (const PhantomAgent& other : neighbors)
+		Repulsion += ComputeRepulsionForce(agent, other);
+
+	return Attraction + Repulsion;
+}
+
+Vector2D ForceBasedFunction::ComputeAttractionForce(const Agent* agent) const
+{
+	return (agent->ComputePreferredVelocity() - agent->getVelocity()) / attraction_relaxationTime;
+}
+
+void ForceBasedFunction::parseParameters(const CostFunctionParameters & params)
+{
+	CostFunction::parseParameters(params);
+	params.ReadFloat("attraction_relaxationTime", attraction_relaxationTime);
+	params.ReadFloat("agentMass", agentMass);
+}

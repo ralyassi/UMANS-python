@@ -30,37 +30,7 @@
 #include <iostream>
 using namespace std;
 
-Vector2D SocialForcesAvoidance::ComputeForce(const Agent* agent, const WorldBase * world)
+Vector2D SocialForcesAvoidance::ComputeAttractionForce(const Agent* agent) const
 {
-	const Vector2D& AgentPos = agent->getPosition();
-	Vector2D Repulsion(0, 0);
-	float dt = world->getDeltaTime();
-
-	// for the repulsive force, sum up the forces imposed by all neighbors
-	const auto& neighbors = GetNeighborsOfAgent(agent, world);
-	for (const PhantomAgent& other : neighbors)
-	{
-		const Vector2D& R = other.position - AgentPos;
-		float Vb = other.realAgent->getPreferredSpeed();
-		const Vector2D& eb = (other.realAgent->getGoal() - other.position).getnormalized();
-
-		float B = 0.5f*sqrtf(pow(R.magnitude() + (R - Vb * dt*eb).magnitude(), 2) - pow(Vb*dt, 2));
-		if (B == 0)
-			continue;
-
-		//Vector2D DB = (1/(2*B))*(pow(R.magnitude() + (R - Vb * dt*eb).magnitude(), 2) / (R.magnitude() * (R - Vb * dt*eb).magnitude()))*R;
-		Vector2D DB = -(1 / (4 * B))*(R.magnitude() + (R - Vb * dt*eb).magnitude())*(R.getnormalized() + (R - Vb * dt*eb).getnormalized());
-
-		Repulsion += -exp(-B / sigma) * DB / sigma;
-	}
-
-	return Repulsion;
+	return Vector2D(0, 0);
 }
-
-void SocialForcesAvoidance::parseParameters(const CostFunctionParameters & params)
-{
-	range_ = 2;
-	CostFunction::parseParameters(params);
-	params.ReadFloat("sigma", sigma);
-}
-

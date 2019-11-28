@@ -33,7 +33,8 @@
 class ForceBasedFunction : public CostFunction
 {
 protected:
-	float agentMass = 80; // kg
+	float agentMass = 1; // assume unit mass
+	float attraction_relaxationTime = 0.5f;
 
 public:
 	ForceBasedFunction() : CostFunction() {}
@@ -43,7 +44,12 @@ public:
 	virtual Vector2D GetGradient(const Vector2D& velocity, const Agent* agent, const WorldBase * world);
 
 protected:
-	virtual Vector2D ComputeForce(const Agent* agent, const WorldBase* world) = 0;
+	Vector2D ComputeForce(const Agent* agent, const WorldBase* world);
+
+	virtual Vector2D ComputeAttractionForce(const Agent* agent) const;
+	virtual Vector2D ComputeRepulsionForce(const Agent* agent, const PhantomAgent& other) const = 0;
+
+	void parseParameters(const CostFunctionParameters & params) override;
 };
 
 #endif //LIB_FORCE_BASED_FUNCTION_H

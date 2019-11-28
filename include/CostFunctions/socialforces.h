@@ -34,16 +34,16 @@
 class SocialForces : public ForceBasedFunction
 {
 private:
-	float AttractionForceScale = 1;
-	float RepulsionForceScale = 3;
-	float sigma = 0.3f;
+	float repulsion_dt = 1;
+	float repulsion_scale = 2.1f;
+	float repulsion_sigma = 0.3f;
 
 public:
 	SocialForces() : ForceBasedFunction() {}
 	virtual ~SocialForces() {}
 	const static std::string GetName() { return "SocialForces"; }
 
-	virtual Vector2D ComputeForce(const Agent* agent, const WorldBase* world) override;
+	virtual Vector2D ComputeRepulsionForce(const Agent* agent, const PhantomAgent& other) const override;
 
 	void parseParameters(const CostFunctionParameters & params) override;
 };

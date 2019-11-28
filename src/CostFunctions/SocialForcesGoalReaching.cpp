@@ -30,17 +30,7 @@
 #include <iostream>
 using namespace std;
 
-Vector2D SocialForcesGoalReaching::ComputeForce(const Agent * agent, const WorldBase * world) 
+Vector2D SocialForcesGoalReaching::ComputeRepulsionForce(const Agent * agent, const PhantomAgent& other) const 
 {
-	const Vector2D& Goal = agent->getGoal();
-	const Vector2D& AgentPos = agent->getPosition();
-	float PreferredSpeed = agent->getPreferredSpeed();
-	const Vector2D& CurrentVel = agent->getVelocity();
-
-	const Vector2D& GoalAgent = Goal - AgentPos;
-	const Vector2D& GoalDir = GoalAgent.getnormalized();
-
-	const Vector2D& Attraction = (CurrentVel - GoalDir * PreferredSpeed);
-	return Attraction;
+	return Vector2D(0, 0);
 }
-

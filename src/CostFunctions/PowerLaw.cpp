@@ -33,50 +33,38 @@
 #include <memory>
 using namespace std;
 
-Vector2D PowerLaw::ComputeForce(const Agent* agent, const WorldBase * world) 
+Vector2D PowerLaw::ComputeRepulsionForce(const Agent* agent, const PhantomAgent& other) const
 {
-	Vector2D Result(0, 0);
-	
-	const Vector2D& AgentPosition = agent->getPosition();
-	const Vector2D& AgentVelocity = agent->getVelocity();
-	float AgentRadius = agent->getRadius();
+	// We have a separate function for computing the time to collision.
+	// But in this case, we need the individual components hidden inside that function, 
+	// so we have to re-do part of the work.
 
-	const auto& neighbors = GetNeighborsOfAgent(agent, world);
-	for (const PhantomAgent& other : neighbors)
-	{
-		// We have a separate function for computing the time to collision.
-		// But in this case, we need the individual components hidden inside that function, 
-		// so we have to re-do part of the work.
+	float tau = ComputeTimeToCollision(
+		agent->getRadius(), agent->getPosition(), agent->getVelocity(), 
+		other.realAgent->getRadius(), other.position, other.velocity);
 
-		float tau = ComputeTimeToCollision(
-			AgentRadius, AgentPosition, AgentVelocity, 
-			other.realAgent->getRadius(), other.position, other.velocity);
+	// ignore collisions at are (nearly) immediate
+	if (tau < 0.001)
+		return Vector2D(0,0);
 
-		if (tau < 0.001)
-			continue;
-
-		// Source: https://journals.aps.org/prl/supplemental/10.1103/PhysRevLett.113.238701/prl_supplemental.pdf
+	// Source: https://journals.aps.org/prl/supplemental/10.1103/PhysRevLett.113.238701/prl_supplemental.pdf
 		
-		float R = other.realAgent->getRadius() + AgentRadius;
-		const Vector2D& x = AgentPosition - other.position;
-		const Vector2D& v = AgentVelocity - other.velocity;
-		float vDotV = v.dot(v);
-		float xDotX = x.dot(x);
-		float xDotV = x.dot(v);
+	float R = other.realAgent->getRadius() + agent->getRadius();
+	const Vector2D& x = agent->getPosition() - other.position;
+	const Vector2D& v = agent->getVelocity() - other.velocity;
+	float vDotV = v.dot(v);
+	float xDotX = x.dot(x);
+	float xDotV = x.dot(v);
 		
-		float component1 = -(k * exp(-tau / tau0)) / (vDotV * tau*tau) * (2 / tau + 1 / tau0);
-		Vector2D component2 = v - (vDotV * x - xDotV * v) / sqrt(xDotV * xDotV - vDotV * (xDotV - R * R));
+	float component1 = -(k * exp(-tau / tau0)) / (vDotV * tau*tau) * (2 / tau + 1 / tau0);
+	Vector2D component2 = v - (vDotV * x - xDotV * v) / sqrt(xDotV * xDotV - vDotV * (xDotV - R * R));
 
-		Result += component1 * component2;
-	}
-
-	return Result;
+	return component1 * component2;
 }
 
 void PowerLaw::parseParameters(const CostFunctionParameters & params)
 {
-	range_ = 100;
-	CostFunction::parseParameters(params);
+	ForceBasedFunction::parseParameters(params);
 	params.ReadFloat("k", k);
 	params.ReadFloat("tau0", tau0);
 }
