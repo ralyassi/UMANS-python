@@ -37,9 +37,31 @@ const double eps = 0.0000001;
 /*
  * The cost function for a single ttca-dca pair
  */
-float TtcaDca::neighborCost(float ttca, float dca) const
+float TtcaDca::costForTtcaDca(float ttca, float dca) const
 {
     return (float)exp(-0.5*( (ttca/sigTtca_)*(ttca/sigTtca_) + (dca/sigDca_)*(dca/sigDca_) ) );
+}
+
+float TtcaDca::getMovementCost(const Vector2D& velocity, const Agent* agent) const
+{
+	float alpha = angle(velocity, agent->ComputePreferredVelocity());
+	float ds = (velocity.magnitude() - agent->getPreferredSpeed()); 
+	
+	float C_angle = (float)exp(-0.5 * pow(alpha / sigAngle_goal_, 2.0));
+	float C_speed = (float)exp(-0.5 * pow(ds / sigSpeed_goal_, 2.0));
+
+	return 1 - (C_angle + C_speed) / 2.0f;
+}
+
+std::pair<float, float> TtcaDca::getMovementCostGradient(const Vector2D& velocity, const Agent* agent) const
+{
+	float alpha = angle(velocity, agent->ComputePreferredVelocity());
+	float ds = (velocity.magnitude() - agent->getPreferredSpeed()); 
+
+	double DC_angle = -alpha / (2*sigAngle_goal_*sigAngle_goal_) * exp(-0.5 * pow(alpha / sigAngle_goal_, 2.0));
+	double DC_speed = ds / (2*sigSpeed_goal_*sigSpeed_goal_) * exp(-0.5 * pow(ds / sigSpeed_goal_, 2.0));
+
+	return { (float)DC_angle, (float)DC_speed };
 }
 
 float TtcaDca::GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world)
@@ -47,8 +69,14 @@ float TtcaDca::GetCost(const Vector2D& velocity, const Agent* agent, const World
 	const float Radius = agent->getRadius();
 	const Vector2D& Position = agent->getPosition();
 
-	float TotalCost = 0; 
-	float totalScale = 0;
+	// --- movement towards the goal
+
+	float MovementCost = getMovementCost(velocity, agent);
+
+	// --- collision avoidance
+
+	float ObstacleCost = 0; 
+	float ObstacleCostScale = 0;
 
 	// for each agent of the neighbourhood
 	const auto& neighbors = GetNeighborsOfAgent(agent, world);
@@ -74,17 +102,25 @@ float TtcaDca::GetCost(const Vector2D& velocity, const Agent* agent, const World
 
 			// computing the cost for this neighbor
 			float scale = 1 / relPos.sqrMagnitude(); //simulate num of pixels of an agent in screen
-			totalScale += scale;
+			ObstacleCostScale += scale;
 
-			float cost = neighborCost(ttca_dca.first, ttca_dca.second) * scale; 
-			TotalCost += cost;
+			float cost = costForTtcaDca(ttca_dca.first, ttca_dca.second) * scale;
+			ObstacleCost += cost;
 		}
 	}
 	
-	if (totalScale > 0)
-		TotalCost /= totalScale;
+	if (ObstacleCostScale > 0)
+		ObstacleCost /= ObstacleCostScale;
+
+	// --- total
 	
-	return TotalCost;
+	return ObstacleCost + MovementCost;
+}
+
+Vector2D rotateGradientToEuclideanCoordinates(const float GradTh, const float GradS, const Vector2D& direction, const float speed)
+{
+	Matrix R(Vector2D(direction.y(), -direction.x()), direction);
+	return R * (Vector2D(sin(GradTh), 1 - cos(GradTh))*speed + Vector2D(0, GradS));
 }
 
 Vector2D TtcaDca::GetGradient(const Vector2D& velocity, const Agent* agent, const WorldBase * world)
@@ -92,7 +128,26 @@ Vector2D TtcaDca::GetGradient(const Vector2D& velocity, const Agent* agent, cons
 	const float Radius = agent->getRadius();
 	const Vector2D& Position = agent->getPosition();
 	const Vector2D& VelNorm = velocity.getnormalized();
+	const float VelMagnitude = velocity.magnitude();
 	const Vector2D VelRot(velocity.y(), -velocity.x());
+
+	// --- goal reaching
+
+	const auto& GradThS_movement = getMovementCostGradient(velocity, agent);
+	Vector2D Gradient_Movement;
+
+	if (VelMagnitude == 0)
+	{
+		// If the velocity is exactly zero, then the transformation will return (0,0) and the agent will never start moving.
+		Gradient_Movement = -1 * agent->ComputePreferredVelocity();
+	}
+	else
+	{
+		Gradient_Movement = rotateGradientToEuclideanCoordinates(GradThS_movement.first, GradThS_movement.second, VelNorm, VelMagnitude);
+	}
+		
+
+	// --- collision avoidance
     
 	float GradTh = 0;
 	float GradS = 0;
@@ -126,7 +181,7 @@ Vector2D TtcaDca::GetGradient(const Vector2D& velocity, const Agent* agent, cons
 			const Vector2D& vdca = (relPos + ttca * relVelocity);
 
             // compute the cost based on TTCA and DCA
-            float cost = neighborCost(ttca, dca);
+            float cost = costForTtcaDca(ttca, dca);
             
             // computing gradients of the cost regarding the speed and velocity of the main agent
 			float scale = 1 / relVelocitySqrMagnitude; // simulate number of pixels
@@ -159,25 +214,24 @@ Vector2D TtcaDca::GetGradient(const Vector2D& velocity, const Agent* agent, cons
         }
     }
 
-	//GradTh *= coefficient_;
-	//GradS *= coefficient_; 
-	//GradS = 0; // Not working?
+	// clamp the change in angle
 	GradTh = clamp(GradTh, -1.f, 1.f);
 
 	// transform the gradient back to Euclidean space
-	Matrix R(Vector2D(VelNorm.y(), -VelNorm.x()), VelNorm);
-	Vector2D Gradient = R*(Vector2D(sin(GradTh), 1 - cos(GradTh))*velocity.magnitude() + Vector2D(0, GradS));
+	Vector2D Gradient_Avoidance(rotateGradientToEuclideanCoordinates(GradTh, GradS, VelNorm, VelMagnitude));
 
 	if (totalScale > 0)
-		Gradient = Gradient / totalScale;
+		Gradient_Avoidance = Gradient_Avoidance / totalScale;
 
-	return coefficient_*Gradient;
+	return coefficient_ * (Gradient_Avoidance + Gradient_Movement);
 }
 
 void TtcaDca::parseParameters(const CostFunctionParameters & params)
 {
 	range_ = 50;
 	CostFunction::parseParameters(params);
+	params.ReadFloat("sigmaAngle_goal", sigAngle_goal_);
+	params.ReadFloat("sigmaSpeed_goal", sigSpeed_goal_);
 	params.ReadFloat("sigmaTtca", sigTtca_);
 	params.ReadFloat("sigmaDca", sigDca_);
 }

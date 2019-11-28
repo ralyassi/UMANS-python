@@ -29,17 +29,13 @@
 #include <string>
 
 /*
- * Performs collision avoidance by maximising two thing:
- *  - Time to closest approach => ttca
- *  - Distance to closest approach => dca
+ * A cost function for collision avoidance using the time and distance to closest approach (ttca, dca),
+ * as described in "Gradient-based steering for vision-based crowd simulation algorithms" (Dutra et al. 2017).
+ * This algorithm originally simulates the agent's vision via rendering. We use a simple approximation of this.
  *
- *  At a given time, if two agents A and B are moving in a 2D plane 
- *  with a speed Va and Vb respectively, then if they keep this speed
- *  fixed, there will be a time in the future called ttca when they are at the closest
- *  distance from each other, called dca.
+ * For this cost function, the gradient is well-defined, so it is suitable for gradient-based navigation.
  *
- *  This cost function maximise those 2 metrics together.
- *	Parameters: sigmaTtca, sigmaDca
+ * Parameters: sigmaTtca, sigmaDca
  */
 class TtcaDca : public CostFunction
 {
@@ -47,10 +43,15 @@ private:
 	/*
 	 * Parameters of the cost function
 	*/
-	float sigTtca_ = 2;
-	float sigDca_ = 0.5;
+	float sigAngle_goal_ = 2;
+	float sigSpeed_goal_ = 3.3f;
+	float sigTtca_ = 1.8f;
+	float sigDca_ = 0.3f;
 
-    float neighborCost(float ttca, float dca) const;
+    float costForTtcaDca(float ttca, float dca) const;
+
+	float getMovementCost(const Vector2D& velocity, const Agent* agent) const;
+	std::pair<float, float> getMovementCostGradient(const Vector2D& velocity, const Agent* agent) const;
 
 public:
 	TtcaDca() : CostFunction() {}
