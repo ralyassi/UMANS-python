@@ -14,6 +14,7 @@
 #include "CostFunctions/RVO.h"
 #include "CostFunctions/Paris.h"
 #include "CostFunctions/PLEdestrians.h"
+#include "CostFunctions/VanToll.h"
 
 bool registered = false;
 void RegisterCostFunctions()
@@ -36,4 +37,5 @@ void RegisterCostFunctions()
 	REGISTER_COST_FUNCTION(RVO);
 	REGISTER_COST_FUNCTION(Paris);
 	REGISTER_COST_FUNCTION(PLEdestrians);
+	REGISTER_COST_FUNCTION(VanToll);
 }
