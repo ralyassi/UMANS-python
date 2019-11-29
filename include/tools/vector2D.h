@@ -130,6 +130,20 @@ inline float cosAngle(const Vector2D& va, const Vector2D& vb)
 	return cosf(angle(va, vb));
 }
 
+inline bool isClockwise(const Vector2D &vector1, const Vector2D &vector2)
+{
+	float cross = vector1.x() * vector2.y() - vector1.y() * vector2.x();
+	return cross > 0;
+}
+
+inline float counterClockwiseAngle(const Vector2D& va, const Vector2D& vb)
+{
+	float ang = angle(va, vb);
+	if (isClockwise(va, vb))
+		return -ang;
+	return ang;
+}
+
 template<typename T>
 T clamp(T v, T min, T max) {
 	if (v < min) {

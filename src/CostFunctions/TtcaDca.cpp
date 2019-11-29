@@ -44,7 +44,7 @@ float TtcaDca::costForTtcaDca(float ttca, float dca) const
 
 float TtcaDca::getMovementCost(const Vector2D& velocity, const Agent* agent) const
 {
-	float alpha = angle(velocity, agent->ComputePreferredVelocity());
+	float alpha = counterClockwiseAngle(velocity, agent->ComputePreferredVelocity());
 	float ds = (velocity.magnitude() - agent->getPreferredSpeed()); 
 	
 	float C_angle = (float)exp(-0.5 * pow(alpha / sigAngle_goal_, 2.0));
@@ -55,7 +55,7 @@ float TtcaDca::getMovementCost(const Vector2D& velocity, const Agent* agent) con
 
 std::pair<float, float> TtcaDca::getMovementCostGradient(const Vector2D& velocity, const Agent* agent) const
 {
-	float alpha = angle(velocity, agent->ComputePreferredVelocity());
+	float alpha = counterClockwiseAngle(velocity, agent->ComputePreferredVelocity());
 	float ds = (velocity.magnitude() - agent->getPreferredSpeed()); 
 
 	double DC_angle = -alpha / (2*sigAngle_goal_*sigAngle_goal_) * exp(-0.5 * pow(alpha / sigAngle_goal_, 2.0));
@@ -131,22 +131,6 @@ Vector2D TtcaDca::GetGradient(const Vector2D& velocity, const Agent* agent, cons
 	const float VelMagnitude = velocity.magnitude();
 	const Vector2D VelRot(velocity.y(), -velocity.x());
 
-	// --- goal reaching
-
-	const auto& GradThS_movement = getMovementCostGradient(velocity, agent);
-	Vector2D Gradient_Movement;
-
-	if (VelMagnitude == 0)
-	{
-		// If the velocity is exactly zero, then the transformation will return (0,0) and the agent will never start moving.
-		Gradient_Movement = -1 * agent->ComputePreferredVelocity();
-	}
-	else
-	{
-		Gradient_Movement = rotateGradientToEuclideanCoordinates(GradThS_movement.first, GradThS_movement.second, VelNorm, VelMagnitude);
-	}
-		
-
 	// --- collision avoidance
     
 	float GradTh = 0;
@@ -214,16 +198,35 @@ Vector2D TtcaDca::GetGradient(const Vector2D& velocity, const Agent* agent, cons
         }
     }
 
+	if (totalScale > 0)
+	{
+		GradTh /= totalScale;
+		GradS /= totalScale;
+	}
+
+	// --- add the "goal reaching" component
+
+	const auto& GradThS_movement = getMovementCostGradient(velocity, agent);
+	GradTh += GradThS_movement.first;
+	GradS += GradThS_movement.second;
+
 	// clamp the change in angle
 	GradTh = clamp(GradTh, -1.f, 1.f);
+	
+	Vector2D Gradient;
 
-	// transform the gradient back to Euclidean space
-	Vector2D Gradient_Avoidance(rotateGradientToEuclideanCoordinates(GradTh, GradS, VelNorm, VelMagnitude));
+	if (VelMagnitude == 0)
+	{
+		// If the velocity is exactly zero, then the transformation will return (0,0) and the agent will never start moving.
+		Gradient = rotateGradientToEuclideanCoordinates(GradTh, GradS,
+			agent->ComputePreferredVelocity().getnormalized(), agent->ComputePreferredVelocity().magnitude());
+	}
+	else
+	{
+		Gradient = rotateGradientToEuclideanCoordinates(GradTh, GradS, VelNorm, VelMagnitude);
+	}
 
-	if (totalScale > 0)
-		Gradient_Avoidance = Gradient_Avoidance / totalScale;
-
-	return coefficient_ * (Gradient_Avoidance + Gradient_Movement);
+	return coefficient_ * Gradient;
 }
 
 void TtcaDca::parseParameters(const CostFunctionParameters & params)
