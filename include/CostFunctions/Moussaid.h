@@ -1,0 +1,52 @@
+/* Crowd Simulator Engine
+** Copyright(C) 2018 - Inria Rennes - Rainbow - Julien Pettre
+**
+** This program is free software; you can redistribute it and/or
+** modify it under the terms of the GNU General Public License
+** as published by the Free Software Foundation; either version 3
+** of the License, or (at your option) any later version.
+**
+** This program is distributed in the hope that it will be useful,
+** but WITHOUT ANY WARRANTY; without even the implied warranty of
+** MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.See the
+** GNU General Public License for more details.
+**
+** You should have received a copy of the GNU General Public License
+** along with this program.If not, see < https://www.gnu.org/licenses/>.
+**
+** Authors: Axel Lopez Gandia, Javad Amirian, Florian Berton,
+**	Julien Legros, Lucas Pelerin, Beatriz Cabrero Daniel, Fabien Grzeskowiak,
+**	Alicia Nicás Miquel, Alexandre Bonneau, Wouter Van toll, Benjamin Niay.
+**
+**	Contact : crowd_group@inria.fr
+*/
+
+
+#ifndef LIB_MOUSSAID_H
+#define LIB_MOUSSAID_H
+
+#include <core/costFunction.h>
+
+/*
+ * An implementation of the collision-avoidance cost function proposed by Moussaid et al 
+ * in the paper "How simple rules determine pedestrian behavior and crowd disasters" (2011).
+ */
+class Moussaid : public CostFunction
+{
+private:
+	float d_max = 8;
+	float relaxationTime = 0.5f;
+
+public:
+	Moussaid() : CostFunction() {}
+	virtual ~Moussaid() {}
+	const static std::string GetName() { return "Moussaid"; }
+
+	virtual float GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world); 
+	void parseParameters(const CostFunctionParameters & params) override;
+
+private:
+	float getDistanceToCollisionAtPreferredSpeed(const Vector2D& direction, const Agent* agent, const NeighborList& neighbors) const;
+};
+
+#endif //LIB_MOUSSAID_H
