@@ -26,7 +26,6 @@
 #define LIB_RVO_H
 
 #include <core/costFunction.h>
-#include <string>
 
 /*
  * The cost fuction used by the original implementation of RVO (Reciprocal Velocity Obstacles).

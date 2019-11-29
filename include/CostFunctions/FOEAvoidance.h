@@ -27,7 +27,6 @@
 #define LIB_FOE_AVOIDANCE_H
 
 #include <core/costFunction.h>
-#include <string>
 
 /*
  * Deviates the trajectory of the agent to prevent collisions.

@@ -26,7 +26,6 @@
 #define LIB_TTCADCA_H
 
 #include <core/costFunction.h>
-#include <string>
 
 /*
  * A cost function for collision avoidance using the time and distance to closest approach (ttca, dca),

@@ -26,7 +26,6 @@
 #define LIB_VANTOLL_H
 
 #include <core/costFunction.h>
-#include <string>
 
 /*
  * A custom cost function by Wouter van Toll, also used in the paper "Connecting Global and Local Agent Navigation via Topology" (2019).

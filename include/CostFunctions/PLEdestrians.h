@@ -26,7 +26,6 @@
 #define LIB_PLEDESTRIANS_H
 
 #include <core/costFunction.h>
-#include <string>
 
 /*
  * The cost fuction used by the original implementation of PLEdestrians (Guy et al. 2010).

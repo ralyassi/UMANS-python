@@ -24,11 +24,6 @@
 #include <CostFunctions/ForceBasedFunction.h>
 #include <core/agent.h>
 #include <core/worldBase.h>
-#include "core/costFunctionFactory.h"
-
-#include <algorithm>
-#include <iostream>
-using namespace std;
 
 float ForceBasedFunction::GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world)
 {

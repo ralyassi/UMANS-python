@@ -26,7 +26,6 @@
 #define LIB_PARIS_H
 
 #include <core/costFunction.h>
-#include <string>
 
 /*
  * A cost fuction that replicates the collision-avoidance algorithm by Paris et al. (2007).
