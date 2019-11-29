@@ -23,7 +23,7 @@ extern "C"
 	/// <summary>Sets up a simulation based on a configuration file. 
 	/// After this function call, the simulation will be ready for its first time step.</summary>
 	/// <returns>true if the operation was successful; false otherwise, e.g. if the configuration file is invalid.</returns>
-	API_FUNCTION bool StartSimulation(const char* configFileName);
+	API_FUNCTION bool StartSimulation(const char* configFileName, int nrThreads);
 
 	/// <summary>Gets the step size of the simulation, in seconds.</summary>
 	/// <param ref="result_dt">[out] Will store the step size of the simulation.</param>

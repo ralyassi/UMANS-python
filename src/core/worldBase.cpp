@@ -22,6 +22,7 @@
 */
 
 #include <core/worldBase.h>
+#include <omp.h>
 
 using namespace nanoflann;
 using namespace std;
@@ -42,6 +43,12 @@ WorldBase::WorldBase(WorldType type) : type_(type)
 {
 	time_ = 0;
 	agentKDTree = nullptr;
+	setNumberOfThreads(1);
+}
+
+void WorldBase::setNumberOfThreads(int nrThreads)
+{
+	omp_set_num_threads(nrThreads);
 }
 
 std::vector<PhantomAgent> WorldBase::getNeighboursOfAgent(int agent_id, float search_radius) const

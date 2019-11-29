@@ -4,6 +4,7 @@
 
 #include <core/crowdSimulator.h>
 #include <algorithm>
+#include <omp.h>
 
 extern "C" {
 
@@ -11,11 +12,14 @@ extern "C" {
 	AgentData* agentData;
 	size_t agentDataSize;
 
-	API_FUNCTION bool StartSimulation(const char* configFileName)
+	API_FUNCTION bool StartSimulation(const char* configFileName, int numberOfThreads)
 	{
+		omp_set_num_threads(numberOfThreads);
+
 		// initialize a new crowd simulation with the given config file
 		cs = new CrowdSimulator(false);
 		cs->loadMasterConfigFile(std::string(configFileName));
+		cs->getWorld()->setNumberOfThreads(numberOfThreads);
 
 		// prepare the agentData array
 		agentDataSize = std::max((size_t)4, cs->getWorld()->getAgents().size() * 2);
@@ -64,13 +68,12 @@ extern "C" {
 		}
 
 		// fill the AgentData array with the current agent data
-		int i = 0;
-		for (const auto& agent : agents)
+#pragma omp parallel for
+		for (int i = 0; i < (int)agents.size(); ++i)
 		{
-			agentData[i].id = agent->getID();
-			agentData[i].x = agent->getPosition().x();
-			agentData[i].y = agent->getPosition().y();
-			++i;
+			agentData[i].id = agents[i]->getID();
+			agentData[i].x = agents[i]->getPosition().x();
+			agentData[i].y = agents[i]->getPosition().y();
 		}
 
 		// store references to these results, for the client program to use

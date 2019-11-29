@@ -39,7 +39,7 @@ class CrowdSimulator {
 
 public:
 
-     CrowdSimulator(bool isConsoleApplication = true);
+     CrowdSimulator(bool isConsoleApplication);
 	 ~CrowdSimulator();
 
   /**

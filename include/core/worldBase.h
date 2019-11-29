@@ -86,6 +86,8 @@ class WorldBase
   public :
     WorldBase(WorldType type);
 
+	void setNumberOfThreads(int nrThreads);
+
     /**
      * Computes a simple neighbourhood of an agent
      * @param agent_id

@@ -34,13 +34,14 @@ using namespace std;
 int main( int argc, char * argv[] )
 {
 	std::cout << argc << std::endl;
-    CrowdSimulator cs;
+    CrowdSimulator cs(true);
 	char * output = "./output/";
 	char * masterConfigFile = "./MainConfig.xml";
 	
-	if (argc ==2) {
-	
-		if (strcmp("-h", argv[1])==0 || strcmp("-c", argv[1]) == 0 || strcmp("-help", argv[1]) == 0) {
+	if (argc == 2)
+	{
+		if (strcmp("-h", argv[1])==0 || strcmp("-c", argv[1]) == 0 || strcmp("-help", argv[1]) == 0) 
+		{
 			std::cout <<  " The optional arguments are :  " << std::endl;
 			std::cout << argv[0] << " outputDirectory" << std::endl;
 			std::cout << argv[0] <<" outputDirectory  mainConfigDirectory/MainConfig.xml " << std::endl;
@@ -48,29 +49,23 @@ int main( int argc, char * argv[] )
 			return -1;
 		}
 
-		else {
+		else
 			output = argv[1];
-		}
-		
 	}
 
-	if (argc == 3) {
-		if (strcmp("-c", argv[1]) != 0) {
+	else if (argc == 3)
+	{
+		if (strcmp("-c", argv[1]) != 0)
 			output = argv[1];
-		}
 		masterConfigFile = argv[2];
-
 	}
+
     cs.setOutputDir(output);
-    cs.runMasterConfigFile(masterConfigFile);
-	//cs.runWorld(1000, 0.0333);
+	cs.runMasterConfigFile(masterConfigFile);
 
-  std::cout << "Simulation done"<< std::endl;
+	std::cout << "Simulation done" << std::endl;
 
-
-  std::cout << "---------------" << std::endl;
-
-
+	std::cout << "---------------" << std::endl;
 
 //  for(int i = 0; i < MAX_AGENTS; i++){
 //    agents.push_back(new Agent());
