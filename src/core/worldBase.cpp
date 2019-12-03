@@ -101,7 +101,12 @@ void WorldBase::doStep()
 	for (int i = 0; i < (int)agents_.size(); ++i)
 		agents_[i]->runPolicy(this);
 
-	// 4. move all agents to their new positions
+	// 4. compute contact forces for all agents
+#pragma omp parallel for
+	for (int i = 0; i < (int)agents_.size(); ++i)
+		agents_[i]->computeContactForces(this);
+
+	// 5. move all agents to their new positions
 	updateAllAgents();
 }
 
@@ -109,11 +114,7 @@ void WorldBase::updateAllAgents()
 {
 #pragma omp parallel for
 	for (int i = 0; i < (int)agents_.size(); i++)
-	{
-		Agent* agent = agents_[i].get();
-		agent->setVelocity(agent->getNextVelocity());
-		agent->setPosition(agent->getPosition() + agent->getVelocity() * delta_time_);
-	}
+		agents_[i]->updateVelocityAndPosition(delta_time_);
 }
 
 std::vector<Agent *> WorldBase::getAgents() const

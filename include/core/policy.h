@@ -85,12 +85,15 @@ private:
 	OptimizationMethod optimizationMethod_ = OptimizationMethod::GRADIENT;
 	SamplingParameters samplingParameters_;
 	float relaxationTime_ = 0;
+	float contactForceScale_ = 5000;
 
 public:
 	Vector2D getNewVelocity(Agent* agent, WorldBase * world);
 	Vector2D getNewVelocityGradient(Agent* agent, WorldBase * world);
 	Vector2D getNewVelocityGlobal(Agent* agent, WorldBase * world);
 	Vector2D getNewVelocitySampling(Agent* agent, WorldBase * world, const SamplingParameters& params);
+
+	Vector2D computeContactForces(Agent* agent, WorldBase * world);
 
 	void addCostFunction(const std::shared_ptr<CostFunction>& costFunction, const CostFunctionParameters &params);
 
@@ -102,6 +105,11 @@ public:
 	float getInteractionRange() const;
 
 	inline void setRelaxationTime(float t) { relaxationTime_ = t; }
+	inline float getRelaxationTime() const { return relaxationTime_; }
+
+	inline void setContactForceScale(float s) { contactForceScale_ = s; }
+	inline float getContactForceScale() const { return contactForceScale_; }
+
 	void setOptimizationMethod(const OptimizationMethod &method);
 	void setSamplingParameters(const SamplingParameters &params);
 };

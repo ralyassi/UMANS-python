@@ -74,6 +74,8 @@ extern "C" {
 			agentData[i].id = agents[i]->getID();
 			agentData[i].x = agents[i]->getPosition().x();
 			agentData[i].y = agents[i]->getPosition().y();
+			agentData[i].view_x = agents[i]->getViewingDirection().x();
+			agentData[i].view_y = agents[i]->getViewingDirection().y();
 		}
 
 		// store references to these results, for the client program to use

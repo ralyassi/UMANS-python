@@ -25,10 +25,13 @@
 #include <core/worldBase.h>
 
 Agent::Agent() :
-    position_(0.0, 0.0),
-    velocity_(0.0, 0.0),
-    next_velocity_(0.0, 0.0),
-    goal_(0.0, 0.0)
+    position_(0, 0),
+    velocity_(0, 0),
+    next_velocity_(0, 0),
+    goal_(0, 0),
+	velocity_without_forces_(0,0),
+	contact_forces_(0,0),
+	viewing_direction_(0,0)
 {
 
 }
@@ -58,14 +61,49 @@ NeighborList Agent::getNeighborSubsetInRange(float range) const
 	return result;
 }
 
-void Agent::runPolicy(WorldBase* world)
+void Agent::computeContactForces(WorldBase* world)
 {
-  next_velocity_ = policy_->getNewVelocity(this, world);
+	contact_forces_ = policy_->computeContactForces(this, world);
 }
 
-const Vector2D& Agent::getPosition() const
+void Agent::updateVelocityAndPosition(float dt)
 {
-    return position_;
+	// how should the agent change its velocity?
+	const float relaxationTime = policy_->getRelaxationTime();
+	
+	// a) instantly
+	if (relaxationTime == 0)
+	{
+		velocity_without_forces_ = next_velocity_;
+		velocity_ = next_velocity_;
+	}
+
+	// b) via forces and relaxation time
+	else
+	{
+		const Vector2D& acceleration_velocityChange_withoutForces = (next_velocity_ - velocity_without_forces_) / relaxationTime;
+		const Vector2D& acceleration_velocityChange = (next_velocity_ - velocity_) / relaxationTime;
+
+		velocity_without_forces_ = velocity_without_forces_ + (acceleration_velocityChange_withoutForces * dt);
+		velocity_ = velocity_ + (acceleration_velocityChange * dt);
+	}
+
+	// update the viewing direction, which ignores contact forces
+	if (velocity_without_forces_.sqrMagnitude() > 0.01)
+		viewing_direction_ = velocity_without_forces_.getnormalized();
+
+	// apply forces
+	const float mass = 80.0f; // TODO: parameter?
+	const auto& acceleration_forces = contact_forces_ / mass;
+	velocity_ = velocity_ + (acceleration_forces * dt);
+
+	// update the position
+	position_ = position_ + (velocity_ * dt);
+}
+
+void Agent::runPolicy(WorldBase* world)
+{
+	next_velocity_ = policy_->getNewVelocity(this, world);
 }
 
 void Agent::setPosition(const Vector2D &position)
@@ -73,61 +111,31 @@ void Agent::setPosition(const Vector2D &position)
     position_ = position;
 }
 
-void Agent::setPosition(float px, float py)
-{
-    position_.set(px, py);
-}
-
-const Vector2D& Agent::getVelocity() const
-{
-    return velocity_;
-}
-
-void Agent::setVelocity(const Vector2D &velocity)
-{
-    velocity_ = velocity;
-}
-
-const Vector2D& Agent::getGoal() const
-{
-    return goal_;
-}
-
 void Agent::setGoal(const Vector2D &goal)
 {
     goal_ = goal;
+
+	// look straight towards the goal
+	viewing_direction_ = (goal_ - position_).getnormalized();
 }
 
-void Agent::setGoal(float gx, float gy)
+void Agent::setPreferredSpeed(float speed) 
 {
-    goal_.set(gx, gy);
-}
-
-const Vector2D& Agent::getNextVelocity() const
-{
-  return next_velocity_;
-}
-
-void Agent::setNextVelocity(const Vector2D &nextVelocity)
-{
-  next_velocity_ = nextVelocity;
-}
-
-void Agent::setPreferredSpeed(float speed) {
     preferred_speed_ = speed;
 }
 
-void Agent::setMaximumSpeed(float speed) {
+void Agent::setMaximumSpeed(float speed) 
+{
     max_speed_ = speed;
 }
 
-
-
-void Agent::setID(int id) {
+void Agent::setID(int id) 
+{
     id_ = id;
 }
 
-void Agent::setPolicy(std::shared_ptr<Policy> &policy) {
+void Agent::setPolicy(std::shared_ptr<Policy> &policy) 
+{
     policy_ = policy;
 }
 

@@ -150,6 +150,11 @@ void XMLParser::load(const std::string &filename, CrowdSimulator * crowdsimulato
 		if (policyElement->QueryFloatAttribute("RelaxationTime", &relaxationTime) == tinyxml2::XMLError::XML_SUCCESS)
 			pl->setRelaxationTime(relaxationTime);
 
+		// Force scale (optional)
+		float contactForceScale = 0;
+		if (policyElement->QueryFloatAttribute("ContactForceScale", &contactForceScale) == tinyxml2::XMLError::XML_SUCCESS)
+			pl->setContactForceScale(contactForceScale);
+
 		// Sampling parameters
 		if (method == OptimizationMethod::SAMPLING)
 		{
@@ -272,8 +277,6 @@ void XMLParser::load(const std::string &filename, CrowdSimulator * crowdsimulato
         agent_data->setMaximumSpeed(value);
 
 
-
-
 		//position
 		tinyxml2::XMLElement* positionElement = agentElement->FirstChildElement("pos");
 		if (!positionElement) {
@@ -283,8 +286,7 @@ void XMLParser::load(const std::string &filename, CrowdSimulator * crowdsimulato
 		float x, y;
 		positionElement->QueryFloatAttribute("x", &x);
 		positionElement->QueryFloatAttribute("y", &y);
-		agent_data->setPosition(x, y);
-
+		agent_data->setPosition(Vector2D(x, y));
 
 
 		//goal
@@ -295,7 +297,7 @@ void XMLParser::load(const std::string &filename, CrowdSimulator * crowdsimulato
 		}
 		goalElement->QueryFloatAttribute("x", &x);
 		goalElement->QueryFloatAttribute("y", &y);
-		agent_data->setGoal(x, y);
+		agent_data->setGoal(Vector2D(x, y));
 
 
 		//policy

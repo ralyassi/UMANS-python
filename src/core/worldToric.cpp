@@ -70,12 +70,12 @@ void WorldToric::updateAllAgents()
 	for (int i = 0; i < (int)agents_.size(); i++)
 	{
 		Agent* agent = agents_[i].get();
-		agent->setVelocity(agent->getNextVelocity());
 		
-		// compute the new position (forward Euler integration)
-		Vector2D nextPosition = agent->getPosition() + agent->getVelocity()*delta_time_;
-
-		// check if the agent has crossed the bounding rectangle, warp it to the other side
+		// update the agent's velocity and position as usual
+		agent->updateVelocityAndPosition(delta_time_);
+		
+		// if the agent has crossed the bounding rectangle, warp it to the other side
+		Vector2D nextPosition = agent->getPosition();
 		if (nextPosition.x() > worldSize_)
 			nextPosition.setX(nextPosition.x() - 2*worldSize_);
 		else if (nextPosition.x() < -worldSize_)
@@ -85,7 +85,6 @@ void WorldToric::updateAllAgents()
 		else if (nextPosition.y() < -worldSize_)
 			nextPosition.setY(nextPosition.y() + 2*worldSize_);
 
-		// apply the position
 		agent->setPosition(nextPosition);
 	}
 }

@@ -18,6 +18,10 @@ extern "C"
 		float x;
 		/// The y coordinate of the agent at the current time.
 		float y;
+		/// The x component of the agent's viewing direction at the current time.
+		float view_x;
+		/// The y component of the agent's viewing direction at the current time.
+		float view_y;
 	};
 
 	/// <summary>Sets up a simulation based on a configuration file. 

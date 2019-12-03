@@ -41,6 +41,11 @@ class Agent {
   Vector2D next_velocity_;
   Vector2D goal_;
 
+  Vector2D velocity_without_forces_;
+  Vector2D viewing_direction_;
+
+  Vector2D contact_forces_;
+
   float radius_ = 0.24f;
   float preferred_speed_ = 1.4f;
   float max_speed_ = 1.8f;
@@ -71,24 +76,26 @@ class Agent {
    */
   void runPolicy(WorldBase* world);
 
-  const Vector2D& getPosition() const;
+  int getID() const { return id_; }
+  
+  inline const Vector2D& getPosition() const { return position_; }
   void setPosition(const Vector2D &position);
-  void setPosition(float px, float py);
-  const Vector2D& getVelocity() const;
-  void setVelocity(const Vector2D &velocity);
-  float getPreferredSpeed() const { return preferred_speed_; };
+
+  inline const Vector2D& getVelocity() const { return velocity_; }
+
+  inline float getPreferredSpeed() const { return preferred_speed_; };
   void setPreferredSpeed(float speed);
-  float getMaximumSpeed() const { return max_speed_; };
+
+  inline float getMaximumSpeed() const { return max_speed_; };
   void setMaximumSpeed(float speed);
-  const Vector2D& getGoal() const;
+
+  inline const Vector2D& getGoal() const { return goal_; }
   void setGoal(const Vector2D &goal);
-  void setGoal(float gx, float gy);
-  const Vector2D& getNextVelocity() const;
-  void setNextVelocity(const Vector2D &nextVelocity);
+
+  inline const Vector2D& getViewingDirection() const { return viewing_direction_; }
+
   inline float getRadius() const { return radius_; }
   void setRadius(float radius) { radius_ = radius; }
-
-  int getID() const { return id_; }
 
   void setPolicy(std::shared_ptr<Policy> &policy);
   Policy* getPolicy() const;
@@ -106,6 +113,10 @@ class Agent {
   NeighborList getNeighborSubsetInRange(float range) const;
 
   Vector2D ComputePreferredVelocity() const;
+
+  void computeContactForces(WorldBase* world);
+
+  void updateVelocityAndPosition(float dt);
 };
 
 #endif //LIB_AGENT_H
