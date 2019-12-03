@@ -79,7 +79,7 @@ float TtcaDca::GetCost(const Vector2D& velocity, const Agent* agent, const World
 	float ObstacleCostScale = 0;
 
 	// for each agent of the neighbourhood
-	const auto& neighbors = GetNeighborsOfAgent(agent, world);
+	const auto& neighbors = agent->getNeighborSubsetInRange(range_);
 	for (const auto& neighbor : neighbors)
 	{
 		// Compute relative velocity and relative position
@@ -138,7 +138,7 @@ Vector2D TtcaDca::GetGradient(const Vector2D& velocity, const Agent* agent, cons
 	float totalScale = 0;
 
     // for each agent of the neighbourhood
-	const auto& neighbors = GetNeighborsOfAgent(agent, world);
+	const auto& neighbors = agent->getNeighborSubsetInRange(range_);
 	for (const auto& neighbor : neighbors)
     {
 		// Compute relative velocity and relative position

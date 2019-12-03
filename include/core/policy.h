@@ -52,6 +52,8 @@ SamplingRadius SamplingRadiusFromString(const std::string &method);
 
 struct SamplingParameters
 {
+	// Default parameters for sampling:
+
 	float angle = 180;
 	SamplingBase base = SamplingBase::ZERO;
 	SamplingBaseDirection baseDirection = SamplingBaseDirection::CURRENT_VELOCITY;
@@ -76,10 +78,10 @@ struct SamplingParameters
 	}
 };
 
-class Policy {
+class Policy
+{
 private:
 	CostFunctionList cost_functions_;
-	//std::vector<double> parameters_;
 	OptimizationMethod optimizationMethod_ = OptimizationMethod::GRADIENT;
 	SamplingParameters samplingParameters_;
 	float relaxationTime_ = 0;
@@ -92,9 +94,12 @@ public:
 
 	void addCostFunction(const std::shared_ptr<CostFunction>& costFunction, const CostFunctionParameters &params);
 
-	//std::vector<double> getParameters() const;
 	std::vector<std::shared_ptr<CostFunction> > & getCostFunctions();
-	int getCostFunctionCount() const;
+
+	/// Finds and returns the range of interaction of this policy. 
+	/// This is the largest "range" value among all cost functions in this policy.
+	/// It is the radius (in meters) that the agent should use for its nearest-neighbor query.
+	float getInteractionRange() const;
 
 	inline void setRelaxationTime(float t) { relaxationTime_ = t; }
 	void setOptimizationMethod(const OptimizationMethod &method);

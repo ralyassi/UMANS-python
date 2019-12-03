@@ -46,7 +46,7 @@ Vector2D ForceBasedFunction::ComputeForce(const Agent* agent, const WorldBase * 
 
 	// repulsive forces from neighbors
 	Vector2D Repulsion(0, 0);
-	const auto& neighbors = GetNeighborsOfAgent(agent, world);
+	const auto& neighbors = agent->getNeighborSubsetInRange(range_);
 	for (const PhantomAgent& other : neighbors)
 		Repulsion += ComputeRepulsionForce(agent, other);
 

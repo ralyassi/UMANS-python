@@ -22,8 +22,9 @@
 */
 
 #include <core/agent.h>
+#include <core/worldBase.h>
 
-Agent::Agent():
+Agent::Agent() :
     position_(0.0, 0.0),
     velocity_(0.0, 0.0),
     next_velocity_(0.0, 0.0),
@@ -32,7 +33,33 @@ Agent::Agent():
 
 }
 
-void Agent::runPolicy(WorldBase* world) {
+void Agent::computeNeighbors(WorldBase* world)
+{
+	// get the query radius
+	float range = policy_->getInteractionRange();
+
+	// perform the query and store the result
+	neighbors_ = world->getNeighbours(position_, range, this);
+}
+
+NeighborList Agent::getNeighborSubsetInRange(float range) const
+{
+	NeighborList result; 
+	
+	// Add neighbors as long as they are close enough to the agent.
+	// The "neighbors" list is sorted by distance, so filtering is easy.
+	const float sqrRange = range * range;
+	for (const auto& neighbor : neighbors_)
+	{
+		if ((neighbor.position - position_).sqrMagnitude() > sqrRange)
+			break;
+		result.push_back(neighbor);
+	}
+	return result;
+}
+
+void Agent::runPolicy(WorldBase* world)
+{
   next_velocity_ = policy_->getNewVelocity(this, world);
 }
 

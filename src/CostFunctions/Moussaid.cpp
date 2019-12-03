@@ -46,7 +46,7 @@ float Moussaid::getDistanceToCollisionAtPreferredSpeed(const Vector2D& direction
 
 float Moussaid::GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world)
 {
-	const auto& neighbors = GetNeighborsOfAgent(agent, world);
+	const auto& neighbors = agent->getNeighborSubsetInRange(range_);
 
 	// compute the distance to collision at maximum speed
 	const float speed = velocity.magnitude();

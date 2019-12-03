@@ -31,7 +31,7 @@ using namespace std;
 float Paris::GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world)
 {
 	// get all neighboring agents
-	const auto& neighbors = GetNeighborsOfAgent(agent, world); 
+	const auto& neighbors = agent->getNeighborSubsetInRange(range_);
 	
 	const Vector2D& direction = velocity.getnormalized();
 

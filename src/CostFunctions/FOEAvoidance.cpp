@@ -63,7 +63,7 @@ float FOEAvoidance::GetCost(const Vector2D& velocity, const Agent* agent, const 
 	const Matrix& RT = R.transpose();
 
 	float Cost = 0;
-	const auto& neighbors = GetNeighborsOfAgent(agent, world);
+	const auto& neighbors = agent->getNeighborSubsetInRange(range_);
 	for (const PhantomAgent& neighbor : neighbors)
 	{
 		Vector2D Vel = RT * (neighbor.velocity - velocity);
@@ -98,7 +98,7 @@ Vector2D FOEAvoidance::GetGradient(const Vector2D& velocity, const Agent* agent,
 	const Matrix& RT = R.transpose();
 
 	float gradtheta = 0, gradv = 0;
-	const auto& neighbors = GetNeighborsOfAgent(agent, world);
+	const auto& neighbors = agent->getNeighborSubsetInRange(range_);
 	for (const PhantomAgent& neighbor : neighbors)
 	{
 		Vector2D Vel = RT * (neighbor.velocity - velocity);

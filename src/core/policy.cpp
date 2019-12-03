@@ -35,9 +35,13 @@ std::vector<std::shared_ptr<CostFunction> > & Policy::getCostFunctions()
     return cost_functions_;
 }
 
-int Policy::getCostFunctionCount() const
+float Policy::getInteractionRange() const
 {
-    return (int)cost_functions_.size();
+	float range = 0;
+	for (const auto& costFunction : cost_functions_)
+		range = std::max(range, costFunction->GetRange());
+	
+	return range;
 }
 
 Vector2D Policy::getNewVelocity(Agent* agent, WorldBase * world)

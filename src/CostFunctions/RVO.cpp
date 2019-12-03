@@ -37,7 +37,7 @@ float RVO::GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase
 	const Vector2D& vDiff = agent->ComputePreferredVelocity() - velocity;
 
 	// compute the smallest time to collision among all neighboring agents
-	float minTTC = ComputeTimeToFirstCollision(radius, position, RVOVelocity, GetNeighborsOfAgent(agent, world));
+	float minTTC = ComputeTimeToFirstCollision(radius, position, RVOVelocity, agent->getNeighborSubsetInRange(range_));
 
 	return w / minTTC * vDiff.magnitude();
 }

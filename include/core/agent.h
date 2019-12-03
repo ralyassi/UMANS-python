@@ -49,13 +49,22 @@ class Agent {
   int id_;
   std::string color_;
 
+  NeighborList neighbors_;
+
   //Private constructor only the world should create agents
   Agent();
   friend WorldBase;
   friend std::unique_ptr<Agent> std::make_unique<Agent>(); //Spawn agents through this function in the world class
   void setID(int id); //the world sets the id
+
  public:
 
+  /**
+   * Performs a nearest-neighbor query for this agent, 
+   * using the search radius specified in its cost functions.
+   * The result is stored in a NeighborList object inside the agent.
+   */
+  void computeNeighbors(WorldBase* world);
 
   /**
    * Ask policy for new state and update next_velocity_ accordingly
@@ -83,6 +92,18 @@ class Agent {
 
   void setPolicy(std::shared_ptr<Policy> &policy);
   Policy* getPolicy() const;
+
+  /**
+   * Returns the (most recently computed) list of neighbors for this agent.
+   */
+  inline const NeighborList& getNeighbors() const { return neighbors_; }
+
+  /**
+   * Returns the neighbors that are within a given range of this agent.
+   * This method uses the pre-computed list of neighbors and filters it.
+   * The method does *not* perform a new nearest-neighbor query.
+   */
+  NeighborList getNeighborSubsetInRange(float range) const;
 
   Vector2D ComputePreferredVelocity() const;
 };

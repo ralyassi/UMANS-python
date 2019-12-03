@@ -92,10 +92,6 @@ class CostFunction
 protected:
 	float range_ = 10; // range of interaction. Typically the range for neighbor search
 	float coefficient_ = 1;
-
-	// Cached lists of nearest neighbors for agents.
-	// This prevents having to do the same nearest-neighbor query many times.
-	std::map<int, std::pair<float, NeighborList>> neighborsOfAgents;
   
 public:
   CostFunction();
@@ -129,6 +125,12 @@ public:
 	  const SamplingParameters& params, const CostFunctionList& costFunctions);
 
   /**
+   * Returns the interaction range of this cost function.
+   * This is the radius of the circle (around the active agent) in which the cost function operates.
+  */
+  inline float GetRange() const { return range_; }
+
+  /**
    * Parses the parameters of the cost function.
   */
   virtual void parseParameters(const CostFunctionParameters & params);
@@ -136,12 +138,6 @@ public:
   virtual ~CostFunction();
 
 protected:
-
-	/* Computes (or re-uses) the list of neighboring agents, based on this cost function's "radius" parameter. 
-	 * Whenever possible, please use this function instead of world->getNeighborsOfAgent(), 
-	 * to prevent repeating the same query.
-	*/
-	const NeighborList& GetNeighborsOfAgent(const Agent* agent, const WorldBase* world);
 
 	int SolveQuadraticEquation(float a, float b, float c, float& answer1, float& answer2) const;
 

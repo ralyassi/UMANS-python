@@ -91,12 +91,17 @@ void WorldBase::doStep()
 		delete agentKDTree;
 	agentKDTree = new AgentKDTree(agents_);
 
-	// 2. perform local navigation for each agent, to compute a new velocity for them
+	// 2. compute nearest neighbors for each agent
+#pragma omp parallel for
+	for (int i = 0; i < (int)agents_.size(); ++i)
+		agents_[i]->computeNeighbors(this);
+
+	// 3. perform local navigation for each agent, to compute a new velocity for them
 #pragma omp parallel for
 	for (int i = 0; i < (int)agents_.size(); ++i)
 		agents_[i]->runPolicy(this);
 
-	// 3. move all agents to their new positions
+	// 4. move all agents to their new positions
 	updateAllAgents();
 }
 
