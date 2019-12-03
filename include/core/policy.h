@@ -77,26 +77,28 @@ struct SamplingParameters
 };
 
 class Policy {
- private:
-	 CostFunctionList cost_functions_;
+private:
+	CostFunctionList cost_functions_;
 	//std::vector<double> parameters_;
 	OptimizationMethod optimizationMethod_ = OptimizationMethod::GRADIENT;
 	SamplingParameters samplingParameters_;
+	float relaxationTime_ = 0;
 
- public:
-  Vector2D getNewVelocity(Agent* agent, WorldBase * world);
-  Vector2D getNewVelocityGradient(Agent* agent, WorldBase * world);
-  Vector2D getNewVelocityGlobal(Agent* agent, WorldBase * world);
-  Vector2D getNewVelocitySampling(Agent* agent, WorldBase * world, const SamplingParameters& params);
+public:
+	Vector2D getNewVelocity(Agent* agent, WorldBase * world);
+	Vector2D getNewVelocityGradient(Agent* agent, WorldBase * world);
+	Vector2D getNewVelocityGlobal(Agent* agent, WorldBase * world);
+	Vector2D getNewVelocitySampling(Agent* agent, WorldBase * world, const SamplingParameters& params);
 
-  void addCostFunction(const std::shared_ptr<CostFunction>& costFunction, const CostFunctionParameters &params);
+	void addCostFunction(const std::shared_ptr<CostFunction>& costFunction, const CostFunctionParameters &params);
 
-  //std::vector<double> getParameters() const;
-  std::vector<std::shared_ptr<CostFunction> > & getCostFunctions();
-  int getCostFunctionCount() const;
+	//std::vector<double> getParameters() const;
+	std::vector<std::shared_ptr<CostFunction> > & getCostFunctions();
+	int getCostFunctionCount() const;
 
-  void setOptimizationMethod(const OptimizationMethod &method);
-  void setSamplingParameters(const SamplingParameters &params);
+	inline void setRelaxationTime(float t) { relaxationTime_ = t; }
+	void setOptimizationMethod(const OptimizationMethod &method);
+	void setSamplingParameters(const SamplingParameters &params);
 };
 
 

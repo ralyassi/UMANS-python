@@ -76,6 +76,16 @@ Vector2D Policy::getNewVelocityGradient(Agent* agent, WorldBase * world)
 	return NewVelocity.getnormalized()*clamp(NewVelocity.magnitude(), 0.f, agent->getMaximumSpeed());
 }
 
+Vector2D interpolateWithRelaxationTime(const Vector2D& currentVelocity, const Vector2D& newVelocity, const float relaxationTime, const float dt)
+{
+	// if the relaxation time is smaller than the simulation's precision, apply the new velocity immediately
+	if (relaxationTime <= dt)
+		return newVelocity;
+
+	// otherwise, accelerate towards it
+	return currentVelocity + ((newVelocity - currentVelocity) / relaxationTime * dt);
+}
+
 /// Computes a new velocity for an agent by finding the global minimum of a cost function.
 Vector2D Policy::getNewVelocityGlobal(Agent* agent, WorldBase * world)
 {
@@ -85,17 +95,21 @@ Vector2D Policy::getNewVelocityGlobal(Agent* agent, WorldBase * world)
 	// because it requires a closed-form solution that has to be implemented per function.
 	// If no such closed-form solution is given (or if there are multiple cost functions), we have to resort to sampling.
 
-	if (cost_functions_.size() == 1)
-		return cost_functions_[0]->GetGlobalMinimum(agent, world);
+	const Vector2D& newVelocity = (cost_functions_.size() == 1
+		? cost_functions_[0]->GetGlobalMinimum(agent, world)
+		: getNewVelocitySampling(agent, world, SamplingParameters::ApproximateGlobalOptimization())
+	);
 
-	return getNewVelocitySampling(agent, world, SamplingParameters::ApproximateGlobalOptimization());
+	return interpolateWithRelaxationTime(agent->getVelocity(), newVelocity, relaxationTime_, world->getDeltaTime());
 }
 
 /// Computes a new velocity for an agent by approaching the global minimum of a cost function via sampling.
 Vector2D Policy::getNewVelocitySampling(Agent* agent, WorldBase * world, const SamplingParameters& params)
 {
 	//std::cout << "sampling" << std::endl;
-	return CostFunction::ApproximateGlobalMinimumBySampling(agent, world, params, cost_functions_);
+	const Vector2D& newVelocity = CostFunction::ApproximateGlobalMinimumBySampling(agent, world, params, cost_functions_);
+
+	return interpolateWithRelaxationTime(agent->getVelocity(), newVelocity, relaxationTime_, world->getDeltaTime());
 }
 
 void Policy::addCostFunction(const std::shared_ptr<CostFunction>& costFunction, const CostFunctionParameters &params)

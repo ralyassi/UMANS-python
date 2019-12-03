@@ -145,6 +145,11 @@ void XMLParser::load(const std::string &filename, CrowdSimulator * crowdsimulato
 		}
 		pl->setOptimizationMethod(method);
 
+		// Relaxation time (optional)
+		float relaxationTime = 0;
+		if (policyElement->QueryFloatAttribute("RelaxationTime", &relaxationTime) == tinyxml2::XMLError::XML_SUCCESS)
+			pl->setRelaxationTime(relaxationTime);
+
 		// Sampling parameters
 		if (method == OptimizationMethod::SAMPLING)
 		{
