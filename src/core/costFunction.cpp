@@ -29,8 +29,29 @@ CostFunction::~CostFunction() {}
 
 Vector2D CostFunction::GetGradient(const Vector2D& velocity, Agent* agent, const WorldBase* world) const
 {
-	// TODO: Implement numerical gradient?
-	return Vector2D(0, 0);
+	// Sample velocities in a circle around 'velocity', and find the one with the lowest cost
+	float bestCost = GetCost(velocity, agent, world);
+	Vector2D bestVelocity = velocity;
+
+	const int nrSamples = 16;
+	float dAngle = (float)(2.0 * PI / nrSamples);
+	float radius = world->getDeltaTime();
+
+	Vector2D dir(radius, 0);
+	for (int i = 0; i < nrSamples; ++i)
+	{
+		float candidateCost = GetCost(velocity + dir, agent, world);
+		if (candidateCost < bestCost)
+		{
+			bestCost = candidateCost;
+			bestVelocity = velocity + dir;
+		}
+
+		dir = rotateCounterClockwise(dir, dAngle);
+	}
+
+	// The gradient is the reverse of the direction of steepest descent
+	return (velocity - bestVelocity) / world->getDeltaTime();
 }
 
 Vector2D CostFunction::GetGlobalMinimum(Agent* agent, const WorldBase* world) const
