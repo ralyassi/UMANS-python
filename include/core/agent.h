@@ -28,6 +28,7 @@
 #include <tools/vector2D.h>
 #include <core/policy.h>
 #include <memory>
+#include <random>
 
 class WorldBase;
 
@@ -61,6 +62,9 @@ class Agent {
   friend WorldBase;
   friend std::unique_ptr<Agent> std::make_unique<Agent>(); //Spawn agents through this function in the world class
   void setID(int id); //the world sets the id
+
+  // Random-number generation
+  std::default_random_engine RNGengine_;
 
  public:
 
@@ -117,6 +121,8 @@ class Agent {
   void computeContactForces(WorldBase* world);
 
   void updateVelocityAndPosition(float dt);
+
+  float computeRandomNumber(float min, float max);
 };
 
 #endif //LIB_AGENT_H

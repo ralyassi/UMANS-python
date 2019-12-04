@@ -39,8 +39,8 @@ public:
 	virtual ~GoalReaching() {}
 	const static std::string GetName() { return "GoalReaching"; }
 
-	virtual float GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world);
-	virtual Vector2D GetGradient(const Vector2D& velocity, const Agent* agent, const WorldBase * world);
+	virtual float GetCost(const Vector2D& velocity, Agent* agent, const WorldBase * world) const override;
+	virtual Vector2D GetGradient(const Vector2D& velocity, Agent* agent, const WorldBase * world) const override;
 };
 
 #endif //LIB_GOAL_REACHING_H

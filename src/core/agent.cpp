@@ -132,6 +132,9 @@ void Agent::setMaximumSpeed(float speed)
 void Agent::setID(int id) 
 {
     id_ = id;
+
+	// set the seed for random-number generation
+	RNGengine_.seed(id);
 }
 
 void Agent::setPolicy(std::shared_ptr<Policy> &policy) 
@@ -152,4 +155,10 @@ Vector2D Agent::ComputePreferredVelocity() const
 		return Vector2D(0, 0);
 
 	return toGoal.getnormalized() * preferred_speed_;
+}
+
+float Agent::computeRandomNumber(float min, float max)
+{
+	auto distribution = std::uniform_real_distribution<float>(min, max);
+	return distribution(RNGengine_);
 }

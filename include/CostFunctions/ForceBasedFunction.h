@@ -40,11 +40,11 @@ public:
 	ForceBasedFunction() : CostFunction() {}
 	virtual ~ForceBasedFunction() {}
 
-	virtual float GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world);
-	virtual Vector2D GetGradient(const Vector2D& velocity, const Agent* agent, const WorldBase * world);
+	virtual float GetCost(const Vector2D& velocity, Agent* agent, const WorldBase * world) const override;
+	virtual Vector2D GetGradient(const Vector2D& velocity, Agent* agent, const WorldBase * world) const override;
 
 protected:
-	Vector2D ComputeForce(const Agent* agent, const WorldBase* world);
+	Vector2D ComputeForce(Agent* agent, const WorldBase* world) const;
 
 	virtual Vector2D ComputeAttractionForce(const Agent* agent) const;
 	virtual Vector2D ComputeRepulsionForce(const Agent* agent, const PhantomAgent& other) const = 0;

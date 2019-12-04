@@ -28,7 +28,7 @@
 
 using namespace std;
 
-float Paris::GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world)
+float Paris::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase * world) const
 {
 	// get all neighboring agents
 	const auto& neighbors = agent->getNeighborSubsetInRange(range_);

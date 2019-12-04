@@ -28,8 +28,8 @@
 
 using namespace std;
 
-float RVO::GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world)
-{
+float RVO::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase * world) const
+{ const
 	float radius = agent->getRadius();
 	const Vector2D& position = agent->getPosition();
 	const Vector2D& RVOVelocity = 2 * velocity - agent->getVelocity();

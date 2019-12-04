@@ -28,7 +28,7 @@
 
 using namespace std;
 
-float VanToll::GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world)
+float VanToll::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase * world) const
 {
 	const Vector2D& currentPos = agent->getPosition();
 	const Vector2D& currentVel = agent->getVelocity();

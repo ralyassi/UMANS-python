@@ -35,7 +35,7 @@ struct SamplingParameters;
 struct PhantomAgent;
 
 typedef std::vector<PhantomAgent> NeighborList;
-typedef std::vector<std::shared_ptr<CostFunction> > CostFunctionList;
+typedef std::vector<std::shared_ptr<const CostFunction> > CostFunctionList;
 
 const float MaxFloat = std::numeric_limits<float>::max();
 
@@ -69,11 +69,11 @@ Example:
 
   #include <CostFunctions/MyNewFunction.h>
 
-  float MyNewFunction::GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world) {
+  float MyNewFunction::GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world) const {
 	//Implementation
   }
 
-  Vector2D MyNewFunction::GetGradient(const Vector2D& velocity, const Agent* agent, const WorldBase * world) {
+  Vector2D MyNewFunction::GetGradient(const Vector2D& velocity, const Agent* agent, const WorldBase * world) const {
 	//Implementation
   }
 
@@ -99,21 +99,21 @@ public:
   /**
    * Computes the cost of a given velocity.
    */
-  virtual float GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase* world) = 0;
+  virtual float GetCost(const Vector2D& velocity, Agent* agent, const WorldBase* world) const = 0;
 
   /**
    * Computes the gradient of the cost function at a given velocity.
    * By default, this uses sampling to approximate the gradient.
    * Subclasses of CostFunction may choose to implement something more specific (e.g. a closed-form gradient).
    */
-  virtual Vector2D GetGradient(const Vector2D& velocity, const Agent* agent, const WorldBase* world);
+  virtual Vector2D GetGradient(const Vector2D& velocity, Agent* agent, const WorldBase* world) const;
 
   /**
    * Computes the global minimum of the cost function, i.e. the velocity with minimum cost.
    * By default, this uses sampling to approximate the global minimum.
    * Subclasses of CostFunction may choose to implement a better (e.g. closed-form) solution.
    */
-  virtual Vector2D GetGlobalMinimum(const Agent* agent, const WorldBase* world);
+  virtual Vector2D GetGlobalMinimum(Agent* agent, const WorldBase* world) const;
 
   /**
    * Uses sampling to approximate the global minimum of a list of cost functions.
@@ -121,7 +121,7 @@ public:
    * computes the total cost for each candidate (combining all functions in 'costFunctions'), 
    * and returns the velocity with the lowest cost.
   */
-  static Vector2D ApproximateGlobalMinimumBySampling(const Agent* agent, const WorldBase* world, 
+  static Vector2D ApproximateGlobalMinimumBySampling(Agent* agent, const WorldBase* world, 
 	  const SamplingParameters& params, const CostFunctionList& costFunctions);
 
   /**

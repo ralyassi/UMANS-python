@@ -97,8 +97,6 @@ public:
 
 	void addCostFunction(const std::shared_ptr<CostFunction>& costFunction, const CostFunctionParameters &params);
 
-	std::vector<std::shared_ptr<CostFunction> > & getCostFunctions();
-
 	/// Finds and returns the range of interaction of this policy. 
 	/// This is the largest "range" value among all cost functions in this policy.
 	/// It is the radius (in meters) that the agent should use for its nearest-neighbor query.

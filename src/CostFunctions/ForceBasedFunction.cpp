@@ -25,7 +25,7 @@
 #include <core/agent.h>
 #include <core/worldBase.h>
 
-float ForceBasedFunction::GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world)
+float ForceBasedFunction::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase * world) const
 {
 	// For force-based methods, the cost value itself does not matter; only the gradient is relevant!
 	// For completeness, though, we can define an artificial cost:
@@ -34,12 +34,12 @@ float ForceBasedFunction::GetCost(const Vector2D& velocity, const Agent* agent, 
 	return -1 * force.dot(velocity - agent->getVelocity()) / agentMass;
 }
 
-Vector2D ForceBasedFunction::GetGradient(const Vector2D& velocity, const Agent* agent, const WorldBase * world) 
+Vector2D ForceBasedFunction::GetGradient(const Vector2D& velocity, Agent* agent, const WorldBase * world) const
 {
 	return -1 * ComputeForce(agent, world);
 }
 
-Vector2D ForceBasedFunction::ComputeForce(const Agent* agent, const WorldBase * world)
+Vector2D ForceBasedFunction::ComputeForce(Agent* agent, const WorldBase * world) const
 {
 	// attraction force to the goal
 	const Vector2D& Attraction = ComputeAttractionForce(agent);

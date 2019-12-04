@@ -27,19 +27,19 @@
 CostFunction::CostFunction() {}
 CostFunction::~CostFunction() {}
 
-Vector2D CostFunction::GetGradient(const Vector2D& velocity, const Agent* agent, const WorldBase* world)
+Vector2D CostFunction::GetGradient(const Vector2D& velocity, Agent* agent, const WorldBase* world) const
 {
 	// TODO: Implement numerical gradient?
 	return Vector2D(0, 0);
 }
 
-Vector2D CostFunction::GetGlobalMinimum(const Agent* agent, const WorldBase* world)
+Vector2D CostFunction::GetGlobalMinimum(Agent* agent, const WorldBase* world) const
 {
 	// By default, we approximate the global optimum via sampling.
 	return ApproximateGlobalMinimumBySampling(
 		agent, world, 
 		SamplingParameters::ApproximateGlobalOptimization(), 
-		{ std::shared_ptr<CostFunction>(this) }
+		{ std::shared_ptr<const CostFunction>(this) }
 	);
 }
 
@@ -50,7 +50,7 @@ float GetRandomNumber(float minValue, float maxValue)
 	return minValue + val;
 }
 
-Vector2D CostFunction::ApproximateGlobalMinimumBySampling(const Agent* agent, const WorldBase* world,
+Vector2D CostFunction::ApproximateGlobalMinimumBySampling(Agent* agent, const WorldBase* world,
 	const SamplingParameters& params, const CostFunctionList& costFunctions)
 {
 	// --- Compute the range in which samples will be taken.

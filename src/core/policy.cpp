@@ -30,11 +30,6 @@
     return parameters_;
 }*/
 
-std::vector<std::shared_ptr<CostFunction> > & Policy::getCostFunctions()
-{
-    return cost_functions_;
-}
-
 float Policy::getInteractionRange() const
 {
 	float range = 0;

@@ -64,7 +64,7 @@ std::pair<float, float> TtcaDca::getMovementCostGradient(const Vector2D& velocit
 	return { (float)DC_angle, (float)DC_speed };
 }
 
-float TtcaDca::GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world)
+float TtcaDca::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase * world) const
 {
 	const float Radius = agent->getRadius();
 	const Vector2D& Position = agent->getPosition();
@@ -123,7 +123,7 @@ Vector2D rotateGradientToEuclideanCoordinates(const float GradTh, const float Gr
 	return R * (Vector2D(sin(GradTh), 1 - cos(GradTh))*speed + Vector2D(0, GradS));
 }
 
-Vector2D TtcaDca::GetGradient(const Vector2D& velocity, const Agent* agent, const WorldBase * world)
+Vector2D TtcaDca::GetGradient(const Vector2D& velocity, Agent* agent, const WorldBase * world) const
 {
 	const float Radius = agent->getRadius();
 	const Vector2D& Position = agent->getPosition();

@@ -44,7 +44,7 @@ float Moussaid::getDistanceToCollisionAtPreferredSpeed(const Vector2D& direction
 	return dc;
 }
 
-float Moussaid::GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world)
+float Moussaid::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase * world) const
 {
 	const auto& neighbors = agent->getNeighborSubsetInRange(range_);
 

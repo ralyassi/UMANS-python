@@ -26,25 +26,19 @@
 #define LIB_RANDOM_FUNCTION_H
 
 #include <core/costFunction.h>
-#include <random>
 /*
  * Generates a random value in the range [-1, 1]. 
  * Useful to add noise to break symetries.
  */
 class RandomFunction : public CostFunction
 {
-private:
-	std::default_random_engine RNGengine;
-	std::uniform_real_distribution<float> RNGdistribution;
-	int RNGSeed = 0;
-
 public:
 	RandomFunction();
 	virtual ~RandomFunction() {}
 	const static std::string GetName() { return "RandomFunction"; }
 
-	virtual float GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world);
-	virtual Vector2D GetGradient(const Vector2D& velocity, const Agent* agent, const WorldBase * world);
+	virtual float GetCost(const Vector2D& velocity, Agent* agent, const WorldBase * world) const override;
+	virtual Vector2D GetGradient(const Vector2D& velocity, Agent* agent, const WorldBase * world) const override;
 };
 
 #endif //LIB_RANDOM_FUNCTION_H

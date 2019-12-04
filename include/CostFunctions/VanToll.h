@@ -40,7 +40,7 @@ public:
 	virtual ~VanToll() {}
 	const static std::string GetName() { return "VanToll"; }
 
-	virtual float GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world); 
+	virtual float GetCost(const Vector2D& velocity, Agent* agent, const WorldBase * world) const;
 	void parseParameters(const CostFunctionParameters & params) override;
 };
 

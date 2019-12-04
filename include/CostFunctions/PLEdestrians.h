@@ -45,7 +45,7 @@ public:
 	virtual ~PLEdestrians() {}
 	const static std::string GetName() { return "PLEdestrians"; }
 
-	virtual float GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world);
+	virtual float GetCost(const Vector2D& velocity, Agent* agent, const WorldBase * world) const override;
 
 	void parseParameters(const CostFunctionParameters & params) override;
 };

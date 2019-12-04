@@ -52,7 +52,7 @@ float Importance(float ttc) {
 	//return 1;
 }
 
-float FOEAvoidance::GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world) {
+float FOEAvoidance::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase * world) const {
 
 	if (velocity.magnitude() == 0)
 		return 0; 
@@ -87,7 +87,7 @@ float FOEAvoidance::GetCost(const Vector2D& velocity, const Agent* agent, const 
 	return Cost;
 }
 
-Vector2D FOEAvoidance::GetGradient(const Vector2D& velocity, const Agent* agent, const WorldBase * world) {
+Vector2D FOEAvoidance::GetGradient(const Vector2D& velocity, Agent* agent, const WorldBase * world) const {
 
 	if (velocity.magnitude() == 0)
 		return 0; 
