@@ -41,16 +41,16 @@ CrowdSimulator::~CrowdSimulator()
 		delete writer;
 }
 
-void CrowdSimulator::loadConfigFile(const std::string &filename)
+bool CrowdSimulator::loadConfigFile(const std::string &filename)
 {
     XMLParser parser;
-    parser.load(filename, this);
+    return parser.loadConfig(filename, this);
 }
 
-void CrowdSimulator::loadMasterConfigFile(const std::string &filename)
+bool CrowdSimulator::loadMasterConfigFile(const std::string &filename)
 {
 	XMLParser parser;
-	parser.loadMasterConfig(filename, this);
+	return parser.loadMasterConfig(filename, this);
 }
 
 void CrowdSimulator::runConfigFile(const std::string &filename)
@@ -76,7 +76,6 @@ void CrowdSimulator::AppendPosInOutput(std::ofstream &outfile, double time, Agen
 {
     if (outfile.is_open())
         outfile << time << "," << agent->getPosition().x() << "," << agent->getPosition().y() << std::endl;
-
 }
 
 //void CrowdSimulator::addAgentToSimulation(Agent * agent) {

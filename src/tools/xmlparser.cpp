@@ -37,7 +37,8 @@ XMLParser::XMLParser()
 
 }
 
-void XMLParser::loadMasterConfig(const std::string &filename, CrowdSimulator * crowdsimulator){
+bool XMLParser::loadMasterConfig(const std::string &filename, CrowdSimulator * crowdsimulator)
+{
 	// Parse the XML into the property tree.
 	// If the path cannot be resolved, an exception is thrown.
 	tinyxml2::XMLDocument doc;
@@ -45,7 +46,7 @@ void XMLParser::loadMasterConfig(const std::string &filename, CrowdSimulator * c
 	if (doc.ErrorID() != 0)
 	{
 		std::cerr << "Could not load or parse XML file at " << filename << std::endl;
-		return;
+		return false;
 	}
 
     // read path of other config file
@@ -57,13 +58,17 @@ void XMLParser::loadMasterConfig(const std::string &filename, CrowdSimulator * c
 		// Check if the main config file lies in a subfolder.
 		auto endOfPath = filename.find_last_of('/');
 		std::string mainPath = (endOfPath == std::string::npos ? "" : filename.substr(0, endOfPath+1));
-		load(mainPath + simConfigPathElt->Attribute("path"), crowdsimulator);
+		loadConfig(mainPath + simConfigPathElt->Attribute("path"), crowdsimulator);
+		return true;
 	}
-    else
-		std::cerr << "Warning: No paths for configuration in the XML file" << std::endl;
+	else
+	{
+		std::cerr << "Error: No paths for configuration in the XML file" << std::endl;
+		return false;
+	}
 }
 
-void XMLParser::load(const std::string &filename, CrowdSimulator * crowdsimulator)
+bool XMLParser::loadConfig(const std::string &filename, CrowdSimulator * crowdsimulator)
 {
 	// Parse the XML into the property tree.
 	// If the path cannot be resolved, an exception is thrown.
@@ -72,62 +77,67 @@ void XMLParser::load(const std::string &filename, CrowdSimulator * crowdsimulato
 	if (doc.ErrorID() != 0)
 	{
 		std::cerr << "Could not load or parse XML file at " << filename << std::endl;
-		return;
+		return false;
 	}
 
 	tinyxml2::XMLHandle docHandle(&doc);
 
 	WorldBase * world;
-  //read the simulation parameters
-  tinyxml2::XMLHandle simulationHandle = docHandle.FirstChildElement("Simulation");
-  if (tinyxml2::XMLElement* simulationElement = simulationHandle.ToElement()) {
-	const char* type;
-	if (simulationElement->QueryStringAttribute("world_type", &type) == tinyxml2::XMLError::XML_SUCCESS) {
-		crowdsimulator->createNewWorld(StringToWorldType(type));
-	}
-	else {
-		std::cerr << "Warning: No world_type in the XML file. Selecting default type (Infinite)." << std::endl;
-		crowdsimulator->createNewWorld(WorldType::INFINITE);
-	}
-	world = crowdsimulator->getWorld();
-	if (world->getType() == WorldType::TORIC) {
-		float size;
-		if (simulationElement->QueryFloatAttribute("world_size", &size) == tinyxml2::XMLError::XML_SUCCESS) {
-			WorldToric *toric = static_cast<WorldToric*>(world);
-			toric->SetWorldSize(size);
+	//read the simulation parameters
+	tinyxml2::XMLHandle simulationHandle = docHandle.FirstChildElement("Simulation");
+	if (tinyxml2::XMLElement* simulationElement = simulationHandle.ToElement())
+	{
+		const char* type;
+		if (simulationElement->QueryStringAttribute("world_type", &type) == tinyxml2::XMLError::XML_SUCCESS)
+			crowdsimulator->createNewWorld(StringToWorldType(type));
+		else
+		{
+			std::cerr << "Warning: No world_type in the XML file. Selecting default type (Infinite)." << std::endl;
+			crowdsimulator->createNewWorld(WorldType::INFINITE);
 		}
-		else {
-			std::cerr << "Error: No world_size in the XML file for toric world." << std::endl;
-			return;
+		world = crowdsimulator->getWorld();
+		if (world->getType() == WorldType::TORIC)
+		{
+			float size;
+			if (simulationElement->QueryFloatAttribute("world_size", &size) == tinyxml2::XMLError::XML_SUCCESS)
+			{
+				WorldToric *toric = static_cast<WorldToric*>(world);
+				toric->SetWorldSize(size);
+			}
+			else
+			{
+				std::cerr << "Error: No world_size in the XML file for toric world." << std::endl;
+				return false;
+			}
 		}
+
+		int iterations;
+		simulationElement->QueryIntAttribute("iterations", &iterations);
+		world->setIterations(iterations);
+		float delta_time;
+		simulationElement->QueryFloatAttribute("delta_time", &delta_time);
+		world->setDeltaTime(delta_time);
 	}
-    int iterations;
-    simulationElement->QueryIntAttribute("iterations", &iterations);
-    world->setIterations(iterations);
-    float delta_time;
-    simulationElement->QueryFloatAttribute("delta_time", &delta_time);
-    world->setDeltaTime(delta_time);
-  }
-  else {
-    std::cerr << "Warning: No simulation parameters in the XML file" << std::endl;
-  }
-
-
-
+	else
+	{
+		std::cerr << "Error: No simulation parameters in the XML file" << std::endl;
+		return false;
+	}
 
 	//start by parsing the policies, because the agents reference them
 	tinyxml2::XMLHandle policyHandle = docHandle.FirstChildElement("World").FirstChildElement("Policies").FirstChildElement("Policy");
-	if (!policyHandle.ToElement()) {
-		std::cerr << "Could not find any Policy nodes in the XML file!" << std::endl;
-		return;
+	if (!policyHandle.ToElement())
+	{
+		std::cerr << "Error: Could not find any Policy nodes in the XML file!" << std::endl;
+		return false;
 	}
 
 	std::map<int, std::shared_ptr<Policy>> IDToPolicyMap;
 
 
-	int policyIndex = 0;
+	// read all policies one by one
 	tinyxml2::XMLElement* policyElement = policyHandle.ToElement();
-	do
+	while (policyElement != nullptr)
 	{
 		auto pl = std::make_shared<Policy>();
 
@@ -140,8 +150,8 @@ void XMLParser::load(const std::string &filename, CrowdSimulator * crowdsimulato
 		OptimizationMethod method = OptimizationMethodFromString(methodName == nullptr ? "" : methodName);
 		if (method == OptimizationMethod::ERROR)
 		{
-			std::cerr << "Policy " << policyIndex << ": Optimization method invalid." << std::endl;
-			return;
+			std::cerr << "Error in Policy " << policyID << ": Optimization method invalid." << std::endl;
+			return false;
 		}
 		pl->setOptimizationMethod(method);
 
@@ -170,7 +180,7 @@ void XMLParser::load(const std::string &filename, CrowdSimulator * crowdsimulato
 			{
 				SamplingBase method = SamplingBaseFromString(res);
 				if (method == SamplingBase::ERROR)
-					std::cerr << "Policy " << policyIndex << ": sampling base invalid, using default (zero)." << std::endl;
+					std::cerr << "Policy " << policyID << ": sampling base invalid, using default (zero)." << std::endl;
 				else
 					params.base = method;
 			}
@@ -181,7 +191,7 @@ void XMLParser::load(const std::string &filename, CrowdSimulator * crowdsimulato
 			{
 				SamplingBaseDirection method = SamplingBaseDirectionFromString(res);
 				if (method == SamplingBaseDirection::ERROR)
-					std::cerr << "Policy " << policyIndex << ": sampling base direction invalid, using default (current velocity)." << std::endl;
+					std::cerr << "Policy " << policyID << ": sampling base direction invalid, using default (current velocity)." << std::endl;
 				else
 					params.baseDirection = method;
 			}
@@ -192,7 +202,7 @@ void XMLParser::load(const std::string &filename, CrowdSimulator * crowdsimulato
 			{
 				SamplingRadius method = SamplingRadiusFromString(res);
 				if (method == SamplingRadius::ERROR)
-					std::cerr << "Policy " << policyIndex << ": sampling radius type invalid, using default (preferred speed)." << std::endl;
+					std::cerr << "Policy " << policyID << ": sampling radius type invalid, using default (preferred speed)." << std::endl;
 				else
 					params.radius = method;
 			}
@@ -203,7 +213,7 @@ void XMLParser::load(const std::string &filename, CrowdSimulator * crowdsimulato
 			{
 				SamplingType method = SamplingTypeFromString(res);
 				if (method == SamplingType::ERROR)
-					std::cerr << "Policy " << policyIndex << ": sampling type invalid, using default (regular)." << std::endl;
+					std::cerr << "Policy " << policyID << ": sampling type invalid, using default (regular)." << std::endl;
 				else
 					params.type = method;
 			}
@@ -211,55 +221,45 @@ void XMLParser::load(const std::string &filename, CrowdSimulator * crowdsimulato
 			pl->setSamplingParameters(params);
 		}
 
-
+		// read all cost functions that belong to the policy
 		tinyxml2::XMLElement* funcElement = policyElement->FirstChildElement("costfunction");
-		if (!funcElement) {
-			std::cerr << "Policy " << policyIndex;
+		if (!funcElement)
+		{
+			std::cerr << "Error: Policy " << policyID;
 			std::cerr << "needs at least one cost function element" << std::endl;
-			return;
+			return false;
 		}
 
-
-
-		do
+		// instantiate all these costFunctions
+		while (funcElement != nullptr)
 		{
-
-			std::string costFunctionName;
-			costFunctionName = funcElement->Attribute("name");
-			std::shared_ptr<CostFunction> costFunction;
-			costFunction =
-				CostFunctionFactory::CreateCostFunction(costFunctionName);
-			if (costFunction) {
+			const auto& costFunctionName = funcElement->Attribute("name");
+			std::shared_ptr<CostFunction> costFunction = CostFunctionFactory::CreateCostFunction(costFunctionName);
+			if (costFunction)
 				pl->addCostFunction(costFunction, CostFunctionParameters(funcElement));
-			}
 
-		} while ((funcElement = funcElement->NextSiblingElement()) != nullptr);
+			funcElement = funcElement->NextSiblingElement();
+		}
 
-		++policyIndex;
-
-
-	} while ((policyElement = policyElement->NextSiblingElement()) != nullptr);
-
-
-
-
-
-
-
-	tinyxml2::XMLHandle agentHandle = docHandle.FirstChildElement("World").FirstChildElement("Agents").FirstChildElement("Agent");
-	if (!agentHandle.ToElement()) {
-		std::cerr << "Could not find any Agent in the XML file!" << std::endl;
-		return;
+		// go to the next policy element
+		policyElement = policyElement->NextSiblingElement();
 	}
 
 
+	// read agent data
 
+	tinyxml2::XMLHandle agentHandle = docHandle.FirstChildElement("World").FirstChildElement("Agents").FirstChildElement("Agent");
+	if (!agentHandle.ToElement())
+	{
+		std::cerr << "Error: Could not find any Agent in the XML file!" << std::endl;
+		return false;
+	}
 
+	// load the agents one by one
 	int agentIndex = 0;
 	tinyxml2::XMLElement* agentElement = agentHandle.ToElement();
-	do
+	while (agentElement != nullptr)
 	{
-
 		Agent *agent_data = world->createAgent();
 
 		//id and radius
@@ -279,9 +279,10 @@ void XMLParser::load(const std::string &filename, CrowdSimulator * crowdsimulato
 
 		//position
 		tinyxml2::XMLElement* positionElement = agentElement->FirstChildElement("pos");
-		if (!positionElement) {
-			std::cerr << "Agent " << agentIndex << " needs a position element" << std::endl;
-			return;
+		if (!positionElement)
+		{
+			std::cerr << "Error: Agent " << agentIndex << " needs a position element" << std::endl;
+			return false;
 		}
 		float x, y;
 		positionElement->QueryFloatAttribute("x", &x);
@@ -291,9 +292,10 @@ void XMLParser::load(const std::string &filename, CrowdSimulator * crowdsimulato
 
 		//goal
 		tinyxml2::XMLElement* goalElement = agentElement->FirstChildElement("goal");
-		if (!goalElement) {
-			std::cerr << "Agent " << agentIndex << " needs a goal element" << std::endl;
-			return;
+		if (!goalElement)
+		{
+			std::cerr << "Error: Agent " << agentIndex << " needs a goal element" << std::endl;
+			return false;
 		}
 		goalElement->QueryFloatAttribute("x", &x);
 		goalElement->QueryFloatAttribute("y", &y);
@@ -302,27 +304,32 @@ void XMLParser::load(const std::string &filename, CrowdSimulator * crowdsimulato
 
 		//policy
 		tinyxml2::XMLElement* policyElement = agentElement->FirstChildElement("Policy");
-		if (!policyElement) {
-			std::cerr << "Agent " << agentIndex << " needs a policy element" << std::endl;
-			return;
+		if (!policyElement)
+		{
+			std::cerr << "Error: Agent " << agentIndex << " needs a policy element" << std::endl;
+			return false;
 		}
 
 		int agentPolicyID;
-
 		policyElement->QueryIntAttribute("id", &agentPolicyID);
 
-		try {
+		try
+		{
 			IDToPolicyMap.at(agentPolicyID);
 		}
-		catch (const std::out_of_range& /*e*/) {
+		catch (const std::out_of_range& /*e*/)
+		{
 			std::cerr << "The policy with id " << agentPolicyID;
 			std::cerr << " doesn't exist" << std::endl;
 		}
 		agent_data->setPolicy(IDToPolicyMap[agentPolicyID]);
 
+		// go to the next agent element
 		++agentIndex;
-	} while ((agentElement = agentElement->NextSiblingElement()) != nullptr);
+		agentElement = agentElement->NextSiblingElement();
+	} 
 
+	return true;
 }
 
 bool CostFunctionParameters::ReadInt(const std::string &name, int &value) const {

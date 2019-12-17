@@ -37,8 +37,8 @@ class XMLParser
 public:
     XMLParser();
 
-    void loadMasterConfig(const std::string &filename, CrowdSimulator * crowdsimulator);
-    void load(const std::string &filename, CrowdSimulator * crowdsimulator);
+    bool loadMasterConfig(const std::string &filename, CrowdSimulator * crowdsimulator);
+	bool loadConfig(const std::string &filename, CrowdSimulator * crowdsimulator);
 };
 
 /*

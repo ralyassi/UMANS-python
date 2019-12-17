@@ -16,9 +16,13 @@ extern "C" {
 	{
 		omp_set_num_threads(numberOfThreads);
 
-		// initialize a new crowd simulation with the given config file
+		// initialize a new crowd simulation; we'll fill it with the contents of the given config file
 		cs = new CrowdSimulator(false);
-		cs->loadMasterConfigFile(std::string(configFileName));
+		
+		// try a Master config file first; if that doesn't work, try a regular one
+		if (!cs->loadMasterConfigFile(std::string(configFileName)))
+			cs->loadConfigFile(std::string(configFileName));
+
 		cs->getWorld()->setNumberOfThreads(numberOfThreads);
 
 		// prepare the agentData array

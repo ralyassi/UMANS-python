@@ -45,13 +45,13 @@ public:
   /**
    * Loads the world from a configuration file
    */
-  void loadConfigFile(const std::string& filename);
+  bool loadConfigFile(const std::string& filename);
 
   /**
    * Loads the world from a "master" configuration file
    * that can contain references to other configuration files
    */
-  void loadMasterConfigFile(const std::string& filename);
+  bool loadMasterConfigFile(const std::string& filename);
 
   /**
    * Loads the world from a configuration file
