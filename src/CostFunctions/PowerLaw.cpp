@@ -33,9 +33,11 @@
 #include <memory>
 using namespace std;
 
+#define _EPSILON 0.00001f
+
 Vector2D PowerLaw::ComputeRepulsionForce(const Agent* agent, const PhantomAgent& other) const
 {
-	// We have a separate function for computing the time to collision.
+	/*// We have a separate function for computing the time to collision.
 	// But in this case, we need the individual components hidden inside that function, 
 	// so we have to re-do part of the work.
 
@@ -56,10 +58,47 @@ Vector2D PowerLaw::ComputeRepulsionForce(const Agent* agent, const PhantomAgent&
 	float xDotX = x.dot(x);
 	float xDotV = x.dot(v);
 		
-	float component1 = -(k * exp(-tau / tau0)) / (vDotV * tau*tau) * (2 / tau + 1 / tau0);
-	Vector2D component2 = v - (vDotV * x - xDotV * v) / sqrt(xDotV * xDotV - vDotV * (xDotV - R * R));
+	float component1 = -k * exp(-tau / tau0) * (2 / tau + 1 / tau0) / (vDotV * tau*tau);
+	Vector2D component2 = v - (vDotV * x - xDotV * v) / sqrt(xDotV * xDotV - vDotV * (xDotX - R * R));
 
-	return component1 * component2;
+	return component1 * component2;*/
+
+	// Port of the original code from Karamouzas et al:
+
+	const Vector2D& pos = agent->getPosition();
+	const Vector2D& otherPos = other.position;
+
+	const float distanceSq = (otherPos - pos).sqrMagnitude();
+	float radius = other.realAgent->getRadius() + agent->getRadius();
+	float radiusSq = radius * radius;
+
+	if (distanceSq == radiusSq)
+		return Vector2D(0, 0);
+
+	// if agents are actually colliding use their separation distance 
+	if (distanceSq < radiusSq)
+	{
+		float distance = sqrtf(distanceSq);
+		radiusSq = (radius - distance) * (radius - distance);
+	}
+
+	const Vector2D w = otherPos - pos;
+	const Vector2D v = agent->getVelocity() - other.velocity;
+	const float a = v.dot(v);
+	const float b = w.dot(v);
+	const float c = w.dot(w) - radiusSq;
+	float discr = b * b - a * c;
+	if (discr > .0f && (a<-_EPSILON || a>_EPSILON))
+	{
+		discr = sqrtf(discr);
+		const float _m = 2; // the exponent of the power law
+		const float t = (b - discr) / a;
+		if (t > 0) {
+			return -k * exp(-t / tau0)*(v - (b*v - a * w) / discr) / (a*powf(t, _m))*(_m / t + 1 / tau0);
+		}
+	}
+
+	return Vector2D(0, 0);
 }
 
 void PowerLaw::parseParameters(const CostFunctionParameters & params)
