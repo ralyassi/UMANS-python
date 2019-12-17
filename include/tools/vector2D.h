@@ -155,6 +155,14 @@ T clamp(T v, T min, T max) {
 	return v;
 }
 
+inline Vector2D clamp(const Vector2D& v, float maxLength)
+{
+	float mag = v.magnitude();
+	if (mag <= maxLength)
+		return v;
+	return v.getnormalized() * maxLength;
+}
+
 inline bool getLineIntersection(const Vector2D& a, const Vector2D& b, const Vector2D& c, const Vector2D& d,	Vector2D& result)
 {
 	// Line AB represented as a1x + b1y = c1 
