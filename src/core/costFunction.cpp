@@ -85,11 +85,7 @@ Vector2D CostFunction::ApproximateGlobalMinimumBySampling(Agent* agent, const Wo
 	float radius;
 	if (params.radius == SamplingRadius::PREFERRED_SPEED) radius = agent->getPreferredSpeed();
 	else if (params.radius == SamplingRadius::MAXIMUM_SPEED) radius = agent->getMaximumSpeed();
-	else if (params.radius == SamplingRadius::MAXIMUM_ACCELERATION)
-	{
-		const float maxAcceleration = 0.5; // TODO: turn into a parameter?
-		radius = maxAcceleration / world->getDeltaTime();
-	}
+	else if (params.radius == SamplingRadius::MAXIMUM_ACCELERATION) radius = agent->getMaximumAcceleration();
 
 	// compute the base direction (a unit vector)
 	Vector2D baseDirection(1, 0);

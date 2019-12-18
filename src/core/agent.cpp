@@ -124,9 +124,14 @@ void Agent::setPreferredSpeed(float speed)
     preferred_speed_ = speed;
 }
 
-void Agent::setMaximumSpeed(float speed) 
+void Agent::setMaximumSpeed(float speed)
 {
-    max_speed_ = speed;
+	max_speed_ = speed;
+}
+
+void Agent::setMaximumAcceleration(float acc)
+{
+	max_acceleration_ = acc;
 }
 
 void Agent::setID(int id) 

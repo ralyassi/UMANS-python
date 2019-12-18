@@ -50,6 +50,7 @@ class Agent {
   float radius_ = 0.24f;
   float preferred_speed_ = 1.4f;
   float max_speed_ = 1.8f;
+  float max_acceleration_ = 0.5f;
   std::shared_ptr<Policy> policy_;
 
   int id_;
@@ -92,6 +93,9 @@ class Agent {
 
   inline float getMaximumSpeed() const { return max_speed_; };
   void setMaximumSpeed(float speed);
+
+  inline float getMaximumAcceleration() const { return max_acceleration_; };
+  void setMaximumAcceleration(float acc);
 
   inline const Vector2D& getGoal() const { return goal_; }
   void setGoal(const Vector2D &goal);

@@ -71,14 +71,12 @@ Vector2D Policy::getNewVelocityGradient(Agent* agent, WorldBase * world)
 	// the total gradient is an acceleration vector, so it suggests a change in velocity
 
 	// clamp to a maximum acceleration
-	const float maxAcceleration = 0.5f;
-	const Vector2D& acceleration = clamp(-TotalGradient, maxAcceleration);
+	const Vector2D& acceleration = clamp(-TotalGradient, agent->getMaximumAcceleration());
 
 	const Vector2D& NewVelocity = CurrentVelocity + acceleration * world->getDeltaTime();
 	
-	return NewVelocity;
 	// clamp the velocity to a maximum speed, and return the result
-	//return clamp(NewVelocity, agent->getMaximumSpeed());
+	return clamp(NewVelocity, agent->getMaximumSpeed());
 }
 
 /// Computes a new velocity for an agent by finding the global minimum of a cost function.

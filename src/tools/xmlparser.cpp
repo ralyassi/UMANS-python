@@ -268,14 +268,15 @@ bool XMLParser::loadConfig(const std::string &filename, CrowdSimulator * crowdsi
 		//agentElement->QueryIntAttribute("id", &id);
         //agent_data->setID(id); //Automatically set
 
-
-		agentElement->QueryFloatAttribute("rad", &value);
-        agent_data->setRadius(value);
-        agentElement->QueryFloatAttribute("pref_speed", &value);
-        agent_data->setPreferredSpeed(value);
-        agentElement->QueryFloatAttribute("max_speed", &value);
-        agent_data->setMaximumSpeed(value);
-
+		// optional agent parameters (if they are not provided, we use the default ones)
+		if (agentElement->QueryFloatAttribute("rad", &value) == tinyxml2::XML_SUCCESS)
+			agent_data->setRadius(value);
+        if (agentElement->QueryFloatAttribute("pref_speed", &value) == tinyxml2::XML_SUCCESS)
+			agent_data->setPreferredSpeed(value);
+		if (agentElement->QueryFloatAttribute("max_speed", &value) == tinyxml2::XML_SUCCESS)
+			agent_data->setMaximumSpeed(value);
+		if (agentElement->QueryFloatAttribute("max_acceleration", &value) == tinyxml2::XML_SUCCESS)
+			agent_data->setMaximumAcceleration(value);
 
 		//position
 		tinyxml2::XMLElement* positionElement = agentElement->FirstChildElement("pos");

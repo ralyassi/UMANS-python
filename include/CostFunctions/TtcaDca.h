@@ -43,8 +43,8 @@ private:
 	 * Parameters of the cost function
 	*/
 	float sigAngle_goal_ = 2;
-	float sigSpeed_goal_ = 3.3f;
-	float sigTtca_ = 1.8f;
+	float sigSpeed_goal_ = 2;
+	float sigTtca_ = 1;
 	float sigDca_ = 0.3f;
 
     float costForTtcaDca(float ttca, float dca) const;
