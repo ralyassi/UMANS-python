@@ -130,9 +130,3 @@ Vector2D FOEAvoidance::GetGradient(const Vector2D& velocity, Agent* agent, const
 
 	//cout << "Dv: " << gradv << " Dth: " << gradtheta << endl;
 }
-
-void FOEAvoidance::parseParameters(const CostFunctionParameters & params)
-{
-	range_ = 30;
-	CostFunction::parseParameters(params);
-}

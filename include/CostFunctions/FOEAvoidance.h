@@ -41,9 +41,6 @@ class FOEAvoidance : public CostFunction
   
 	virtual float GetCost(const Vector2D& velocity, Agent* agent, const WorldBase * world) const override;
 	virtual Vector2D GetGradient(const Vector2D& velocity, Agent* agent, const WorldBase * world) const override;
-
-	void parseParameters(const CostFunctionParameters & params) override;
-
 };
 
 #endif //LIB_FOE_AVOIDANCE_H

@@ -245,7 +245,6 @@ Vector2D TtcaDca::GetGradient(const Vector2D& velocity, Agent* agent, const Worl
 
 void TtcaDca::parseParameters(const CostFunctionParameters & params)
 {
-	range_ = 50;
 	CostFunction::parseParameters(params);
 	params.ReadFloat("sigmaAngle_goal", sigAngle_goal_);
 	params.ReadFloat("sigmaSpeed_goal", sigSpeed_goal_);

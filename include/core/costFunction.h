@@ -90,7 +90,7 @@ Example:
 class CostFunction
 {
 protected:
-	float range_ = 10; // range of interaction. Typically the range for neighbor search
+	float range_ = 5; // range of interaction. Typically the range for neighbor search
 	float coefficient_ = 1;
   
 public:
