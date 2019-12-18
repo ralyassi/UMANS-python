@@ -35,7 +35,6 @@ class Moussaid : public CostFunction
 {
 private:
 	float d_max = 8;
-	float relaxationTime = 0.5f;
 
 public:
 	Moussaid() : CostFunction() {}

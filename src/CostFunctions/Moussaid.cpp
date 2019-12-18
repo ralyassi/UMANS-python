@@ -34,14 +34,14 @@ float Moussaid::getDistanceToCollisionAtPreferredSpeed(const Vector2D& direction
 	const Vector2D& velocityWithPrefSpeed = direction * prefSpeed;
 
 	// compute the time to collision at this velocity
-	float ttc = ComputeTimeToFirstCollision(agent->getRadius(), agent->getPosition(), velocityWithPrefSpeed, neighbors);
+	float ttc = ComputeTimeToFirstCollision(agent->getRadius(), agent->getPosition(), velocityWithPrefSpeed, neighbors, false);
 
 	// convert to the distance to collision, clamped to a maximum distance
-	float dc = ttc * prefSpeed; 
-	if (dc < 0 || dc > d_max)
-		dc = d_max;
+	float distanceToCollision = (ttc == MaxFloat ? MaxFloat : ttc * prefSpeed);
+	if (distanceToCollision < 0 || distanceToCollision > d_max)
+		distanceToCollision = d_max;
 
-	return dc;
+	return distanceToCollision;
 }
 
 float Moussaid::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase * world) const
@@ -54,10 +54,10 @@ float Moussaid::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase 
 	float DC = getDistanceToCollisionAtPreferredSpeed(dir, agent, neighbors);
 
 	// compute the cost for this direction, assuming maximum speed
-	float K = d_max * d_max + DC * DC - 2 * DC*cosAngle(dir, agent->ComputePreferredVelocity());
+	float K = d_max * d_max + DC * DC - 2 * d_max * DC*cosAngle(dir, agent->ComputePreferredVelocity());
 
 	// compute the optimal speed for this direction
-	float S = std::min(agent->getPreferredSpeed(), DC / relaxationTime);
+	float S = std::min(agent->getPreferredSpeed(), DC / agent->getPolicy()->getRelaxationTime());
 
 	// return a cost that penalizes the difference with the optimal speed
 	return (float)(K * (1 + pow((S - speed) / S, 2.0)));
@@ -67,5 +67,4 @@ void Moussaid::parseParameters(const CostFunctionParameters & params)
 {
 	CostFunction::parseParameters(params);
 	params.ReadFloat("d_max", d_max);
-	params.ReadFloat("relaxationTime", relaxationTime);
 }
