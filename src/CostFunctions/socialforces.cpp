@@ -33,13 +33,22 @@ using namespace std;
 Vector2D SocialForces::ComputeRepulsionForce(const Agent* agent, const PhantomAgent& other) const
 {
 	const Vector2D& R = agent->getPosition() - other.position;
+	float magR = R.magnitude();
+	
+	// if the agents are already colliding right now, don't apply any force; we'll do this via contact forces instead
+	if (magR <= agent->getRadius() + other.realAgent->getRadius())
+		return Vector2D(0, 0);
+
 	float Vb = other.velocity.magnitude();
 	const Vector2D& eb = other.realAgent->ComputePreferredVelocity().getnormalized();
 
 	// B = semi-minor axis of an ellipse, describing the repulsive potential
-	float magR = R.magnitude();
 	float magR2 = (R - Vb * repulsion_dt*eb).magnitude();
-	float B = 0.5f*sqrtf(pow(magR + magR2, 2) - pow(Vb*repulsion_dt, 2));
+	float Bsquared2 = pow(magR + magR2, 2) - pow(Vb*repulsion_dt, 2);
+	if (Bsquared2 <= 0)
+		return Vector2D(0, 0);
+
+	float B = 0.5f*sqrtf(Bsquared2);
 	if (B < 0.001)
 		return Vector2D(0,0);
 
