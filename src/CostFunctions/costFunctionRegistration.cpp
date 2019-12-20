@@ -5,6 +5,7 @@
 #include "CostFunctions/FOEAvoidance.h"
 #include "CostFunctions/GenericCost.h"
 #include "CostFunctions/goalReaching.h"
+#include "CostFunctions/Karamouzas.h"
 #include "CostFunctions/Moussaid.h"
 #include "CostFunctions/Paris.h"
 #include "CostFunctions/PLEdestrians.h"
@@ -29,6 +30,7 @@ void RegisterCostFunctions()
 	REGISTER_COST_FUNCTION(FOEAvoidance);
 	REGISTER_COST_FUNCTION(GenericCost);
 	REGISTER_COST_FUNCTION(GoalReaching);
+	REGISTER_COST_FUNCTION(Karamouzas);
 	REGISTER_COST_FUNCTION(Moussaid);
 	REGISTER_COST_FUNCTION(PowerLaw);
 	REGISTER_COST_FUNCTION(RandomFunction);
