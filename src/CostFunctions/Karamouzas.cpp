@@ -32,56 +32,87 @@ float Karamouzas::GetCost(const Vector2D& velocity, Agent* agent, const WorldBas
 {
 	const auto& neighbors = agent->getNeighborSubsetInRange(range_);
 	const auto& prefVelocity = agent->ComputePreferredVelocity();
+	const auto& currentVelocity = agent->ComputePreferredVelocity();
+	const auto& speed = velocity.magnitude();
+	const float maxSpeed = agent->getMaximumSpeed();
+
+	float TTC_preferred = ComputeTimeToFirstCollision(agent->getRadius(), agent->getPosition(), prefVelocity, neighbors);
 	
 	// This collision-avoidance method has a dynamic angular range, so ignore velocities that are outside it
-	if (angle(velocity, prefVelocity) > getMaxDeviationAngle(agent, prefVelocity, neighbors))
+	if (angle(velocity, prefVelocity) > getMaxDeviationAngle(agent, TTC_preferred))
+		return MaxFloat;
+
+	// same for speed
+	if (speed < getMinSpeed(agent, TTC_preferred) || speed > getMaxSpeed(agent, TTC_preferred))
 		return MaxFloat;
 	
 	// compute time to collision at this candidate velocity
 	float TTC = ComputeTimeToFirstCollision(agent->getRadius(), agent->getPosition(), velocity, neighbors);
 
 	// the cost is a weighted sum of factors:
-	const auto& currentVelocity = agent->ComputePreferredVelocity();
-	const float sMax = agent->getMaximumSpeed();
 
-	float A = alpha * (1 - cosAngle(velocity, prefVelocity));
-	float B = beta * abs(velocity.magnitude() - currentVelocity.magnitude()) / sMax;
-	float C = gamma * (velocity - prefVelocity).magnitude() / (2 * sMax);
+	float A = alpha * (1 - cosAngle(velocity, prefVelocity)/2.0f);
+	float B = beta * abs(speed - currentVelocity.magnitude()) / maxSpeed;
+	float C = gamma * (velocity - prefVelocity).magnitude() / (2 * maxSpeed);
 	float D = delta * (tMax - TTC) / tMax;
 
 	return A + B + C + D;
 }
 
-float Karamouzas::getMaxDeviationAngle(const Agent* agent, const Vector2D& preferredVelocity, const NeighborList& neighbors) const
+float Karamouzas::getMinSpeed(const Agent* agent, const float ttc) const
 {
-	// Piecewise linear function.
-	
-	// thresholds for time to collision
-	const float tc_min = 2.5f;
-	const float tc_mid = 6;
-	const float tc_max = tMax;
+	float prefSpeed = agent->getPreferredSpeed();
+	float maxSpeed = agent->getMaximumSpeed();
+	float deltaSpeed = abs(maxSpeed - prefSpeed);
 
-	// thresholds for the result
-	const float d_min = 0.1f; // theoretically 0, but we don't want to accidentally ignore the preferred velocity due to numerical errors
-	const float d_mid = (float)(PI / 6.0f);
-	const float d_max = (float)(PI / 2.0f);
-	
-	//return d_max;
-	
-	float TTC = ComputeTimeToFirstCollision(agent->getRadius(), agent->getPosition(), preferredVelocity, neighbors);
-	
-	if (TTC < 0)
-		return d_max;
+	const float epsilon = 0.05f; // to prevent imprecision issues;
 
-	if (TTC < tc_min)
+	// no collision: always move at the preferred speed
+	if (ttc <= 0 || ttc >= tc_max)
+		return prefSpeed - epsilon;
+
+	// collision very nearby: allow all speeds
+	if (ttc > 0 && ttc < tc_min)
+		return 0;
+
+	// something in-between: allow a range of speeds around prefSpeed
+	return prefSpeed - deltaSpeed - epsilon;
+}
+
+float Karamouzas::getMaxSpeed(const Agent* agent, const float ttc) const
+{
+	float prefSpeed = agent->getPreferredSpeed();
+	float maxSpeed = agent->getMaximumSpeed();
+	float deltaSpeed = abs(maxSpeed - prefSpeed);
+
+	const float epsilon = 0.05f; // to prevent imprecision issues;
+
+	// no collision: always move at the preferred speed
+	if (ttc <= 0 || ttc >= tc_max)
+		return prefSpeed + epsilon; 
+	
+	// collision very nearby: allow all speeds
+	if (ttc > 0 && ttc < tc_min)
+		return maxSpeed + epsilon;
+
+	// something in-between: allow a range of speeds around prefSpeed
+	return prefSpeed + deltaSpeed + epsilon;
+}
+
+float Karamouzas::getMaxDeviationAngle(const Agent* agent, const float ttc) const
+{
+	if (ttc <= 0 || ttc >= tc_max)
+		return d_min;
+
+	if (ttc < tc_min)
 		// quadratic decrease: from d_max at TTC = 0, to d_mid at TTC = tc_min
-		return d_mid + pow((tc_min - TTC)/tc_min, 2) * (d_max - d_mid);
+		return d_mid + pow((tc_min - ttc)/tc_min, 2) * (d_max - d_mid);
 
-	if (TTC < tc_mid)
+	if (ttc < tc_mid)
 		return d_mid;
 
-	// TTC >= tc_MAX
-	return d_min;
+	// ttc < tc_max: linear decrease from d_mid at tc_mid, to d_min at tc_max
+	return d_min + d_mid - (tc_max - ttc) / (tc_max - tc_mid);
 }
 
 void Karamouzas::parseParameters(const CostFunctionParameters & params)

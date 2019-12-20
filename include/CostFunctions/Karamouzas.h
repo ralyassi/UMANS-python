@@ -40,6 +40,16 @@ private:
 	float delta = 1;
 	float tMax = 8;
 
+	// thresholds for time to collision
+	const float tc_min = 2.5f;
+	const float tc_mid = 6;
+	const float tc_max = tMax;
+
+	// thresholds for the max angular deviation
+	const float d_min = 0.05f; // theoretically 0, but we don't want to accidentally ignore the preferred velocity due to numerical errors
+	const float d_mid = (float)(PI / 6.0f);
+	const float d_max = (float)(PI / 2.0f);
+
 public:
 	Karamouzas() : CostFunction() {}
 	virtual ~Karamouzas() {}
@@ -49,7 +59,9 @@ public:
 	void parseParameters(const CostFunctionParameters & params) override;
 
 private:
-	float getMaxDeviationAngle(const Agent* agent, const Vector2D& preferredVelocity, const NeighborList& neighbors) const;
+	float getMaxDeviationAngle(const Agent* agent, const float ttc) const;
+	float getMinSpeed(const Agent* agent, const float ttc) const;
+	float getMaxSpeed(const Agent* agent, const float ttc) const;
 };
 
 #endif //LIB_KARAMOUZAS_H
