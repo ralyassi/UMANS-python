@@ -89,6 +89,38 @@ extern "C" {
 		return true;
 	}
 
+	API_FUNCTION bool AddAgent(float x, float y, float radius, float prefSpeed, float maxSpeed, float maxAcceleration, int policyID, int& result_id, int customID)
+	{
+		if (cs == nullptr)
+			return false;
+
+		// fill in the agent's settings
+		AgentSettings settings;
+		settings.radius_ = radius;
+		settings.preferred_speed_ = prefSpeed;
+		settings.max_speed_ = maxSpeed;
+		settings.max_acceleration_ = maxAcceleration;
+		settings.policy_ = cs->getWorld()->getPolicy(policyID);
+
+		// try to add an agent
+		auto agent = cs->getWorld()->addAgent(
+			Vector2D(x, y), 
+			settings,
+			(customID >= 0 ? customID : std::numeric_limits<size_t>::max()));
+		
+		if (agent != nullptr)
+		{
+			// fill in the ID that the agent received
+			result_id = (int)agent->getID();
+
+			// set the agent's goal to its current position, so that it doesn't start moving
+			agent->setGoal(agent->getPosition());
+		}
+			
+
+		return (agent != nullptr);
+	}
+
 	API_FUNCTION bool RemoveAgent(int id)
 	{
 		if (cs == nullptr)

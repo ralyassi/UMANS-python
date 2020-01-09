@@ -105,6 +105,16 @@ Vector2D operator/(Vector2D lhs, float rhs);
 Vector2D operator-(Vector2D lhs);
 double norm(Vector2D x);
 
+inline bool operator==(const Vector2D& p, const Vector2D& q)
+{
+	return p.x() == q.x() && p.y() == q.y();
+}
+
+inline bool operator!=(const Vector2D& p, const Vector2D& q)
+{
+	return p.x() != q.x() || p.y() != q.y();
+}
+
 inline Vector2D rotateCounterClockwise(const Vector2D& v, float radians)
 {
 	const double Cos = cos(radians), Sin = sin(radians);

@@ -24,8 +24,9 @@
 #include <core/agent.h>
 #include <core/worldBase.h>
 
-Agent::Agent() :
-    position_(0, 0),
+Agent::Agent(size_t id, const AgentSettings& settings) :
+    id_(id), settings_(settings), 
+	position_(0, 0),
     velocity_(0, 0),
     next_velocity_(0, 0),
     goal_(0, 0),
@@ -33,13 +34,14 @@ Agent::Agent() :
 	contact_forces_(0,0),
 	viewing_direction_(0,0)
 {
-
+	// set the seed for random-number generation
+	RNGengine_.seed((unsigned int)id);
 }
 
 void Agent::computeNeighbors(WorldBase* world)
 {
 	// get the query radius
-	float range = policy_->getInteractionRange();
+	float range = getPolicy()->getInteractionRange();
 
 	// perform the query and store the result
 	neighbors_ = world->getNeighbours(position_, range, this);
@@ -63,13 +65,13 @@ NeighborList Agent::getNeighborSubsetInRange(float range) const
 
 void Agent::computeContactForces(WorldBase* world)
 {
-	contact_forces_ = policy_->computeContactForces(this, world);
+	contact_forces_ = getPolicy()->computeContactForces(this, world);
 }
 
 void Agent::updateVelocityAndPosition(float dt)
 {
 	// how should the agent change its velocity?
-	const float relaxationTime = policy_->getRelaxationTime();
+	const float relaxationTime = getPolicy()->getRelaxationTime();
 	
 	// a) instantly
 	if (relaxationTime == 0)
@@ -103,7 +105,7 @@ void Agent::updateVelocityAndPosition(float dt)
 
 void Agent::runPolicy(WorldBase* world)
 {
-	next_velocity_ = policy_->getNewVelocity(this, world);
+	next_velocity_ = getPolicy()->getNewVelocity(this, world);
 }
 
 void Agent::setPosition(const Vector2D &position)
@@ -116,50 +118,23 @@ void Agent::setGoal(const Vector2D &goal)
     goal_ = goal;
 
 	// look straight towards the goal
-	viewing_direction_ = (goal_ - position_).getnormalized();
-}
-
-void Agent::setPreferredSpeed(float speed) 
-{
-    preferred_speed_ = speed;
-}
-
-void Agent::setMaximumSpeed(float speed)
-{
-	max_speed_ = speed;
-}
-
-void Agent::setMaximumAcceleration(float acc)
-{
-	max_acceleration_ = acc;
-}
-
-void Agent::setID(size_t id) 
-{
-    id_ = id;
-
-	// set the seed for random-number generation
-	RNGengine_.seed((unsigned int)id);
-}
-
-void Agent::setPolicy(std::shared_ptr<Policy> &policy) 
-{
-    policy_ = policy;
+	if (goal_ != position_)
+		viewing_direction_ = (goal_ - position_).getnormalized();
 }
 
 Policy* Agent::getPolicy() const
 {
-    return policy_.get();
+    return settings_.policy_;
 }
 
 Vector2D Agent::ComputePreferredVelocity() const
 {
 	const Vector2D toGoal(goal_ - position_);
 
-	if (toGoal.sqrMagnitude() < radius_ * radius_)
+	if (toGoal.sqrMagnitude() < getRadius() * getRadius())
 		return Vector2D(0, 0);
 
-	return toGoal.getnormalized() * preferred_speed_;
+	return toGoal.getnormalized() * getPreferredSpeed();
 }
 
 float Agent::computeRandomNumber(float min, float max)

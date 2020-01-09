@@ -87,9 +87,6 @@ public:
 
   void AppendPosInOutput(std::ofstream &outfile, double time, Agent* agent);
 
-  //void addAgentToSimulation(Agent * agent);
-  Agent* createAgent();
-
   void createNewWorld(WorldType type);
 
   WorldBase * getWorld() { return world_.get(); }

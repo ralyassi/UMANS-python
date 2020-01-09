@@ -78,13 +78,6 @@ void CrowdSimulator::AppendPosInOutput(std::ofstream &outfile, double time, Agen
         outfile << time << "," << agent->getPosition().x() << "," << agent->getPosition().y() << std::endl;
 }
 
-//void CrowdSimulator::addAgentToSimulation(Agent * agent) {
-    //world_->AddAgent(agent);
-//}
-Agent* CrowdSimulator::createAgent() {
-	return world_->addAgent();
-}
-
 /**
 * Runs one simulation step
 * @param dt

@@ -32,11 +32,26 @@
 
 class WorldBase;
 
+struct AgentSettings
+{
+	float radius_ = 0.24f;
+	float preferred_speed_ = 1.4f;
+	float max_speed_ = 1.8f;
+	float max_acceleration_ = 0.5f;
+	Policy* policy_;
+};
+
 /**
  * Represents an agent, contains its position, speed and the policy to influence its motion.
  */
-class Agent {
+class Agent
+{
  private:
+
+  size_t id_;
+  AgentSettings settings_;
+  std::string color_; 
+	 
   Vector2D position_;
   Vector2D velocity_;
   Vector2D next_velocity_;
@@ -46,23 +61,12 @@ class Agent {
   Vector2D viewing_direction_;
 
   Vector2D contact_forces_;
-
-  float radius_ = 0.24f;
-  float preferred_speed_ = 1.4f;
-  float max_speed_ = 1.8f;
-  float max_acceleration_ = 0.5f;
-  std::shared_ptr<Policy> policy_;
-
-  size_t id_;
-  std::string color_;
-
+  
   NeighborList neighbors_;
 
   // Private constructor; only the world should create agents
-  Agent();
+  Agent(size_t id, const AgentSettings& settings);
   friend WorldBase;
-  //friend std::unique_ptr<Agent> std::make_unique<Agent>(); //Spawn agents through this function in the world class
-  void setID(size_t id); //the world sets the id
 
   // Random-number generation
   std::default_random_engine RNGengine_;
@@ -88,25 +92,16 @@ class Agent {
 
   inline const Vector2D& getVelocity() const { return velocity_; }
 
-  inline float getPreferredSpeed() const { return preferred_speed_; };
-  void setPreferredSpeed(float speed);
-
-  inline float getMaximumSpeed() const { return max_speed_; };
-  void setMaximumSpeed(float speed);
-
-  inline float getMaximumAcceleration() const { return max_acceleration_; };
-  void setMaximumAcceleration(float acc);
+  inline float getRadius() const { return settings_.radius_; }
+  inline float getPreferredSpeed() const { return settings_.preferred_speed_; };
+  inline float getMaximumSpeed() const { return settings_.max_speed_; };
+  inline float getMaximumAcceleration() const { return settings_.max_acceleration_; };
+  Policy* getPolicy() const;
 
   inline const Vector2D& getGoal() const { return goal_; }
   void setGoal(const Vector2D &goal);
 
   inline const Vector2D& getViewingDirection() const { return viewing_direction_; }
-
-  inline float getRadius() const { return radius_; }
-  void setRadius(float radius) { radius_ = radius; }
-
-  void setPolicy(std::shared_ptr<Policy> &policy);
-  Policy* getPolicy() const;
 
   /**
    * Returns the (most recently computed) list of neighbors for this agent.

@@ -70,6 +70,10 @@ class WorldBase
 
 	std::vector<std::unique_ptr<Obstacle> > obstacles_;
 
+	/// A list containing all navigation policies, ordered by ID.
+	/// Each agent uses one of these policies for its navigation.
+	std::map<int, Policy*> policies_;
+
 	int iterations_;
 	float delta_time_;
     float time_;
@@ -95,6 +99,9 @@ class WorldBase
 
 	void setNumberOfThreads(int nrThreads);
 
+	void addPolicy(int id, Policy* policy);
+	Policy* getPolicy(int id);
+
     /**
      * Computes a simple neighbourhood of an agent
      * @param agent_id
@@ -118,9 +125,6 @@ class WorldBase
      */
     void doStep();
 
-    //void setAgents(const std::vector<Agent *> &agents);
-    //void setObstacles(const std::vector<Obstacle *> &obstacles);
-
 	/*
 	* Get agent id.
 	*/
@@ -139,7 +143,7 @@ class WorldBase
 	/**
 	 * Creates an Agent. Agents should only be created through this function.
 	 */
-	Agent* addAgent();
+	Agent* addAgent(const Vector2D& position, const AgentSettings& settings, size_t desiredID = std::numeric_limits<size_t>::max());
 	bool removeAgent(int id);
 
 	WorldType getType();

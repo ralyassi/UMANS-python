@@ -53,6 +53,19 @@ void WorldBase::setNumberOfThreads(int nrThreads)
 	omp_set_num_threads(nrThreads);
 }
 
+void WorldBase::addPolicy(int id, Policy* policy)
+{
+	policies_[id] = policy;
+}
+
+Policy* WorldBase::getPolicy(int id)
+{
+	auto findIt = policies_.find(id);
+	if (findIt == policies_.end())
+		return nullptr;
+	return findIt->second;
+}
+
 std::vector<PhantomAgent> WorldBase::getNeighboursOfAgent(int agent_id, float search_radius) const
 {
 	return getNeighbours(agents_[agent_id]->getPosition(), search_radius, agents_[agent_id]);
@@ -154,14 +167,30 @@ int WorldBase::getIterations() const
   return iterations_;
 }
 
-Agent* WorldBase::addAgent()
+Agent* WorldBase::addAgent(const Vector2D& position, const AgentSettings& settings, size_t desiredID)
 {
-	agents_.push_back(new Agent());
-	Agent* agent = agents_.back();
-	agentPositionsInVector[nextUnusedAgentID] = (size_t)(agents_.size() - 1);
+	// determine the right ID for the agent
+	size_t agentID;
+	if (desiredID != std::numeric_limits<size_t>::max() && getAgent(desiredID) == nullptr) // custom ID specified by the user; use it only if it's not already taken
+	{
+		agentID = desiredID;
+	}
+	else // determine a good ID automatically
+	{
+		agentID = nextUnusedAgentID;
+	}
 
-	agent->setID(nextUnusedAgentID);
-	++nextUnusedAgentID;
+	// create the agent and set its position
+	Agent* agent = new Agent(agentID, settings);
+	agent->setPosition(position);
+
+	// add the agent to the list
+	agentPositionsInVector[agentID] = agents_.size();
+	agents_.push_back(agent);
+
+	// if the new ID is the highest one so far, update the next available ID
+	if (agentID >= nextUnusedAgentID)
+		nextUnusedAgentID = agentID + 1;
 
 	return agent;
 }
@@ -253,4 +282,9 @@ WorldBase::~WorldBase()
 	// delete the mapping from IDs to agents
 	agentPositionsInVector.clear();
 	nextUnusedAgentID = 0;
+
+	// delete all policies
+	for (auto& policy : policies_)
+		delete policy.second;
+	policies_.clear();
 }

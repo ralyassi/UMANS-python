@@ -132,18 +132,15 @@ bool XMLParser::loadConfig(const std::string &filename, CrowdSimulator * crowdsi
 		return false;
 	}
 
-	std::map<int, std::shared_ptr<Policy>> IDToPolicyMap;
-
-
 	// read all policies one by one
 	tinyxml2::XMLElement* policyElement = policyHandle.ToElement();
 	while (policyElement != nullptr)
 	{
-		auto pl = std::make_shared<Policy>();
+		Policy* pl = new Policy();
 
+		// load the ID
 		int policyID;
 		policyElement->QueryIntAttribute("id", &policyID);
-		IDToPolicyMap[policyID] = pl;
 
 		// Optimization method
 		auto methodName = policyElement->Attribute("OptimizationMethod");
@@ -241,6 +238,9 @@ bool XMLParser::loadConfig(const std::string &filename, CrowdSimulator * crowdsi
 			funcElement = funcElement->NextSiblingElement();
 		}
 
+		// save the policy in the simulator
+		world->addPolicy(policyID, pl);
+
 		// go to the next policy element
 		policyElement = policyElement->NextSiblingElement();
 	}
@@ -256,77 +256,77 @@ bool XMLParser::loadConfig(const std::string &filename, CrowdSimulator * crowdsi
 	}
 
 	// load the agents one by one
-	int agentIndex = 0;
 	tinyxml2::XMLElement* agentElement = agentHandle.ToElement();
 	while (agentElement != nullptr)
 	{
-		Agent *agent_data = world->addAgent();
-
-		//id and radius
-		//int id;
-		float value;
-		//agentElement->QueryIntAttribute("id", &id);
-        //agent_data->setID(id); //Automatically set
+		// optional ID
+		int agentID = -1;
+		agentElement->QueryIntAttribute("id", &agentID);
 
 		// optional agent parameters (if they are not provided, we use the default ones)
+		AgentSettings settings; 
+		float value;
 		if (agentElement->QueryFloatAttribute("rad", &value) == tinyxml2::XML_SUCCESS)
-			agent_data->setRadius(value);
-        if (agentElement->QueryFloatAttribute("pref_speed", &value) == tinyxml2::XML_SUCCESS)
-			agent_data->setPreferredSpeed(value);
+			settings.radius_ = value;
+		if (agentElement->QueryFloatAttribute("pref_speed", &value) == tinyxml2::XML_SUCCESS)
+			settings.preferred_speed_ = value;
 		if (agentElement->QueryFloatAttribute("max_speed", &value) == tinyxml2::XML_SUCCESS)
-			agent_data->setMaximumSpeed(value);
+			settings.max_speed_ = value;
 		if (agentElement->QueryFloatAttribute("max_acceleration", &value) == tinyxml2::XML_SUCCESS)
-			agent_data->setMaximumAcceleration(value);
+			settings.max_acceleration_ = value;
 
-		//position
+		// position
+		float x, y;
 		tinyxml2::XMLElement* positionElement = agentElement->FirstChildElement("pos");
 		if (!positionElement)
 		{
-			std::cerr << "Error: Agent " << agentIndex << " needs a position element" << std::endl;
+			std::cerr << "Error: Agent " << agentID << " needs a position element." << std::endl;
 			return false;
 		}
-		float x, y;
 		positionElement->QueryFloatAttribute("x", &x);
 		positionElement->QueryFloatAttribute("y", &y);
-		agent_data->setPosition(Vector2D(x, y));
-
-
-		//goal
-		tinyxml2::XMLElement* goalElement = agentElement->FirstChildElement("goal");
-		if (!goalElement)
-		{
-			std::cerr << "Error: Agent " << agentIndex << " needs a goal element" << std::endl;
-			return false;
-		}
-		goalElement->QueryFloatAttribute("x", &x);
-		goalElement->QueryFloatAttribute("y", &y);
-		agent_data->setGoal(Vector2D(x, y));
-
-
-		//policy
+		Vector2D position(x, y);
+		
+		// policy
 		tinyxml2::XMLElement* policyElement = agentElement->FirstChildElement("Policy");
 		if (!policyElement)
 		{
-			std::cerr << "Error: Agent " << agentIndex << " needs a policy element" << std::endl;
+			std::cerr << "Error: Agent " << agentID << "needs a policy element." << std::endl;
 			return false;
 		}
-
+		
 		int agentPolicyID;
 		policyElement->QueryIntAttribute("id", &agentPolicyID);
+		auto policy = world->getPolicy(agentPolicyID);
+		if (policy == nullptr)
+		{
+			std::cerr << "Error: The policy with id " << agentPolicyID << " doesn't exist." << std::endl;
+			return false;
+		}
+		
+		settings.policy_ = policy;
 
-		try
+		// --- Add the agent to the world.
+		Agent* agent = world->addAgent(position, settings, (agentID >= 0 ? (size_t)agentID : std::numeric_limits<size_t>::max()));
+		
+		// optional goal
+		Vector2D goal = position;
+		tinyxml2::XMLElement* goalElement = agentElement->FirstChildElement("goal");
+		if (!goalElement)
 		{
-			IDToPolicyMap.at(agentPolicyID);
+			std::cerr << "Warning: Agent " << agentID << " has no goal element." << std::endl;
+			std::cerr << "This agent will not move." << std::endl;
 		}
-		catch (const std::out_of_range& /*e*/)
+		else
 		{
-			std::cerr << "The policy with id " << agentPolicyID;
-			std::cerr << " doesn't exist" << std::endl;
+			goalElement->QueryFloatAttribute("x", &x);
+			goalElement->QueryFloatAttribute("y", &y);
+			goal = Vector2D(x, y);
 		}
-		agent_data->setPolicy(IDToPolicyMap[agentPolicyID]);
+
+		agent->setGoal(goal);
 
 		// go to the next agent element
-		++agentIndex;
 		agentElement = agentElement->NextSiblingElement();
 	} 
 
