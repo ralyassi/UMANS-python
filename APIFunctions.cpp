@@ -89,6 +89,19 @@ extern "C" {
 		return true;
 	}
 
+	API_FUNCTION bool SetAgentGoal(int id, float x, float y)
+	{
+		if (cs == nullptr)
+			return false; 
+		
+		auto* agent = cs->getWorld()->getAgent(id);
+		if (agent == nullptr)
+			return false;
+		
+		agent->setGoal(Vector2D(x, y));
+		return true;
+	}
+
 	API_FUNCTION bool CleanUp()
 	{
 		if (cs == nullptr)

@@ -48,6 +48,14 @@ extern "C"
 	/// <returns>true if the operation was successful; false otherwise, i.e. if the simulation has not been initialized (correctly) yet.</returns>
 	API_FUNCTION bool GetAgentPositions(AgentData*& result_agentData, int& result_nrAgents);
 
+	/// <summary>Changes the goal of a single agent in the simulation.</summary>
+	/// <param ref="id">The ID of the agent to change.</param>
+	/// <param ref="x">The x-coordinate of the agent's new goal.</param>
+	/// <param ref="y">The y-coordinate of the agent's new goal.</param>
+	/// <returns>true if the operation was successful; false otherwise, 
+	///  i.e. if the simulation has not been initialized (correctly) yet, or if the agent with the given ID does not exist.</returns>
+	API_FUNCTION bool SetAgentGoal(int id, float x, float y);
+
 	/// <summary>Cleans up some objects related to the simulation. Call this method just before you finish using the OCSR library.</summary>
 	/// <returns>true if the operation was successful; false otherwise, i.e. if the simulation has not been initialized (correctly) yet.</returns>
 	API_FUNCTION bool CleanUp();
