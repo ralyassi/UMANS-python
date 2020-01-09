@@ -23,7 +23,7 @@
 
 #include <core/AgentKDTree.h>
 
-AgentKDTree::AgentKDTree(const std::vector<std::unique_ptr<Agent>>& agents) : pointCloud(agents)
+AgentKDTree::AgentKDTree(const std::vector<Agent*>& agents) : pointCloud(agents)
 {
 	kdTree = new NanoflannKDTree(2, pointCloud);
 	kdTree->buildIndex();

@@ -33,8 +33,8 @@ WorldToric::WorldToric() : WorldBase(TORIC)
 void WorldToric::getNeighbours_displaced(Vector2D position, Vector2D displacement, float search_radius, const Agent* queryingAgent,
 	std::vector<PhantomAgent>& result) const
 {
-	const vector<Agent*>& agents = getNeighboursFlat(position + displacement, search_radius, queryingAgent);
-	for (Agent* agent : agents)
+	const auto& agents = getNeighboursFlat(position + displacement, search_radius, queryingAgent);
+	for (const Agent* agent : agents)
 		result.push_back(PhantomAgent(agent->getPosition() - displacement, agent->getVelocity(), agent));
 }
 
@@ -69,7 +69,7 @@ void WorldToric::updateAllAgents()
 #pragma omp parallel for
 	for (int i = 0; i < (int)agents_.size(); i++)
 	{
-		Agent* agent = agents_[i].get();
+		Agent* agent = agents_[i];
 		
 		// update the agent's velocity and position as usual
 		agent->updateVelocityAndPosition(delta_time_);

@@ -31,7 +31,7 @@ struct AgentPointCloud
 {
 	std::vector<std::pair<size_t, Vector2D>> agentPositions;
 
-	AgentPointCloud(const std::vector<std::unique_ptr<Agent>>& agents)
+	AgentPointCloud(const std::vector<Agent*>& agents)
 	{
 		agentPositions.resize(agents.size());
 		for (size_t i = 0; i < agents.size(); ++i)
@@ -69,7 +69,7 @@ class AgentKDTree
 	NanoflannKDTree* kdTree;
 
 public:
-	AgentKDTree(const std::vector<std::unique_ptr<Agent>>& agents);
+	AgentKDTree(const std::vector<Agent*>& agents);
 	~AgentKDTree();
 
 	std::vector<size_t> FindAllAgentsInRange(const Vector2D& position, const float radius, const Agent* agentToIgnore) const;

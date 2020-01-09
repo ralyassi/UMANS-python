@@ -43,8 +43,8 @@ WorldType StringToWorldType(std::string type);
 struct PhantomAgent {
 	Vector2D position; 
 	Vector2D velocity;
-	Agent * realAgent; //reference to the corresponding agent (if any)
-	PhantomAgent(Vector2D pos, Vector2D vel, Agent * agent = nullptr) : position(pos), velocity(vel), realAgent(agent){}
+	const Agent * realAgent; //reference to the corresponding agent (if any)
+	PhantomAgent(Vector2D pos, Vector2D vel, const Agent * agent = nullptr) : position(pos), velocity(vel), realAgent(agent){}
 	PhantomAgent() {}
 };
 /**
@@ -56,11 +56,18 @@ class WorldBase
 {
   protected:
 	  
-	  const WorldType type_;
-    //std::vector<Agent*> agents_;
-    //std::vector<Obstacle*> obstacles_;
+	const WorldType type_;
 
-	std::vector<std::unique_ptr<Agent> > agents_;
+	/// A list containing all agents that are currently in the crowd.
+	std::vector<Agent*> agents_;
+	/// A mapping from agent IDs to positions in the agents_ list.
+	/// Because agents can be removed during the simulation, the ID of an agent is not necessarily the same 
+	/// as its position in the list. This is why we need this extra administration.
+	/// (We could also put all agents directly in a map, but then we could not loop over the agents in parallel with OpenMP.)
+	std::map<size_t, size_t> agentPositionsInVector;
+	/// The agent ID that will be used for the next agent that gets added.
+	size_t nextUnusedAgentID;
+
 	std::vector<std::unique_ptr<Obstacle> > obstacles_;
 
 	int iterations_;
@@ -76,12 +83,12 @@ class WorldBase
    * @param queryingAgent (optional) a pointer to the agent performing the query
    * @returns a pointer to the nearest neighbor of the agent, or a null pointer if none exists
    */
-    Agent* findNearestNeighborWithinRadius(const Vector2D& position, float search_radius, const Agent* queryingAgent) const;
+	const Agent* findNearestNeighborWithinRadius(const Vector2D& position, float search_radius, const Agent* queryingAgent) const;
 	
 	/*
 	* Neighbor search for an infinite flat world (helper for other neighbor search functions).
 	*/
-	std::vector<Agent*> getNeighboursFlat(const Vector2D& position, float search_radius, const Agent* queryingAgent) const;
+	std::vector<const Agent*> getNeighboursFlat(const Vector2D& position, float search_radius, const Agent* queryingAgent) const;
 
   public :
     WorldBase(WorldType type);
@@ -117,9 +124,10 @@ class WorldBase
 	/*
 	* Get agent id.
 	*/
-	Agent* getAgent(int id);
+	Agent* getAgent(size_t id);
+	const Agent* getAgent_const(size_t id) const;
 	int getNumAgents();
-    std::vector<Agent *> getAgents() const;
+    std::vector<Agent *> getAgents();
     std::vector<Obstacle *> getObstacles() const;
     float getTime() const;
 
@@ -131,7 +139,8 @@ class WorldBase
 	/**
 	 * Creates an Agent. Agents should only be created through this function.
 	 */
-	Agent* createAgent();
+	Agent* addAgent();
+	bool removeAgent(int id);
 
 	WorldType getType();
 
@@ -156,6 +165,11 @@ class WorldBase
 	template <class BBOX>
 	bool kdtree_get_bbox(BBOX& /* bb */) const { return false; }
 	/*******End Nanoflann interface********/
+
+  private:
+	/// Removes the agent at a given position in the list, 
+	/// and does the necessary management to keep this list valid.
+	void removeAgentAtPosition(size_t index);
 };
 
 #endif //LIB_WORLD_BASE_H

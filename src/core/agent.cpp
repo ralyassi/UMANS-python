@@ -134,12 +134,12 @@ void Agent::setMaximumAcceleration(float acc)
 	max_acceleration_ = acc;
 }
 
-void Agent::setID(int id) 
+void Agent::setID(size_t id) 
 {
     id_ = id;
 
 	// set the seed for random-number generation
-	RNGengine_.seed(id);
+	RNGengine_.seed((unsigned int)id);
 }
 
 void Agent::setPolicy(std::shared_ptr<Policy> &policy) 

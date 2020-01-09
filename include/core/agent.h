@@ -53,16 +53,16 @@ class Agent {
   float max_acceleration_ = 0.5f;
   std::shared_ptr<Policy> policy_;
 
-  int id_;
+  size_t id_;
   std::string color_;
 
   NeighborList neighbors_;
 
-  //Private constructor only the world should create agents
+  // Private constructor; only the world should create agents
   Agent();
   friend WorldBase;
-  friend std::unique_ptr<Agent> std::make_unique<Agent>(); //Spawn agents through this function in the world class
-  void setID(int id); //the world sets the id
+  //friend std::unique_ptr<Agent> std::make_unique<Agent>(); //Spawn agents through this function in the world class
+  void setID(size_t id); //the world sets the id
 
   // Random-number generation
   std::default_random_engine RNGengine_;
@@ -81,7 +81,7 @@ class Agent {
    */
   void runPolicy(WorldBase* world);
 
-  int getID() const { return id_; }
+  size_t getID() const { return id_; }
   
   inline const Vector2D& getPosition() const { return position_; }
   void setPosition(const Vector2D &position);

@@ -260,7 +260,7 @@ bool XMLParser::loadConfig(const std::string &filename, CrowdSimulator * crowdsi
 	tinyxml2::XMLElement* agentElement = agentHandle.ToElement();
 	while (agentElement != nullptr)
 	{
-		Agent *agent_data = world->createAgent();
+		Agent *agent_data = world->addAgent();
 
 		//id and radius
 		//int id;

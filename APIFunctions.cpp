@@ -75,7 +75,7 @@ extern "C" {
 #pragma omp parallel for
 		for (int i = 0; i < (int)agents.size(); ++i)
 		{
-			agentData[i].id = agents[i]->getID();
+			agentData[i].id = (int)agents[i]->getID();
 			agentData[i].x = agents[i]->getPosition().x();
 			agentData[i].y = agents[i]->getPosition().y();
 			agentData[i].view_x = agents[i]->getViewingDirection().x();
@@ -87,6 +87,14 @@ extern "C" {
 		result_nrAgents = (int)agents.size();
 
 		return true;
+	}
+
+	API_FUNCTION bool RemoveAgent(int id)
+	{
+		if (cs == nullptr)
+			return false;
+
+		return cs->getWorld()->removeAgent(id);
 	}
 
 	API_FUNCTION bool SetAgentGoal(int id, float x, float y)

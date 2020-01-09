@@ -27,7 +27,8 @@
 using namespace nanoflann;
 using namespace std;
 
-WorldType StringToWorldType(std::string type) {
+WorldType StringToWorldType(std::string type)
+{
 	if (type == "Infinite") {
 		return WorldType::INFINITE;
 	}
@@ -44,6 +45,7 @@ WorldBase::WorldBase(WorldType type) : type_(type)
 	time_ = 0;
 	agentKDTree = nullptr;
 	setNumberOfThreads(1);
+	nextUnusedAgentID = 0;
 }
 
 void WorldBase::setNumberOfThreads(int nrThreads)
@@ -53,24 +55,24 @@ void WorldBase::setNumberOfThreads(int nrThreads)
 
 std::vector<PhantomAgent> WorldBase::getNeighboursOfAgent(int agent_id, float search_radius) const
 {
-	return getNeighbours(agents_[agent_id]->getPosition(), search_radius, agents_[agent_id].get());
+	return getNeighbours(agents_[agent_id]->getPosition(), search_radius, agents_[agent_id]);
 }
 
-std::vector<Agent*> WorldBase::getNeighboursFlat(const Vector2D& position, float search_radius, const Agent* queryingAgent) const
+std::vector<const Agent*> WorldBase::getNeighboursFlat(const Vector2D& position, float search_radius, const Agent* queryingAgent) const
 {
 	// get the IDs of neighbors
 	const auto& agentIDs = agentKDTree->FindAllAgentsInRange(position, search_radius, queryingAgent);
 
 	// convert them to agent pointers
-	std::vector<Agent*> result;
+	std::vector<const Agent*> result;
 	for (const auto& ID : agentIDs)
-		result.push_back(agents_[ID].get());
+		result.push_back(getAgent_const(ID));
 
 	return result;
 }
 
 // Find the nearest neighbor of an agent within a radius
-Agent* WorldBase::findNearestNeighborWithinRadius(const Vector2D& position, float search_radius, const Agent* queryingAgent) const
+const Agent* WorldBase::findNearestNeighborWithinRadius(const Vector2D& position, float search_radius, const Agent* queryingAgent) const
 {
 	// get the ID of the nearest neighbor
 	const auto& agentIDs = agentKDTree->FindKNearestAgents(position, 1, queryingAgent);
@@ -79,7 +81,7 @@ Agent* WorldBase::findNearestNeighborWithinRadius(const Vector2D& position, floa
 		return nullptr;
 
 	// the list should contain 1 result; convert that ID to an agent pointer
-	return agents_[agentIDs[0]].get();
+	return getAgent_const(agentIDs[0]);
 }
 
 void WorldBase::doStep()
@@ -117,13 +119,9 @@ void WorldBase::updateAllAgents()
 		agents_[i]->updateVelocityAndPosition(delta_time_);
 }
 
-std::vector<Agent *> WorldBase::getAgents() const
+std::vector<Agent*> WorldBase::getAgents() 
 {
-	std::vector<Agent*> agents;
-	for (auto & agent : agents_)
-		agents.push_back(agent.get());
-
-    return agents;
+	return agents_;
 }
 
 std::vector<Obstacle *> WorldBase::getObstacles() const
@@ -156,26 +154,103 @@ int WorldBase::getIterations() const
   return iterations_;
 }
 
-Agent* WorldBase::createAgent() {
-	agents_.push_back(std::make_unique<Agent>());
-	Agent* agent = agents_.back().get();
-	agent->setID((int)agents_.size() - 1);
+Agent* WorldBase::addAgent()
+{
+	agents_.push_back(new Agent());
+	Agent* agent = agents_.back();
+	agentPositionsInVector[nextUnusedAgentID] = (size_t)(agents_.size() - 1);
+
+	agent->setID(nextUnusedAgentID);
+	++nextUnusedAgentID;
+
 	return agent;
 }
 
-Agent* WorldBase::getAgent(int id) {
-	return agents_[id].get();
+bool WorldBase::removeAgent(int id)
+{
+	// find out if the agent with this ID exists
+	auto positionInList = agentPositionsInVector.find(id);
+	if (positionInList == agentPositionsInVector.end())
+		return false;
+
+	removeAgentAtPosition(positionInList->second);
+	return true;
 }
-int WorldBase::getNumAgents() {
+
+void WorldBase::removeAgentAtPosition(size_t index)
+{
+	const auto removedAgentID = agents_[index]->getID();
+	
+	// if the agent is at the end of the list, simply remove it
+	if (index + 1 == agents_.size())
+	{
+		agents_.pop_back();
+		agentPositionsInVector.erase(removedAgentID);
+	}
+	
+	// if the agent is not at the end of the list, do some extra management
+	else
+	{
+		// delete the requested agent
+		delete agents_[index];
+
+		// move the last agent in the list to the position that has now become free
+		auto lastAgent = agents_.back();
+		agents_[index] = lastAgent;
+		agents_.pop_back();
+
+		// update the position map:
+		// - the requested agent is now gone
+		agentPositionsInVector.erase(removedAgentID);
+		// - another agent has moved
+		agentPositionsInVector[lastAgent->getID()] = index;
+	}
+}
+
+Agent* WorldBase::getAgent(size_t id)
+{
+	// find out if the agent with this ID exists
+	auto positionInList = agentPositionsInVector.find(id);
+	if (positionInList == agentPositionsInVector.end())
+		return nullptr;
+	
+	// return the agent who's at the correct position in the list
+	return agents_[positionInList->second];
+}
+
+const Agent* WorldBase::getAgent_const(size_t id) const
+{
+	// find out if the agent with this ID exists
+	auto positionInList = agentPositionsInVector.find(id);
+	if (positionInList == agentPositionsInVector.end())
+		return nullptr;
+
+	// return the agent who's at the correct position in the list
+	return agents_[positionInList->second];
+}
+
+int WorldBase::getNumAgents()
+{
 	return (int)agents_.size();
 }
 
-WorldType WorldBase::getType() {
+WorldType WorldBase::getType()
+{
 	return type_;
 }
 
 WorldBase::~WorldBase()
 {
+	// delete the KD tree
 	if (agentKDTree != nullptr)
 		delete agentKDTree;
+
+	// delete all agents
+	for (Agent* agent : agents_)
+		delete agent;
+	agents_.clear();
+
+	// delete the mapping from IDs to agents
+	agentPositionsInVector.clear();
+	nextUnusedAgentID = 0;
 }

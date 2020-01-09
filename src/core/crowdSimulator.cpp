@@ -82,7 +82,7 @@ void CrowdSimulator::AppendPosInOutput(std::ofstream &outfile, double time, Agen
     //world_->AddAgent(agent);
 //}
 Agent* CrowdSimulator::createAgent() {
-	return world_->createAgent();
+	return world_->addAgent();
 }
 
 /**
@@ -100,7 +100,7 @@ void CrowdSimulator::stepWorld()
 	{
 		std::map<int, Vector2D> poss;
 		for (const Agent* agent : agents)
-			poss[agent->getID()] = agent->getPosition();
+			poss[(int)agent->getID()] = agent->getPosition();
 
 		writer->appendPedPositions(poss, t);
 		//writer.flush(); //! @todo: should be removed after test
