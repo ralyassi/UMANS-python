@@ -89,6 +89,29 @@ extern "C" {
 		return true;
 	}
 
+	API_FUNCTION bool SetAgentPositions(AgentData* agentData, int nrAgents)
+	{
+#pragma omp parallel for
+		for (int i = 0; i < nrAgents; ++i)
+		{
+			auto agent = cs->getWorld()->getAgent(agentData[i].id);
+			if (agent != nullptr)
+			{
+				// infer the agent's velocity
+				Vector2D newPosition(agentData[i].x, agentData[i].y);
+				const Vector2D& oldPosition = agent->getPosition();
+
+				const Vector2D& velocity = (newPosition - oldPosition) / cs->getWorld()->getDeltaTime();
+
+				// override the agent's position, velocity, and viewing direction
+				agent->setPosition(newPosition);
+				agent->setVelocity_ExternalApplication(velocity, Vector2D(agentData[i].view_x, agentData[i].view_y));
+			}
+
+		}
+		return true;
+	}
+
 	API_FUNCTION bool AddAgent(float x, float y, float radius, float prefSpeed, float maxSpeed, float maxAcceleration, int policyID, int& result_id, int customID)
 	{
 		if (cs == nullptr)

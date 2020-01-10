@@ -89,6 +89,7 @@ class Agent
   
   inline const Vector2D& getPosition() const { return position_; }
   void setPosition(const Vector2D &position);
+  void setVelocity_ExternalApplication(const Vector2D& velocity, const Vector2D& viewingDirection);
 
   inline const Vector2D& getVelocity() const { return velocity_; }
 

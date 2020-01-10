@@ -110,7 +110,14 @@ void Agent::runPolicy(WorldBase* world)
 
 void Agent::setPosition(const Vector2D &position)
 {
-    position_ = position;
+	position_ = position;
+}
+
+void Agent::setVelocity_ExternalApplication(const Vector2D &velocity, const Vector2D &viewingDirection)
+{
+	velocity_ = velocity;
+	velocity_without_forces_ = velocity;
+	viewing_direction_ = viewingDirection;
 }
 
 void Agent::setGoal(const Vector2D &goal)
