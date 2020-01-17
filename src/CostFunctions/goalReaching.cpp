@@ -35,10 +35,10 @@ Vector2D getDelta(const Agent* agent)
 
 float GoalReaching::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase * world) const
 {
-	return coefficient_*(getDelta(agent).sqrMagnitude());
+	return getDelta(agent).sqrMagnitude();
 }
 
 Vector2D GoalReaching::GetGradient(const Vector2D& velocity, Agent* agent, const WorldBase * world) const
 {
-	return coefficient_ * getDelta(agent);
+	return getDelta(agent);
 }

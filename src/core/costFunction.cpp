@@ -60,7 +60,7 @@ Vector2D CostFunction::GetGlobalMinimum(Agent* agent, const WorldBase* world) co
 	return ApproximateGlobalMinimumBySampling(
 		agent, world, 
 		SamplingParameters::ApproximateGlobalOptimization(), 
-		{ std::shared_ptr<const CostFunction>(this) }
+		{ { std::shared_ptr<const CostFunction>(this), 1 } }
 	);
 }
 
@@ -113,7 +113,7 @@ Vector2D CostFunction::ApproximateGlobalMinimumBySampling(Agent* agent, const Wo
 			// compute the cost for this velocity
 			float totalCost = 0;
 			for (auto& costFunction : costFunctions)
-				totalCost += costFunction->GetCost(velocity, agent, world);
+				totalCost += costFunction.second * costFunction.first->GetCost(velocity, agent, world);
 
 			// check if this cost is better than the minimum so far
 			if (totalCost < bestCost)
@@ -149,7 +149,7 @@ Vector2D CostFunction::ApproximateGlobalMinimumBySampling(Agent* agent, const Wo
 				// compute the cost for this velocity
 				float totalCost = 0;
 				for (auto& costFunction : costFunctions)
-					totalCost += costFunction->GetCost(velocity, agent, world);
+					totalCost += costFunction.second * costFunction.first->GetCost(velocity, agent, world);
 
 				// check if this cost is better than the minimum so far
 				if (totalCost < bestCost)
@@ -168,7 +168,6 @@ Vector2D CostFunction::ApproximateGlobalMinimumBySampling(Agent* agent, const Wo
 
 void CostFunction::parseParameters(const CostFunctionParameters & params)
 {
-	params.ReadFloat("coeff", coefficient_);
 	params.ReadFloat("range", range_);
 }
 

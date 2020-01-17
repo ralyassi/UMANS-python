@@ -240,7 +240,7 @@ Vector2D TtcaDca::GetGradient(const Vector2D& velocity, Agent* agent, const Worl
 		Gradient = rotateGradientToEuclideanCoordinates(GradTh, GradS, VelNorm, VelMagnitude);
 	}
 
-	return coefficient_ * Gradient;
+	return Gradient;
 }
 
 void TtcaDca::parseParameters(const CostFunctionParameters & params)

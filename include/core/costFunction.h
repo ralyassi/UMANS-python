@@ -35,7 +35,7 @@ struct SamplingParameters;
 struct PhantomAgent;
 
 typedef std::vector<PhantomAgent> NeighborList;
-typedef std::vector<std::shared_ptr<const CostFunction> > CostFunctionList;
+typedef std::vector<std::pair<std::shared_ptr<const CostFunction>, float>> CostFunctionList;
 
 const float MaxFloat = std::numeric_limits<float>::max();
 
@@ -91,7 +91,6 @@ class CostFunction
 {
 protected:
 	float range_ = 5; // range of interaction. Typically the range for neighbor search
-	float coefficient_ = 1;
   
 public:
   CostFunction();

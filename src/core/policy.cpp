@@ -34,7 +34,7 @@ float Policy::getInteractionRange() const
 {
 	float range = 0;
 	for (const auto& costFunction : cost_functions_)
-		range = std::max(range, costFunction->GetRange());
+		range = std::max(range, costFunction.first->GetRange());
 	
 	return range;
 }
@@ -66,7 +66,7 @@ Vector2D Policy::getNewVelocityGradient(Agent* agent, WorldBase * world)
 
 	// sum up the gradient of all cost functions
 	for (auto& costFunction : cost_functions_)
-		TotalGradient += costFunction->GetGradient(CurrentVelocity, agent, world);
+		TotalGradient += costFunction.second * costFunction.first->GetGradient(CurrentVelocity, agent, world);
 
 	// the total gradient is an acceleration vector, so it suggests a change in velocity
 
@@ -89,7 +89,7 @@ Vector2D Policy::getNewVelocityGlobal(Agent* agent, WorldBase * world)
 	// If no such closed-form solution is given (or if there are multiple cost functions), we have to resort to sampling.
 
 	return cost_functions_.size() == 1
-		? cost_functions_[0]->GetGlobalMinimum(agent, world)
+		? cost_functions_[0].first->GetGlobalMinimum(agent, world)
 		: getNewVelocitySampling(agent, world, SamplingParameters::ApproximateGlobalOptimization());
 }
 
@@ -124,8 +124,10 @@ Vector2D Policy::computeContactForces(Agent* agent, WorldBase * world)
 
 void Policy::addCostFunction(const std::shared_ptr<CostFunction>& costFunction, const CostFunctionParameters &params)
 {
+	float coefficient;
+	params.ReadFloat("coeff", coefficient);
 	costFunction->parseParameters(params);
-	cost_functions_.push_back(costFunction);
+	cost_functions_.push_back({ costFunction, coefficient });
 }
 
 void Policy::setOptimizationMethod(const OptimizationMethod &method)
