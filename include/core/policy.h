@@ -81,7 +81,9 @@ struct SamplingParameters
 class Policy
 {
 private:
+	/// A weighted list of cost functions.
 	CostFunctionList cost_functions_;
+
 	OptimizationMethod optimizationMethod_ = OptimizationMethod::GRADIENT;
 	SamplingParameters samplingParameters_;
 	float relaxationTime_ = 0;

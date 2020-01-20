@@ -78,8 +78,8 @@ extern "C" {
 			agentData[i].id = (int)agents[i]->getID();
 			agentData[i].x = agents[i]->getPosition().x();
 			agentData[i].y = agents[i]->getPosition().y();
-			agentData[i].view_x = agents[i]->getViewingDirection().x();
-			agentData[i].view_y = agents[i]->getViewingDirection().y();
+			agentData[i].vx = agents[i]->getVelocity().x();
+			agentData[i].vy = agents[i]->getVelocity().y();
 		}
 
 		// store references to these results, for the client program to use
@@ -97,15 +97,12 @@ extern "C" {
 			auto agent = cs->getWorld()->getAgent(agentData[i].id);
 			if (agent != nullptr)
 			{
-				// infer the agent's velocity
-				Vector2D newPosition(agentData[i].x, agentData[i].y);
-				const Vector2D& oldPosition = agent->getPosition();
-
-				const Vector2D& velocity = (newPosition - oldPosition) / cs->getWorld()->getDeltaTime();
+				Vector2D position(agentData[i].x, agentData[i].y);
+				Vector2D velocity(agentData[i].vx, agentData[i].vy);
 
 				// override the agent's position, velocity, and viewing direction
-				agent->setPosition(newPosition);
-				agent->setVelocity_ExternalApplication(velocity, Vector2D(agentData[i].view_x, agentData[i].view_y));
+				agent->setPosition(position);
+				agent->setVelocity_ExternalApplication(velocity, velocity.getnormalized());
 			}
 
 		}
