@@ -27,11 +27,11 @@
 
 Vector2D GoalReachingForce::ComputeForce(Agent* agent, const WorldBase* world) const
 {
-	return (agent->ComputePreferredVelocity() - agent->getVelocity()) / relaxationTime;
+	return (agent->ComputePreferredVelocity() - agent->getVelocity()) / attraction_relaxationTime;
 }
 
 void GoalReachingForce::parseParameters(const CostFunctionParameters & params)
 {
 	ForceBasedFunction::parseParameters(params);
-	params.ReadFloat("relaxationTime", relaxationTime);
+	params.ReadFloat("attraction_relaxationTime", attraction_relaxationTime);
 }

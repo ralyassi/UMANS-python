@@ -27,14 +27,14 @@
 #include <CostFunctions/ForceBasedFunction.h>
 
 /*
- * A force that pushes the agents towards its goal, as used by the Social Forces method (1995) and other force-based methods.
- * Definition: F = (agent.preferredVelocity - agent.currentVelocity) / relaxationTime.
- * Parameters: relaxationTime.
+ * A force that attracts the agents towards its goal, as used by the Social Forces method (1995) and other force-based methods.
+ * Definition: F = (agent.preferredVelocity - agent.currentVelocity) / attraction_relaxationTime.
+ * Parameters: attraction_relaxationTime.
  */
 class GoalReachingForce : public ForceBasedFunction
 {
 private:
-	float relaxationTime = 0.5f;
+	float attraction_relaxationTime = 0.5f;
 
 public:
 	GoalReachingForce() : ForceBasedFunction() {}

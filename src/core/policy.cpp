@@ -44,17 +44,33 @@ Vector2D Policy::getNewVelocity(Agent* agent, WorldBase * world)
 	if (agent->ComputePreferredVelocity().isZero())
 		return Vector2D(0, 0);
 
+	// compute a new velocity using a certain optimization method
+	Vector2D newVelocity;
     switch (optimizationMethod_)
 	{
 	case OptimizationMethod::GRADIENT:
-		return getNewVelocityGradient(agent, world);
+		newVelocity = getNewVelocityGradient(agent, world);
+		break;
 	case OptimizationMethod::SAMPLING:
-		return getNewVelocitySampling(agent, world, samplingParameters_);
+		newVelocity = getNewVelocitySampling(agent, world, samplingParameters_);
+		break;
 	case OptimizationMethod::GLOBAL:
-		return getNewVelocityGlobal(agent, world);
+		newVelocity = getNewVelocityGlobal(agent, world);
+		break;
 	case OptimizationMethod::ERROR:
 	default:
-		return Vector2D(0, 0);
+		newVelocity = Vector2D(0, 0);
+		break;
+	}
+
+	// apply a relaxation time?
+	if (relaxationTime_ <= 0)
+		return newVelocity;
+	else
+	{
+		const Vector2D& currentVelocity = agent->getVelocity();
+		Vector2D acceleration = (newVelocity - currentVelocity) / relaxationTime_;
+		return currentVelocity + acceleration * world->getDeltaTime();
 	}
 }
 

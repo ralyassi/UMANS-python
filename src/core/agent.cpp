@@ -70,26 +70,11 @@ void Agent::computeContactForces(WorldBase* world)
 
 void Agent::updateVelocityAndPosition(float dt)
 {
-	// how should the agent change its velocity?
-	const float relaxationTime = getPolicy()->getRelaxationTime();
+	// The concept of a "relaxation time" is already part of the policy. 
+	// So, we may assume that next_velocity_ can be used immediately, without interpolation.
+	velocity_without_forces_ = next_velocity_;
+	velocity_ = next_velocity_;
 	
-	// a) instantly
-	if (relaxationTime == 0)
-	{
-		velocity_without_forces_ = next_velocity_;
-		velocity_ = next_velocity_;
-	}
-
-	// b) via forces and relaxation time
-	else
-	{
-		const Vector2D& acceleration_velocityChange_withoutForces = (next_velocity_ - velocity_without_forces_) / relaxationTime;
-		const Vector2D& acceleration_velocityChange = (next_velocity_ - velocity_) / relaxationTime;
-
-		velocity_without_forces_ = velocity_without_forces_ + (acceleration_velocityChange_withoutForces * dt);
-		velocity_ = velocity_ + (acceleration_velocityChange * dt);
-	}
-
 	// update the viewing direction, which ignores contact forces
 	if (velocity_without_forces_.sqrMagnitude() > 0.01)
 		viewing_direction_ = velocity_without_forces_.getnormalized();
