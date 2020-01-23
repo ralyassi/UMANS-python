@@ -124,7 +124,7 @@ Vector2D Policy::computeContactForces(Agent* agent, WorldBase * world)
 
 void Policy::addCostFunction(const std::shared_ptr<CostFunction>& costFunction, const CostFunctionParameters &params)
 {
-	float coefficient;
+	float coefficient = 1;
 	params.ReadFloat("coeff", coefficient);
 	costFunction->parseParameters(params);
 	cost_functions_.push_back({ costFunction, coefficient });
