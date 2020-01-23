@@ -21,31 +21,17 @@
 **	Contact : crowd_group@inria.fr
 */
 
+#include <CostFunctions/GoalReachingForce.h>
+#include <core/agent.h>
+#include "core/costFunctionFactory.h"
 
-#ifndef LIB_SOCIAL_FORCES_H
-#define LIB_SOCIAL_FORCES_H
-
-#include <CostFunctions/ForceBasedFunction.h>
-
-/*
- * Implements social forces algorithm for collision avoidance and goal reaching at once.
- * Parameters: AtractionForce, RepulsionForce, sigma
- */
-class SocialForces : public ForceBasedFunction
+Vector2D GoalReachingForce::ComputeForce(Agent* agent, const WorldBase* world) const
 {
-private:
-	float repulsion_dt = 1;
-	float repulsion_scale = 2.1f;
-	float repulsion_sigma = 0.3f;
+	return (agent->ComputePreferredVelocity() - agent->getVelocity()) / relaxationTime;
+}
 
-public:
-	SocialForces() : ForceBasedFunction() {}
-	virtual ~SocialForces() {}
-	const static std::string GetName() { return "SocialForces"; }
-
-	virtual Vector2D ComputeRepulsionForce(const Agent* agent, const PhantomAgent& other) const override;
-
-	void parseParameters(const CostFunctionParameters & params) override;
-};
-
-#endif //LIB_SOCIAL_FORCES_H
+void GoalReachingForce::parseParameters(const CostFunctionParameters & params)
+{
+	ForceBasedFunction::parseParameters(params);
+	params.ReadFloat("relaxationTime", relaxationTime);
+}

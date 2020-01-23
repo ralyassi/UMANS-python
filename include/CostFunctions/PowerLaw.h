@@ -24,7 +24,7 @@
 #ifndef LIB_POWER_LAW_H
 #define LIB_POWER_LAW_H
 
-#include <CostFunctions/ForceBasedFunction.h>
+#include <CostFunctions/AgentInteractionForces.h>
 #include <string>
 
 /*
@@ -32,20 +32,21 @@
  * "Universal Power Law Governing Pedestrian Interactions" (Karamouzas et al. 2014).
  * Parameters: tau0
  */
-class PowerLaw : public ForceBasedFunction
+class PowerLaw : public AgentInteractionForces
 {
 private:
 	float k = 1.5f;
 	float tau0 = 3;
 
 public:
-	PowerLaw() : ForceBasedFunction() {}
+	PowerLaw() : AgentInteractionForces() {}
 	virtual ~PowerLaw() {}
 	const static std::string GetName() { return "PowerLaw"; }
 
-	virtual Vector2D ComputeRepulsionForce(const Agent* agent, const PhantomAgent& other) const override;
-
 	void parseParameters(const CostFunctionParameters & params) override;
+
+protected:
+	virtual Vector2D ComputeAgentInteractionForce(const Agent* agent, const PhantomAgent& other) const override;
 };
 
 #endif //LIB_POWER_LAW_H

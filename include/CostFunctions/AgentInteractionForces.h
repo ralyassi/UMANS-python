@@ -21,23 +21,24 @@
 **	Contact : crowd_group@inria.fr
 */
 
+#ifndef LIB_AGENT_INTERACTION_FORCES_H
+#define LIB_AGENT_INTERACTION_FORCES_H
 
-#ifndef LIB_SOCIAL_FORCES_GOAL_H
-#define LIB_SOCIAL_FORCES_GOAL_H
-
-#include <CostFunctions/socialforces.h>
+#include <CostFunctions/ForceBasedFunction.h>
 
 /*
- * Implements only the "goal reaching" component of social forces algorithm.
+ * An abstract class for a force-based function that computes a force per neighboring agent and sums them up.
+ * The specific force per neighbor needs to be filled in by a child class, in the method ComputeAgentInteractionForce().
  */
-class SocialForcesGoalReaching : public SocialForces
+class AgentInteractionForces : public ForceBasedFunction
 {
 public:
-	SocialForcesGoalReaching() : SocialForces() {}
-	virtual ~SocialForcesGoalReaching() {}
-	const static std::string GetName() { return "SocialForcesGoalReaching"; }
+	AgentInteractionForces() : ForceBasedFunction() {}
+	virtual ~AgentInteractionForces() {}
 
-	virtual Vector2D ComputeRepulsionForce(const Agent* agent, const PhantomAgent& other) const override;
+protected:
+	virtual Vector2D ComputeForce(Agent* agent, const WorldBase* world) const override;
+	virtual Vector2D ComputeAgentInteractionForce(const Agent* agent, const PhantomAgent& other) const = 0;
 };
 
-#endif //LIB_SOCIAL_FORCES_GOAL_H
+#endif //LIB_AGENT_INTERACTION_FORCE_H

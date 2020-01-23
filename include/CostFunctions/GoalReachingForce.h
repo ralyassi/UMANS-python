@@ -21,16 +21,30 @@
 **	Contact : crowd_group@inria.fr
 */
 
-#include <CostFunctions/SocialForcesGoalReaching.h>
-#include <core/agent.h>
-#include <core/worldBase.h>
-#include "core/costFunctionFactory.h"
+#ifndef LIB_GOAL_REACHING_H
+#define LIB_GOAL_REACHING_H
 
-#include <algorithm>
-#include <iostream>
-using namespace std;
+#include <CostFunctions/ForceBasedFunction.h>
 
-Vector2D SocialForcesGoalReaching::ComputeRepulsionForce(const Agent * agent, const PhantomAgent& other) const 
+/*
+ * A force that pushes the agents towards its goal, as used by the Social Forces method (1995) and other force-based methods.
+ * Definition: F = (agent.preferredVelocity - agent.currentVelocity) / relaxationTime.
+ * Parameters: relaxationTime.
+ */
+class GoalReachingForce : public ForceBasedFunction
 {
-	return Vector2D(0, 0);
-}
+private:
+	float relaxationTime = 0.5f;
+
+public:
+	GoalReachingForce() : ForceBasedFunction() {}
+	virtual ~GoalReachingForce() {}
+	const static std::string GetName() { return "GoalReachingForce"; }
+
+	void parseParameters(const CostFunctionParameters & params) override;
+
+protected:
+	virtual Vector2D ComputeForce(Agent* agent, const WorldBase* world) const override;
+};
+
+#endif //LIB_GOAL_REACHING_H

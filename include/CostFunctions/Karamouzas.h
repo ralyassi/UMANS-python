@@ -35,7 +35,7 @@ class Karamouzas : public CostFunction
 {
 private:
 	float alpha = 5;
-	float beta = 0.5;
+	float beta = 0.5f;
 	float gamma = 1;
 	float delta = 1;
 	float tMax = 8;

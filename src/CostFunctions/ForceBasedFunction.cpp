@@ -23,7 +23,6 @@
 
 #include <CostFunctions/ForceBasedFunction.h>
 #include <core/agent.h>
-#include <core/worldBase.h>
 
 float ForceBasedFunction::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase * world) const
 {
@@ -39,28 +38,8 @@ Vector2D ForceBasedFunction::GetGradient(const Vector2D& velocity, Agent* agent,
 	return -1 * ComputeForce(agent, world);
 }
 
-Vector2D ForceBasedFunction::ComputeForce(Agent* agent, const WorldBase * world) const
-{
-	// attraction force to the goal
-	const Vector2D& Attraction = ComputeAttractionForce(agent);
-
-	// repulsive forces from neighbors
-	Vector2D Repulsion(0, 0);
-	const auto& neighbors = agent->getNeighborSubsetInRange(range_);
-	for (const PhantomAgent& other : neighbors)
-		Repulsion += ComputeRepulsionForce(agent, other);
-
-	return Attraction + Repulsion;
-}
-
-Vector2D ForceBasedFunction::ComputeAttractionForce(const Agent* agent) const
-{
-	return (agent->ComputePreferredVelocity() - agent->getVelocity()) / attraction_relaxationTime;
-}
-
 void ForceBasedFunction::parseParameters(const CostFunctionParameters & params)
 {
 	CostFunction::parseParameters(params);
-	params.ReadFloat("attraction_relaxationTime", attraction_relaxationTime);
 	params.ReadFloat("agentMass", agentMass);
 }

@@ -39,16 +39,17 @@ typedef std::vector<std::pair<std::shared_ptr<const CostFunction>, float>> CostF
 
 const float MaxFloat = std::numeric_limits<float>::max();
 
-/*
+/** An abstract class for cost functions.
 *
-* To create a new cost function you need to create a new class and derive it (public inheritance) from CostFunction.
+* To create a new cost function, you need to create a new class and let it inherit from CostFunction.
 The function you need to add is const static std::string GetName(). This function must return the name that identifies the function in configuration files.
 Then, the function GetCostFunctionGradient(Agent* agent, WorldBase * world) must be overrided implementing the gradient computation to update the agent’s speed.
 If your function depends on parameters you can implement the function parseParameters(tinyxml2::XMLElement*  v) to read them from the configuration file. 
 Finally in a cpp file you must add REGISTER_COST_FUNCTION(MyNewFunction) 
 
 Example:
-  MyNewFunction.h
+  
+  === MyNewFunction.h
   
   class MyNewFunction : public CostFunction {
   public:
@@ -58,14 +59,14 @@ Example:
 
 	float GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world) const override;
 
-	// optional:
+	// optional
 	Vector2D GetGradient(const Vector2D& velocity, const Agent* agent, const WorldBase * world) const override;
 
-	// optional: 
+	// optional
 	void parseParameters(const CostFunctionParameters & params) override;
   };
   
-  MyNewFunction.cpp
+  === MyNewFunction.cpp
 
   #include <CostFunctions/MyNewFunction.h>
 
@@ -73,19 +74,21 @@ Example:
 	//Implementation
   }
 
+  // optional
   Vector2D MyNewFunction::GetGradient(const Vector2D& velocity, const Agent* agent, const WorldBase * world) const {
 	//Implementation
   }
 
+  // optional
   void MyNewFunction::parseParameters(const CostFunctionParameters & params) {
 	//Implementation
   }
 
+  === costFunctionRegistration.cpp
+
+  #include <CostFunctions/MyNewFunction.h>
+
   REGISTER_COST_FUNCTION(MyNewFunction)
-*
-*
-*
-*
 */
 class CostFunction
 {

@@ -30,7 +30,39 @@
 #include <iostream>
 using namespace std;
 
-Vector2D SocialForcesAvoidance::ComputeAttractionForce(const Agent* agent) const
+Vector2D SocialForcesAvoidance::ComputeAgentInteractionForce(const Agent* agent, const PhantomAgent& other) const
 {
-	return Vector2D(0, 0);
+	const Vector2D& R = agent->getPosition() - other.position;
+	float magR = R.magnitude();
+	
+	// if the agents are already colliding right now, don't apply any force; we'll do this via contact forces instead
+	if (magR <= agent->getRadius() + other.realAgent->getRadius())
+		return Vector2D(0, 0);
+
+	float Vb = other.velocity.magnitude();
+	const Vector2D& eb = other.realAgent->ComputePreferredVelocity().getnormalized();
+
+	// B = semi-minor axis of an ellipse, describing the repulsive potential
+	float magR2 = (R - Vb * dt*eb).magnitude();
+	float Bsquared2 = pow(magR + magR2, 2) - pow(Vb*dt, 2);
+	if (Bsquared2 <= 0)
+		return Vector2D(0, 0);
+
+	float B = 0.5f*sqrtf(Bsquared2);
+	if (B < 0.001)
+		return Vector2D(0,0);
+
+	// Potential = repulsion_scale * e^(-b / repulsion_sigma)
+	// Derivative = repulsion_scale * e^(-b / sigma) * DB, where DB = the following:
+	const Vector2D& DB = (1 / (4 * B))*(pow(magR + magR2, 2) / (magR * magR2))*R;
+
+	return scale * exp(-B / sigma) * DB;
+}
+
+void SocialForcesAvoidance::parseParameters(const CostFunctionParameters & params)
+{
+	ForceBasedFunction::parseParameters(params);
+	params.ReadFloat("dt", dt);
+	params.ReadFloat("scale", scale);
+	params.ReadFloat("sigma", sigma);
 }

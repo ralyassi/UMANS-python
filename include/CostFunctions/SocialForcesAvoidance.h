@@ -22,23 +22,30 @@
 */
 
 
-#ifndef LIB_SOCIAL_FORCES_AVOIDANCE_H
-#define LIB_SOCIAL_FORCES_AVOIDANCE_H
+#ifndef LIB_SOCIAL_FORCES_H
+#define LIB_SOCIAL_FORCES_H
 
-#include <CostFunctions/socialforces.h>
+#include <CostFunctions/AgentInteractionForces.h>
 
 /*
- * Implements social forces algorithm for collision avoidance only.
- * Paramters: sigma
+ * Implements the inter-agent forces of the Social Forces algorithm (Helbing and Molnar, 1995).
+ * Parameters: dt, scale, sigma
  */
-class SocialForcesAvoidance : public SocialForces
+class SocialForcesAvoidance : public AgentInteractionForces
 {
+private:
+	float dt = 1;
+	float scale = 2.1f;
+	float sigma = 0.3f;
+
 public:
-	SocialForcesAvoidance() : SocialForces() {}
+	SocialForcesAvoidance() : AgentInteractionForces() {}
 	virtual ~SocialForcesAvoidance() {}
 	const static std::string GetName() { return "SocialForcesAvoidance"; }
 
-	virtual Vector2D ComputeAttractionForce(const Agent* agent) const override;
+protected:
+	virtual Vector2D ComputeAgentInteractionForce(const Agent* agent, const PhantomAgent& other) const override;
+	void parseParameters(const CostFunctionParameters & params) override;
 };
 
-#endif //LIB_SOCIAL_FORCES_AVOIDANCE_H
+#endif //LIB_SOCIAL_FORCES_H

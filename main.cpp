@@ -20,12 +20,9 @@
 **
 **	Contact : crowd_group@inria.fr
 */
+#include <core/crowdSimulator.h>
+
 #include <vector>
-#include <iostream>
-#include "core/crowdSimulator.h"
-#include <CostFunctions/goalReaching.h>
-#include <CostFunctions/socialforces.h>
-#include <CostFunctions/directionalGoalReaching.h>
 #include <iostream>
 #include <fstream>
 

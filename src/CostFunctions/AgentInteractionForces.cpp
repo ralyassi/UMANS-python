@@ -21,24 +21,17 @@
 **	Contact : crowd_group@inria.fr
 */
 
-#include <CostFunctions/goalReaching.h>
+#include <CostFunctions/AgentInteractionForces.h>
 #include <core/agent.h>
-#include "core/costFunctionFactory.h"
+#include <core/worldBase.h>
 
-#include <iostream>
-using namespace std;
-
-Vector2D getDelta(const Agent* agent)
+Vector2D AgentInteractionForces::ComputeForce(Agent* agent, const WorldBase * world) const
 {
-	return agent->getVelocity() - agent->ComputePreferredVelocity();
-}
+	// loop over all neighbors; sum up the forces per neighbor
+	Vector2D AgentForces(0, 0);
+	const auto& neighbors = agent->getNeighborSubsetInRange(range_);
+	for (const PhantomAgent& other : neighbors)
+		AgentForces += ComputeAgentInteractionForce(agent, other);
 
-float GoalReaching::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase * world) const
-{
-	return getDelta(agent).sqrMagnitude();
-}
-
-Vector2D GoalReaching::GetGradient(const Vector2D& velocity, Agent* agent, const WorldBase * world) const
-{
-	return getDelta(agent);
+	return AgentForces;
 }

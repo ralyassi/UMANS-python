@@ -35,7 +35,7 @@ using namespace std;
 
 #define _EPSILON 0.00001f
 
-Vector2D PowerLaw::ComputeRepulsionForce(const Agent* agent, const PhantomAgent& other) const
+Vector2D PowerLaw::ComputeAgentInteractionForce(const Agent* agent, const PhantomAgent& other) const
 {
 	/*// --- Custom implementation of the method:
 	
