@@ -99,8 +99,14 @@ const Agent* WorldBase::findNearestNeighborWithinRadius(const Vector2D& position
 
 void WorldBase::doStep()
 {
-	time_ += delta_time_;
+	// Before the simulation frame begins, add agents that need to be added now
+	while (!agentsToAdd.empty() && agentsToAdd.top().second <= time_)
+	{
+		addAgentToList(agentsToAdd.top().first);
+		agentsToAdd.pop();
+	}
 	
+	// --- Main simulation tasks:
 	// 1. build the KD tree for nearest-neighbor computations
 	if (agentKDTree != nullptr)
 		delete agentKDTree;
@@ -123,6 +129,21 @@ void WorldBase::doStep()
 
 	// 5. move all agents to their new positions
 	updateAllAgents();
+	
+	// --- End of main simulation tasks.
+
+	// increase the time that has passed
+	time_ += delta_time_;
+
+	// remove agents who have reached their goal
+	for (size_t i = 0; i < agents_.size(); ++i)
+	{
+		if (agents_[i]->getRemoveAtGoal() && agents_[i]->hasReachedGoal())
+		{
+			removeAgentAtListIndex(i);
+			--i;
+		}
+	}
 }
 
 void WorldBase::updateAllAgents()
@@ -167,30 +188,37 @@ int WorldBase::getIterations() const
   return iterations_;
 }
 
-Agent* WorldBase::addAgent(const Vector2D& position, const AgentSettings& settings, size_t desiredID)
+void WorldBase::addAgentToList(Agent* agent)
+{
+	// add the agent to the list, and store where in the list it is located
+	agentPositionsInVector[agent->getID()] = agents_.size();
+	agents_.push_back(agent);
+}
+
+Agent* WorldBase::addAgent(const Vector2D& position, const AgentSettings& settings, size_t desiredID, float startTime)
 {
 	// determine the right ID for the agent
 	size_t agentID;
 	if (desiredID != std::numeric_limits<size_t>::max() && getAgent(desiredID) == nullptr) // custom ID specified by the user; use it only if it's not already taken
-	{
 		agentID = desiredID;
-	}
 	else // determine a good ID automatically
-	{
 		agentID = nextUnusedAgentID;
-	}
 
 	// create the agent and set its position
 	Agent* agent = new Agent(agentID, settings);
 	agent->setPosition(position);
 
-	// add the agent to the list
-	agentPositionsInVector[agentID] = agents_.size();
-	agents_.push_back(agent);
-
 	// if the new ID is the highest one so far, update the next available ID
 	if (agentID >= nextUnusedAgentID)
 		nextUnusedAgentID = agentID + 1;
+
+	// if desired, add the agent immediately
+	if (startTime <= time_)
+		addAgentToList(agent);
+
+	// otherwise, schedule the agent for insertion at a later time
+	else
+		agentsToAdd.push({ agent, startTime });
 
 	return agent;
 }
@@ -202,11 +230,11 @@ bool WorldBase::removeAgent(int id)
 	if (positionInList == agentPositionsInVector.end())
 		return false;
 
-	removeAgentAtPosition(positionInList->second);
+	removeAgentAtListIndex(positionInList->second);
 	return true;
 }
 
-void WorldBase::removeAgentAtPosition(size_t index)
+void WorldBase::removeAgentAtListIndex(size_t index)
 {
 	const auto removedAgentID = agents_[index]->getID();
 	
@@ -278,6 +306,13 @@ WorldBase::~WorldBase()
 	for (Agent* agent : agents_)
 		delete agent;
 	agents_.clear();
+
+	// delete all agents that were scheduled for insertion
+	while (!agentsToAdd.empty())
+	{
+		delete agentsToAdd.top().first;
+		agentsToAdd.pop();
+	}
 
 	// delete the mapping from IDs to agents
 	agentPositionsInVector.clear();

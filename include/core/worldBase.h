@@ -26,6 +26,7 @@
 #include <vector>
 #include <memory>
 #include <string>
+#include <queue>
 
 #include "core/agent.h"
 #include "core/obstacle.h"
@@ -54,6 +55,21 @@ struct PhantomAgent {
  */
 class WorldBase
 {
+private:
+	typedef std::pair<Agent*, double> AgentTimePair; 
+	struct AgentTimePairComparator
+	{
+		bool operator()(const AgentTimePair& a, const AgentTimePair& b)
+		{
+			return a.second > b.second;
+		}
+	};
+
+	typedef std::priority_queue<AgentTimePair, std::vector<AgentTimePair>, AgentTimePairComparator> AgentQueue;
+	
+	/// A list of agents (sorted by time) that will be added to the simulation in the future.
+	AgentQueue agentsToAdd;
+
   protected:
 	  
 	const WorldType type_;
@@ -140,15 +156,25 @@ class WorldBase
     void setDeltaTime(float delta_time);
     void setIterations(int iterations);
 
-	/**
-	 * Creates an Agent. Agents should only be created through this function.
-	 */
-	Agent* addAgent(const Vector2D& position, const AgentSettings& settings, size_t desiredID = std::numeric_limits<size_t>::max());
+	/// Creates a new Agent object to be added to the simulation at the given time.
+	/// If the given time has already been reached, the agent will be added to the simulation immediately. 
+	/// Otherwise, the agent will be scheduled for insertion at the given moment.
+	Agent* addAgent(const Vector2D& position, const AgentSettings& settings, size_t desiredID = std::numeric_limits<size_t>::max(), float startTime = 0);
+
+	/// Tries to remove the agent with the given ID from the simulation.
 	bool removeAgent(int id);
 
 	WorldType getType();
 
 	virtual ~WorldBase();
+
+  private:
+	/// Adds a (previously created) agent to the simulation.
+	void addAgentToList(Agent* agent);
+	  
+	/// Removes the agent at a given position in the list, 
+	/// and does the necessary management to keep this list valid.
+	void removeAgentAtListIndex(size_t index);
 
 	/*******Nanoflann interface********/
 	// Must return the number of data agents
@@ -169,11 +195,6 @@ class WorldBase
 	template <class BBOX>
 	bool kdtree_get_bbox(BBOX& /* bb */) const { return false; }
 	/*******End Nanoflann interface********/
-
-  private:
-	/// Removes the agent at a given position in the list, 
-	/// and does the necessary management to keep this list valid.
-	void removeAgentAtPosition(size_t index);
 };
 
 #endif //LIB_WORLD_BASE_H

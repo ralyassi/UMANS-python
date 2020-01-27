@@ -265,15 +265,11 @@ bool XMLParser::loadConfig(const std::string &filename, CrowdSimulator * crowdsi
 
 		// optional agent parameters (if they are not provided, we use the default ones)
 		AgentSettings settings; 
-		float value;
-		if (agentElement->QueryFloatAttribute("rad", &value) == tinyxml2::XML_SUCCESS)
-			settings.radius_ = value;
-		if (agentElement->QueryFloatAttribute("pref_speed", &value) == tinyxml2::XML_SUCCESS)
-			settings.preferred_speed_ = value;
-		if (agentElement->QueryFloatAttribute("max_speed", &value) == tinyxml2::XML_SUCCESS)
-			settings.max_speed_ = value;
-		if (agentElement->QueryFloatAttribute("max_acceleration", &value) == tinyxml2::XML_SUCCESS)
-			settings.max_acceleration_ = value;
+		agentElement->QueryFloatAttribute("rad", &settings.radius_);
+		agentElement->QueryFloatAttribute("pref_speed", &settings.preferred_speed_);
+		agentElement->QueryFloatAttribute("max_speed", &settings.max_speed_);
+		agentElement->QueryFloatAttribute("max_acceleration", &settings.max_acceleration_);
+		agentElement->QueryBoolAttribute("remove_at_goal", &settings.remove_at_goal_);
 
 		// position
 		float x, y;
@@ -306,8 +302,13 @@ bool XMLParser::loadConfig(const std::string &filename, CrowdSimulator * crowdsi
 		
 		settings.policy_ = policy;
 
+		// optional start time
+		float startTime = 0;
+		agentElement->QueryFloatAttribute("start_time", &startTime);
+
 		// --- Add the agent to the world.
-		Agent* agent = world->addAgent(position, settings, (agentID >= 0 ? (size_t)agentID : std::numeric_limits<size_t>::max()));
+
+		Agent* agent = world->addAgent(position, settings, (agentID >= 0 ? (size_t)agentID : std::numeric_limits<size_t>::max()), startTime);
 		
 		// optional goal
 		Vector2D goal = position;

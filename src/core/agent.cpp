@@ -114,19 +114,17 @@ void Agent::setGoal(const Vector2D &goal)
 		viewing_direction_ = (goal_ - position_).getnormalized();
 }
 
-Policy* Agent::getPolicy() const
+bool Agent::hasReachedGoal() const
 {
-    return settings_.policy_;
+	return (goal_ - position_).sqrMagnitude() <= getRadius() * getRadius();
 }
 
 Vector2D Agent::ComputePreferredVelocity() const
 {
-	const Vector2D toGoal(goal_ - position_);
-
-	if (toGoal.sqrMagnitude() < getRadius() * getRadius())
+	if (hasReachedGoal())
 		return Vector2D(0, 0);
 
-	return toGoal.getnormalized() * getPreferredSpeed();
+	return (goal_ - position_).getnormalized() * getPreferredSpeed();
 }
 
 float Agent::computeRandomNumber(float min, float max)

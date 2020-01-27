@@ -38,7 +38,10 @@ struct AgentSettings
 	float preferred_speed_ = 1.4f;
 	float max_speed_ = 1.8f;
 	float max_acceleration_ = 0.5f;
-	Policy* policy_;
+	Policy* policy_ = nullptr;
+
+	// Whether or not the agent should be removed when it has reached its goal
+	bool remove_at_goal_ = false;
 };
 
 /**
@@ -97,10 +100,13 @@ class Agent
   inline float getPreferredSpeed() const { return settings_.preferred_speed_; };
   inline float getMaximumSpeed() const { return settings_.max_speed_; };
   inline float getMaximumAcceleration() const { return settings_.max_acceleration_; };
-  Policy* getPolicy() const;
+  inline Policy* getPolicy() const { return settings_.policy_; }
+  inline bool getRemoveAtGoal() const { return settings_.remove_at_goal_; }
 
   inline const Vector2D& getGoal() const { return goal_; }
   void setGoal(const Vector2D &goal);
+
+  bool hasReachedGoal() const;
 
   inline const Vector2D& getViewingDirection() const { return viewing_direction_; }
 
