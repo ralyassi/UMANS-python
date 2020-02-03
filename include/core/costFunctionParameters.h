@@ -21,35 +21,23 @@
 **	Contact : crowd_group@inria.fr
 */
 
-#ifndef _XML_PARSER_H
-#define _XML_PARSER_H
+#ifndef LIB_COST_FUNCTION_PARAMETERS_H
+#define LIB_COST_FUNCTION_PARAMETERS_H
 
 #include <string>
-#include <iostream>
-#include <vector>
 #include "tools/vector2D.h"
 #include "tinyxml2.h"
-
-class CrowdSimulator;
-
-class XMLParser
-{
-public:
-    XMLParser();
-
-    bool loadMasterConfig(const std::string &filename, CrowdSimulator * crowdsimulator);
-	bool loadConfig(const std::string &filename, CrowdSimulator * crowdsimulator);
-};
 
 /*
 *
 * Helper class to read cost function parameters from XML file.
 *
 */
-class CostFunctionParameters {
-	tinyxml2::XMLElement*  xml;
+class CostFunctionParameters
+{
+	const tinyxml2::XMLElement*  xml;
 public:
-	CostFunctionParameters(tinyxml2::XMLElement*  v) : xml(v) {}
+	CostFunctionParameters(const tinyxml2::XMLElement*  v) : xml(v) {}
 	
 	bool ReadInt(const std::string &name, int &value) const;
 	bool ReadFloat(const std::string &name, float &value) const;
@@ -59,4 +47,4 @@ public:
 	bool ReadVector(const std::string &name, Vector2D &value) const;
 };
 
-#endif // _XML_PARSER_H
+#endif // LIB_COST_FUNCTION_PARAMETERS_H

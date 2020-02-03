@@ -31,9 +31,8 @@ using namespace std;
 int main( int argc, char * argv[] )
 {
 	std::cout << argc << std::endl;
-    CrowdSimulator cs(true);
 	char * output = "./output/";
-	char * masterConfigFile = "./MainConfig.xml";
+	char * configFile = "./MainConfig.xml";
 	
 	if (argc == 2)
 	{
@@ -54,19 +53,18 @@ int main( int argc, char * argv[] )
 	{
 		if (strcmp("-c", argv[1]) != 0)
 			output = argv[1];
-		masterConfigFile = argv[2];
+		configFile = argv[2];
 	}
 
-    cs.setOutputDir(output);
-	cs.runMasterConfigFile(masterConfigFile);
+	
+	CrowdSimulator* cs = CrowdSimulator::FromConfigFile(configFile, true);
+    cs->SetCSVOutputDirectory(output);
+	cs->RunSimulationUntilEnd();
 
 	std::cout << "Simulation done" << std::endl;
 
+	delete cs;
+
 	std::cout << "---------------" << std::endl;
 
-//  for(int i = 0; i < MAX_AGENTS; i++){
-//    agents.push_back(new Agent());
-//  }
-
-  //agents[20]->printPosition();
 }

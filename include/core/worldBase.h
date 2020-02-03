@@ -67,11 +67,12 @@ private:
 
 	typedef std::priority_queue<AgentTimePair, std::vector<AgentTimePair>, AgentTimePairComparator> AgentQueue;
 	
-	/// A list of agents (sorted by time) that will be added to the simulation in the future.
+	/// <summary>A list of agents (sorted by time) that will be added to the simulation in the future.</summary>
 	AgentQueue agentsToAdd;
 
   protected:
-	  
+	 
+	/// The type of this world, e.g. infinite or toroidal.
 	const WorldType type_;
 
 	/// A list containing all agents that are currently in the crowd.
@@ -110,9 +111,9 @@ private:
 	*/
 	std::vector<const Agent*> getNeighboursFlat(const Vector2D& position, float search_radius, const Agent* queryingAgent) const;
 
-  public :
     WorldBase(WorldType type);
 
+public:
 	void setNumberOfThreads(int nrThreads);
 
 	void addPolicy(int id, Policy* policy);
@@ -146,15 +147,12 @@ private:
 	*/
 	Agent* getAgent(size_t id);
 	const Agent* getAgent_const(size_t id) const;
-	int getNumAgents();
-    std::vector<Agent *> getAgents();
-    std::vector<Obstacle *> getObstacles() const;
-    float getTime() const;
+	inline const std::vector<Agent *> getAgents() const { return agents_; }
+	inline float getTime() const { return time_; }
+	inline float getDeltaTime() const { return delta_time_; }
+	inline WorldType getType() { return type_; }
 
-    int getIterations() const;
-    float getDeltaTime() const;
     void setDeltaTime(float delta_time);
-    void setIterations(int iterations);
 
 	/// Creates a new Agent object to be added to the simulation at the given time.
 	/// If the given time has already been reached, the agent will be added to the simulation immediately. 
@@ -163,8 +161,6 @@ private:
 
 	/// Tries to remove the agent with the given ID from the simulation.
 	bool removeAgent(int id);
-
-	WorldType getType();
 
 	virtual ~WorldBase();
 

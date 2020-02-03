@@ -23,8 +23,11 @@
 
 #ifndef LIB_COST_FUNCTION_H
 #define LIB_COST_FUNCTION_H
-#include "tools/xmlparser.h"
+
+#include <core/costFunctionParameters.h>
+
 #include <tools/vector2D.h>
+#include <vector>
 #include <string>
 #include <map>
 

@@ -17,11 +17,9 @@ extern "C" {
 		omp_set_num_threads(numberOfThreads);
 
 		// initialize a new crowd simulation; we'll fill it with the contents of the given config file
-		cs = new CrowdSimulator(false);
-		
-		// try a Master config file first; if that doesn't work, try a regular one
-		if (!cs->loadMasterConfigFile(std::string(configFileName)))
-			cs->loadConfigFile(std::string(configFileName));
+		cs = CrowdSimulator::FromConfigFile(configFileName, false);
+		if (cs == nullptr)
+			return false;
 
 		cs->getWorld()->setNumberOfThreads(numberOfThreads);
 
@@ -46,7 +44,7 @@ extern "C" {
 		if (cs == nullptr)
 			return false;
 
-		cs->runWorld(nrSteps);
+		cs->RunSimulationSteps(nrSteps);
 		return true;
 	}
 

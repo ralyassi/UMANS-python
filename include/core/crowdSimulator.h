@@ -30,67 +30,50 @@
 #include <fstream>
 class CSVWriter;
 
-class CrowdSimulator {
- private:
+/// <summary>Wrapper object that manages the overall crowd simulation.</summary>
+class CrowdSimulator
+{
+private:
 
   std::unique_ptr<WorldBase> world_;
   CSVWriter* writer;
   bool isConsoleApplication_;
+  int nrIterations_;
 
 public:
 
-     CrowdSimulator(bool isConsoleApplication);
-	 ~CrowdSimulator();
+  /// <summary>Creates a new CrowdSimulator object by loading a given configuration file.</summary>
+  /// <remarks>Note: The caller of this method is responsible for deleting the resulting CrowdSimulator object.</remarks>
+  /// <param name="filename">The name of the configuration file to load.</param>
+  /// <param name="isConsoleApplication">Whether or not the simulation will run inside a console application. 
+  /// This affects whether or not the program will try to print progress information to the console.</param>
+  /// <returns>A pointer to new CrowdSimulator object, or nullptr if the loading failed for any reason.</returns>
+  static CrowdSimulator* FromConfigFile(const std::string& filename, bool isConsoleApplication);
 
-  /**
-   * Loads the world from a configuration file
-   */
-  bool loadConfigFile(const std::string& filename);
+  /// <summary>Destroys this CrowdSimulator object.</summary>
+  ~CrowdSimulator();
 
-  /**
-   * Loads the world from a "master" configuration file
-   * that can contain references to other configuration files
-   */
-  bool loadMasterConfigFile(const std::string& filename);
+  /// <summary>Prepares this CrowdSimulator for writing simulation output (as CSV files) to the given directory.</summary>
+  /// <param name="dirname">The name of the directory to use for output.</param>
+  void SetCSVOutputDirectory(const std::string& dirname);
 
-  /**
-   * Loads the world from a configuration file
-   * and then runs the simulation
-   */
-  void runConfigFile(const std::string &filename);
+  /// <summary>Runs the given number of simulation steps.</summary>
+  /// <param name="nrSteps">The number of simulation steps to run; should be at least 1, otherwise nothing happens.</param>
+  void RunSimulationSteps(int nrSteps=1);
 
-  /**
-   * Loads the world from a "master" configuration file
-   * that can contain references to other configuration files, 
-   * and then runs the simulation
-   */
-  void runMasterConfigFile(const std::string &filename);
-
-  /**
-   * Writes the result of the simulation to disk
-   */
-  void setOutputDir(const std::string& dirname);
-
-  /**
-   * Runs one simulation step
-   * @param dt
-   * @todo: keep all the results inside this class, to be written later
-   *        or write thme instantly (super time-consuming)
-   */
-  void stepWorld();
-
-  /**
-   * Runs the simulation for the specified number of steps
-   * @param steps
-   */
-  void runWorld(int steps);
-
-  void AppendPosInOutput(std::ofstream &outfile, double time, Agent* agent);
-
-  void createNewWorld(WorldType type);
-
+  /// <summary>Runs the crowd simulation for the number of iterations specified in the previously loaded config file.</summary>
+  /// <remarks>If the config file does not specify a number of iterations, then this method will do nothing.</remarks>
+  void RunSimulationUntilEnd();
+  
+  /// <summary>Returns a pointer to the world in which the simulation takes place.</summary>
   WorldBase * getWorld() { return world_.get(); }
 
+private:
+	CrowdSimulator(bool isConsoleApplication);
+	void createNewWorld(WorldType type);
+
+	bool FromConfigFile_loadPolicy(const tinyxml2::XMLElement* policyElement);
+	bool FromConfigFile_loadAgent(const tinyxml2::XMLElement* policyElement);
 };
 
 #endif

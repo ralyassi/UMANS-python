@@ -22,17 +22,26 @@
 */
 
 #include <core/crowdSimulator.h>
-#include "tools/xmlparser.h"
+
 #include "tools/csvwriter.h"
 #include "core/worldInfinite.h"
 #include "core/worldToric.h"
+#include "core/costFunctionFactory.h"
 #include "CostFunctions/costFunctionRegistration.h"
 
-CrowdSimulator::CrowdSimulator(bool isConsoleApplication) : isConsoleApplication_(isConsoleApplication)
+CrowdSimulator::CrowdSimulator(bool isConsoleApplication) 
+	: isConsoleApplication_(isConsoleApplication)
 {
 	RegisterCostFunctions();
-    //createNewWorld(WorldType::INFINITE);
 	writer = nullptr;
+	nrIterations_ = -1;
+}
+
+void CrowdSimulator::SetCSVOutputDirectory(const std::string &dirname)
+{    
+	if (writer == nullptr)
+		writer = new CSVWriter();
+	writer->setDirectory(dirname);
 }
 
 CrowdSimulator::~CrowdSimulator()
@@ -41,78 +50,42 @@ CrowdSimulator::~CrowdSimulator()
 		delete writer;
 }
 
-bool CrowdSimulator::loadConfigFile(const std::string &filename)
+void CrowdSimulator::RunSimulationSteps(int nrSteps)
 {
-    XMLParser parser;
-    return parser.loadConfig(filename, this);
-}
-
-bool CrowdSimulator::loadMasterConfigFile(const std::string &filename)
-{
-	XMLParser parser;
-	return parser.loadMasterConfig(filename, this);
-}
-
-void CrowdSimulator::runConfigFile(const std::string &filename)
-{
-	loadConfigFile(filename);
-	runWorld(world_->getIterations());
-}
-
-void CrowdSimulator::runMasterConfigFile(const std::string &filename)
-{
-	loadMasterConfigFile(filename);
-	runWorld(world_->getIterations());
-}
-
-void CrowdSimulator::setOutputDir(const std::string &dirname)
-{    
-	if (writer == nullptr)
-		writer = new CSVWriter();
-	writer->setDirectory(dirname);
-}
-
-void CrowdSimulator::AppendPosInOutput(std::ofstream &outfile, double time, Agent* agent)
-{
-    if (outfile.is_open())
-        outfile << time << "," << agent->getPosition().x() << "," << agent->getPosition().y() << std::endl;
-}
-
-/**
-* Runs one simulation step
-* @param dt
-*/
-void CrowdSimulator::stepWorld()
-{
-    world_->doStep();
-    
-	float t = world_->getTime();
-	const std::vector<Agent*>& agents = world_->getAgents();
-
-	if (writer != nullptr)
+	for (int i = 0; i < nrSteps; ++i)
 	{
-		std::map<int, Vector2D> poss;
-		for (const Agent* agent : agents)
-			poss[(int)agent->getID()] = agent->getPosition();
+		world_->doStep();
 
-		writer->appendPedPositions(poss, t);
-		//writer.flush(); //! @todo: should be removed after test
+		float t = world_->getTime();
+		const auto& agents = world_->getAgents();
+
+		if (writer != nullptr)
+		{
+			std::map<int, Vector2D> poss;
+			for (const Agent* agent : agents)
+				poss[(int)agent->getID()] = agent->getPosition();
+
+			writer->appendPedPositions(poss, t);
+		}
 	}
 }
 
-/**
-* Runs the simulation for the specified number of steps
-* @param steps
-*/
-void CrowdSimulator::runWorld(int steps)
+void CrowdSimulator::RunSimulationUntilEnd()
 {
-	int p = steps/50;
+	if (nrIterations_ <= 0)
+	{
+		std::cout << "Error: The number of iterations for the simulation is not correctly specified." << std::endl
+			<< "The simulation cannot be run because it is unclear when it should end." << std::endl;
+		return;
+	}
+
+	int p = nrIterations_/50;
 
 	if (isConsoleApplication_)
 		std::cout << "|--------------------------------------------------|100%" << std::endl << "[";
-	for (int i = 0; i < steps; ++i)
+	for (int i = 0; i < nrIterations_; ++i)
 	{
-        stepWorld();
+		RunSimulationSteps(1);
 		if (isConsoleApplication_ && i%p == 0) 
 			std::cout << "#" << std::flush;
 	}
@@ -124,7 +97,8 @@ void CrowdSimulator::runWorld(int steps)
 		writer->flush();
 }
 
-void CrowdSimulator::createNewWorld(WorldType type) {
+void CrowdSimulator::createNewWorld(WorldType type)
+{
 	switch (type)
 	{
 	case WorldType::INFINITE:
@@ -140,4 +114,314 @@ void CrowdSimulator::createNewWorld(WorldType type) {
 		world_ = std::make_unique<WorldInfinite>();
 		break;
 	}
+}
+
+bool CrowdSimulator::FromConfigFile_loadPolicy(const tinyxml2::XMLElement* policyElement)
+{
+	// load the ID
+	int policyID;
+	policyElement->QueryIntAttribute("id", &policyID);
+
+	Policy* pl = new Policy();
+
+	// Optimization method
+	auto methodName = policyElement->Attribute("OptimizationMethod");
+	OptimizationMethod method = OptimizationMethodFromString(methodName == nullptr ? "" : methodName);
+	if (method == OptimizationMethod::ERROR)
+	{
+		std::cerr << "Error in Policy " << policyID << ": Optimization method invalid." << std::endl;
+		delete pl;
+		return false;
+	}
+	pl->setOptimizationMethod(method);
+
+	// Relaxation time (optional)
+	float relaxationTime = 0;
+	if (policyElement->QueryFloatAttribute("RelaxationTime", &relaxationTime) == tinyxml2::XMLError::XML_SUCCESS)
+		pl->setRelaxationTime(relaxationTime);
+
+	// Force scale (optional)
+	float contactForceScale = 0;
+	if (policyElement->QueryFloatAttribute("ContactForceScale", &contactForceScale) == tinyxml2::XMLError::XML_SUCCESS)
+		pl->setContactForceScale(contactForceScale);
+
+	// Sampling parameters
+	if (method == OptimizationMethod::SAMPLING)
+	{
+		SamplingParameters params;
+		policyElement->QueryAttribute("SamplingAngle", &params.angle);
+		policyElement->QueryAttribute("SpeedSamples", &params.speedSamples);
+		policyElement->QueryAttribute("AngleSamples", &params.angleSamples);
+		policyElement->QueryAttribute("RandomSamples", &params.randomSamples);
+
+		// base velocity (= origin of the cone or circle being sampled)
+		const char * res = policyElement->Attribute("SamplingBase");
+		if (res != nullptr)
+		{
+			SamplingBase method = SamplingBaseFromString(res);
+			if (method == SamplingBase::ERROR)
+				std::cerr << "Policy " << policyID << ": sampling base invalid, using default (zero)." << std::endl;
+			else
+				params.base = method;
+		}
+
+		// base direction (= central direction of the cone or circle)
+		res = policyElement->Attribute("SamplingBaseDirection");
+		if (res != nullptr)
+		{
+			SamplingBaseDirection method = SamplingBaseDirectionFromString(res);
+			if (method == SamplingBaseDirection::ERROR)
+				std::cerr << "Policy " << policyID << ": sampling base direction invalid, using default (current velocity)." << std::endl;
+			else
+				params.baseDirection = method;
+		}
+
+		// radius (= radius of the cone or circle)
+		res = policyElement->Attribute("SamplingRadius");
+		if (res != nullptr)
+		{
+			SamplingRadius method = SamplingRadiusFromString(res);
+			if (method == SamplingRadius::ERROR)
+				std::cerr << "Policy " << policyID << ": sampling radius type invalid, using default (preferred speed)." << std::endl;
+			else
+				params.radius = method;
+		}
+
+		// type of sampling (= random or regular)
+		res = policyElement->Attribute("SamplingType");
+		if (res != nullptr)
+		{
+			SamplingType method = SamplingTypeFromString(res);
+			if (method == SamplingType::ERROR)
+				std::cerr << "Policy " << policyID << ": sampling type invalid, using default (regular)." << std::endl;
+			else
+				params.type = method;
+		}
+
+		pl->setSamplingParameters(params);
+	}
+
+	// read all cost functions that belong to the policy
+	auto* funcElement = policyElement->FirstChildElement("costfunction");
+	if (!funcElement)
+	{
+		std::cerr << "Error: Policy " << policyID << "needs at least one cost function element" << std::endl;
+		delete pl;
+		return false;
+	}
+
+	// instantiate all these costFunctions
+	while (funcElement != nullptr)
+	{
+		const auto& costFunctionName = funcElement->Attribute("name");
+		std::shared_ptr<CostFunction> costFunction = CostFunctionFactory::CreateCostFunction(costFunctionName);
+		if (costFunction)
+			pl->addCostFunction(costFunction, CostFunctionParameters(funcElement));
+
+		funcElement = funcElement->NextSiblingElement();
+	}
+
+	// --- Save the policy in the simulator
+
+	getWorld()->addPolicy(policyID, pl);
+	return true;
+}
+
+bool CrowdSimulator::FromConfigFile_loadAgent(const tinyxml2::XMLElement* agentElement)
+{
+	// optional ID
+	int agentID = -1;
+	agentElement->QueryIntAttribute("id", &agentID);
+
+	// optional agent parameters (if they are not provided, we use the default ones)
+	Agent::Settings settings;
+	agentElement->QueryFloatAttribute("rad", &settings.radius_);
+	agentElement->QueryFloatAttribute("pref_speed", &settings.preferred_speed_);
+	agentElement->QueryFloatAttribute("max_speed", &settings.max_speed_);
+	agentElement->QueryFloatAttribute("max_acceleration", &settings.max_acceleration_);
+	agentElement->QueryBoolAttribute("remove_at_goal", &settings.remove_at_goal_);
+
+	// position
+	float x, y;
+	auto* positionElement = agentElement->FirstChildElement("pos");
+	if (!positionElement)
+	{
+		std::cerr << "Error: Agent " << agentID << " needs a position element." << std::endl;
+		return false;
+	}
+	positionElement->QueryFloatAttribute("x", &x);
+	positionElement->QueryFloatAttribute("y", &y);
+	Vector2D position(x, y);
+
+	// policy
+	auto* policyElement = agentElement->FirstChildElement("Policy");
+	if (!policyElement)
+	{
+		std::cerr << "Error: Agent " << agentID << "needs a policy element." << std::endl;
+		return false;
+	}
+
+	int agentPolicyID;
+	policyElement->QueryIntAttribute("id", &agentPolicyID);
+	auto policy = getWorld()->getPolicy(agentPolicyID);
+	if (policy == nullptr)
+	{
+		std::cerr << "Error: The policy with id " << agentPolicyID << " doesn't exist." << std::endl;
+		return false;
+	}
+
+	settings.policy_ = policy;
+
+	// optional start time
+	float startTime = 0;
+	agentElement->QueryFloatAttribute("start_time", &startTime);
+
+	// --- Add the agent to the world.
+
+	Agent* agent = getWorld()->addAgent(position, settings, (agentID >= 0 ? (size_t)agentID : std::numeric_limits<size_t>::max()), startTime);
+
+	// optional goal
+	Vector2D goal = position;
+	auto* goalElement = agentElement->FirstChildElement("goal");
+	if (!goalElement)
+	{
+		std::cerr << "Warning: Agent " << agentID << " has no goal element." << std::endl;
+		std::cerr << "This agent will not move." << std::endl;
+	}
+	else
+	{
+		goalElement->QueryFloatAttribute("x", &x);
+		goalElement->QueryFloatAttribute("y", &y);
+		goal = Vector2D(x, y);
+	}
+
+	agent->setGoal(goal);
+	return true;
+}
+
+CrowdSimulator* CrowdSimulator::FromConfigFile(const std::string& filename, bool isConsoleApplication)
+{
+	// Parse the XML into the property tree.
+	// If the path cannot be resolved, an exception is thrown.
+	tinyxml2::XMLDocument doc;
+	doc.LoadFile(filename.data());
+	if (doc.ErrorID() != 0)
+	{
+		std::cerr << "Could not load or parse XML file at " << filename << std::endl;
+		return nullptr;
+	}
+
+	tinyxml2::XMLHandle docHandle(&doc);
+
+	// --- Check if this is a "main" config file that refers to another config file.
+
+	tinyxml2::XMLHandle simConfigPath = doc.FirstChildElement("configPath");
+	if (tinyxml2::XMLElement* simConfigPathElt = simConfigPath.ToElement())
+	{
+		// Location of the config file should be relative to the location of the *main* config file.
+		// Check if the main config file lies in a subfolder.
+		auto endOfPath = filename.find_last_of('/');
+		std::string mainPath = (endOfPath == std::string::npos ? "" : filename.substr(0, endOfPath + 1));
+
+		// Load that file
+		return CrowdSimulator::FromConfigFile(mainPath + simConfigPathElt->Attribute("path"), isConsoleApplication);
+	}
+
+	// --- Otherwise, we assume that this is a "regular" config file that contains the simulation itself.
+
+	CrowdSimulator* crowdsimulator = new CrowdSimulator(isConsoleApplication);
+	WorldType worldType;
+
+	//read the simulation parameters
+	tinyxml2::XMLHandle simulationHandle = docHandle.FirstChildElement("Simulation");
+	if (tinyxml2::XMLElement* simulationElement = simulationHandle.ToElement())
+	{
+		const char* type = simulationElement->Attribute("world_type");
+		if (type != nullptr)
+			worldType = StringToWorldType(type);
+		else
+		{
+			std::cerr << "Warning: No world_type in the XML file. Selecting default type (Infinite)." << std::endl;
+			worldType = WorldType::INFINITE;
+		}
+
+		crowdsimulator->createNewWorld(worldType);
+
+		if (worldType == WorldType::TORIC)
+		{
+			float size;
+			if (simulationElement->QueryFloatAttribute("world_size", &size) == tinyxml2::XMLError::XML_SUCCESS)
+			{
+				WorldToric *toric = static_cast<WorldToric*>(crowdsimulator->getWorld());
+				toric->SetWorldSize(size);
+			}
+			else
+			{
+				std::cerr << "Error: No world_size in the XML file for toric world." << std::endl;
+				delete crowdsimulator;
+				return nullptr;
+			}
+		}
+
+		simulationElement->QueryIntAttribute("iterations", &crowdsimulator->nrIterations_);
+		float delta_time;
+		simulationElement->QueryFloatAttribute("delta_time", &delta_time);
+		crowdsimulator->getWorld()->setDeltaTime(delta_time);
+
+	}
+	else
+	{
+		std::cerr << "Error: No simulation parameters in the XML file" << std::endl;
+		delete crowdsimulator;
+		return nullptr;
+	}
+
+	//start by parsing the policies, because the agents reference them
+	tinyxml2::XMLHandle policyHandle = docHandle.FirstChildElement("World").FirstChildElement("Policies").FirstChildElement("Policy");
+
+	// read all policies one by one
+	bool policyAdded = false;
+	tinyxml2::XMLElement* policyElement = policyHandle.ToElement();
+	while (policyElement != nullptr)
+	{
+		// load a single policy
+		if (crowdsimulator->FromConfigFile_loadPolicy(policyElement))
+			policyAdded = true;
+
+		// go to the next policy element
+		policyElement = policyElement->NextSiblingElement();
+	}
+
+	// if there are no policies at this point, throw an error
+	if (!policyAdded)
+	{
+		std::cerr
+			<< "Error: Failed to load any policies for the simulation." << std::endl
+			<< "A simulation needs at least one valid Policy element." << std::endl;
+		delete crowdsimulator;
+		return nullptr;
+	}
+
+	// read agent data
+	tinyxml2::XMLHandle agentHandle = docHandle.FirstChildElement("World").FirstChildElement("Agents").FirstChildElement("Agent");
+
+	// load the agents one by one; there may be no agents at all, but this is OK
+	tinyxml2::XMLElement* agentElement = agentHandle.ToElement();
+	while (agentElement != nullptr)
+	{
+		// load a single agent
+		crowdsimulator->FromConfigFile_loadAgent(agentElement);
+
+		// go to the next agent element
+		agentElement = agentElement->NextSiblingElement();
+	}
+
+	// if there are no agents at this point, print a warning
+	if (crowdsimulator->getWorld()->getAgents().empty())
+	{
+		std::cout << "Warning: Failed to load any agents for the simulation." << std::endl
+			<< "The simulation will start without agents." << std::endl;
+	}
+
+	return crowdsimulator;
 }

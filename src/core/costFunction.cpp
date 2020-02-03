@@ -60,7 +60,7 @@ Vector2D CostFunction::GetGlobalMinimum(Agent* agent, const WorldBase* world) co
 	return ApproximateGlobalMinimumBySampling(
 		agent, world, 
 		SamplingParameters::ApproximateGlobalOptimization(), 
-		{ { std::shared_ptr<const CostFunction>(this), 1 } }
+		{ { std::shared_ptr<const CostFunction>(this), 1.0f } }
 	);
 }
 

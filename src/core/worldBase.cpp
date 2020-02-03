@@ -29,15 +29,12 @@ using namespace std;
 
 WorldType StringToWorldType(std::string type)
 {
-	if (type == "Infinite") {
+	if (type == "Infinite")
 		return WorldType::INFINITE;
-	}
-	else if (type == "Toric") {
+	else if (type == "Toric")
 		return WorldType::TORIC;
-	}
-	else {
+	else
 		return WorldType::BASE;
-	}
 }
 
 WorldBase::WorldBase(WorldType type) : type_(type)
@@ -153,39 +150,9 @@ void WorldBase::updateAllAgents()
 		agents_[i]->UpdateVelocityAndPosition(delta_time_);
 }
 
-std::vector<Agent*> WorldBase::getAgents() 
-{
-	return agents_;
-}
-
-std::vector<Obstacle *> WorldBase::getObstacles() const
-{
-    return std::vector<Obstacle *>();
-}
-
-float WorldBase::getTime() const
-{
-    return time_;
-}
-
-float WorldBase::getDeltaTime() const
-{
-  return delta_time_;
-}
-
 void WorldBase::setDeltaTime(float delta_time)
 {
   delta_time_ = delta_time;
-}
-
-void WorldBase::setIterations(int iterations)
-{
-  iterations_ = iterations;
-}
-
-int WorldBase::getIterations() const
-{
-  return iterations_;
 }
 
 void WorldBase::addAgentToList(Agent* agent)
@@ -284,16 +251,6 @@ const Agent* WorldBase::getAgent_const(size_t id) const
 
 	// return the agent who's at the correct position in the list
 	return agents_[positionInList->second];
-}
-
-int WorldBase::getNumAgents()
-{
-	return (int)agents_.size();
-}
-
-WorldType WorldBase::getType()
-{
-	return type_;
 }
 
 WorldBase::~WorldBase()
