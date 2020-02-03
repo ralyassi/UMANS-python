@@ -27,9 +27,7 @@
 
 #include <core/costFunction.h>
 
-/*
- * Empty Cost Function, use as template.
- */
+/// <summary>An empty CostFunction subclass that you can use as a template for your own cost function.</summary>
 class GenericCost : public CostFunction
 {
 public:

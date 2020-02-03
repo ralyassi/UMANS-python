@@ -26,11 +26,17 @@
 
 #include <CostFunctions/ForceBasedFunction.h>
 
-/*
- * A force that attracts the agents towards its goal, as used by the Social Forces method (1995) and other force-based methods.
- * Definition: F = (agent.preferredVelocity - agent.currentVelocity) / attraction_relaxationTime.
- * Parameters: attraction_relaxationTime.
- */
+/// <summary>A force that attracts the agents towards its goal, as used by the Social Forces method (1995) and many other force-based methods.</summary>
+/// <remarks>
+/// ### Definition:
+/// F = (agent.preferredVelocity - agent.currentVelocity) / attraction_relaxationTime.
+/// ### Name in XML files:
+/// <tt>%GoalReachingForce</tt>
+/// ### Parameters: 
+/// <list>
+/// <item>attraction_relaxationTime (float): The relaxation time used for interpolating between the preferred and current velocity.
+/// A higher value implies that the agent will be steered towards its goal more gradually.</item>
+/// </list></remarks>
 class GoalReachingForce : public ForceBasedFunction
 {
 private:
@@ -41,9 +47,17 @@ public:
 	virtual ~GoalReachingForce() {}
 	const static std::string GetName() { return "GoalReachingForce"; }
 
+	/// <summary>Parses the parameters of the cost function.</summary>
+	/// <remarks>In addition to the parameters of ForceBasedFunction, 
+	/// this class also loads the "attraction_relaxationTime" parameter.</remarks>
+	/// <param name="params">An XML block that contains all parameters of this cost function.</param>
 	void parseParameters(const CostFunctionParameters & params) override;
 
 protected:
+	/// <summary>Computes a 2D force vector that steers the agent towards its preferred velocity.</summary>
+	/// <param name="agent">The agent for which a force is requested.</param>
+	/// <param name="world">The world in which the simulation takes place.</param>
+	/// <returns>A force vector that steers the agent towards its preferred velocity.</returns>
 	virtual Vector2D ComputeForce(Agent* agent, const WorldBase* world) const override;
 };
 

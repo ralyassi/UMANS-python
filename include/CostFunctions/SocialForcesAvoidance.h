@@ -27,10 +27,22 @@
 
 #include <CostFunctions/AgentInteractionForces.h>
 
-/*
- * Implements the inter-agent forces of the Social Forces algorithm (Helbing and Molnar, 1995).
- * Parameters: dt, scale, sigma
- */
+/// <summary>An implementation of the collision-avoidance force proposed by Helbing and Molnar,
+/// in the paper "Social force model for pedestrian dynamics" (1995).</summary>
+/// <remarks>
+/// This paper defines a force per neighboring agent, and thus the implementation inherits from AgentInteractionForces.
+///
+/// Note: This cost function does *not* include a goal-reaching component. 
+/// To reproduce the full navigation method, use a policy that combines this force with GoalReachingForce.
+/// ### Name in XML files:
+/// <tt>%SocialForcesAvoidance</tt>
+/// ### Parameters:
+/// <list>
+/// <item>dt (float): A time window parameter used in force calculations. It does not have a very intuitive meaning.</item>
+/// <item>scale (float): A scaling factor for the overall force.</item>
+/// <item>sigma (float): Determines the steepness of the exponential function defining the inter-agent force.</item>
+/// </list>
+/// </remarks>
 class SocialForcesAvoidance : public AgentInteractionForces
 {
 private:

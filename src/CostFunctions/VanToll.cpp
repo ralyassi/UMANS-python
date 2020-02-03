@@ -41,10 +41,10 @@ float VanToll::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase *
 
 	// compute the distance to collision, bounded by the viewing distance
 	float distanceToCollision = (candidateTTC == MaxFloat ? MaxFloat : candidateTTC * speed);
-	if (distanceToCollision > maxDistance)
-		distanceToCollision = maxDistance;
+	if (distanceToCollision > max_distance)
+		distanceToCollision = max_distance;
 
-	const float distanceToCollisionFrac = (maxDistance - distanceToCollision) / maxDistance;
+	const float distanceToCollisionFrac = (max_distance - distanceToCollision) / max_distance;
 
 	const float deviationFromPreferredAngle = angle(velocity, prefVel);
 	const float deviationFromPreferredSpeed = abs(speed - prefSpeed) / prefSpeed;
@@ -67,7 +67,6 @@ float VanToll::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase *
 
 void VanToll::parseParameters(const CostFunctionParameters & params)
 {
-	maxDistance = 8;
 	CostFunction::parseParameters(params);
-	params.ReadFloat("max_distance", maxDistance);
+	params.ReadFloat("max_distance", max_distance);
 }

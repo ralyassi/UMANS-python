@@ -27,15 +27,25 @@
 
 #include <core/costFunction.h>
 
-/*
- * A cost function for collision avoidance using the time and distance to closest approach (ttca, dca),
- * as described in "Gradient-based steering for vision-based crowd simulation algorithms" (Dutra et al. 2017).
- * This algorithm originally simulates the agent's vision via rendering. We use a simple approximation of this.
- *
- * For this cost function, the gradient is well-defined, so it is suitable for gradient-based navigation.
- *
- * Parameters: sigmaTtca, sigmaDca
- */
+/// <summary>An implementation of the full navigation function proposed by Dutra et al.,
+/// in the paper "Gradient-based steering for vision-based crowd simulation algorithms" (2017).</summary>
+/// <remarks>This cost function is based on the the time and distance to closest approach (ttca, dca).
+/// The gradient of this function is well-defined, so it is suitable for gradient-based navigation.
+/// 
+/// In fact, the original algorithm by Dutra et al. uses only the gradient and not the cost itself.
+/// Thus, to reproduce the full navigation method, use a policy with gradient-based optimization.
+///
+/// Note: A goal-reaching component is already included in this cost function.
+///
+/// This algorithm originally simulates the agent's vision via rendering. We use a simple approximation of this.
+/// ### Name in XML files:
+/// <tt>%TtcaDca</tt>
+/// ### Parameters:
+/// <list>
+///	<item>sigmaTtca, sigmaDca (float): Scalars that define the steepness of two exponential functions in the "collision avoidance" part.</item>
+///	<item>sigmaAngle_goal, sigmaSpeed_goal (float): Scalars that define the steepness of the two exponential functions in this cost function.</item>
+/// </list>
+/// </remarks>
 class TtcaDca : public CostFunction
 {
 private:

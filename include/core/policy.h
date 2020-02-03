@@ -36,7 +36,6 @@ class Agent;
 
 enum class OptimizationMethod { GRADIENT, SAMPLING, GLOBAL, ERROR = -1 };
 OptimizationMethod OptimizationMethodFromString(const std::string &method);
-//std::string MethodToString(const OptimizationMethod &method);
 
 enum class SamplingBase { ZERO, CURRENT_VELOCITY, ERROR = -1 };
 SamplingBase SamplingBaseFromString(const std::string &method);

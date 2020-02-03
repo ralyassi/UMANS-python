@@ -26,18 +26,28 @@
 
 #include <CostFunctions/ForceBasedFunction.h>
 
-/*
- * An abstract class for a force-based function that computes a force per neighboring agent and sums them up.
- * The specific force per neighbor needs to be filled in by a child class, in the method ComputeAgentInteractionForce().
- */
+/// <summary>An abstract class for a force-based function that computes a force per neighboring agent and sums them up.</summary>
+/// <remarks>The specific force per neighbor needs to be filled in by a child class, in the method ComputeAgentInteractionForce().</remarks>
 class AgentInteractionForces : public ForceBasedFunction
 {
-public:
+protected:
 	AgentInteractionForces() : ForceBasedFunction() {}
 	virtual ~AgentInteractionForces() {}
 
 protected:
+	/// <summary>Computes and returns a 2D force vector that the agent experiences.</summary>
+	/// <remarks>In the case of AgentInteractionForces, this method calls ComputeAgentInteractionForce() for each neighbor of the querying agent, 
+	/// and returns the sum of all these interaction forces.</remarks>
+	/// <param name="agent">The agent for which a force is requested.</param>
+	/// <param name="world">The world in which the simulation takes place.</param>
+	/// <returns>A 2D vector containing the sum of all agent-interaction forces, as computed by ComputeAgentInteractionForce().</returns>
 	virtual Vector2D ComputeForce(Agent* agent, const WorldBase* world) const override;
+
+	/// <summary>Computes a 2D force vector that a given agent experiences due to a neighboring agent.</summary>
+	/// <remarks>Subclasses of AgentInteractionForces must implement this function.</remarks>
+	/// <param name="agent">The agent for which a force is requested.</param>
+	/// <param name="other">The neighboring agent.</param>
+	/// <returns>A 2D vector describing the force that 'other' applies to 'agent', according to a particular force model.</returns>
 	virtual Vector2D ComputeAgentInteractionForce(const Agent* agent, const PhantomAgent& other) const = 0;
 };
 

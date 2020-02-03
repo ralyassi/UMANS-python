@@ -27,10 +27,16 @@
 
 #include <core/costFunction.h>
 
-/*
- * An implementation of the collision-avoidance cost function proposed by Moussaid et al 
- * in the paper "How simple rules determine pedestrian behavior and crowd disasters" (2011).
- */
+/// <summary>An implementation of the full navigation function proposed by %Moussaid et al., 
+/// in the paper "How simple rules determine pedestrian behavior and crowd disasters" (2011).</summary>
+/// <remarks>
+/// Note: This cost function already includes a goal-reaching component.
+/// ### Name in XML files:
+/// <tt>%Moussaid</tt>
+/// ### Parameters: 
+/// <list>
+/// <item>d_max: The maximum distance-to-collision to consider.</item>
+/// </list></remarks>
 class Moussaid : public CostFunction
 {
 private:

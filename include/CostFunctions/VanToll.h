@@ -27,13 +27,20 @@
 
 #include <core/costFunction.h>
 
-/*
- * A custom cost function by Wouter van Toll, also used in the paper "Connecting Global and Local Agent Navigation via Topology" (2019).
- */
+/// <summary>An implementation of a custom navigation function by Wouter van Toll,
+/// also used in the paper "Connecting global and local agent navigation via topology" (2019).</summary>
+/// <remarks>
+/// Note: This cost function already includes a goal-reaching component.
+/// ### Name in XML files:
+/// <tt>%VanToll</tt>
+/// ### Parameters: 
+/// <list>
+/// <item>max_distance: The maximum distance-to-collision to consider.</item>
+/// </list></remarks>
 class VanToll : public CostFunction
 {
 private:
-	float maxDistance;
+	float max_distance = 8;
 
 public:
 	VanToll() : CostFunction() {}

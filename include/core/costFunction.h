@@ -42,7 +42,7 @@ typedef std::vector<std::pair<std::shared_ptr<const CostFunction>, float>> CostF
 
 const float MaxFloat = std::numeric_limits<float>::max();
 
-/// <summary>An abstract class for navigation cost functions.</summary>
+/// <summary>An abstract class for a cost function that agents use for their (local) navigation.</summary>
 /// <remarks>To create a new cost function, you need to create a new class that inherits from CostFunction.
 /// Your class should implement the following: 
 /// <list type="bullet">
@@ -121,8 +121,9 @@ Add the following lines to core/costFunctionRegistration.cpp:
 class CostFunction
 {
 protected:
-	/// <summary>The interaction range (in meters) for this cost function. 
-	/// This is used as the search radius for nearest-neighbor queries.</summary>
+	/// <summary>The interaction range (in meters) for this cost function. </summary>
+	/// <remarks>This is used as the search radius for nearest-neighbor queries.
+	/// The value corresponds to the XML parameter "range".</remarks>
 	float range_ = 5.0f;
 
 public:
@@ -181,13 +182,13 @@ public:
 	static Vector2D ApproximateGlobalMinimumBySampling(Agent* agent, const WorldBase* world, 
 		const SamplingParameters& params, const CostFunctionList& costFunctions);
 
-protected:
-
 	/// <summary>Parses the parameters of the cost function.</summary>
 	/// <remarks>By default, this method already loads the "range" parameter. 
 	/// Override this method to let it load any additional parameters of your interest.</remarks>
 	/// <param name="params">An XML block that contains all parameters of this cost function.</param>
 	virtual void parseParameters(const CostFunctionParameters & params);
+
+protected:
 
 #pragma region [Helper methods for common cost-function tasks]
 	/// @name Helper methods for common cost-function tasks

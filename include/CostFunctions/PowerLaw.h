@@ -27,11 +27,22 @@
 #include <CostFunctions/AgentInteractionForces.h>
 #include <string>
 
-/*
- * Implements the navigation method described in the paper
- * "Universal Power Law Governing Pedestrian Interactions" (Karamouzas et al. 2014).
- * Parameters: tau0
- */
+/// <summary>An implementation of the collision-avoidance force proposed by %Karamouzas et al.,
+/// in the paper "Universal Power Law Governing Pedestrian Interactions" (2014).</summary>
+/// <remarks>
+/// This paper defines a force per neighboring agent, and thus the implementation inherits from AgentInteractionForces.
+///
+/// Note: This cost function does *not* include a goal-reaching component. 
+/// To reproduce the full navigation method, use a policy that combines this force with GoalReachingForce.
+///
+/// ### Name in XML files:
+/// <tt>%PowerLaw</tt>
+/// ### Parameters:
+/// <list>
+/// <item>k (float): A scaling factor for the overall force.</item>
+/// <item>tau0 (float): A time threshold, which could be interpreted as the "maximum time-to-collision of interest".</item>
+/// </list>
+/// </remarks>
 class PowerLaw : public AgentInteractionForces
 {
 private:

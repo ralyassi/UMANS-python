@@ -27,9 +27,20 @@
 
 #include <core/costFunction.h>
 
-/*
- * The cost fuction used by the original implementation of PLEdestrians (Guy et al. 2010).
- */
+/// <summary>An implementation of the full navigation fuction proposed by Guy et al.,
+/// in the paper "PLEdestrians: A least-effort approach to crowd simulation" (2010).</summary>
+/// <remarks>
+/// Note: This cost function already includes a goal-reaching component.
+/// 
+/// The original paper presents a closed-form solution for finding the optimal velocity.
+/// Our implementation (currently) does not contain this closed-form solution, and it approximates it by sampling instead.
+/// ### Name in XML files:
+/// <tt>%PLEdestrians</tt>
+/// ### Parameters: 
+/// <list>
+/// <item>w_a, w_b (float): two weights for the main components of the cost function.</item>
+/// <item>t_min, t_max (float): two time thresholds.</item>
+/// </list></remarks>
 class PLEdestrians : public CostFunction
 {
 private:
@@ -37,8 +48,6 @@ private:
 	float w_b = 1.26f;
 	float t_min = 0.5f;
 	float t_max = 3;
-
-	float maxAcceleration; // implies a maximum difference to the agent's current velocity
 
 public:
 	PLEdestrians() : CostFunction() {}

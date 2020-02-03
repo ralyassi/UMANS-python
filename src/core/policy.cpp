@@ -20,15 +20,10 @@
 **
 **	Contact : crowd_group@inria.fr
 */
-#include "tools/xmlparser.h"
+
 #include <core/policy.h>
 #include <core/agent.h>
 #include <core/worldBase.h>
-
-/*std::vector<double> Policy::getParameters() const
-{
-    return parameters_;
-}*/
 
 float Policy::getInteractionRange() const
 {

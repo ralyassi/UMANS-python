@@ -27,24 +27,54 @@
 
 #include <core/costFunction.h>
 
-/*
- * An abstract class for cost functions that are based on forces.
- */
+/// <summary>An abstract class for a cost function that is based on forces.</summary>
+/// <remarks>This class implements GetCost() and GetGradient() in a generic way.
+/// In return, it introduces the abstract method ComputeForce() which should compute a 2D force vector. 
+/// 
+/// If you want to implement a force-based navigation function, consider inheriting from this class:
+/// you can then focus on just computing the force itself, and everything else will be handled for you.</remarks>
 class ForceBasedFunction : public CostFunction
 {
 protected:
-	float agentMass = 1; // assume unit mass
+	/// <summary>The mass of the agent according to this function. Most force-based methods assume unit mass.</summary>
+	/// <remarks>This value is used for converting a force to a gradient.
+	/// The value corresponds to the XML parameter "agentMass".</remarks> 
+	float agentMass = 1;
 
-public:
+protected:
 	ForceBasedFunction() : CostFunction() {}
 	virtual ~ForceBasedFunction() {}
 
+public:
+	/// <summary>Computes the cost of a given velocity, in a way that is specific for force-based functions.</summary>
+	/// <remarks>In the case of ForceBasedFunction, the cost can easily be derived from the result of ComputeForce().</remarks>
+	/// <param name="velocity">The velocity for which the cost is requested; ForceBasedFunction actually does not use this.</param>
+	/// <param name="agent">The agent that would use the requested velocity.</param>
+	/// <param name="world">The world in which the simulation takes place.</param>
+	/// <returns>A floating-point cost, directly derived from the result of ComputeForce().</param>
 	virtual float GetCost(const Vector2D& velocity, Agent* agent, const WorldBase * world) const override;
-	virtual Vector2D GetGradient(const Vector2D& velocity, Agent* agent, const WorldBase * world) const override;
 
+	/// <summary>Computes the gradient of the cost, in a way that is specific for force-based functions.</summary>
+	/// <remarks>In the case of ForceBasedFunction, the gradient can easily be derived from the result of ComputeForce().</remarks>
+	/// <param name="velocity">The velocity for which the cost is requested; ForceBasedFunction actually does not use this.</param>
+	/// <param name="agent">The agent that would use the requested velocity.</param>
+	/// <param name="world">The world in which the simulation takes place.</param>
+	/// <returns>The gradient of the cost function, directly derived from the result of ComputeForce().</param>
+	virtual Vector2D GetGradient(const Vector2D& velocity, Agent* agent, const WorldBase * world) const override;
+	
+	/// <summary>Parses the parameters of the cost function.</summary>
+	/// <remarks>By default, ForceBasedFunction loads the "agentMass" parameter, 
+	/// along with the parameters of the parent class CostFunction.
+	/// Override this method to let it load any additional parameters of your interest.</remarks>
+	/// <param name="params">An XML block that contains all parameters of this cost function.</param>
 	void parseParameters(const CostFunctionParameters & params) override;
 
 protected:
+	/// <summary>Computes and returns a 2D force vector that the agent experiences.</summary>
+	/// <remarks>Subclasses of ForceBasedFunction should implement this method.</remarks>
+	/// <param name="agent">The agent for which a force is requested.</param>
+	/// <param name="world">The world in which the simulation takes place.</param>
+	/// <returns>A 2D vector indicating the force that the agent experiences according to a specific model.</returns>
 	virtual Vector2D ComputeForce(Agent* agent, const WorldBase* world) const = 0;
 };
 
