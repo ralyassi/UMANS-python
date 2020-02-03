@@ -42,18 +42,34 @@ typedef std::vector<std::pair<std::shared_ptr<const CostFunction>, float>> CostF
 
 const float MaxFloat = std::numeric_limits<float>::max();
 
-/** An abstract class for cost functions.
-*
-* To create a new cost function, you need to create a new class and let it inherit from CostFunction.
-The function you need to add is const static std::string GetName(). This function must return the name that identifies the function in configuration files.
-Then, the function GetCostFunctionGradient(Agent* agent, WorldBase * world) must be overrided implementing the gradient computation to update the agent’s speed.
-If your function depends on parameters you can implement the function parseParameters(tinyxml2::XMLElement*  v) to read them from the configuration file. 
-Finally in a cpp file you must add REGISTER_COST_FUNCTION(MyNewFunction) 
+/// <summary>An abstract class for navigation cost functions.</summary>
+/// <remarks>To create a new cost function, you need to create a new class that inherits from CostFunction.
+/// Your class should implement the following: 
+/// <list type="bullet">
+/// <item>const static std::string GetName(): This method should return the name that identifies the function in configuration files.</item>
+/// <item>GetCost(): This method should compute and return the cost of a velocity according to your cost function.</item>
+/// <item>(optionally) GetGradient(): This method should compute and return the gradient of your cost function at the given velocity.
+/// If you do not implement it, the program will automatically approximate the gradient via sampling.</item>
+/// <item>(optionally) parseParameters(): This method should parse any additional parameters that are specific to your cost function. 
+/// Make sure to call the parent version of parseParameters() here, to parse any parameters that were already defined.</item>
+/// </list>
+/// Finally, to be able to use your cost function, add the following line to the file core/costFunctionRegistration.cpp:
+///
+/// REGISTER_COST_FUNCTION(MyNewFunction)
+///
+/// This will make sure that the program can dynamically create instances of your cost function when it is used in an XML file.
+/// 
+/// The GenericCost class is a template file that you can use for your own classes, if you wish.</remarks>
 
-Example:
+/**
+### Example of implementing a subclass
+
+Add a file CostFunctions/MyNewFunction.h:
   
-  === MyNewFunction.h
-  
+  <code>
+  #ifndef MY_NEW_FUNCTION_H
+  #define MY_NEW_FUNCTION_H
+
   class MyNewFunction : public CostFunction {
   public:
     MyNewFunction() : CostFunction() {}
@@ -62,104 +78,177 @@ Example:
 
 	float GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world) const override;
 
-	// optional
+	//// optional
 	Vector2D GetGradient(const Vector2D& velocity, const Agent* agent, const WorldBase * world) const override;
 
-	// optional
+	//// optional
 	void parseParameters(const CostFunctionParameters & params) override;
   };
-  
-  === MyNewFunction.cpp
 
+  #endif //MY_NEW_FUNCTION_H
+  </code>
+  
+Add a file CostFunctions/MyNewFunction.cpp:
+
+  <code>
   #include <CostFunctions/MyNewFunction.h>
 
   float MyNewFunction::GetCost(const Vector2D& velocity, const Agent* agent, const WorldBase * world) const {
-	//Implementation
+    //// Implementation
   }
 
-  // optional
+  //// optional
   Vector2D MyNewFunction::GetGradient(const Vector2D& velocity, const Agent* agent, const WorldBase * world) const {
-	//Implementation
+    //// Implementation
   }
 
-  // optional
+  //// optional
   void MyNewFunction::parseParameters(const CostFunctionParameters & params) {
-	//Implementation
+	CostFunction::parseParameters(params);
+    //// Implementation
   }
+  </code>
 
-  === costFunctionRegistration.cpp
+Add the following lines to core/costFunctionRegistration.cpp:
 
+  <code>
   #include <CostFunctions/MyNewFunction.h>
-
+  //// ...
   REGISTER_COST_FUNCTION(MyNewFunction)
+  </code>
+
 */
 class CostFunction
 {
 protected:
-	float range_ = 5; // range of interaction. Typically the range for neighbor search
-  
+	/// <summary>The interaction range (in meters) for this cost function. 
+	/// This is used as the search radius for nearest-neighbor queries.</summary>
+	float range_ = 5.0f;
+
 public:
-  CostFunction();
+	CostFunction();
+	virtual ~CostFunction();
 
-  /**
-   * Computes the cost of a given velocity.
-   */
-  virtual float GetCost(const Vector2D& velocity, Agent* agent, const WorldBase* world) const = 0;
+	/// <summary>Returns the interaction range of this cost function.</summary>
+	/// <remarks>This is the radius of the circle (around the active agent) in which the cost function operates.</remarks>
+	inline float GetRange() const { return range_; }
 
-  /**
-   * Computes the gradient of the cost function at a given velocity.
-   * By default, this uses sampling to approximate the gradient.
-   * Subclasses of CostFunction may choose to implement something more specific (e.g. a closed-form gradient).
-   */
-  virtual Vector2D GetGradient(const Vector2D& velocity, Agent* agent, const WorldBase* world) const;
+#pragma region [Main operations]
+	/// @name Main operations
+	/// The core operations that each CostFunction should support.
+	/// @{
 
-  /**
-   * Computes the global minimum of the cost function, i.e. the velocity with minimum cost.
-   * By default, this uses sampling to approximate the global minimum.
-   * Subclasses of CostFunction may choose to implement a better (e.g. closed-form) solution.
-   */
-  virtual Vector2D GetGlobalMinimum(Agent* agent, const WorldBase* world) const;
+	/// <summary>Computes the cost of a given velocity.</summary>
+	/// <remarks>The cost can be thought of as the (un)attractiveness of the given velocity for the given agent. 
+	/// A lower cost implies that the velocity is better for the agent.
+	/// Note: Every (non-abstract) child class of CostFunction must implement this method.</remarks>
+	/// <param name="velocity">The velocity for which the cost is requested.</param>
+	/// <param name="agent">The agent that would use the requested velocity.</param>
+	/// <param name="world">The world in which the simulation takes place.</param>
+	/// <returns>A floating-point cost indicating the (un)attractiveness of the given velocity for the given agent.</param>
+	virtual float GetCost(const Vector2D& velocity, Agent* agent, const WorldBase* world) const = 0;
 
-  /**
-   * Uses sampling to approximate the global minimum of a list of cost functions.
-   * This function tries out several candidate velocities (sampled according to 'params'), 
-   * computes the total cost for each candidate (combining all functions in 'costFunctions'), 
-   * and returns the velocity with the lowest cost.
-  */
-  static Vector2D ApproximateGlobalMinimumBySampling(Agent* agent, const WorldBase* world, 
-	  const SamplingParameters& params, const CostFunctionList& costFunctions);
+	/// <summary>Computes the gradient of the cost function at a given velocity.</summary>
+	/// <remarks>The gradient is a 2D vector that points in the direction of steepest ascent, i.e. the direction in which the cost increases the most. 
+	/// By default, this method uses sampling to approximate the gradient.
+	/// Subclasses of CostFunction may choose to implement something more specific (e.g. a closed-form gradient).</remarks>
+	/// <param name="velocity">The velocity for which the gradient is requested.</param>
+	/// <param name="agent">The agent that would use the requested velocity.</param>
+	/// <param name="world">The world in which the simulation takes place.</param>
+	/// <returns>A 2D vector denoting the gradient of the cost function at the given velocity.</param>
+	virtual Vector2D GetGradient(const Vector2D& velocity, Agent* agent, const WorldBase* world) const;
 
-  /**
-   * Returns the interaction range of this cost function.
-   * This is the radius of the circle (around the active agent) in which the cost function operates.
-  */
-  inline float GetRange() const { return range_; }
+	/// <summary>Computes the global minimum of the cost function, i.e. the velocity with minimum cost.</summary>
+	/// <remarks>By default, this method uses sampling to approximate the global minimum.
+	/// Subclasses of CostFunction may choose to implement a better (e.g. closed-form) solution.</remarks>
+	/// <param name="agent">The agent for which the optimal velocity is requested.</param>
+	/// <param name="world">The world in which the simulation takes place.</param>
+	/// <returns>The velocity with minimum cost (or an approximation thereof) for the given agent.</param>
+	virtual Vector2D GetGlobalMinimum(Agent* agent, const WorldBase* world) const;
 
-  /**
-   * Parses the parameters of the cost function.
-  */
-  virtual void parseParameters(const CostFunctionParameters & params);
+	/// @}
+#pragma endregion
 
-  virtual ~CostFunction();
+	/// <summary>Uses sampling to approximate the global minimum of a list of cost functions.
+	/// <remarks>This method tries out several candidate velocities (sampled according to 'params'), 
+	/// computes the total cost for each candidate (combining all functions in 'costFunctions'), 
+	/// and returns the velocity with the lowest cost.</remarks>
+	/// <param name="agent">The agent for which the optimal velocity is requested.</param>
+	/// <param name="world">The world in which the simulation takes place.</param>
+	/// <param name="params">Parameters for sampling the velocity space.</param>
+	/// <param name="costFunctions">A list of cost functions to evaluate.</param>
+	/// <returns>The sample velocity for which the sum of all cost-function values is lowest.</param>
+	static Vector2D ApproximateGlobalMinimumBySampling(Agent* agent, const WorldBase* world, 
+		const SamplingParameters& params, const CostFunctionList& costFunctions);
 
 protected:
 
-	int SolveQuadraticEquation(float a, float b, float c, float& answer1, float& answer2) const;
+	/// <summary>Parses the parameters of the cost function.</summary>
+	/// <remarks>By default, this method already loads the "range" parameter. 
+	/// Override this method to let it load any additional parameters of your interest.</remarks>
+	/// <param name="params">An XML block that contains all parameters of this cost function.</param>
+	virtual void parseParameters(const CostFunctionParameters & params);
 
-	/* Computes the expected time to collision of two disk-shaped agents with two hypothetical velocities. */
+#pragma region [Helper methods for common cost-function tasks]
+	/// @name Helper methods for common cost-function tasks
+	/// Useful methods that can come in handy for many CostFunction implementations.
+	/// @{
+
+	/// <summary>Computes the expected time to collision of two disk-shaped agents with two hypothetical velocities.</summary>
+	/// <param name="radius1">The radius (in meters) of agent 1.</param>
+	/// <param name="position1">The current position of agent 1.</param>
+	/// <param name="velocity1">The hypothetical velocity of agent 1.</param>
+	/// <param name="radius2">The radius (in meters) of agent 2.</param>
+	/// <param name="position2">The current position of agent 2.</param>
+	/// <param name="velocity2">The hypothetical velocity of agent 2.</param>
+	/// <returns>The time (in seconds) after which the two agents will collide if they move at the given velocities. 
+	/// This value is 0 if the agents are already colliding, and it is MaxFloat if the agents will never collide.</returns>
 	float ComputeTimeToCollision(
 		const float radius1, const Vector2D& position1, const Vector2D& velocity1, 
 		const float radius2, const Vector2D& position2, const Vector2D& velocity2) const;
 
-	/* Computes the expected time to the first collision with a set of neighboring agents. */
+	/// <summary>Computes the expected time to the first collision with a set of neighboring agents.</summary>
+	/// <param name="radius">The radius (in meters) of the querying agent.</param>
+	/// <param name="position">The current position of the querying agent.</param>
+	/// <param name="velocity">The hypothetical velocity of the querying agent.</param>
+	/// <param name="neighbors">A list of neighboring agents.</param>
+	/// <param name="ignoreCurrentCollisions">Whether or not to ignore any collisions that are already happening now.</param>
+	/// <returns>The smallest time to collision (in seconds) of the querying agent with all neighbors in the list. 
+	/// This value may be 0 if there is already a collision with any of the neighboring agents.
+	/// However, if ignoreCurrentCollisions is set to true, any neighbors that are already colliding will be ignored, 
+	/// and the result will be larger than zero.</returns>
+	/// <seealso cref="ComputeTimeToCollision"/>
 	float ComputeTimeToFirstCollision(
 		const float radius, const Vector2D& position, const Vector2D& velocity, 
 		const NeighborList& neighbors, bool ignoreCurrentCollisions = true) const;
 
-	/* Computes the expected time at which the distance between two agents is minimal, and the value of this distance. */
+	/// <summary>Computes the expected time at which the distance between two disk-shaped agents is minimal, and the value of this distance.</summary>
+	/// <param name="radius1">The radius (in meters) of agent 1.</param>
+	/// <param name="position1">The current position of agent 1.</param>
+	/// <param name="velocity1">The hypothetical velocity of agent 1.</param>
+	/// <param name="radius2">The radius (in meters) of agent 2.</param>
+	/// <param name="position2">The current position of agent 2.</param>
+	/// <param name="velocity2">The hypothetical velocity of agent 2.</param>
+	/// <returns>A pair of two floating-point numbers, where the first is the time to closest approach (ttca) 
+	/// and the second is the distance of closest approach (dca).</returns>
 	std::pair<float, float> ComputeTimeAndDistanceToClosestApproach(
 		const float radius1, const Vector2D& position1, const Vector2D& velocity1,
 		const float radius2, const Vector2D& position2, const Vector2D& velocity2) const;
+
+	/// @}
+#pragma endregion
+
+private:
+	/// <summary>Solves (for x) the quadratic equation ax^2 + bx + c = 0.</summary>
+	/// <param name="a">The parameter a of the quadratic equation.</param>
+	/// <param name="b">The parameter b of the quadratic equation.</param>
+	/// <param name="c">The parameter c of the quadratic equation.</param>
+	/// <param name="answer1">[out] Will store the first solution of the equation, if it exists. 
+	/// This will only receive a value if there are 1 or 2 solutions.</param>
+	/// <param name="answer2">[out] Will store the second solution of the equation, if it exists. 
+	/// This will only receive a value if there are 2 solutions.</param>
+	/// <returns>The number of solutions to the equation, i.e. 0, 1, or 2.</returns>
+	int SolveQuadraticEquation(float a, float b, float c, float& answer1, float& answer2) const;
 };
 
 #endif //LIB_COST_FUNCTION_H

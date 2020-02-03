@@ -22,13 +22,6 @@
 */
 
 #include <CostFunctions/GenericCost.h>
-#include <core/agent.h>
-#include <core/worldBase.h>
-#include "core/costFunctionFactory.h"
-
-#include <algorithm>
-#include <iostream>
-using namespace std;
 
 float GenericCost::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase * world) const
 {
