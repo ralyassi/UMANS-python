@@ -91,7 +91,7 @@ Vector2D CostFunction::ApproximateGlobalMinimumBySampling(Agent* agent, const Wo
 	Vector2D baseDirection(1, 0);
 	if (params.baseDirection == SamplingBaseDirection::UNIT) baseDirection = Vector2D(1, 0);
 	else if (params.baseDirection == SamplingBaseDirection::CURRENT_VELOCITY) baseDirection = agent->getVelocity().getnormalized();
-	else if (params.baseDirection == SamplingBaseDirection::PREFERRED_VELOCITY) baseDirection = agent->ComputePreferredVelocity().getnormalized();
+	else if (params.baseDirection == SamplingBaseDirection::PREFERRED_VELOCITY) baseDirection = agent->getPreferredVelocity().getnormalized();
 
 	// compute the maximum angle to the base direction, in radians
 	float maxAngle = (float)(params.angle / 360.0 * PI); // params.angle stores the full range (in deg); we want half of it (in rad)

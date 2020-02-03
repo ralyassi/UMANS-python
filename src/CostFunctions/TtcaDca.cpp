@@ -44,7 +44,7 @@ float TtcaDca::costForTtcaDca(float ttca, float dca) const
 
 float TtcaDca::getMovementCost(const Vector2D& velocity, const Agent* agent) const
 {
-	float alpha = angle(velocity, agent->ComputePreferredVelocity());
+	float alpha = angle(velocity, agent->getPreferredVelocity());
 	float ds = (velocity.magnitude() - agent->getPreferredSpeed()); 
 	
 	float C_angle = (float)exp(-0.5 * pow(alpha / sigAngle_goal_, 2.0));
@@ -55,7 +55,7 @@ float TtcaDca::getMovementCost(const Vector2D& velocity, const Agent* agent) con
 
 std::pair<float, float> TtcaDca::getMovementCostGradient(const Vector2D& velocity, const Agent* agent) const
 {
-	float alpha = counterClockwiseAngle(velocity, agent->ComputePreferredVelocity());
+	float alpha = counterClockwiseAngle(velocity, agent->getPreferredVelocity());
 	float ds = (velocity.magnitude() - agent->getPreferredSpeed()); 
 
 	// Gradients of the movement cost C_m (Eq. 14 and 15 in Dutra et al.)
@@ -233,7 +233,7 @@ Vector2D TtcaDca::GetGradient(const Vector2D& velocity, Agent* agent, const Worl
 	{
 		// If the velocity is exactly zero, then the transformation will return (0,0) and the agent will never start moving.
 		Gradient = rotateGradientToEuclideanCoordinates(GradTh, GradS,
-			agent->ComputePreferredVelocity().getnormalized(), agent->ComputePreferredVelocity().magnitude());
+			agent->getPreferredVelocity().getnormalized(), agent->getPreferredVelocity().magnitude());
 	}
 	else
 	{

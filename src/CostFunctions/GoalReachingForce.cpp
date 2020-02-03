@@ -27,7 +27,7 @@
 
 Vector2D GoalReachingForce::ComputeForce(Agent* agent, const WorldBase* world) const
 {
-	return (agent->ComputePreferredVelocity() - agent->getVelocity()) / attraction_relaxationTime;
+	return (agent->getPreferredVelocity() - agent->getVelocity()) / attraction_relaxationTime;
 }
 
 void GoalReachingForce::parseParameters(const CostFunctionParameters & params)

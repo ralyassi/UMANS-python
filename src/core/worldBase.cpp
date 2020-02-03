@@ -115,19 +115,24 @@ void WorldBase::doStep()
 	// 2. compute nearest neighbors for each agent
 #pragma omp parallel for
 	for (int i = 0; i < (int)agents_.size(); ++i)
-		agents_[i]->computeNeighbors(this);
+		agents_[i]->ComputeNeighbors(this);
 
-	// 3. perform local navigation for each agent, to compute a new velocity for them
+	// 3. compute a preferred velocity for each agent
 #pragma omp parallel for
 	for (int i = 0; i < (int)agents_.size(); ++i)
-		agents_[i]->runPolicy(this);
+		agents_[i]->ComputePreferredVelocity();
 
-	// 4. compute contact forces for all agents
+	// 4. perform local navigation for each agent, to compute a new velocity for them
 #pragma omp parallel for
 	for (int i = 0; i < (int)agents_.size(); ++i)
-		agents_[i]->computeContactForces(this);
+		agents_[i]->ComputeNextVelocity(this);
 
-	// 5. move all agents to their new positions
+	// 5. compute contact forces for all agents
+#pragma omp parallel for
+	for (int i = 0; i < (int)agents_.size(); ++i)
+		agents_[i]->ComputeContactForces(this);
+
+	// 6. move all agents to their new positions
 	updateAllAgents();
 	
 	// --- End of main simulation tasks.
@@ -136,21 +141,16 @@ void WorldBase::doStep()
 	time_ += delta_time_;
 
 	// remove agents who have reached their goal
-	for (size_t i = 0; i < agents_.size(); ++i)
-	{
+	for (int i = (int)agents_.size()-1; i >= 0; --i)
 		if (agents_[i]->getRemoveAtGoal() && agents_[i]->hasReachedGoal())
-		{
 			removeAgentAtListIndex(i);
-			--i;
-		}
-	}
 }
 
 void WorldBase::updateAllAgents()
 {
 #pragma omp parallel for
 	for (int i = 0; i < (int)agents_.size(); i++)
-		agents_[i]->updateVelocityAndPosition(delta_time_);
+		agents_[i]->UpdateVelocityAndPosition(delta_time_);
 }
 
 std::vector<Agent*> WorldBase::getAgents() 
@@ -195,7 +195,7 @@ void WorldBase::addAgentToList(Agent* agent)
 	agents_.push_back(agent);
 }
 
-Agent* WorldBase::addAgent(const Vector2D& position, const AgentSettings& settings, size_t desiredID, float startTime)
+Agent* WorldBase::addAgent(const Vector2D& position, const Agent::Settings& settings, size_t desiredID, float startTime)
 {
 	// determine the right ID for the agent
 	size_t agentID;

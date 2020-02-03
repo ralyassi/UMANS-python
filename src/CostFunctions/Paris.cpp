@@ -41,7 +41,7 @@ float Paris::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase * w
 
 	float directionCost = GetDirectionCost(direction, agent, neighborAvoidanceTimes);
 	float speedDeviationCost = GetSpeedDeviationCost(velocity.magnitude(), direction, agent, neighborAvoidanceTimes);
-	float diffToPreferred = (velocity - agent->ComputePreferredVelocity()).magnitude();
+	float diffToPreferred = (velocity - agent->getPreferredVelocity()).magnitude();
 
 	return 1000 * directionCost + speedDeviationCost + 0.001f * diffToPreferred;
 }
@@ -168,7 +168,7 @@ float Paris::CAngle(const Vector2D& direction, const Vector2D& preferredVelocity
 
 float Paris::GetDirectionCost(const Vector2D& direction, const Agent* agent, const NeighborAvoidanceRangeList& avoidanceTimes) const
 {
-	const Vector2D& preferredVelocity = agent->ComputePreferredVelocity();
+	const Vector2D& preferredVelocity = agent->getPreferredVelocity();
 	float preferredSpeed = preferredVelocity.magnitude();
 
 	// compute C_speed * C_pred per neighbor, and keep track of the sum
@@ -186,7 +186,7 @@ float Paris::GetDirectionCost(const Vector2D& direction, const Agent* agent, con
 
 float Paris::GetSpeedDeviationCost(const float speed, const Vector2D& direction, const Agent* agent, const NeighborAvoidanceRangeList& avoidanceRanges) const
 {
-	float preferredSpeed = agent->ComputePreferredVelocity().magnitude();
+	float preferredSpeed = agent->getPreferredVelocity().magnitude();
 
 	// per neighbor, compute the max difference to the "avoidance speeds" s1 and s2
 	

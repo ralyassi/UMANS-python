@@ -32,10 +32,10 @@ RandomFunction::RandomFunction() : CostFunction() {}
 
 float RandomFunction::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase * world) const
 {
-	return agent->computeRandomNumber(-1, 1);
+	return agent->ComputeRandomNumber(-1, 1);
 }
 
 Vector2D RandomFunction::GetGradient(const Vector2D& velocity, Agent* agent, const WorldBase * world) const
 {
-	return Vector2D(agent->computeRandomNumber(-1, 1), agent->computeRandomNumber(-1, 1));
+	return Vector2D(agent->ComputeRandomNumber(-1, 1), agent->ComputeRandomNumber(-1, 1));
 }

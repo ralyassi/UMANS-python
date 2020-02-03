@@ -41,7 +41,7 @@ float Policy::getInteractionRange() const
 
 Vector2D Policy::getNewVelocity(Agent* agent, WorldBase * world)
 {
-	if (agent->ComputePreferredVelocity().isZero())
+	if (agent->getPreferredVelocity().isZero())
 		return Vector2D(0, 0);
 
 	// compute a new velocity using a certain optimization method

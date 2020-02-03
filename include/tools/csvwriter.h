@@ -70,9 +70,6 @@ public:
     void appendPedPosition(int pid, const Vector2D& pos, float t);
     void appendPedPositions(std::map<int, Vector2D> &poss, float t);
 
-    void appendPedTrajectort(int pid, const std::vector<Vector2D>& traj);
-    void appendTrajectories(const std::vector<std::vector<Vector2D> >& trajs);
-
 	~CSVWriter();
 };
 

@@ -264,7 +264,7 @@ bool XMLParser::loadConfig(const std::string &filename, CrowdSimulator * crowdsi
 		agentElement->QueryIntAttribute("id", &agentID);
 
 		// optional agent parameters (if they are not provided, we use the default ones)
-		AgentSettings settings; 
+		Agent::Settings settings; 
 		agentElement->QueryFloatAttribute("rad", &settings.radius_);
 		agentElement->QueryFloatAttribute("pref_speed", &settings.preferred_speed_);
 		agentElement->QueryFloatAttribute("max_speed", &settings.max_speed_);

@@ -159,7 +159,7 @@ private:
 	/// Creates a new Agent object to be added to the simulation at the given time.
 	/// If the given time has already been reached, the agent will be added to the simulation immediately. 
 	/// Otherwise, the agent will be scheduled for insertion at the given moment.
-	Agent* addAgent(const Vector2D& position, const AgentSettings& settings, size_t desiredID = std::numeric_limits<size_t>::max(), float startTime = 0);
+	Agent* addAgent(const Vector2D& position, const Agent::Settings& settings, size_t desiredID = std::numeric_limits<size_t>::max(), float startTime = 0);
 
 	/// Tries to remove the agent with the given ID from the simulation.
 	bool removeAgent(int id);

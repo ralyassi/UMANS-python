@@ -55,7 +55,7 @@ float Moussaid::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase 
 	float DC = getDistanceToCollisionAtPreferredSpeed(dir, agent, neighbors);
 
 	// compute the cost for this direction, assuming maximum speed
-	float K = d_max * d_max + DC * DC - 2 * d_max * DC*cosAngle(dir, agent->ComputePreferredVelocity());
+	float K = d_max * d_max + DC * DC - 2 * d_max * DC*cosAngle(dir, agent->getPreferredVelocity());
 	K += 1;
 
 	// compute the optimal speed for this direction

@@ -40,7 +40,7 @@ Vector2D SocialForcesAvoidance::ComputeAgentInteractionForce(const Agent* agent,
 		return Vector2D(0, 0);
 
 	float Vb = other.velocity.magnitude();
-	const Vector2D& eb = other.realAgent->ComputePreferredVelocity().getnormalized();
+	const Vector2D& eb = other.realAgent->getPreferredVelocity().getnormalized();
 
 	// B = semi-minor axis of an ellipse, describing the repulsive potential
 	float magR2 = (R - Vb * dt*eb).magnitude();

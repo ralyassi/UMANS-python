@@ -31,8 +31,8 @@ using namespace std;
 float Karamouzas::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase * world) const
 {
 	const auto& neighbors = agent->getNeighborSubsetInRange(range_);
-	const auto& prefVelocity = agent->ComputePreferredVelocity();
-	const auto& currentVelocity = agent->ComputePreferredVelocity();
+	const auto& prefVelocity = agent->getPreferredVelocity();
+	const auto& currentVelocity = agent->getVelocity();
 	const auto& speed = velocity.magnitude();
 	const float maxSpeed = agent->getMaximumSpeed();
 

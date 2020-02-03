@@ -24,10 +24,11 @@
 #include <core/agent.h>
 #include <core/worldBase.h>
 
-Agent::Agent(size_t id, const AgentSettings& settings) :
+Agent::Agent(size_t id, const Agent::Settings& settings) :
     id_(id), settings_(settings), 
 	position_(0, 0),
     velocity_(0, 0),
+	preferred_velocity_(0, 0),
     next_velocity_(0, 0),
     goal_(0, 0),
 	velocity_without_forces_(0,0),
@@ -38,7 +39,9 @@ Agent::Agent(size_t id, const AgentSettings& settings) :
 	RNGengine_.seed((unsigned int)id);
 }
 
-void Agent::computeNeighbors(WorldBase* world)
+#pragma region [Simulation-loop methods]
+
+void Agent::ComputeNeighbors(WorldBase* world)
 {
 	// get the query radius
 	float range = getPolicy()->getInteractionRange();
@@ -47,28 +50,26 @@ void Agent::computeNeighbors(WorldBase* world)
 	neighbors_ = world->getNeighbours(position_, range, this);
 }
 
-NeighborList Agent::getNeighborSubsetInRange(float range) const
+void Agent::ComputePreferredVelocity()
 {
-	NeighborList result; 
-	
-	// Add neighbors as long as they are close enough to the agent.
-	// The "neighbors" list is sorted by distance, so filtering is easy.
-	const float sqrRange = range * range;
-	for (const auto& neighbor : neighbors_)
-	{
-		if ((neighbor.position - position_).sqrMagnitude() > sqrRange)
-			break;
-		result.push_back(neighbor);
-	}
-	return result;
+	if (hasReachedGoal())
+		preferred_velocity_ = Vector2D(0, 0);
+
+	else
+		preferred_velocity_ = (goal_ - position_).getnormalized() * getPreferredSpeed();
 }
 
-void Agent::computeContactForces(WorldBase* world)
+void Agent::ComputeNextVelocity(WorldBase* world)
+{
+	next_velocity_ = getPolicy()->getNewVelocity(this, world);
+}
+
+void Agent::ComputeContactForces(WorldBase* world)
 {
 	contact_forces_ = getPolicy()->computeContactForces(this, world);
 }
 
-void Agent::updateVelocityAndPosition(float dt)
+void Agent::UpdateVelocityAndPosition(float dt)
 {
 	// The concept of a "relaxation time" is already part of the policy. 
 	// So, we may assume that next_velocity_ can be used immediately, without interpolation.
@@ -88,10 +89,34 @@ void Agent::updateVelocityAndPosition(float dt)
 	position_ = position_ + (velocity_ * dt);
 }
 
-void Agent::runPolicy(WorldBase* world)
+#pragma endregion
+
+#pragma region [Advanced getters]
+
+NeighborList Agent::getNeighborSubsetInRange(float range) const
 {
-	next_velocity_ = getPolicy()->getNewVelocity(this, world);
+	NeighborList result;
+
+	// Add neighbors as long as they are close enough to the agent.
+	// The "neighbors" list is sorted by distance, so filtering is easy.
+	const float sqrRange = range * range;
+	for (const auto& neighbor : neighbors_)
+	{
+		if ((neighbor.position - position_).sqrMagnitude() > sqrRange)
+			break;
+		result.push_back(neighbor);
+	}
+	return result;
 }
+
+bool Agent::hasReachedGoal() const
+{
+	return (goal_ - position_).sqrMagnitude() <= getRadius() * getRadius();
+}
+
+#pragma endregion
+
+#pragma region [Basic setters]
 
 void Agent::setPosition(const Vector2D &position)
 {
@@ -114,20 +139,9 @@ void Agent::setGoal(const Vector2D &goal)
 		viewing_direction_ = (goal_ - position_).getnormalized();
 }
 
-bool Agent::hasReachedGoal() const
-{
-	return (goal_ - position_).sqrMagnitude() <= getRadius() * getRadius();
-}
+#pragma endregion
 
-Vector2D Agent::ComputePreferredVelocity() const
-{
-	if (hasReachedGoal())
-		return Vector2D(0, 0);
-
-	return (goal_ - position_).getnormalized() * getPreferredSpeed();
-}
-
-float Agent::computeRandomNumber(float min, float max)
+float Agent::ComputeRandomNumber(float min, float max)
 {
 	auto distribution = std::uniform_real_distribution<float>(min, max);
 	return distribution(RNGengine_);

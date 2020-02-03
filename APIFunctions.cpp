@@ -115,7 +115,7 @@ extern "C" {
 			return false;
 
 		// fill in the agent's settings
-		AgentSettings settings;
+		Agent::Settings settings;
 		settings.radius_ = radius;
 		settings.preferred_speed_ = prefSpeed;
 		settings.max_speed_ = maxSpeed;

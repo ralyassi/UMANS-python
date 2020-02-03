@@ -72,7 +72,7 @@ void WorldToric::updateAllAgents()
 		Agent* agent = agents_[i];
 		
 		// update the agent's velocity and position as usual
-		agent->updateVelocityAndPosition(delta_time_);
+		agent->UpdateVelocityAndPosition(delta_time_);
 		
 		// if the agent has crossed the bounding rectangle, warp it to the other side
 		Vector2D nextPosition = agent->getPosition();

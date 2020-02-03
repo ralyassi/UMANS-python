@@ -32,7 +32,7 @@ float VanToll::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase *
 {
 	const Vector2D& currentPos = agent->getPosition();
 	const Vector2D& currentVel = agent->getVelocity();
-	const Vector2D& prefVel = agent->ComputePreferredVelocity();
+	const Vector2D& prefVel = agent->getPreferredVelocity();
 	const float prefSpeed = prefVel.magnitude();
 	const float speed = velocity.magnitude();
 
