@@ -27,9 +27,24 @@
 
 #include <core/costFunction.h>
 
-/*
- * The cost fuction used by the original implementation of RVO (Reciprocal Velocity Obstacles).
- */
+/// <summary>An implementation of the full navigation function proposed by van den Berg et al., 
+/// in the paper "Reciprocal velocity obstacles for real-time multi-agent navigation" (2008).</summary>
+/// <remarks>Although the %RVO paper describes the navigation problem in a closed mathematical form, 
+/// the authors eventually propose a sampling-based implementation. 
+/// Thus, our implementation does not contain a closed-form solution for finding the optimal velocity.
+///
+/// Note: This is *not* the %ORCA method (sometimes referred to as "RVO2") that uses linear programming.
+/// 
+/// Note: This cost function already includes a goal-reaching component.
+/// 
+/// ### Definition:
+/// cost(v') = w / TimeToCollision(v') + || vPref - v' ||
+/// ### Name in XML files:
+/// <tt>%RVO</tt>
+/// ### Parameters: 
+/// <list>
+/// <item>w: A weight for one of the two main components of the cost function.</item>
+/// </list></remarks>
 class RVO : public CostFunction
 {
 private:

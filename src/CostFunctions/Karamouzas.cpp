@@ -54,7 +54,7 @@ float Karamouzas::GetCost(const Vector2D& velocity, Agent* agent, const WorldBas
 	float A = alpha * (1 - cosAngle(velocity, prefVelocity)/2.0f);
 	float B = beta * abs(speed - currentVelocity.magnitude()) / maxSpeed;
 	float C = gamma * (velocity - prefVelocity).magnitude() / (2 * maxSpeed);
-	float D = delta * (tMax - TTC) / tMax;
+	float D = delta * std::max(0.0f, t_max - TTC) / t_max;
 
 	return A + B + C + D;
 }
@@ -122,5 +122,5 @@ void Karamouzas::parseParameters(const CostFunctionParameters & params)
 	params.ReadFloat("beta", beta);
 	params.ReadFloat("gamma", gamma);
 	params.ReadFloat("delta", delta);
-	params.ReadFloat("t_max", tMax);
+	params.ReadFloat("t_max", t_max);
 }

@@ -27,10 +27,17 @@
 
 #include <core/costFunction.h>
 
-/*
- * An implementation of the collision-avoidance cost function proposed by Karamouzas & Overmars
- * in the paper "A velocity-based approach for simulating human collision avoidance" (2010).
- */
+/// <summary>An implementation of the collision-avoidance cost function proposed by %Karamouzas & Overmars, 
+/// in the paper "A velocity-based approach for simulating human collision avoidance" (2010).</summary>
+/// <remarks>
+/// Note: This cost function already includes a goal-reaching component.
+/// ### Name in XML files:
+/// <tt>%Karamouzas</tt>
+/// ### Parameters: 
+/// <list>
+/// <item>alpha, beta, gamma, delta (float): Scalars for the four main components of the cost function.</item>
+/// <item>t_max (float): The maximum time-to-collision to consider.</item>
+/// </list></remarks>
 class Karamouzas : public CostFunction
 {
 private:
@@ -38,12 +45,12 @@ private:
 	float beta = 0.5f;
 	float gamma = 1;
 	float delta = 1;
-	float tMax = 8;
+	float t_max = 8;
 
 	// thresholds for time to collision
 	const float tc_min = 2.5f;
 	const float tc_mid = 6;
-	const float tc_max = tMax;
+	const float tc_max = t_max;
 
 	// thresholds for the max angular deviation
 	const float d_min = 0.05f; // theoretically 0, but we don't want to accidentally ignore the preferred velocity due to numerical errors
