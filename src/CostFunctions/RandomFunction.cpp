@@ -23,10 +23,6 @@
 
 #include <CostFunctions/RandomFunction.h>
 #include <core/agent.h>
-#include "core/costFunctionFactory.h"
-
-#include <iostream>
-using namespace std;
 
 RandomFunction::RandomFunction() : CostFunction() {}
 

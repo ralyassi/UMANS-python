@@ -57,7 +57,7 @@ float VanToll::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase *
 	const float Weight_DeviationFromCurrentAngle = 1;
 
 	const float candidateCost =
-		Weight_DistanceToCollision * (maxDistance - distanceToCollision) +
+		Weight_DistanceToCollision * (max_distance - distanceToCollision) +
 		Weight_DeviationFromPreferredAngle * deviationFromPreferredAngle +
 		Weight_DeviationFromPreferredSpeed * deviationFromPreferredSpeed +
 		Weight_DeviationFromCurrentAngle * deviationFromCurrentAngle;

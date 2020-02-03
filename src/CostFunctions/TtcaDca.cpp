@@ -24,11 +24,7 @@
 #include <CostFunctions/TtcaDca.h>
 #include <core/worldBase.h>
 #include <core/agent.h>
-#include <math.h>
-#include <limits>
-#include <iostream>
-#include "tools/Matrix.h"
-#include "core/costFunctionFactory.h"
+#include <tools/Matrix.h>
 
 using namespace std;
 

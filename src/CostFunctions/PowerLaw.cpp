@@ -24,14 +24,6 @@
 #include <CostFunctions/PowerLaw.h>
 #include <core/agent.h>
 #include <core/worldBase.h>
-#include <tools/Matrix.h>
-#include "core/costFunctionFactory.h"
-
-#include <algorithm>
-#include <iostream>
-#include <vector>
-#include <memory>
-using namespace std;
 
 #define _EPSILON 0.00001f
 

@@ -23,7 +23,6 @@
 
 #include <CostFunctions/GoalReachingForce.h>
 #include <core/agent.h>
-#include "core/costFunctionFactory.h"
 
 Vector2D GoalReachingForce::ComputeForce(Agent* agent, const WorldBase* world) const
 {

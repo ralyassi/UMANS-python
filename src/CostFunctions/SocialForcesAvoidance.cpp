@@ -24,11 +24,6 @@
 #include <CostFunctions/SocialForcesAvoidance.h>
 #include <core/agent.h>
 #include <core/worldBase.h>
-#include "core/costFunctionFactory.h"
-
-#include <algorithm>
-#include <iostream>
-using namespace std;
 
 Vector2D SocialForcesAvoidance::ComputeAgentInteractionForce(const Agent* agent, const PhantomAgent& other) const
 {

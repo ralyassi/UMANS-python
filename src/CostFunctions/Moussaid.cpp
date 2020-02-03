@@ -24,7 +24,6 @@
 #include <CostFunctions/Moussaid.h>
 #include <core/worldBase.h>
 #include <core/agent.h>
-#include "core/costFunctionFactory.h"
 
 using namespace std;
 

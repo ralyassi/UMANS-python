@@ -27,7 +27,7 @@
 
 #include <core/costFunction.h>
 
-/// <summary>An implementation of a custom navigation function by Wouter van Toll,
+/// <summary>A custom navigation function by Wouter van Toll,
 /// also used in the paper "Connecting global and local agent navigation via topology" (2019).</summary>
 /// <remarks>
 /// Note: This cost function already includes a goal-reaching component.
