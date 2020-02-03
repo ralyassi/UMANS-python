@@ -26,10 +26,15 @@
 #define LIB_RANDOM_FUNCTION_H
 
 #include <core/costFunction.h>
-/*
- * Generates a random value in the range [-1, 1]. 
- * Useful to add noise to break symetries.
- */
+
+
+/// <summary>A "fake" navigation function that produces random costs and gradients.</summary>
+/// <remarks>This cost function can be used to add noise to an agent's navigation.
+/// ### Name in XML files:
+/// <tt>%RandomFunction</tt>
+/// ### Parameters: 
+/// None
+/// </remarks>
 class RandomFunction : public CostFunction
 {
 public:
@@ -37,7 +42,10 @@ public:
 	virtual ~RandomFunction() {}
 	const static std::string GetName() { return "RandomFunction"; }
 
+	/// Computes a random cost between -1 and 1.
 	virtual float GetCost(const Vector2D& velocity, Agent* agent, const WorldBase * world) const override;
+
+	/// Computes a random gradient with both the X and Y component between -1 and 1.
 	virtual Vector2D GetGradient(const Vector2D& velocity, Agent* agent, const WorldBase * world) const override;
 };
 
