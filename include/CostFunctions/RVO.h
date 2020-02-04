@@ -36,6 +36,7 @@
 /// Note: This is *not* the %ORCA method (sometimes referred to as "RVO2") that uses linear programming.
 /// 
 /// Note: This cost function already includes a goal-reaching component.
+/// To reproduce the original method, use this cost function in a sampling-based policy.
 /// 
 /// ### Definition:
 /// cost(v') = w / TimeToCollision(v') + || vPref - v' ||

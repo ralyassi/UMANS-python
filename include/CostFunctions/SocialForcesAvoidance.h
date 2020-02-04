@@ -33,7 +33,8 @@
 /// This paper defines a force per neighboring agent, and thus the implementation inherits from AgentInteractionForces.
 ///
 /// Note: This cost function does *not* include a goal-reaching component. 
-/// To reproduce the full navigation method, use a policy that combines this force with GoalReachingForce.
+/// To reproduce the full navigation method, use a gradient-based policy that combines this force with GoalReachingForce.
+///
 /// ### Name in XML files:
 /// <tt>%SocialForcesAvoidance</tt>
 /// ### Parameters:

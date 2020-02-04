@@ -31,6 +31,8 @@
 /// also used in the paper "Connecting global and local agent navigation via topology" (2019).</summary>
 /// <remarks>
 /// Note: This cost function already includes a goal-reaching component.
+/// To reproduce the original method, use this cost function in a sampling-based policy.
+///
 /// ### Name in XML files:
 /// <tt>%VanToll</tt>
 /// ### Parameters: 

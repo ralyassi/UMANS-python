@@ -33,7 +33,9 @@
 /// Note: This cost function already includes a goal-reaching component.
 /// 
 /// The original paper presents a closed-form solution for finding the optimal velocity.
-/// Our implementation (currently) does not contain this closed-form solution, and it approximates it by sampling instead.
+/// Our implementation (currently) does not contain this closed-form solution.
+/// To obtain an approximation of the original method, use this cost function in a sampling-based policy.
+/// 
 /// ### Name in XML files:
 /// <tt>%PLEdestrians</tt>
 /// ### Parameters: 

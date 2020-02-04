@@ -20,12 +20,20 @@
 **
 **	Contact : crowd_group@inria.fr
 */
-#include "tinyxml2.h"
 #include <core/costFunction.h>
+
 #include <core/worldBase.h>
+#include <tools/Matrix.h>
+#include "tinyxml2.h"
 
 CostFunction::CostFunction() {}
 CostFunction::~CostFunction() {}
+
+Vector2D CostFunction::RotateGradientToEuclideanCoordinates(const float GradTh, const float GradS, const Vector2D& direction, const float speed) const
+{
+	Matrix R(Vector2D(direction.y(), -direction.x()), direction);
+	return R * (Vector2D(sin(GradTh), 1 - cos(GradTh))*speed + Vector2D(0, GradS));
+}
 
 Vector2D CostFunction::GetGradient(const Vector2D& velocity, Agent* agent, const WorldBase* world) const
 {

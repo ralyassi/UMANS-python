@@ -236,6 +236,15 @@ protected:
 		const float radius1, const Vector2D& position1, const Vector2D& velocity1,
 		const float radius2, const Vector2D& position2, const Vector2D& velocity2) const;
 
+	/// <summary>Converts a gradient in the "(angle,speed) domain" to a gradient in the Euclidean (vx,vy) domain.</summary>
+	/// <param name="GradTh">The angular component of the gradient to convert.</param>
+	/// <param name="GradS">The speed component of the gradient to convert.</param>
+	/// <param name="direction">The directional vector that defines the basis of the angle-speed coordinate system.</param>
+	/// <param name="speed">The speed that defines the scale of the angle-speed coordinate system.</param>
+	/// <returns>A Vector2D that represents the same gradient in the (vx,vy) domain.</returns>
+	Vector2D RotateGradientToEuclideanCoordinates(
+		const float GradTh, const float GradS, const Vector2D& direction, const float speed) const;
+
 	/// @}
 #pragma endregion
 

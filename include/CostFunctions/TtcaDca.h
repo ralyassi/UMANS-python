@@ -35,7 +35,8 @@
 /// In fact, the original algorithm by Dutra et al. uses only the gradient and not the cost itself.
 /// Thus, to reproduce the full navigation method, use a policy with gradient-based optimization.
 ///
-/// Note: A goal-reaching component is already included in this cost function.
+/// Note: This cost function already includes a goal-reaching component.
+/// To reproduce the original method, use this cost function in a gradient-based policy.
 ///
 /// This algorithm originally simulates the agent's vision via rendering. We use a simple approximation of this.
 /// ### Name in XML files:

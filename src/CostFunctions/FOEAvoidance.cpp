@@ -22,39 +22,35 @@
 */
 
 #include <CostFunctions/FOEAvoidance.h>
-#include "core/costFunctionFactory.h"
 #include <core/agent.h>
 #include <core/worldBase.h>
 #include <tools/Matrix.h>
 
-#include <algorithm>
-#include <iostream>
-#include <vector>
-#include <memory>
-#include <algorithm>
 using namespace std;
 
 constexpr auto SMALL_NUMBER = 0.01;
 constexpr auto MIN_DISTANCE = 0.1;
 constexpr auto MIN_VELOCITY = 0.01;
 
-float sgn(float val) {
+float sgn(float val)
+{
 	return (float)((0 < val) - (val < 0));
 }
 
-float Importance(float ttc) {
-	if (ttc < 0.f || ttc > 10.f) {
+float Importance(float ttc)
+{
+	if (ttc < 0.f || ttc > 10.f)
 		return 0.f;
-	}
+
 	float t0 = 5, I0 = 10, a = -I0 / t0;
 	float I = a * ttc + I0;
 	return clamp(I, 0.1f, 10.f);
 	//return 1;
 }
 
-float FOEAvoidance::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase * world) const {
-
-	if (velocity.magnitude() == 0)
+float FOEAvoidance::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase * world) const
+{
+	if (velocity.isZero())
 		return 0; 
 	
 	const Vector2D& Position = agent->getPosition();
@@ -87,10 +83,10 @@ float FOEAvoidance::GetCost(const Vector2D& velocity, Agent* agent, const WorldB
 	return Cost;
 }
 
-Vector2D FOEAvoidance::GetGradient(const Vector2D& velocity, Agent* agent, const WorldBase * world) const {
-
-	if (velocity.magnitude() == 0)
-		return 0; 
+Vector2D FOEAvoidance::GetGradient(const Vector2D& velocity, Agent* agent, const WorldBase * world) const
+{
+	if (velocity.isZero())
+		return Vector2D(0,0); 
 
 	const Vector2D& Position = agent->getPosition();
 	const Vector2D& Vnorm = velocity.getnormalized();

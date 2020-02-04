@@ -114,12 +114,6 @@ float TtcaDca::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase *
 	return ObstacleCost + MovementCost;
 }
 
-Vector2D rotateGradientToEuclideanCoordinates(const float GradTh, const float GradS, const Vector2D& direction, const float speed)
-{
-	Matrix R(Vector2D(direction.y(), -direction.x()), direction);
-	return R * (Vector2D(sin(GradTh), 1 - cos(GradTh))*speed + Vector2D(0, GradS));
-}
-
 Vector2D TtcaDca::GetGradient(const Vector2D& velocity, Agent* agent, const WorldBase * world) const
 {
 	const float Radius = agent->getRadius();
@@ -228,12 +222,12 @@ Vector2D TtcaDca::GetGradient(const Vector2D& velocity, Agent* agent, const Worl
 	if (VelMagnitude < 0.1)
 	{
 		// If the velocity is exactly zero, then the transformation will return (0,0) and the agent will never start moving.
-		Gradient = rotateGradientToEuclideanCoordinates(GradTh, GradS,
+		Gradient = RotateGradientToEuclideanCoordinates(GradTh, GradS,
 			agent->getPreferredVelocity().getnormalized(), agent->getPreferredVelocity().magnitude());
 	}
 	else
 	{
-		Gradient = rotateGradientToEuclideanCoordinates(GradTh, GradS, VelNorm, VelMagnitude);
+		Gradient = RotateGradientToEuclideanCoordinates(GradTh, GradS, VelNorm, VelMagnitude);
 	}
 
 	return Gradient;

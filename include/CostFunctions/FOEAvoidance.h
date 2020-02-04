@@ -28,10 +28,19 @@
 
 #include <core/costFunction.h>
 
-/*
- * Deviates the trajectory of the agent to prevent collisions.
- * Uses FOE to detect and prevent collisions. Only angular motion.
- */
+/// <summary>An implementation of the collision-avoidance cost function proposed by Lopez et al.,
+/// in the paper "Character navigation in dynamic environments based on optical flow" (2019).</summary>
+/// <remarks>This cost function attempts to achieve collision avoidance based on a neighbor's focus of expansion (FOE), 
+/// which is a point in an agent's view indicating the neighbor's relative motion.
+///
+/// The gradient of this cost function has been explicitly implemented.
+/// Thus, this cost function is suitable for use in a gradient-based policy.
+/// 
+/// ### Name in XML files:
+/// <tt>%FOEAvoidance</tt>
+/// ### Parameters:
+/// None
+/// </remarks>
 class FOEAvoidance : public CostFunction
 {
  public:

@@ -28,11 +28,11 @@ using namespace std;
 
 
 // (𝑥 − 2)^2  ==> 𝑥* = 2
-double testfunc(Vector2D x, Vector2D* grad = NULL)
+double testfunc(Vector2D x, Vector2D* grad = nullptr)
 {
     double y = pow(x.x() -2, 2);
     cout << "f(" << x.x() << ") = " << y << endl;
-    if(grad)
+    if (grad)
     {
         double g = 2 * pow((x.x()-2), 1);
         cout << "grad(" << x.x() << ") = " << g << endl;
@@ -43,7 +43,7 @@ double testfunc(Vector2D x, Vector2D* grad = NULL)
 
 double f(Vector2D x)
 {
-    return testfunc(x, NULL);
+    return testfunc(x, nullptr);
 }
 
 int main(int argc, char *argv[])
