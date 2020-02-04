@@ -16,7 +16,7 @@
 **
 ** Authors: Axel Lopez Gandia, Javad Amirian, Florian Berton,
 **	Julien Legros, Lucas Pelerin, Beatriz Cabrero Daniel, Fabien Grzeskowiak,
-**	Alicia Nic�s Miquel, Alexandre Bonneau, Wouter Van toll, Benjamin Niay.
+**	Alicia Nicás Miquel, Alexandre Bonneau, Wouter Van toll, Benjamin Niay.
 **
 **	Contact : crowd_group@inria.fr
 */
@@ -74,7 +74,7 @@ void CrowdSimulator::RunSimulationUntilEnd()
 {
 	if (nrIterations_ <= 0)
 	{
-		std::cout << "Error: The number of iterations for the simulation is not correctly specified." << std::endl
+		std::cerr << "Error: The number of iterations for the simulation is not correctly specified." << std::endl
 			<< "The simulation cannot be run because it is unclear when it should end." << std::endl;
 		return;
 	}
@@ -106,7 +106,7 @@ bool CrowdSimulator::FromConfigFile_loadWorld(const tinyxml2::XMLElement* worldE
 
 	if (worldType == WorldType::UNKNOWN)
 	{
-		std::cout << "Warning: No valid world type specified in the XML file. Selecting default type (Infinite)." << std::endl;
+		std::cerr << "Warning: No valid world type specified in the XML file. Selecting default type (Infinite)." << std::endl;
 		worldType = WorldType::INFINITE;
 	}
 
@@ -140,99 +140,71 @@ bool CrowdSimulator::FromConfigFile_loadWorld(const tinyxml2::XMLElement* worldE
 
 bool CrowdSimulator::FromConfigFile_loadPolicy(const tinyxml2::XMLElement* policyElement)
 {
-	// load the ID
+	// --- Read mandatory parameters
+	
+	// Unique policy ID
 	int policyID;
 	policyElement->QueryIntAttribute("id", &policyID);
 
-	Policy* pl = new Policy();
-
 	// Optimization method
 	auto methodName = policyElement->Attribute("OptimizationMethod");
-	OptimizationMethod method = OptimizationMethodFromString(methodName == nullptr ? "" : methodName);
-	if (method == OptimizationMethod::ERROR)
+	Policy::OptimizationMethod method;
+	if (!Policy::OptimizationMethodFromString(methodName == nullptr ? "" : methodName, method))
 	{
 		std::cerr << "Error in Policy " << policyID << ": Optimization method invalid." << std::endl;
-		delete pl;
 		return false;
 	}
-	pl->setOptimizationMethod(method);
-
-	// Relaxation time (optional)
-	float relaxationTime = 0;
-	if (policyElement->QueryFloatAttribute("RelaxationTime", &relaxationTime) == tinyxml2::XMLError::XML_SUCCESS)
-		pl->setRelaxationTime(relaxationTime);
-
-	// Force scale (optional)
-	float contactForceScale = 0;
-	if (policyElement->QueryFloatAttribute("ContactForceScale", &contactForceScale) == tinyxml2::XMLError::XML_SUCCESS)
-		pl->setContactForceScale(contactForceScale);
 
 	// Sampling parameters
-	if (method == OptimizationMethod::SAMPLING)
+	SamplingParameters params;
+	if (method == Policy::OptimizationMethod::SAMPLING)
 	{
-		SamplingParameters params;
 		policyElement->QueryAttribute("SamplingAngle", &params.angle);
 		policyElement->QueryAttribute("SpeedSamples", &params.speedSamples);
 		policyElement->QueryAttribute("AngleSamples", &params.angleSamples);
 		policyElement->QueryAttribute("RandomSamples", &params.randomSamples);
 
+		// type of sampling (= random or regular)
+		const char * res = policyElement->Attribute("SamplingType");
+		if (res != nullptr && !SamplingParameters::TypeFromString(res, params.type))
+			std::cerr << "Policy " << policyID << ": sampling type invalid, using default (regular)." << std::endl;
+		
 		// base velocity (= origin of the cone or circle being sampled)
-		const char * res = policyElement->Attribute("SamplingBase");
-		if (res != nullptr)
-		{
-			SamplingBase method = SamplingBaseFromString(res);
-			if (method == SamplingBase::ERROR)
-				std::cerr << "Policy " << policyID << ": sampling base invalid, using default (zero)." << std::endl;
-			else
-				params.base = method;
-		}
+		res = policyElement->Attribute("SamplingBase");
+		if (res != nullptr && !SamplingParameters::BaseFromString(res, params.base))
+			std::cerr << "Policy " << policyID << ": sampling base invalid, using default (zero)." << std::endl;
 
 		// base direction (= central direction of the cone or circle)
 		res = policyElement->Attribute("SamplingBaseDirection");
-		if (res != nullptr)
-		{
-			SamplingBaseDirection method = SamplingBaseDirectionFromString(res);
-			if (method == SamplingBaseDirection::ERROR)
-				std::cerr << "Policy " << policyID << ": sampling base direction invalid, using default (current velocity)." << std::endl;
-			else
-				params.baseDirection = method;
-		}
+		if (res != nullptr && !SamplingParameters::BaseDirectionFromString(res, params.baseDirection))
+			std::cerr << "Policy " << policyID << ": sampling base direction invalid, using default (current velocity)." << std::endl;
 
 		// radius (= radius of the cone or circle)
 		res = policyElement->Attribute("SamplingRadius");
-		if (res != nullptr)
-		{
-			SamplingRadius method = SamplingRadiusFromString(res);
-			if (method == SamplingRadius::ERROR)
-				std::cerr << "Policy " << policyID << ": sampling radius type invalid, using default (preferred speed)." << std::endl;
-			else
-				params.radius = method;
-		}
-
-		// type of sampling (= random or regular)
-		res = policyElement->Attribute("SamplingType");
-		if (res != nullptr)
-		{
-			SamplingType method = SamplingTypeFromString(res);
-			if (method == SamplingType::ERROR)
-				std::cerr << "Policy " << policyID << ": sampling type invalid, using default (regular)." << std::endl;
-			else
-				params.type = method;
-		}
-
-		pl->setSamplingParameters(params);
+		if (res != nullptr && !SamplingParameters::RadiusFromString(res, params.radius))
+			std::cerr << "Policy " << policyID << ": sampling radius type invalid, using default (preferred speed)." << std::endl;
 	}
 
-	// read all cost functions that belong to the policy
+	// --- Create the policy
+
+	Policy* pl = new Policy(method, params);
+
+	// --- Read optional parameters
+
+	// Relaxation time
+	float relaxationTime = 0;
+	if (policyElement->QueryFloatAttribute("RelaxationTime", &relaxationTime) == tinyxml2::XMLError::XML_SUCCESS)
+		pl->setRelaxationTime(relaxationTime);
+
+	// Force scale
+	float contactForceScale = 0;
+	if (policyElement->QueryFloatAttribute("ContactForceScale", &contactForceScale) == tinyxml2::XMLError::XML_SUCCESS)
+		pl->setContactForceScale(contactForceScale);
+
+	// --- Read and create cost functions
+
+	// read all cost functions that belong to the policy; instantiate them one by one
 	auto* funcElement = policyElement->FirstChildElement("costfunction");
-	if (!funcElement)
-	{
-		std::cerr << "Error: Policy " << policyID << "needs at least one cost function element" << std::endl;
-		delete pl;
-		return false;
-	}
-
-	// instantiate all these costFunctions
 	while (funcElement != nullptr)
 	{
 		const auto& costFunctionName = funcElement->Attribute("name");
@@ -241,6 +213,13 @@ bool CrowdSimulator::FromConfigFile_loadPolicy(const tinyxml2::XMLElement* polic
 			pl->addCostFunction(costFunction, CostFunctionParameters(funcElement));
 
 		funcElement = funcElement->NextSiblingElement();
+	}
+
+	if (!pl->getNumberOfCostFunctions() == 0)
+	{
+		std::cerr << "Error: Policy " << policyID << "needs at least one cost function element" << std::endl;
+		delete pl;
+		return false;
 	}
 
 	// --- Save the policy in the simulator
@@ -430,7 +409,7 @@ CrowdSimulator* CrowdSimulator::FromConfigFile(const std::string& filename, bool
 	// if there are no agents at this point, print a warning
 	if (crowdsimulator->getWorld()->getAgents().empty())
 	{
-		std::cout << "Warning: Failed to load any agents for the simulation." << std::endl
+		std::cerr << "Warning: Failed to load any agents for the simulation." << std::endl
 			<< "The simulation will start without agents." << std::endl;
 	}
 

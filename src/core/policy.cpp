@@ -52,7 +52,6 @@ Vector2D Policy::getNewVelocity(Agent* agent, WorldBase * world)
 	case OptimizationMethod::GLOBAL:
 		newVelocity = getNewVelocityGlobal(agent, world);
 		break;
-	case OptimizationMethod::ERROR:
 	default:
 		newVelocity = Vector2D(0, 0);
 		break;
@@ -93,8 +92,6 @@ Vector2D Policy::getNewVelocityGradient(Agent* agent, WorldBase * world)
 /// Computes a new velocity for an agent by finding the global minimum of a cost function.
 Vector2D Policy::getNewVelocityGlobal(Agent* agent, WorldBase * world)
 {
-	//std::cout << "global" << std::endl;
-	
 	// Note: True global optimization only works if this policy has a single cost function, 
 	// because it requires a closed-form solution that has to be implemented per function.
 	// If no such closed-form solution is given (or if there are multiple cost functions), we have to resort to sampling.
@@ -107,7 +104,6 @@ Vector2D Policy::getNewVelocityGlobal(Agent* agent, WorldBase * world)
 /// Computes a new velocity for an agent by approaching the global minimum of a cost function via sampling.
 Vector2D Policy::getNewVelocitySampling(Agent* agent, WorldBase * world, const SamplingParameters& params)
 {
-	//std::cout << "sampling" << std::endl;
 	return CostFunction::ApproximateGlobalMinimumBySampling(agent, world, params, cost_functions_);
 }
 
@@ -141,68 +137,63 @@ void Policy::addCostFunction(const std::shared_ptr<CostFunction>& costFunction, 
 	cost_functions_.push_back({ costFunction, coefficient });
 }
 
-void Policy::setOptimizationMethod(const OptimizationMethod &method)
-{
-	optimizationMethod_ = method;
-}
-
-void Policy::setSamplingParameters(const SamplingParameters &params)
-{
-	samplingParameters_ = params;
-}
-
-OptimizationMethod OptimizationMethodFromString(const std::string &method)
+bool Policy::OptimizationMethodFromString(const std::string &method, Policy::OptimizationMethod& result)
 {
 	if (method == "gradient")
-		return OptimizationMethod::GRADIENT;
-	if (method == "sampling")
-		return OptimizationMethod::SAMPLING;
-	if (method == "global")
-		return OptimizationMethod::GLOBAL;
-	
-	return OptimizationMethod::ERROR;
+		result = OptimizationMethod::GRADIENT;
+	else if (method == "sampling")
+		result = OptimizationMethod::SAMPLING;
+	else if (method == "global")
+		result = OptimizationMethod::GLOBAL;
+	else
+		return false;
+	return true;
 }
 
-SamplingBase SamplingBaseFromString(const std::string &method)
+bool SamplingParameters::BaseFromString(const std::string &method, SamplingParameters::Base& result)
 {
 	if (method == "zero")
-		return SamplingBase::ZERO;
-	if (method == "current velocity") 
-		return SamplingBase::CURRENT_VELOCITY;
-
-	return SamplingBase::ERROR;
+		result = Base::ZERO;
+	else if (method == "current velocity")
+		result = Base::CURRENT_VELOCITY;
+	else
+		return false;
+	return true;
 }
 
-SamplingBaseDirection SamplingBaseDirectionFromString(const std::string &method)
+bool SamplingParameters::BaseDirectionFromString(const std::string &method, SamplingParameters::BaseDirection& result)
 {
 	if (method == "unit")
-		return SamplingBaseDirection::UNIT;
-	if (method == "current velocity")
-		return SamplingBaseDirection::CURRENT_VELOCITY;
-	if (method == "preferred velocity")
-		return SamplingBaseDirection::PREFERRED_VELOCITY;
-
-	return SamplingBaseDirection::ERROR;
+		result = BaseDirection::UNIT;
+	else if (method == "current velocity")
+		result = BaseDirection::CURRENT_VELOCITY;
+	else if (method == "preferred velocity")
+		result = BaseDirection::PREFERRED_VELOCITY;
+	else
+		return false;
+	return true;
 }
 
-SamplingType SamplingTypeFromString(const std::string &method)
+bool SamplingParameters::TypeFromString(const std::string &method, SamplingParameters::Type& result)
 {
 	if (method == "regular")
-		return SamplingType::REGULAR;
-	if (method == "random")
-		return SamplingType::RANDOM;
-
-	return SamplingType::ERROR;
+		result = Type::REGULAR;
+	else if (method == "random")
+		result = Type::RANDOM;
+	else
+		return false;
+	return true;
 }
 
-SamplingRadius SamplingRadiusFromString(const std::string &method)
+bool SamplingParameters::RadiusFromString(const std::string &method, SamplingParameters::Radius& result)
 {
 	if (method == "preferred speed")
-		return SamplingRadius::PREFERRED_SPEED;
-	if (method == "maximum speed")
-		return SamplingRadius::MAXIMUM_SPEED;
-	if (method == "maximum acceleration")
-		return SamplingRadius::MAXIMUM_ACCELERATION;
-	
-	return SamplingRadius::ERROR;
+		result = Radius::PREFERRED_SPEED;
+	else if (method == "maximum speed")
+		result = Radius::MAXIMUM_SPEED;
+	else if (method == "maximum acceleration")
+		result = Radius::MAXIMUM_ACCELERATION;
+	else
+		return false;
+	return true;
 }

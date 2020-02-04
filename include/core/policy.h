@@ -34,51 +34,52 @@
 class WorldBase;
 class Agent;
 
-enum class OptimizationMethod { GRADIENT, SAMPLING, GLOBAL, ERROR = -1 };
-OptimizationMethod OptimizationMethodFromString(const std::string &method);
-
-enum class SamplingBase { ZERO, CURRENT_VELOCITY, ERROR = -1 };
-SamplingBase SamplingBaseFromString(const std::string &method);
-
-enum class SamplingBaseDirection {UNIT, CURRENT_VELOCITY, PREFERRED_VELOCITY, ERROR = -1 };
-SamplingBaseDirection SamplingBaseDirectionFromString(const std::string &method);
-
-enum class SamplingType { REGULAR, RANDOM, ERROR = -1 };
-SamplingType SamplingTypeFromString(const std::string &method);
-
-enum class SamplingRadius{ PREFERRED_SPEED, MAXIMUM_SPEED, MAXIMUM_ACCELERATION, ERROR = -1 };
-SamplingRadius SamplingRadiusFromString(const std::string &method);
-
 struct SamplingParameters
 {
+	enum class Type { REGULAR, RANDOM };
+	static bool TypeFromString(const std::string &method, Type& result);
+	
+	enum class Base { ZERO, CURRENT_VELOCITY };
+	static bool BaseFromString(const std::string &method, Base& result);
+
+	enum class BaseDirection { UNIT, CURRENT_VELOCITY, PREFERRED_VELOCITY };
+	static bool BaseDirectionFromString(const std::string &method, BaseDirection& result);
+
+	enum class Radius { PREFERRED_SPEED, MAXIMUM_SPEED, MAXIMUM_ACCELERATION };
+	static bool RadiusFromString(const std::string &method, Radius& result);
+	
 	// Default parameters for sampling:
 
+	Type type = Type::REGULAR;
+	Base base = Base::ZERO;
+	BaseDirection baseDirection = BaseDirection::CURRENT_VELOCITY;
+	Radius radius = Radius::PREFERRED_SPEED;
 	float angle = 180;
-	SamplingBase base = SamplingBase::ZERO;
-	SamplingBaseDirection baseDirection = SamplingBaseDirection::CURRENT_VELOCITY;
-	SamplingRadius radius = SamplingRadius::PREFERRED_SPEED;
-	SamplingType type = SamplingType::REGULAR;
 	int speedSamples = 4;
 	int angleSamples = 11;
 	int randomSamples = 100;
 
-	/// Returns a SamplingParameters object with the default settings for approximating global optimization.
+	/// <summary>Creates a SamplingParameters object with the default settings for approximating global optimization.</summary>
 	static SamplingParameters ApproximateGlobalOptimization()
 	{
 		SamplingParameters params;
-		params.type = SamplingType::REGULAR;
+		params.type = Type::REGULAR;
+		params.base = Base::ZERO;
+		params.baseDirection = BaseDirection::UNIT;
+		params.radius = Radius::MAXIMUM_SPEED;
 		params.angle = 360;
 		params.angleSamples = 36;
 		params.speedSamples = 5;
-		params.base = SamplingBase::ZERO;
-		params.baseDirection = SamplingBaseDirection::UNIT;
-		params.radius = SamplingRadius::MAXIMUM_SPEED;
 		return params;
 	}
 };
 
 class Policy
 {
+public:
+	enum class OptimizationMethod { GRADIENT, SAMPLING, GLOBAL };
+	static bool OptimizationMethodFromString(const std::string &method, OptimizationMethod& result);
+
 private:
 	/// A weighted list of cost functions.
 	CostFunctionList cost_functions_;
@@ -89,6 +90,8 @@ private:
 	float contactForceScale_ = 5000;
 
 public:
+	Policy(OptimizationMethod method, SamplingParameters params) : optimizationMethod_(method), samplingParameters_(params) {}
+
 	Vector2D getNewVelocity(Agent* agent, WorldBase * world);
 	Vector2D getNewVelocityGradient(Agent* agent, WorldBase * world);
 	Vector2D getNewVelocityGlobal(Agent* agent, WorldBase * world);
@@ -98,9 +101,11 @@ public:
 
 	void addCostFunction(const std::shared_ptr<CostFunction>& costFunction, const CostFunctionParameters &params);
 
-	/// Finds and returns the range of interaction of this policy. 
-	/// This is the largest "range" value among all cost functions in this policy.
-	/// It is the radius (in meters) that the agent should use for its nearest-neighbor query.
+	size_t getNumberOfCostFunctions() const { return cost_functions_.size(); }
+
+	/// <summary>Finds and returns the range of interaction of this policy.</summary>
+	/// <remarks>This is the largest "range" value among all cost functions in this policy.
+	/// It is the radius (in meters) that the agent should use for its nearest-neighbor query.</remarks>
 	float getInteractionRange() const;
 
 	inline void setRelaxationTime(float t) { relaxationTime_ = t; }
@@ -108,9 +113,6 @@ public:
 
 	inline void setContactForceScale(float s) { contactForceScale_ = s; }
 	inline float getContactForceScale() const { return contactForceScale_; }
-
-	void setOptimizationMethod(const OptimizationMethod &method);
-	void setSamplingParameters(const SamplingParameters &params);
 };
 
 

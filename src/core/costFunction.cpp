@@ -86,20 +86,20 @@ Vector2D CostFunction::ApproximateGlobalMinimumBySampling(Agent* agent, const Wo
 
 	// compute the base of the cone, or center of the circle
 	Vector2D base(0,0);
-	if (params.base == SamplingBase::ZERO) base = Vector2D(0, 0);
-	else if (params.base == SamplingBase::CURRENT_VELOCITY) base = agent->getVelocity();
+	if (params.base == SamplingParameters::Base::ZERO) base = Vector2D(0, 0);
+	else if (params.base == SamplingParameters::Base::CURRENT_VELOCITY) base = agent->getVelocity();
 
 	// compute the radius of the cone/circle
 	float radius;
-	if (params.radius == SamplingRadius::PREFERRED_SPEED) radius = agent->getPreferredSpeed();
-	else if (params.radius == SamplingRadius::MAXIMUM_SPEED) radius = agent->getMaximumSpeed();
-	else if (params.radius == SamplingRadius::MAXIMUM_ACCELERATION) radius = agent->getMaximumAcceleration();
+	if (params.radius == SamplingParameters::Radius::PREFERRED_SPEED) radius = agent->getPreferredSpeed();
+	else if (params.radius == SamplingParameters::Radius::MAXIMUM_SPEED) radius = agent->getMaximumSpeed();
+	else if (params.radius == SamplingParameters::Radius::MAXIMUM_ACCELERATION) radius = agent->getMaximumAcceleration();
 
 	// compute the base direction (a unit vector)
 	Vector2D baseDirection(1, 0);
-	if (params.baseDirection == SamplingBaseDirection::UNIT) baseDirection = Vector2D(1, 0);
-	else if (params.baseDirection == SamplingBaseDirection::CURRENT_VELOCITY) baseDirection = agent->getVelocity().getnormalized();
-	else if (params.baseDirection == SamplingBaseDirection::PREFERRED_VELOCITY) baseDirection = agent->getPreferredVelocity().getnormalized();
+	if (params.baseDirection == SamplingParameters::BaseDirection::UNIT) baseDirection = Vector2D(1, 0);
+	else if (params.baseDirection == SamplingParameters::BaseDirection::CURRENT_VELOCITY) baseDirection = agent->getVelocity().getnormalized();
+	else if (params.baseDirection == SamplingParameters::BaseDirection::PREFERRED_VELOCITY) baseDirection = agent->getPreferredVelocity().getnormalized();
 
 	// compute the maximum angle to the base direction, in radians
 	float maxAngle = (float)(params.angle / 360.0 * PI); // params.angle stores the full range (in deg); we want half of it (in rad)
@@ -109,7 +109,7 @@ Vector2D CostFunction::ApproximateGlobalMinimumBySampling(Agent* agent, const Wo
 	Vector2D bestVelocity(0, 0);
 	float bestCost = MaxFloat;
 
-	if (params.type == SamplingType::RANDOM)
+	if (params.type == SamplingParameters::Type::RANDOM)
 	{
 		for (int i = 0; i < params.randomSamples; ++i)
 		{
@@ -134,7 +134,7 @@ Vector2D CostFunction::ApproximateGlobalMinimumBySampling(Agent* agent, const Wo
 
 	// --- Option 2: Regular sampling
 
-	else if (params.type == SamplingType::REGULAR)
+	else if (params.type == SamplingParameters::Type::REGULAR)
 	{
 		// compute the difference in angle and length per iteration
 		const float startAngle = -maxAngle;

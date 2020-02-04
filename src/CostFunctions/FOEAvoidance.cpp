@@ -123,6 +123,4 @@ Vector2D FOEAvoidance::GetGradient(const Vector2D& velocity, Agent* agent, const
 	//gradv = 0;
 
 	return -1 * R*(velocity.magnitude()*Vector2D(sin(gradtheta), 1 - cos(gradtheta)) + Vector2D(0, gradv));
-
-	//cout << "Dv: " << gradv << " Dth: " << gradtheta << endl;
 }

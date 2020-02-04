@@ -51,7 +51,7 @@ std::shared_ptr<CostFunction>
     
 	Registry &registry = GetRegistry();
 	if (registry.count(name) == 0) {
-		std::cerr << "Error: cost function " << name << " does not exist, known cost functions: ";
+		std::cerr << "Error: cost function " << name << " does not exist. The following cost functions are known: ";
 		for (auto &elm : registry) {
 			std::cerr << ", " << elm.first;
 		}
