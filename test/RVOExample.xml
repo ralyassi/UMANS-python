@@ -2,8 +2,8 @@
 <Simulation delta_time="0.1" iterations="1000"/>
 <World>
     <Policies>
-        <Policy id="0" OptimizationMethod="sampling" SamplingType="random" SamplingBase="current velocity" SamplingAngle="360" RandomSamples="50" SamplingRadius="maximum acceleration">
-            <costfunction name="RVOCost" coeff="1"/>
+        <Policy id="0" OptimizationMethod="sampling" SamplingType="random" SamplingBase="current velocity" SamplingBaseDirection="unit" SamplingAngle="360" RandomSamples="250" SamplingRadius="maximum acceleration">
+            <costfunction name="RVO"/>
         </Policy>
     </Policies>
     <Agents>
