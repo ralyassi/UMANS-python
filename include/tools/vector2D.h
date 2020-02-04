@@ -28,82 +28,125 @@
 
 const double PI = 3.1415926535897;
 
-class Vector2D {
- private:
-  float x_;
-  float y_;
+/// <summary>A 2D vector, used for representing positions, velocities, etc.</summary>
+class Vector2D
+{
+private:
+	/// <summary>The x component of this vector.</summary>
+	float x_;
+	/// <summary>The y component of this vector.</summary>
+	float y_;
 
- public:
+public:
+	/// <summary>Creates a Vector2D with both components set to zero.</summary>
+	Vector2D() : x_(0.0f), y_(0.0f) {}
+	/// <summary>Creates a Vector2D with the given x and y components.</summary>
+	/// <param name="x">The desired x component of the vector.</param>
+	/// <param name="y">The desired y component of the vector.</param>
+	Vector2D(float x, float y) : x_(x), y_(y) { }
 
-  Vector2D() { 
-    x_ = 0.0; 
-    y_ = 0.0;
-  }
+	/// <summary>Retrieves the x component of this Vector2D.</summary>
+	inline float x() const { return x_; }
+	/// <summary>Retrieves the y component of this Vector2D.</summary>
+	inline float y() const { return y_; }
 
-  Vector2D(float xx, float yy) {
-    x_ = xx;
-    y_ = yy;
-  }
+	/// <summary>Computes and returns the magnitude of this Vector2D.</summary>
+	/// <returns>The vector's magnitude, i.e. sqrt(x*x + y*y).</returns>
+	inline float magnitude() const { return sqrtf(x_ * x_ + y_ * y_); }
 
-  Vector2D(Vector2D * v) {
-    this->x_ = v->x_;
-    this->y_ = v->y_;
-  }
+	/// <summary>Computes and returns the squared magnitude of this Vector2D.</summary>
+	/// <returns>The vector's squared magnitude, i.e. x*x + y*y.</returns>
+	inline float sqrMagnitude() const { return x_ * x_ + y_ * y_; }
 
-  inline float magnitude() const { return sqrtf(x_ * x_ + y_ * y_); }
-
-  inline float sqrMagnitude() const { return (float)(x_ * x_ + y_ * y_); }
-
-  void normalize() { 
-    float mag = magnitude();
-	if(mag > 0){
-	  x_ /= mag;
-	  y_ /= mag;
+	/// <summary>Normalizes this Vector2D to unit length, by dividing both x and y by the magnitude.</summary>
+	inline void normalize()
+	{ 
+		float mag = magnitude();
+		if (mag > 0)
+		{
+			x_ /= mag;
+			y_ /= mag;
+		}
 	}
-  }
-  Vector2D getnormalized() const {
-	  Vector2D Result(x_, y_);
-	  Result.normalize();
-	  return Result;
-  }
-  float dot(const Vector2D& v) const { return this->x_ * v.x_ + this->y_ * v.y_; }
 
-  void set(float x, float y) {
-    this->x_ = x;
-    this->y_ = y;
-  }
+	/// <summary>Computes and returns a Vector2D that is the normalized version of the current vector.</summary>
+	/// <returns>A Vector2D with the same direction as the current vector, but with unit length.</returns>
+	inline Vector2D getnormalized() const
+	{
+		Vector2D Result(x_, y_);
+		Result.normalize();
+		return Result;
+	}
 
-  void setX(float x) {
-      this->x_ = x;
-  }
-  void setY(float y) {
-      this->y_ = y;
-  }
+	/// <summary>Computes and returns the dot product of this Vector2D with another Vector2D.</summary>
+	/// <param name="other">Another vector.</param>
+	/// <returns>The dot product of the current Vector2D and 'other', i.e. x*other.x + y*other.y.</returns>
+	inline float dot(const Vector2D& other) const
+	{ 
+		return x_ * other.x_ + y_ * other.y_; 
+	}
 
-  inline float x() const{ return x_; }
+	/// <summary>Sets the x and y components of this Vector2D to the given values.</summary>
+	/// <param name="x">The desired new x component of this vector.</param>
+	/// <param name="y">The desired new y component of this vector.</param>
+	void set(float x, float y)
+	{
+		x_ = x;
+		y_ = y;
+	}
 
-  inline float y() const{ return y_; }
-
-  inline Vector2D& operator+=(const Vector2D& rhs) {
-	  x_ += rhs.x(); y_ += rhs.y();
-	  return *this;
-  }
+	/// <summary>Adds another Vector2D to the current Vector2D.</summary>
+	/// <param name="rhs">Another vector.</param>
+	/// <returns>A reference to the current Vector2D after the operation has been performed.</returns>
+	inline Vector2D& operator+=(const Vector2D& rhs)
+	{
+		x_ += rhs.x(); y_ += rhs.y();
+		return *this;
+	}
   
-  inline Vector2D& operator-=(const Vector2D& rhs) {
-	  x_ -= rhs.x(); y_ -= rhs.y();
-	  return *this;
-  }
+	/// <summary>Subtracts another Vector2D to the current Vector2D.</summary>
+	/// <param name="rhs">Another vector.</param>
+	/// <returns>A reference to the current Vector2D after the operation has been performed.</returns>
+	inline Vector2D& operator-=(const Vector2D& rhs)
+	{
+		x_ -= rhs.x(); y_ -= rhs.y();
+		return *this;
+	}
 
-  inline bool isZero() const { return x_ == 0 && y_ == 0; }
+	/// <summary>Checks and returns whether this Vector2D is the zero vector.</summary>
+	/// <returns>true if both x and y are 0; false otherwise.</returns>
+	inline bool isZero() const
+	{ 
+		return x_ == 0 && y_ == 0; 
+	}
 };
 
-Vector2D operator-(Vector2D lhs, Vector2D rhs);
-Vector2D operator+(Vector2D lhs, Vector2D rhs);
-Vector2D operator*(float lhs, Vector2D rhs);
-Vector2D operator*(Vector2D lhs, float rhs);
-Vector2D operator/(Vector2D lhs, float rhs);
-Vector2D operator-(Vector2D lhs);
-double norm(Vector2D x);
+#pragma region [Arithmetic operators]
+
+inline Vector2D operator-(Vector2D lhs, Vector2D rhs)
+{
+	return Vector2D(lhs.x() - rhs.x(), lhs.y() - rhs.y());
+}
+
+inline Vector2D operator+(Vector2D lhs, Vector2D rhs)
+{
+	return Vector2D(lhs.x() + rhs.x(), lhs.y() + rhs.y());
+}
+
+inline Vector2D operator*(float lhs, Vector2D rhs)
+{
+	return Vector2D(rhs.x() * lhs, rhs.y() * lhs);
+}
+
+inline Vector2D operator*(Vector2D lhs, float rhs)
+{
+	return rhs * lhs;
+}
+
+inline Vector2D operator/(Vector2D lhs, float rhs)
+{
+	return (1.0f / rhs) * lhs;
+}
 
 inline bool operator==(const Vector2D& p, const Vector2D& q)
 {
@@ -114,6 +157,15 @@ inline bool operator!=(const Vector2D& p, const Vector2D& q)
 {
 	return p.x() != q.x() || p.y() != q.y();
 }
+
+inline Vector2D operator-(Vector2D lhs)
+{
+	return Vector2D(-lhs.x(), -lhs.y());
+}
+
+#pragma endregion
+
+#pragma region [Angle-related functions]
 
 inline Vector2D rotateCounterClockwise(const Vector2D& v, float radians)
 {
@@ -154,14 +206,14 @@ inline float counterClockwiseAngle(const Vector2D& va, const Vector2D& vb)
 	return ang;
 }
 
-template<typename T>
-T clamp(T v, T min, T max) {
-	if (v < min) {
+#pragma endregion
+
+template<typename T> T clamp(T v, T min, T max)
+{
+	if (v < min) 
 		return min;
-	}
-	if (v > max) {
+	if (v > max)
 		return max;
-	}
 	return v;
 }
 

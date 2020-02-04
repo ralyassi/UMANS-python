@@ -75,17 +75,18 @@ void WorldToric::updateAllAgents()
 		agent->UpdateVelocityAndPosition(delta_time_);
 		
 		// if the agent has crossed the bounding rectangle, warp it to the other side
-		Vector2D nextPosition = agent->getPosition();
-		if (nextPosition.x() > worldSize_)
-			nextPosition.setX(nextPosition.x() - 2*worldSize_);
-		else if (nextPosition.x() < -worldSize_)
-			nextPosition.setX(nextPosition.x() + 2*worldSize_);
-		if (nextPosition.y() > worldSize_)
-			nextPosition.setY(nextPosition.y() - 2*worldSize_);
-		else if (nextPosition.y() < -worldSize_)
-			nextPosition.setY(nextPosition.y() + 2*worldSize_);
+		float x = agent->getPosition().x();
+		float y = agent->getPosition().y();
+		if (x > worldSize_)
+			x -= 2*worldSize_;
+		else if (x < -worldSize_)
+			x += 2*worldSize_;
+		if (y > worldSize_)
+			y -= 2*worldSize_;
+		else if (y < -worldSize_)
+			y += 2*worldSize_;
 
-		agent->setPosition(nextPosition);
+		agent->setPosition(Vector2D(x,y));
 	}
 }
 
