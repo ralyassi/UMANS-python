@@ -33,12 +33,6 @@
 
 #include "core/AgentKDTree.h"
 
-/*
-* Types of world allowed.
-*/
-enum WorldType { UNKNOWN, INFINITE, TORIC };
-WorldType StringToWorldType(std::string type);
-
 /// <summary>A reference to an agent in the simulation, possibly with a transposed position.
 /// Nearest-neighbor queries in WorldBase return results of this type.</summary>
 struct PhantomAgent
@@ -65,6 +59,11 @@ struct PhantomAgent
 /// <summary>An abstract class describing the world in which the simulation takes place.</summary>
 class WorldBase
 {
+public:
+	/// <summary>An enum containing the types of world in which a simulation takes place.</summary>
+	enum Type { UNKNOWN, INFINITE, TORIC };
+	static Type StringToWorldType(const std::string& type);
+
 private:
 	typedef std::pair<Agent*, double> AgentTimePair; 
 	struct AgentTimePairComparator
@@ -99,7 +98,7 @@ private:
 protected:
 	 
 	/// <summary>The type of this world, e.g. infinite or toroidal.</summary>
-	const WorldType type_;
+	const Type type_;
 
 	/// <summary>A list containing all agents that are currently in the crowd.</summary>
 	std::vector<Agent*> agents_;
@@ -119,7 +118,7 @@ protected:
 	/// excluding the agent denoted by "queryingAgent" (if it exists).</returns>
 	std::vector<const Agent*> computeNeighbors_Flat(const Vector2D& position, float search_radius, const Agent* queryingAgent) const;
 
-    WorldBase(WorldType type);
+    WorldBase(Type type);
 
 public:
 	void setNumberOfThreads(int nrThreads);
@@ -151,7 +150,7 @@ public:
 	inline const std::vector<Agent *> getAgents() const { return agents_; }
 	inline float getTime() const { return time_; }
 	inline float getDeltaTime() const { return delta_time_; }
-	inline WorldType getType() { return type_; }
+	inline Type getType() { return type_; }
 
     void setDeltaTime(float delta_time);
 

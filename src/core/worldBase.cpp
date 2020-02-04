@@ -27,17 +27,17 @@
 using namespace nanoflann;
 using namespace std;
 
-WorldType StringToWorldType(std::string type)
+WorldBase::Type WorldBase::StringToWorldType(const std::string& type)
 {
 	if (type == "Infinite")
-		return WorldType::INFINITE;
+		return Type::INFINITE;
 	else if (type == "Toric")
-		return WorldType::TORIC;
+		return Type::TORIC;
 	else
-		return WorldType::UNKNOWN;
+		return Type::UNKNOWN;
 }
 
-WorldBase::WorldBase(WorldType type) : type_(type)
+WorldBase::WorldBase(WorldBase::Type type) : type_(type)
 {
 	time_ = 0;
 	agentKDTree = nullptr;

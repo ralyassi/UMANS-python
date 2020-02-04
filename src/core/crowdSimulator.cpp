@@ -99,24 +99,24 @@ void CrowdSimulator::RunSimulationUntilEnd()
 
 bool CrowdSimulator::FromConfigFile_loadWorld(const tinyxml2::XMLElement* worldElement)
 {
-	WorldType worldType = WorldType::UNKNOWN;
+	WorldBase::Type worldType = WorldBase::Type::UNKNOWN;
 	const char* type = worldElement->Attribute("type");
 	if (type != nullptr)
-		worldType = StringToWorldType(type);
+		worldType = WorldBase::StringToWorldType(type);
 
-	if (worldType == WorldType::UNKNOWN)
+	if (worldType == WorldBase::Type::UNKNOWN)
 	{
 		std::cerr << "Warning: No valid world type specified in the XML file. Selecting default type (Infinite)." << std::endl;
-		worldType = WorldType::INFINITE;
+		worldType = WorldBase::Type::INFINITE;
 	}
 
-	if (worldType == WorldType::INFINITE)
+	if (worldType == WorldBase::Type::INFINITE)
 	{
 		world_ = std::make_unique<WorldInfinite>();
 		std::cout << "Created Infinite world." << std::endl;
 	}
 
-	else if (worldType == WorldType::TORIC)
+	else if (worldType == WorldBase::Type::TORIC)
 	{
 		float width = -1, height = -1;
 		worldElement->QueryFloatAttribute("width", &width);
