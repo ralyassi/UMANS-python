@@ -105,7 +105,6 @@ protected:
 
 	//std::vector<std::unique_ptr<Obstacle> > obstacles_;
 
-	int iterations_;
 	float delta_time_;
     float time_;
 	

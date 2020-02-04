@@ -215,7 +215,7 @@ bool CrowdSimulator::FromConfigFile_loadPolicy(const tinyxml2::XMLElement* polic
 		funcElement = funcElement->NextSiblingElement();
 	}
 
-	if (!pl->getNumberOfCostFunctions() == 0)
+	if (pl->getNumberOfCostFunctions() == 0)
 	{
 		std::cerr << "Error: Policy " << policyID << "needs at least one cost function element" << std::endl;
 		delete pl;
