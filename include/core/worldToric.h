@@ -33,11 +33,10 @@
 #include "tools/vector2D.h"
 #include <nanoflann.hpp>
 
-/**
- * Contains the state of the world (agents and obstacles).
- * Defines the scenario (Infinite, toroidal, etc).
- * Updates agent position and manages collisions.
- */
+/// <summary>An implementation of WorldBase that treats the world as a torus, i.e. with horizontal and vertical wrap-around.</summary>
+/// <remarks>The world can be interpreted as a rectangle with a certain width and height, 
+/// where any agent that goes out of bounds re-appears on the other side. 
+/// This wrap-around effect also affects nearest-neighbor queries.</remarks>
 class WorldToric : public WorldBase
 {
 	float width_;
@@ -45,7 +44,7 @@ class WorldToric : public WorldBase
 
 public:
 	WorldToric(float width, float height);
-	std::vector<PhantomAgent> ComputeNeighbors(Vector2D position, float search_radius, const Agent* queryingAgent) const override;
+	std::vector<PhantomAgent> ComputeNeighbors(const Vector2D& position, float search_radius, const Agent* queryingAgent) const override;
 	
 	/*
 	* Toric world update, agents loop in the world of size [-worldSize, worldSize] for each axis.
@@ -53,7 +52,7 @@ public:
 	virtual void updateAllAgents();
 
 private:
-	void computeNeighbors_Displaced(Vector2D position, Vector2D displacement, float search_radius, const Agent* queryingAgent,	
+	void computeNeighbors_Displaced(const Vector2D& position, const Vector2D& displacement, float search_radius, const Agent* queryingAgent,
 		std::vector<PhantomAgent>& result) const;
 };
 

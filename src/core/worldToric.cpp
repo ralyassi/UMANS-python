@@ -31,7 +31,7 @@ WorldToric::WorldToric(float width, float height)
 {
 }
 
-void WorldToric::computeNeighbors_Displaced(Vector2D position, Vector2D displacement, float search_radius, const Agent* queryingAgent,
+void WorldToric::computeNeighbors_Displaced(const Vector2D& position, const Vector2D& displacement, float search_radius, const Agent* queryingAgent,
 	std::vector<PhantomAgent>& result) const
 {
 	const auto& agents = computeNeighbors_Flat(position + displacement, search_radius, queryingAgent);
@@ -42,7 +42,7 @@ void WorldToric::computeNeighbors_Displaced(Vector2D position, Vector2D displace
 /*
 * Searches neighbors in a toric world.
 */
-std::vector<PhantomAgent> WorldToric::ComputeNeighbors(Vector2D position, float search_radius, const Agent* queryingAgent) const
+std::vector<PhantomAgent> WorldToric::ComputeNeighbors(const Vector2D& position, float search_radius, const Agent* queryingAgent) const
 {
 	// TODO: This function may be incorrect if the agent is close to a *corner*.
 	// I have the feeling there should be up to 9 queries here, instead of 5.

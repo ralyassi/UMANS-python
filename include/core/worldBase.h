@@ -130,7 +130,7 @@ public:
 	/*
 	* Virtual function. Every world does a different neighbor search.
 	*/
-	virtual std::vector<PhantomAgent> ComputeNeighbors(Vector2D position, float search_radius, const Agent* queryingAgent) const = 0;
+	virtual std::vector<PhantomAgent> ComputeNeighbors(const Vector2D& position, float search_radius, const Agent* queryingAgent) const = 0;
 
     /**
      * Computes each agent's new velocity and position

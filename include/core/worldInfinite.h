@@ -24,30 +24,17 @@
 #ifndef LIB_WORLD_INFINITE_H
 #define LIB_WORLD_INFINITE_H
 
-#include <vector>
-#include <memory>
-#include "core/agent.h"
-#include "core/obstacle.h"
-#include "core/worldBase.h"
+#include <core/worldBase.h>
+#include <core/agent.h>
+#include <tools/vector2D.h>
 
-#include "tools/vector2D.h"
-#include <nanoflann.hpp>
-
-/**
- * Contains the state of the world (agents and obstacles).
- * Defines the scenario (Infinite, toroidal, etc).
- * Updates agent position and manages collisions.
- */
+/// <summary>The simplest implementation of WorldBase: an unbounded plane with no wrap-around effects.</summary>
 class WorldInfinite : public WorldBase
 {
-  public :
-  WorldInfinite();
-
-  /*
-  * Neighbor search in an infinite world.
-  */
-  std::vector<PhantomAgent> ComputeNeighbors(Vector2D position, float search_radius, const Agent* queryingAgent) const override;
-
+public:
+	WorldInfinite();
+  
+	std::vector<PhantomAgent> ComputeNeighbors(const Vector2D& position, float search_radius, const Agent* queryingAgent) const override;
 };
 
 #endif //LIB_WORLD_INFINITE_H
