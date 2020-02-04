@@ -2,8 +2,8 @@
 <Simulation delta_time="0.033" iterations="1000"/>
 <World>
     <Policies>
-        <Policy id="0">
-            <costfunction name="GoalReaching" coeff="0.1"/>
+        <Policy id="0" OptimizationMethod="gradient">
+            <costfunction name="GoalReachingForce" coeff="0.1"/>
             <costfunction name="TtcaDca" coeff="1.0"/>
             <costfunction name="RandomFunction" coeff="0.0001"/>
         </Policy>

@@ -2,7 +2,7 @@
 <Simulation delta_time="0.033" iterations="1000" world_type="Toric" world_size="10"/>
 <World>
     <Policies>
-        <Policy id="0">
+        <Policy id="0" OptimizationMethod="gradient">
             <costfunction name="DirectionalGoalReaching" coeff="0.5"/>
             <costfunction name="FOEAvoidance" coeff="3"/>
             <costfunction name="SocialForcesAvoidance" coeff="1"/>
