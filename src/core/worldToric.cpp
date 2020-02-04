@@ -26,7 +26,8 @@
 using namespace nanoflann;
 using namespace std;
 
-WorldToric::WorldToric() : WorldBase(TORIC)
+WorldToric::WorldToric(float width, float height) 
+	: WorldBase(TORIC), width_(width), height_(height)
 {
 }
 
@@ -49,23 +50,25 @@ std::vector<PhantomAgent> WorldToric::ComputeNeighbors(Vector2D position, float 
 	vector<PhantomAgent> result;
 	computeNeighbors_Displaced(position, Vector2D(0, 0), search_radius, queryingAgent, result);
 
-	if (position.x() - search_radius < worldSize_)
-		computeNeighbors_Displaced(position, Vector2D(2 * worldSize_, 0), search_radius, queryingAgent, result);
+	if (position.x() - search_radius < -0.5*width_)
+		computeNeighbors_Displaced(position, Vector2D(width_, 0), search_radius, queryingAgent, result);
 	
-	if (position.x() + search_radius > worldSize_)
-		computeNeighbors_Displaced(position, Vector2D(-2 * worldSize_, 0), search_radius, queryingAgent, result);
+	if (position.x() + search_radius > 0.5*width_)
+		computeNeighbors_Displaced(position, Vector2D(-width_, 0), search_radius, queryingAgent, result);
 	
-	if (position.y() - search_radius < worldSize_)
-		computeNeighbors_Displaced(position, Vector2D(0, 2 * worldSize_), search_radius, queryingAgent, result);
+	if (position.y() - search_radius < -0.5*height_)
+		computeNeighbors_Displaced(position, Vector2D(0, height_), search_radius, queryingAgent, result);
 
-	if (position.x() + search_radius > worldSize_)
-		computeNeighbors_Displaced(position, Vector2D(0, -2 * worldSize_), search_radius, queryingAgent, result);
+	if (position.x() + search_radius > 0.5*height_)
+		computeNeighbors_Displaced(position, Vector2D(0, -height_), search_radius, queryingAgent, result);
 
 	return result;
 }
 
 void WorldToric::updateAllAgents()
 {
+	const float halfWidth = 0.5f * width_;
+	const float halfHeight = 0.5f * height_;
 #pragma omp parallel for
 	for (int i = 0; i < (int)agents_.size(); i++)
 	{
@@ -77,20 +80,15 @@ void WorldToric::updateAllAgents()
 		// if the agent has crossed the bounding rectangle, warp it to the other side
 		float x = agent->getPosition().x();
 		float y = agent->getPosition().y();
-		if (x > worldSize_)
-			x -= 2*worldSize_;
-		else if (x < -worldSize_)
-			x += 2*worldSize_;
-		if (y > worldSize_)
-			y -= 2*worldSize_;
-		else if (y < -worldSize_)
-			y += 2*worldSize_;
+		if (x > halfWidth)
+			x -= width_;
+		else if (x < -halfWidth)
+			x += width_;
+		if (y > halfWidth)
+			y -= height_;
+		else if (y < -halfWidth)
+			y += height_;
 
 		agent->setPosition(Vector2D(x,y));
 	}
 }
-
-void WorldToric::SetWorldSize(float size) {
-	worldSize_ = size;
-}
-

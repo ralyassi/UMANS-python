@@ -33,21 +33,21 @@ CrowdSimulator::CrowdSimulator(bool isConsoleApplication)
 	: isConsoleApplication_(isConsoleApplication)
 {
 	RegisterCostFunctions();
-	writer = nullptr;
+	writer_ = nullptr;
 	nrIterations_ = -1;
 }
 
 void CrowdSimulator::SetCSVOutputDirectory(const std::string &dirname)
 {    
-	if (writer == nullptr)
-		writer = new CSVWriter();
-	writer->setDirectory(dirname);
+	if (writer_ == nullptr)
+		writer_ = new CSVWriter();
+	writer_->setDirectory(dirname);
 }
 
 CrowdSimulator::~CrowdSimulator()
 {
-	if (writer != nullptr)
-		delete writer;
+	if (writer_ != nullptr)
+		delete writer_;
 }
 
 void CrowdSimulator::RunSimulationSteps(int nrSteps)
@@ -59,13 +59,13 @@ void CrowdSimulator::RunSimulationSteps(int nrSteps)
 		float t = world_->getTime();
 		const auto& agents = world_->getAgents();
 
-		if (writer != nullptr)
+		if (writer_ != nullptr)
 		{
 			std::map<int, Vector2D> poss;
 			for (const Agent* agent : agents)
 				poss[(int)agent->getID()] = agent->getPosition();
 
-			writer->appendPedPositions(poss, t);
+			writer_->appendPedPositions(poss, t);
 		}
 	}
 }
@@ -93,27 +93,49 @@ void CrowdSimulator::RunSimulationUntilEnd()
 	if (isConsoleApplication_)
 		std::cout << "]" << std::endl;
 
-	if (writer != nullptr)
-		writer->flush();
+	if (writer_ != nullptr)
+		writer_->flush();
 }
 
-void CrowdSimulator::createNewWorld(WorldType type)
+bool CrowdSimulator::FromConfigFile_loadWorld(const tinyxml2::XMLElement* worldElement)
 {
-	switch (type)
+	WorldType worldType = WorldType::UNKNOWN;
+	const char* type = worldElement->Attribute("type");
+	if (type != nullptr)
+		worldType = StringToWorldType(type);
+
+	if (worldType == WorldType::UNKNOWN)
 	{
-	case WorldType::INFINITE:
-		world_ = std::make_unique<WorldInfinite>();
-		std::cout << "Created Infinite world" << std::endl;
-		break;
-	case WorldType::TORIC:
-		world_ = std::make_unique<WorldToric>();
-		std::cout << "Created Toric world" << std::endl;
-		break;
-	default:
-		std::cerr << "Warning: Invalid world type. Selecting default type (Infinite)" << std::endl; 
-		world_ = std::make_unique<WorldInfinite>();
-		break;
+		std::cout << "Warning: No valid world type specified in the XML file. Selecting default type (Infinite)." << std::endl;
+		worldType = WorldType::INFINITE;
 	}
+
+	if (worldType == WorldType::INFINITE)
+	{
+		world_ = std::make_unique<WorldInfinite>();
+		std::cout << "Created Infinite world." << std::endl;
+	}
+
+	else if (worldType == WorldType::TORIC)
+	{
+		float width = -1, height = -1;
+		worldElement->QueryFloatAttribute("width", &width);
+		worldElement->QueryFloatAttribute("height", &height);
+
+		if (width > 0 && height > 0)
+		{
+			world_ = std::make_unique<WorldToric>(width, height);
+			std::cout << "Created Toric world, width " << width << " and height " << height << "." << std::endl;
+		}
+		else
+		{
+			std::cerr << "Error: No valid size specified for the toric world in the XML file." << std::endl
+				<< "Make sure to specify a non-negative width and height." << std::endl;
+			return false;
+		}
+	}
+
+	return true;
 }
 
 bool CrowdSimulator::FromConfigFile_loadPolicy(const tinyxml2::XMLElement* policyElement)
@@ -330,44 +352,33 @@ CrowdSimulator* CrowdSimulator::FromConfigFile(const std::string& filename, bool
 	// --- Otherwise, we assume that this is a "regular" config file that contains the simulation itself.
 
 	CrowdSimulator* crowdsimulator = new CrowdSimulator(isConsoleApplication);
-	WorldType worldType;
 
-	//read the simulation parameters
-	tinyxml2::XMLHandle simulationHandle = docHandle.FirstChildElement("Simulation");
-	if (tinyxml2::XMLElement* simulationElement = simulationHandle.ToElement())
+	// read the world parameters
+	auto& worldHandle = docHandle.FirstChildElement("World");
+	if (auto* worldElement = worldHandle.ToElement())
 	{
-		const char* type = simulationElement->Attribute("world_type");
-		if (type != nullptr)
-			worldType = StringToWorldType(type);
-		else
+		if (!crowdsimulator->FromConfigFile_loadWorld(worldElement))
 		{
-			std::cerr << "Warning: No world_type in the XML file. Selecting default type (Infinite)." << std::endl;
-			worldType = WorldType::INFINITE;
+			std::cerr << "Error: Failed to load the world from the XML file" << std::endl;
+			delete crowdsimulator;
+			return nullptr;
 		}
+	}
+	else
+	{
+		std::cerr << "Error: No world specified in the XML file" << std::endl;
+		delete crowdsimulator;
+		return nullptr;
+	}
 
-		crowdsimulator->createNewWorld(worldType);
-
-		if (worldType == WorldType::TORIC)
-		{
-			float size;
-			if (simulationElement->QueryFloatAttribute("world_size", &size) == tinyxml2::XMLError::XML_SUCCESS)
-			{
-				WorldToric *toric = static_cast<WorldToric*>(crowdsimulator->getWorld());
-				toric->SetWorldSize(size);
-			}
-			else
-			{
-				std::cerr << "Error: No world_size in the XML file for toric world." << std::endl;
-				delete crowdsimulator;
-				return nullptr;
-			}
-		}
-
+	// read the simulation parameters
+	auto& simulationHandle = docHandle.FirstChildElement("Simulation");
+	if (auto* simulationElement = simulationHandle.ToElement())
+	{
 		simulationElement->QueryIntAttribute("iterations", &crowdsimulator->nrIterations_);
 		float delta_time;
 		simulationElement->QueryFloatAttribute("delta_time", &delta_time);
 		crowdsimulator->getWorld()->setDeltaTime(delta_time);
-
 	}
 	else
 	{
@@ -376,8 +387,8 @@ CrowdSimulator* CrowdSimulator::FromConfigFile(const std::string& filename, bool
 		return nullptr;
 	}
 
-	//start by parsing the policies, because the agents reference them
-	tinyxml2::XMLHandle policyHandle = docHandle.FirstChildElement("World").FirstChildElement("Policies").FirstChildElement("Policy");
+	// parse the policies before the agents, because the agents reference them
+	auto& policyHandle = worldHandle.FirstChildElement("Policies").FirstChildElement("Policy");
 
 	// read all policies one by one
 	bool policyAdded = false;

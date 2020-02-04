@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Simulation delta_time="0.033" iterations="1000" world_type="Toric" world_size="30"/>
-<World>
+<Simulation delta_time="0.033" iterations="1000" />
+<World type="Toric" width="60" height="60">
     <Policies>
         <Policy id="0" OptimizationMethod="gradient">
             <costfunction name="GoalReachingForce" coeff="0.5"/>

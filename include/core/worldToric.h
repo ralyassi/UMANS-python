@@ -40,11 +40,12 @@
  */
 class WorldToric : public WorldBase
 {
-	float worldSize_;
+	float width_;
+	float height_;
+
 public:
-	WorldToric();
+	WorldToric(float width, float height);
 	std::vector<PhantomAgent> ComputeNeighbors(Vector2D position, float search_radius, const Agent* queryingAgent) const override;
-	void SetWorldSize(float size);
 	
 	/*
 	* Toric world update, agents loop in the world of size [-worldSize, worldSize] for each axis.

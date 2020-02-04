@@ -36,7 +36,7 @@ class CrowdSimulator
 private:
 
   std::unique_ptr<WorldBase> world_;
-  CSVWriter* writer;
+  CSVWriter* writer_;
   bool isConsoleApplication_;
   int nrIterations_;
 
@@ -66,12 +66,12 @@ public:
   void RunSimulationUntilEnd();
   
   /// <summary>Returns a pointer to the world in which the simulation takes place.</summary>
-  WorldBase * getWorld() { return world_.get(); }
+  WorldBase* getWorld() { return world_.get(); }
 
 private:
 	CrowdSimulator(bool isConsoleApplication);
-	void createNewWorld(WorldType type);
 
+	bool FromConfigFile_loadWorld(const tinyxml2::XMLElement* worldElement);
 	bool FromConfigFile_loadPolicy(const tinyxml2::XMLElement* policyElement);
 	bool FromConfigFile_loadAgent(const tinyxml2::XMLElement* policyElement);
 };

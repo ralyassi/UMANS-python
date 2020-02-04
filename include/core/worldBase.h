@@ -36,7 +36,7 @@
 /*
 * Types of world allowed.
 */
-enum WorldType { BASE, INFINITE, TORIC };
+enum WorldType { UNKNOWN, INFINITE, TORIC };
 WorldType StringToWorldType(std::string type);
 
 /// <summary>A reference to an agent in the simulation, possibly with a transposed position.
@@ -62,11 +62,7 @@ struct PhantomAgent
 	PhantomAgent() : realAgent(nullptr) {}
 };
 
-/**
- * Contains the state of the world (agents and obstacles).
- * Defines the scenario (Infinite, toroidal, etc).
- * Updates agent position and manages collisions.
- */
+/// <summary>An abstract class describing the world in which the simulation takes place.</summary>
 class WorldBase
 {
 private:
@@ -114,9 +110,13 @@ protected:
 	float delta_time_;
     float time_;
 	
-	/*
-	* Neighbor search for an infinite flat world (helper for other neighbor search functions).
-	*/
+	/// <summary>Computes and returns a list of all agents that lie within a given radius of a given position.</summary>
+	/// <param name="position">A query position.</param>
+	/// <param name="search_radius">A query radius.</param>
+	/// <param name="queryingAgent">A pointer to the Agent object performing the query. This agent will be excluded from the results.
+	/// Use nullptr to not exclude any agents.</param>
+	/// <returns>A list of pointers to agents queryingAgent lie within "search_radius" meters of "position", 
+	/// excluding the agent denoted by "queryingAgent" (if it exists).</returns>
 	std::vector<const Agent*> computeNeighbors_Flat(const Vector2D& position, float search_radius, const Agent* queryingAgent) const;
 
     WorldBase(WorldType type);

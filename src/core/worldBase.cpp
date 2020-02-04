@@ -34,7 +34,7 @@ WorldType StringToWorldType(std::string type)
 	else if (type == "Toric")
 		return WorldType::TORIC;
 	else
-		return WorldType::BASE;
+		return WorldType::UNKNOWN;
 }
 
 WorldBase::WorldBase(WorldType type) : type_(type)
