@@ -30,9 +30,9 @@ WorldInfinite::WorldInfinite() : WorldBase(INFINITE)
 {
 }
 
-std::vector<PhantomAgent> WorldInfinite::getNeighbours(Vector2D position, float search_radius, const Agent* queryingAgent) const
+std::vector<PhantomAgent> WorldInfinite::ComputeNeighbors(Vector2D position, float search_radius, const Agent* queryingAgent) const
 {
-	const auto& agents = getNeighboursFlat(position, search_radius, queryingAgent);
+	const auto& agents = computeNeighbors_Flat(position, search_radius, queryingAgent);
 	vector<PhantomAgent> phantoms;
 	for (const Agent* agent : agents)
 		phantoms.push_back(PhantomAgent(agent->getPosition(), agent->getVelocity(), agent));

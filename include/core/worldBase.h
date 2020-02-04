@@ -38,16 +38,30 @@
 */
 enum WorldType { BASE, INFINITE, TORIC };
 WorldType StringToWorldType(std::string type);
-/*
-* Define phantom agents. Neighbor queries should return instances of this struct.
-*/
-struct PhantomAgent {
+
+/// <summary>A reference to an agent in the simulation, possibly with a transposed position.
+/// Nearest-neighbor queries in WorldBase return results of this type.</summary>
+struct PhantomAgent
+{
+	/// <summary>The agent's position, possibly transposed to match the type of world in which the simulation takes place.</summary>
 	Vector2D position; 
+	
+	/// <summary>The agent's velocity, possibly transposed to match the type of world in which the simulation takes place.</summary>
 	Vector2D velocity;
-	const Agent * realAgent; //reference to the corresponding agent (if any)
-	PhantomAgent(Vector2D pos, Vector2D vel, const Agent * agent = nullptr) : position(pos), velocity(vel), realAgent(agent){}
-	PhantomAgent() {}
+
+	/// <summary>A pointer to the original Agent in the simulation.</summary>
+	const Agent* realAgent;
+
+	/// <summary>Creates a PhantomAgent with the given details.</summary>
+	/// <param name="pos">The position of the PhantomAgent.</param>
+	/// <param name="vel">The velocity of the PhantomAgent.</param>
+	/// <param name="agent">A pointer to the original Agent in the simulation.</param>
+	PhantomAgent(const Vector2D& pos, const Vector2D& vel, const Agent* agent) 
+		: position(pos), velocity(vel), realAgent(agent){}
+
+	PhantomAgent() : realAgent(nullptr) {}
 };
+
 /**
  * Contains the state of the world (agents and obstacles).
  * Defines the scenario (Infinite, toroidal, etc).
@@ -70,46 +84,40 @@ private:
 	/// <summary>A list of agents (sorted by time) that will be added to the simulation in the future.</summary>
 	AgentQueue agentsToAdd;
 
-  protected:
-	 
-	/// The type of this world, e.g. infinite or toroidal.
-	const WorldType type_;
+	/// <summary>A kd-tree of agent positions, used for nearest-neighbor queries.</summary>
+	AgentKDTree* agentKDTree;
 
-	/// A list containing all agents that are currently in the crowd.
-	std::vector<Agent*> agents_;
-	/// A mapping from agent IDs to positions in the agents_ list.
-	/// Because agents can be removed during the simulation, the ID of an agent is not necessarily the same 
+	/// <summary>A mapping from agent IDs to positions in the agents_ list.</summary>
+	/// <remarks>Because agents can be removed during the simulation, the ID of an agent is not necessarily the same 
 	/// as its position in the list. This is why we need this extra administration.
-	/// (We could also put all agents directly in a map, but then we could not loop over the agents in parallel with OpenMP.)
+	/// (We could also put all agents directly in a map, but then we could not loop over the agents in parallel with OpenMP.)</remarks>
 	std::map<size_t, size_t> agentPositionsInVector;
-	/// The agent ID that will be used for the next agent that gets added.
+
+	/// <summary>The agent ID that will be used for the next agent that gets added.</summary>
 	size_t nextUnusedAgentID;
 
-	std::vector<std::unique_ptr<Obstacle> > obstacles_;
-
-	/// A list containing all navigation policies, ordered by ID.
-	/// Each agent uses one of these policies for its navigation.
+	/// <summary>A list containing all navigation policies, ordered by ID.
+	/// Each agent uses one of these policies for its navigation.</summary>
 	std::map<int, Policy*> policies_;
+
+protected:
+	 
+	/// <summary>The type of this world, e.g. infinite or toroidal.</summary>
+	const WorldType type_;
+
+	/// <summary>A list containing all agents that are currently in the crowd.</summary>
+	std::vector<Agent*> agents_;
+
+	//std::vector<std::unique_ptr<Obstacle> > obstacles_;
 
 	int iterations_;
 	float delta_time_;
     float time_;
 	
-	AgentKDTree* agentKDTree;
-
-   /**
-   * Finds the nearest neighbor of an agent
-   * @param position the center of the neighborhood search
-   * @param search_radius
-   * @param queryingAgent (optional) a pointer to the agent performing the query
-   * @returns a pointer to the nearest neighbor of the agent, or a null pointer if none exists
-   */
-	const Agent* findNearestNeighborWithinRadius(const Vector2D& position, float search_radius, const Agent* queryingAgent) const;
-	
 	/*
 	* Neighbor search for an infinite flat world (helper for other neighbor search functions).
 	*/
-	std::vector<const Agent*> getNeighboursFlat(const Vector2D& position, float search_radius, const Agent* queryingAgent) const;
+	std::vector<const Agent*> computeNeighbors_Flat(const Vector2D& position, float search_radius, const Agent* queryingAgent) const;
 
     WorldBase(WorldType type);
 
@@ -119,17 +127,10 @@ public:
 	void addPolicy(int id, Policy* policy);
 	Policy* getPolicy(int id);
 
-    /**
-     * Computes a simple neighbourhood of an agent
-     * @param agent_id
-     * @returns a vector containing the agents located in the neighbourhood
-     */
-    std::vector<PhantomAgent> getNeighboursOfAgent(int agent_id, float search_radius) const;
-
 	/*
 	* Virtual function. Every world does a different neighbor search.
 	*/
-	virtual std::vector<PhantomAgent> getNeighbours(Vector2D position, float search_radius, const Agent* queryingAgent) const = 0;
+	virtual std::vector<PhantomAgent> ComputeNeighbors(Vector2D position, float search_radius, const Agent* queryingAgent) const = 0;
 
     /**
      * Computes each agent's new velocity and position
@@ -171,26 +172,6 @@ public:
 	/// Removes the agent at a given position in the list, 
 	/// and does the necessary management to keep this list valid.
 	void removeAgentAtListIndex(size_t index);
-
-	/*******Nanoflann interface********/
-	// Must return the number of data agents
-	inline size_t kdtree_get_point_count() const { return agents_.size(); }
-
-	// Returns the dim'th component of the idx'th point in the class:
-	// Since this is inlined and the "dim" argument is typically an immediate value, the
-	//  "if/else's" are actually solved at compile time.
-	inline float kdtree_get_pt(const size_t idx, const size_t dim) const
-	{
-		if (dim == 0) return agents_[idx]->getPosition().x();
-		else return agents_[idx]->getPosition().y();
-	}
-
-	// Optional bounding-box computation: return false to default to a standard bbox computation loop.
-	//   Return true if the BBOX was already computed by the class and returned in "bb" so it can be avoided to redo it again.
-	//   Look at bb.size() to find out the expected dimensionality (e.g. 2 or 3 for point clouds)
-	template <class BBOX>
-	bool kdtree_get_bbox(BBOX& /* bb */) const { return false; }
-	/*******End Nanoflann interface********/
 };
 
 #endif //LIB_WORLD_BASE_H

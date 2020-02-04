@@ -40,6 +40,7 @@ std::vector<size_t> AgentKDTree::FindAllAgentsInRange(const Vector2D& position, 
 	double q[2] = { position.x(), position.y() };
 	std::vector<std::pair<size_t, double>> result_indicesAndDistances;
 	nanoflann::SearchParams params; params.sorted = true;
+	// note: nanoflann uses squared distances, so we search with radius*radius
 	auto nrResults = kdTree->radiusSearch(q, radius*radius, result_indicesAndDistances, params);
 
 	// convert the result to a list of agent IDs, possibly ignoring a certain agent

@@ -63,12 +63,7 @@ Policy* WorldBase::getPolicy(int id)
 	return findIt->second;
 }
 
-std::vector<PhantomAgent> WorldBase::getNeighboursOfAgent(int agent_id, float search_radius) const
-{
-	return getNeighbours(agents_[agent_id]->getPosition(), search_radius, agents_[agent_id]);
-}
-
-std::vector<const Agent*> WorldBase::getNeighboursFlat(const Vector2D& position, float search_radius, const Agent* queryingAgent) const
+std::vector<const Agent*> WorldBase::computeNeighbors_Flat(const Vector2D& position, float search_radius, const Agent* queryingAgent) const
 {
 	// get the IDs of neighbors
 	const auto& agentIDs = agentKDTree->FindAllAgentsInRange(position, search_radius, queryingAgent);
@@ -79,19 +74,6 @@ std::vector<const Agent*> WorldBase::getNeighboursFlat(const Vector2D& position,
 		result.push_back(getAgent_const(ID));
 
 	return result;
-}
-
-// Find the nearest neighbor of an agent within a radius
-const Agent* WorldBase::findNearestNeighborWithinRadius(const Vector2D& position, float search_radius, const Agent* queryingAgent) const
-{
-	// get the ID of the nearest neighbor
-	const auto& agentIDs = agentKDTree->FindKNearestAgents(position, 1, queryingAgent);
-
-	if (agentIDs.empty())
-		return nullptr;
-
-	// the list should contain 1 result; convert that ID to an agent pointer
-	return getAgent_const(agentIDs[0]);
 }
 
 void WorldBase::doStep()

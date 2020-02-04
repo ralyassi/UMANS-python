@@ -47,7 +47,7 @@ void Agent::ComputeNeighbors(WorldBase* world)
 	float range = getPolicy()->getInteractionRange();
 
 	// perform the query and store the result
-	neighbors_ = world->getNeighbours(position_, range, this);
+	neighbors_ = world->ComputeNeighbors(position_, range, this);
 }
 
 void Agent::ComputePreferredVelocity()

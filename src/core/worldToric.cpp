@@ -30,10 +30,10 @@ WorldToric::WorldToric() : WorldBase(TORIC)
 {
 }
 
-void WorldToric::getNeighbours_displaced(Vector2D position, Vector2D displacement, float search_radius, const Agent* queryingAgent,
+void WorldToric::computeNeighbors_Displaced(Vector2D position, Vector2D displacement, float search_radius, const Agent* queryingAgent,
 	std::vector<PhantomAgent>& result) const
 {
-	const auto& agents = getNeighboursFlat(position + displacement, search_radius, queryingAgent);
+	const auto& agents = computeNeighbors_Flat(position + displacement, search_radius, queryingAgent);
 	for (const Agent* agent : agents)
 		result.push_back(PhantomAgent(agent->getPosition() - displacement, agent->getVelocity(), agent));
 }
@@ -41,27 +41,27 @@ void WorldToric::getNeighbours_displaced(Vector2D position, Vector2D displacemen
 /*
 * Searches neighbors in a toric world.
 */
-std::vector<PhantomAgent> WorldToric::getNeighbours(Vector2D position, float search_radius, const Agent* queryingAgent) const 
+std::vector<PhantomAgent> WorldToric::ComputeNeighbors(Vector2D position, float search_radius, const Agent* queryingAgent) const
 {
 	// TODO: This function may be incorrect if the agent is close to a *corner*.
 	// I have the feeling there should be up to 9 queries here, instead of 5.
 
-	vector<PhantomAgent> phantoms;
-	getNeighbours_displaced(position, Vector2D(0, 0), search_radius, queryingAgent, phantoms);
+	vector<PhantomAgent> result;
+	computeNeighbors_Displaced(position, Vector2D(0, 0), search_radius, queryingAgent, result);
 
 	if (position.x() - search_radius < worldSize_)
-		getNeighbours_displaced(position, Vector2D(2 * worldSize_, 0), search_radius, queryingAgent, phantoms);
+		computeNeighbors_Displaced(position, Vector2D(2 * worldSize_, 0), search_radius, queryingAgent, result);
 	
 	if (position.x() + search_radius > worldSize_)
-		getNeighbours_displaced(position, Vector2D(-2 * worldSize_, 0), search_radius, queryingAgent, phantoms); 
+		computeNeighbors_Displaced(position, Vector2D(-2 * worldSize_, 0), search_radius, queryingAgent, result);
 	
 	if (position.y() - search_radius < worldSize_)
-		getNeighbours_displaced(position, Vector2D(0, 2 * worldSize_), search_radius, queryingAgent, phantoms);
+		computeNeighbors_Displaced(position, Vector2D(0, 2 * worldSize_), search_radius, queryingAgent, result);
 
 	if (position.x() + search_radius > worldSize_)
-		getNeighbours_displaced(position, Vector2D(0, -2 * worldSize_), search_radius, queryingAgent, phantoms);
+		computeNeighbors_Displaced(position, Vector2D(0, -2 * worldSize_), search_radius, queryingAgent, result);
 
-	return phantoms;
+	return result;
 }
 
 void WorldToric::updateAllAgents()
