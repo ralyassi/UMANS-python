@@ -64,7 +64,7 @@ Vector2D Policy::getNewVelocity(Agent* agent, WorldBase * world)
 	{
 		const Vector2D& currentVelocity = agent->getVelocity();
 		Vector2D acceleration = (newVelocity - currentVelocity) / relaxationTime_;
-		return currentVelocity + acceleration * world->getDeltaTime();
+		return currentVelocity + acceleration * world->GetDeltaTime();
 	}
 }
 
@@ -83,7 +83,7 @@ Vector2D Policy::getNewVelocityGradient(Agent* agent, WorldBase * world)
 	// clamp to a maximum acceleration
 	const Vector2D& acceleration = clamp(-TotalGradient, agent->getMaximumAcceleration());
 
-	const Vector2D& NewVelocity = CurrentVelocity + acceleration * world->getDeltaTime();
+	const Vector2D& NewVelocity = CurrentVelocity + acceleration * world->GetDeltaTime();
 	
 	// clamp the velocity to a maximum speed, and return the result
 	return clamp(NewVelocity, agent->getMaximumSpeed());

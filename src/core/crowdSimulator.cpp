@@ -60,10 +60,10 @@ void CrowdSimulator::RunSimulationSteps(int nrSteps)
 {
 	for (int i = 0; i < nrSteps; ++i)
 	{
-		world_->doStep();
+		world_->DoStep();
 
-		float t = world_->getTime();
-		const auto& agents = world_->getAgents();
+		float t = world_->GetCurrentTime(); 
+		const auto& agents = world_->GetAgents();
 
 		if (writer_ != nullptr)
 		{
@@ -85,7 +85,7 @@ void CrowdSimulator::RunSimulationUntilEnd()
 		return;
 	}
 
-	const int nrIterations_ = (int)ceilf(end_time_ / world_->getDeltaTime());
+	const int nrIterations_ = (int)ceilf(end_time_ / world_->GetDeltaTime());
 
 	int p = nrIterations_/50;
 
@@ -295,7 +295,7 @@ bool CrowdSimulator::FromConfigFile_loadAgent(const tinyxml2::XMLElement* agentE
 
 	// --- Add the agent to the world.
 
-	Agent* agent = world_->addAgent(position, settings, (agentID >= 0 ? (size_t)agentID : std::numeric_limits<size_t>::max()), startTime);
+	Agent* agent = world_->AddAgent(position, settings, (agentID >= 0 ? (size_t)agentID : std::numeric_limits<size_t>::max()), startTime);
 
 	// optional goal
 	Vector2D goal = position;
@@ -380,7 +380,7 @@ CrowdSimulator* CrowdSimulator::FromConfigFile(const std::string& filename, bool
 			delete crowdsimulator;
 			return nullptr;
 		}
-		crowdsimulator->GetWorld()->setDeltaTime(delta_time);
+		crowdsimulator->GetWorld()->SetDeltaTime(delta_time);
 		
 		// the total simulation time (optional)
 		float end_time = -1;
@@ -435,7 +435,7 @@ CrowdSimulator* CrowdSimulator::FromConfigFile(const std::string& filename, bool
 	}
 
 	// if there are no agents at this point, print a warning
-	if (crowdsimulator->GetWorld()->getAgents().empty())
+	if (crowdsimulator->GetWorld()->GetAgents().empty())
 	{
 		std::cerr << "Warning: Failed to load any agents for the simulation." << std::endl
 			<< "The simulation will start without agents." << std::endl;

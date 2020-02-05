@@ -44,10 +44,10 @@ extern "C" {
 		if (cs == nullptr)
 			return false;
 
-		cs->GetWorld()->setNumberOfThreads(numberOfThreads);
+		cs->GetWorld()->SetNumberOfThreads(numberOfThreads);
 
 		// prepare the agentData array
-		agentDataSize = std::max((size_t)4, cs->GetWorld()->getAgents().size() * 2);
+		agentDataSize = std::max((size_t)4, cs->GetWorld()->GetAgents().size() * 2);
 		agentData = new AgentData[agentDataSize];
 
 		return true;
@@ -58,7 +58,7 @@ extern "C" {
 		if (cs == nullptr)
 			return false;
 
-		result_dt = cs->GetWorld()->getDeltaTime();
+		result_dt = cs->GetWorld()->GetDeltaTime();
 		return true;
 	}
 
@@ -76,7 +76,7 @@ extern "C" {
 		if (cs == nullptr)
 			return false;
 
-		const auto& agents = cs->GetWorld()->getAgents();
+		const auto& agents = cs->GetWorld()->GetAgents();
 
 		// check if the AgentData array is large enough; resize it if necessary
 		if (agents.size() > agentDataSize)
@@ -115,7 +115,8 @@ extern "C" {
 #pragma omp parallel for
 		for (int i = 0; i < nrAgents; ++i)
 		{
-			auto agent = cs->GetWorld()->getAgent(agentData[i].id);
+			// find the agent with the given ID
+			auto agent = cs->GetWorld()->GetAgent(agentData[i].id);
 			if (agent != nullptr)
 			{
 				Vector2D position(agentData[i].x, agentData[i].y);
@@ -144,7 +145,7 @@ extern "C" {
 		settings.policy_ = cs->GetPolicy(policyID);
 
 		// try to add an agent
-		auto agent = cs->GetWorld()->addAgent(
+		auto agent = cs->GetWorld()->AddAgent(
 			Vector2D(x, y), 
 			settings,
 			(customID >= 0 ? customID : std::numeric_limits<size_t>::max()));
@@ -167,7 +168,8 @@ extern "C" {
 		if (cs == nullptr)
 			return false;
 
-		return cs->GetWorld()->removeAgent(id);
+		// try to remove the agent
+		return cs->GetWorld()->RemoveAgent(id);
 	}
 
 	API_FUNCTION bool SetAgentGoal(int id, float x, float y)
@@ -175,7 +177,8 @@ extern "C" {
 		if (cs == nullptr)
 			return false; 
 		
-		auto* agent = cs->GetWorld()->getAgent(id);
+		// try to find the agent
+		auto* agent = cs->GetWorld()->GetAgent(id);
 		if (agent == nullptr)
 			return false;
 		

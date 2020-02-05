@@ -34,7 +34,7 @@ class WorldInfinite : public WorldBase
 public:
 	WorldInfinite();
   
-	std::vector<PhantomAgent> ComputeNeighbors(const Vector2D& position, float search_radius, const Agent* queryingAgent) const override;
+	NeighborList ComputeNeighbors(const Vector2D& position, float search_radius, const Agent* queryingAgent) const override;
 };
 
 #endif //LIB_WORLD_INFINITE_H

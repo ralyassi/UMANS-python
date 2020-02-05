@@ -65,10 +65,11 @@ std::vector<PhantomAgent> WorldToric::ComputeNeighbors(const Vector2D& position,
 	return result;
 }
 
-void WorldToric::updateAllAgents()
+void WorldToric::DoStep_MoveAllAgents()
 {
 	const float halfWidth = 0.5f * width_;
 	const float halfHeight = 0.5f * height_;
+
 #pragma omp parallel for
 	for (int i = 0; i < (int)agents_.size(); i++)
 	{

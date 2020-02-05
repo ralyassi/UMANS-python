@@ -43,9 +43,9 @@ Vector2D CostFunction::GetGradient(const Vector2D& velocity, Agent* agent, const
 
 	const int nrSamples = 16;
 	float dAngle = (float)(2.0 * PI / nrSamples);
-	float radius = world->getDeltaTime();
+	float dt = world->GetDeltaTime();
 
-	Vector2D dir(radius, 0);
+	Vector2D dir(dt, 0);
 	for (int i = 0; i < nrSamples; ++i)
 	{
 		float candidateCost = GetCost(velocity + dir, agent, world);
@@ -59,7 +59,7 @@ Vector2D CostFunction::GetGradient(const Vector2D& velocity, Agent* agent, const
 	}
 
 	// The gradient is the reverse of the direction of steepest descent
-	return (velocity - bestVelocity) / world->getDeltaTime();
+	return (velocity - bestVelocity) / dt;
 }
 
 Vector2D CostFunction::GetGlobalMinimum(Agent* agent, const WorldBase* world) const

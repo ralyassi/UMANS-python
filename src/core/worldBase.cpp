@@ -41,11 +41,11 @@ WorldBase::WorldBase(WorldBase::Type type) : type_(type)
 {
 	time_ = 0;
 	agentKDTree = nullptr;
-	setNumberOfThreads(1);
+	SetNumberOfThreads(1);
 	nextUnusedAgentID = 0;
 }
 
-void WorldBase::setNumberOfThreads(int nrThreads)
+void WorldBase::SetNumberOfThreads(int nrThreads)
 {
 	omp_set_num_threads(nrThreads);
 }
@@ -58,12 +58,12 @@ std::vector<const Agent*> WorldBase::computeNeighbors_Flat(const Vector2D& posit
 	// convert them to agent pointers
 	std::vector<const Agent*> result;
 	for (const auto& ID : agentIDs)
-		result.push_back(getAgent_const(ID));
+		result.push_back(GetAgent_const(ID));
 
 	return result;
 }
 
-void WorldBase::doStep()
+void WorldBase::DoStep()
 {
 	// Before the simulation frame begins, add agents that need to be added now
 	while (!agentsToAdd.empty() && agentsToAdd.top().second <= time_)
@@ -99,7 +99,7 @@ void WorldBase::doStep()
 		agents_[i]->ComputeContactForces(this);
 
 	// 6. move all agents to their new positions
-	updateAllAgents();
+	DoStep_MoveAllAgents();
 	
 	// --- End of main simulation tasks.
 
@@ -112,30 +112,42 @@ void WorldBase::doStep()
 			removeAgentAtListIndex(i);
 }
 
-void WorldBase::updateAllAgents()
+void WorldBase::DoStep_MoveAllAgents()
 {
 #pragma omp parallel for
 	for (int i = 0; i < (int)agents_.size(); i++)
 		agents_[i]->UpdateVelocityAndPosition(delta_time_);
 }
 
-void WorldBase::setDeltaTime(float delta_time)
+#pragma region [Finding, adding, and removing agents]
+
+Agent* WorldBase::GetAgent(size_t id)
 {
-  delta_time_ = delta_time;
+	// find out if the agent with this ID exists
+	auto positionInList = agentPositionsInVector.find(id);
+	if (positionInList == agentPositionsInVector.end())
+		return nullptr;
+
+	// return the agent who's at the correct position in the list
+	return agents_[positionInList->second];
 }
 
-void WorldBase::addAgentToList(Agent* agent)
+const Agent* WorldBase::GetAgent_const(size_t id) const
 {
-	// add the agent to the list, and store where in the list it is located
-	agentPositionsInVector[agent->getID()] = agents_.size();
-	agents_.push_back(agent);
+	// find out if the agent with this ID exists
+	auto positionInList = agentPositionsInVector.find(id);
+	if (positionInList == agentPositionsInVector.end())
+		return nullptr;
+
+	// return the agent who's at the correct position in the list
+	return agents_[positionInList->second];
 }
 
-Agent* WorldBase::addAgent(const Vector2D& position, const Agent::Settings& settings, size_t desiredID, float startTime)
+Agent* WorldBase::AddAgent(const Vector2D& position, const Agent::Settings& settings, size_t desiredID, float startTime)
 {
 	// determine the right ID for the agent
 	size_t agentID;
-	if (desiredID != std::numeric_limits<size_t>::max() && getAgent(desiredID) == nullptr) // custom ID specified by the user; use it only if it's not already taken
+	if (desiredID != std::numeric_limits<size_t>::max() && GetAgent(desiredID) == nullptr) // custom ID specified by the user; use it only if it's not already taken
 		agentID = desiredID;
 	else // determine a good ID automatically
 		agentID = nextUnusedAgentID;
@@ -159,7 +171,14 @@ Agent* WorldBase::addAgent(const Vector2D& position, const Agent::Settings& sett
 	return agent;
 }
 
-bool WorldBase::removeAgent(int id)
+void WorldBase::addAgentToList(Agent* agent)
+{
+	// add the agent to the list, and store where in the list it is located
+	agentPositionsInVector[agent->getID()] = agents_.size();
+	agents_.push_back(agent);
+}
+
+bool WorldBase::RemoveAgent(int id)
 {
 	// find out if the agent with this ID exists
 	auto positionInList = agentPositionsInVector.find(id);
@@ -200,27 +219,7 @@ void WorldBase::removeAgentAtListIndex(size_t index)
 	}
 }
 
-Agent* WorldBase::getAgent(size_t id)
-{
-	// find out if the agent with this ID exists
-	auto positionInList = agentPositionsInVector.find(id);
-	if (positionInList == agentPositionsInVector.end())
-		return nullptr;
-	
-	// return the agent who's at the correct position in the list
-	return agents_[positionInList->second];
-}
-
-const Agent* WorldBase::getAgent_const(size_t id) const
-{
-	// find out if the agent with this ID exists
-	auto positionInList = agentPositionsInVector.find(id);
-	if (positionInList == agentPositionsInVector.end())
-		return nullptr;
-
-	// return the agent who's at the correct position in the list
-	return agents_[positionInList->second];
-}
+#pragma endregion
 
 WorldBase::~WorldBase()
 {

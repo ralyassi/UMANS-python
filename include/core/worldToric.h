@@ -39,17 +39,23 @@
 /// This wrap-around effect also affects nearest-neighbor queries.</remarks>
 class WorldToric : public WorldBase
 {
+private:
 	float width_;
 	float height_;
 
 public:
+	/// <summary>Creates a WorldToric object with the given width and height.</summary>
+	/// <param name="width">The width of the world, in meters.</param>
+	/// <param name="height">The height of the world, in meters.</param>
 	WorldToric(float width, float height);
-	std::vector<PhantomAgent> ComputeNeighbors(const Vector2D& position, float search_radius, const Agent* queryingAgent) const override;
+
+	/// <summary>WorldToric's version of ComputeNeighbors().
+	/// It performs multiple nearest-neighbor queries to account for the world's wrap-around effect.</summary>
+	NeighborList ComputeNeighbors(const Vector2D& position, float search_radius, const Agent* queryingAgent) const override;
 	
-	/*
-	* Toric world update, agents loop in the world of size [-worldSize, worldSize] for each axis.
-	*/
-	virtual void updateAllAgents();
+	/// <summary>WorldToric's version of DoStep_MoveAllAgents(). 
+	/// It moves all agents forward and then possibly teleports them to the other end of the world, to simulate a wrap-around effect.</summary>
+	virtual void DoStep_MoveAllAgents() override;
 
 private:
 	void computeNeighbors_Displaced(const Vector2D& position, const Vector2D& displacement, float search_radius, const Agent* queryingAgent,

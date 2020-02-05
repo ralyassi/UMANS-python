@@ -29,8 +29,6 @@
 #include <queue>
 
 #include "core/agent.h"
-#include "core/obstacle.h"
-
 #include "core/AgentKDTree.h"
 
 /// <summary>A reference to an agent in the simulation, possibly with a transposed position.
@@ -56,15 +54,17 @@ struct PhantomAgent
 	PhantomAgent() : realAgent(nullptr) {}
 };
 
-/// <summary>An abstract class describing the world in which the simulation takes place.</summary>
+/// <summary>An abstract class describing a world in which a simulation can take place.</summary>
 class WorldBase
 {
 public:
+
 	/// <summary>An enum containing the types of world in which a simulation takes place.</summary>
 	enum Type { UNKNOWN, INFINITE, TORIC };
 	static Type StringToWorldType(const std::string& type);
 
 private:
+
 	typedef std::pair<Agent*, double> AgentTimePair; 
 	struct AgentTimePairComparator
 	{
@@ -93,17 +93,114 @@ private:
 
 protected:
 	 
-	/// <summary>The type of this world, e.g. infinite or toroidal.</summary>
+	/// <summary>The type of this world, e.g. infinite or toric.</summary>
 	const Type type_;
 
 	/// <summary>A list containing all agents that are currently in the crowd.</summary>
 	std::vector<Agent*> agents_;
 
-	//std::vector<std::unique_ptr<Obstacle> > obstacles_;
-
+	/// <summary>The length (in seconds) of a simulation step.</summary>
 	float delta_time_;
+
+	/// <summary>The simulation time (in seconds) that has passed so far.</summary>
     float time_;
 	
+public:
+
+#pragma region [Basic getters]
+	/// @name Basic getters
+	/// Methods that directly return a value stored in the world.
+	/// @{
+
+	/// <summary>Returns the list of agents. Use this if you want to retrieve information from all agents in an arbitrary order.</summary>
+	/// <returns>A non-mutable reference to the list of Agent objects.</returns>
+	inline const std::vector<Agent*>& GetAgents() const { return agents_; }
+
+	/// <summary>Returns the current simulation time (in seconds).</summary>
+	/// <returns>The time (in seconds) that has been simulated since the simulation started.</returns>
+	inline float GetCurrentTime() const { return time_; }
+
+	/// <summary>Returns the duration of a single simulation time step (in seconds), i.e. the time that is simulated in a single execution of DoStep().</summary>
+	/// <returns>The durection of a single simulation time step (in seconds).</summary>
+	inline float GetDeltaTime() const { return delta_time_; }
+
+	/// <summary>Returns the type of this world, i.e. infinite or toric.</summary>
+	/// <returns>The value of the Type enum describing the type of this world.</returns>
+	inline Type GetType() { return type_; }
+
+	/// @}
+#pragma endregion
+
+#pragma region [Basic setters]
+	/// @name Basic setters
+	/// Methods that directly change the world's internal status.
+	/// @{
+
+	/// <summary>Sets the number of parallel threads that this class may use for the simulation.</summary>
+	/// <remarks>The given number is sent to OpenMP. Whether this number can be used depends on the numer of (virtual) cores of your machine.</remarks>
+	/// <param name="nrThreads">The desired number of threads to use.</param>
+	void SetNumberOfThreads(int nrThreads);
+
+	/// <summary>Sets the length of simulation time steps.</summary>
+	/// <param name="delta_time">The desired length (in seconds) of a single simulation frame.</param>
+	inline void SetDeltaTime(float delta_time) { delta_time_ = delta_time; }
+
+	/// @}
+#pragma endregion
+
+	/// <summary>Performs a single iteration of the simulation. 
+	/// All agents compute their new desired velocity and then move forward.</summary>
+	void DoStep();
+	
+	/// <summary>Computes and returns a list of all agents that are within a given radius of a given position.</summary>
+	/// <remarks>Subclasses of WorldBase must implement this method, because the result may depend on special properties (e.g. the wrap-around effect in WorldToric).</remarks>
+	virtual NeighborList ComputeNeighbors(const Vector2D& position, float search_radius, const Agent* queryingAgent) const = 0;
+
+#pragma region [Finding, adding, and removing agents]
+	/// @name Finding, adding, and removing agents
+	/// Methods for finding, adding, and removing agents in the simulation.
+	/// @{
+
+	/// <summary>Finds and returns the agent with the given ID, if it exists.</summary>
+	/// <param name="id">The ID of the agent to find.</param>
+	/// <returns>A mutable pointer to the Agent stored under the given ID, or nullptr if this agent does not exist.</returns>
+	Agent* GetAgent(size_t id);
+
+	/// <summary>Finds and returns the agent with the given ID, if it exists.</summary>
+	/// <param name="id">The ID of the agent to find.</param>
+	/// <returns>A non-mutable pointer to the Agent stored under the given ID, or nullptr if this agent does not exist.</returns>
+	const Agent* GetAgent_const(size_t id) const;
+
+	/// <summary>Creates a new Agent object to be added to the simulation at the given time.</summary>
+	/// <remarks>If the given time has already been reached, the agent will be added to the simulation immediately. 
+	/// Otherwise, the agent will be scheduled for insertion at the given moment.</remarks>
+	/// <param name="position">The start position of the agent.</param>
+	/// <param name="settings">The simulation settings of the agent.</param>
+	/// <param name="desiredID">(optional) The desired ID of the agent. 
+	/// If it is not set, or if this ID is already taken, a suitable ID will be chosen automatically.</param>
+	/// <param name="startTime">(optional) The simulation time at which the agent should be added. 
+	/// If it is not set (or set to a value lower than the current simulation time), the agent will be added immediately.
+	/// Otherwise, the agent will be scheduled for insertion at the given moment.</param>
+	/// <returns>A pointer to the newly created Agent object. The agent may have a different ID than the desired one.
+	/// Also, the WorldBase class manages the memory of agents, so you do not have to delete this object yourself.</returns>
+	Agent* AddAgent(const Vector2D& position, const Agent::Settings& settings, size_t desiredID = std::numeric_limits<size_t>::max(), float startTime = 0);
+
+	/// <summary>Tries to remove the agent with the given ID from the simulation.</summary>
+	/// <param name="id">The ID of the agent to remove.</param>
+	/// <returns>true if the agent was successfully removed; false otherwise, i.e. if the agent with the given ID does not exist.</returns>
+	bool RemoveAgent(int id);
+
+	/// @}
+#pragma endregion
+
+	/// <summary>Cleans up this WorldBase object for removal.</summary>
+	virtual ~WorldBase();
+
+protected:
+
+	/// <summary>Creates a WorldBase object of the given type.</summary>
+	WorldBase(Type type);
+
 	/// <summary>Computes and returns a list of all agents that lie within a given radius of a given position.</summary>
 	/// <param name="position">A query position.</param>
 	/// <param name="search_radius">A query radius.</param>
@@ -113,55 +210,14 @@ protected:
 	/// excluding the agent denoted by "queryingAgent" (if it exists).</returns>
 	std::vector<const Agent*> computeNeighbors_Flat(const Vector2D& position, float search_radius, const Agent* queryingAgent) const;
 
-    WorldBase(Type type);
+	/// <summary>Subroutine of DoStep() that moves all agents forward using their last computed "new velocities".</summary>
+	/// <remarks>Subclasses of WorldBase may override this method if they require special behavior (e.g. the wrap-around effect in WorldToric).</remarks>
+	virtual void DoStep_MoveAllAgents();
 
-public:
-	void setNumberOfThreads(int nrThreads);
-
-	
-
-	/*
-	* Virtual function. Every world does a different neighbor search.
-	*/
-	virtual std::vector<PhantomAgent> ComputeNeighbors(const Vector2D& position, float search_radius, const Agent* queryingAgent) const = 0;
-
-    /**
-     * Computes each agent's new velocity and position
-     */
-    virtual void updateAllAgents();
-
-    /**
-     * Updates each agent's position according to their wanted new velocity,
-     * managing eventual collisions
-     */
-    void doStep();
-
-	/*
-	* Get agent id.
-	*/
-	Agent* getAgent(size_t id);
-	const Agent* getAgent_const(size_t id) const;
-	inline const std::vector<Agent *> getAgents() const { return agents_; }
-	inline float getTime() const { return time_; }
-	inline float getDeltaTime() const { return delta_time_; }
-	inline Type getType() { return type_; }
-
-    void setDeltaTime(float delta_time);
-
-	/// Creates a new Agent object to be added to the simulation at the given time.
-	/// If the given time has already been reached, the agent will be added to the simulation immediately. 
-	/// Otherwise, the agent will be scheduled for insertion at the given moment.
-	Agent* addAgent(const Vector2D& position, const Agent::Settings& settings, size_t desiredID = std::numeric_limits<size_t>::max(), float startTime = 0);
-
-	/// Tries to remove the agent with the given ID from the simulation.
-	bool removeAgent(int id);
-
-	virtual ~WorldBase();
-
-  private:
+private:
 	/// Adds a (previously created) agent to the simulation.
 	void addAgentToList(Agent* agent);
-	  
+
 	/// Removes the agent at a given position in the list, 
 	/// and does the necessary management to keep this list valid.
 	void removeAgentAtListIndex(size_t index);
