@@ -220,12 +220,12 @@ bool CrowdSimulator::FromConfigFile_loadPolicy(const tinyxml2::XMLElement* polic
 		const auto& costFunctionName = funcElement->Attribute("name");
 		std::shared_ptr<CostFunction> costFunction = CostFunctionFactory::CreateCostFunction(costFunctionName);
 		if (costFunction)
-			pl->addCostFunction(costFunction, CostFunctionParameters(funcElement));
+			pl->AddCostFunction(costFunction, CostFunctionParameters(funcElement));
 
 		funcElement = funcElement->NextSiblingElement();
 	}
 
-	if (pl->getNumberOfCostFunctions() == 0)
+	if (pl->GetNumberOfCostFunctions() == 0)
 	{
 		std::cerr << "Error: Policy " << policyID << "needs at least one cost function element" << std::endl;
 		delete pl;

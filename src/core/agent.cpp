@@ -61,12 +61,12 @@ void Agent::ComputePreferredVelocity()
 
 void Agent::ComputeNextVelocity(WorldBase* world)
 {
-	next_velocity_ = getPolicy()->getNewVelocity(this, world);
+	next_velocity_ = getPolicy()->ComputeNewVelocity(this, world);
 }
 
 void Agent::ComputeContactForces(WorldBase* world)
 {
-	contact_forces_ = getPolicy()->computeContactForces(this, world);
+	contact_forces_ = getPolicy()->ComputeContactForces(this, world);
 }
 
 void Agent::UpdateVelocityAndPosition(float dt)
