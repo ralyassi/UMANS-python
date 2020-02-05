@@ -34,7 +34,7 @@ CrowdSimulator::CrowdSimulator(bool isConsoleApplication)
 {
 	RegisterCostFunctions();
 	writer_ = nullptr;
-	nrIterations_ = -1;
+	end_time_ = MaxFloat;
 }
 
 void CrowdSimulator::SetCSVOutputDirectory(const std::string &dirname)
@@ -78,12 +78,14 @@ void CrowdSimulator::RunSimulationSteps(int nrSteps)
 
 void CrowdSimulator::RunSimulationUntilEnd()
 {
-	if (nrIterations_ <= 0)
+	if (end_time_ == MaxFloat || end_time_ <= 0)
 	{
-		std::cerr << "Error: The number of iterations for the simulation is not correctly specified." << std::endl
+		std::cerr << "Error: The end time of the simulation is not correctly specified." << std::endl
 			<< "The simulation cannot be run because it is unclear when it should end." << std::endl;
 		return;
 	}
+
+	const int nrIterations_ = (int)ceilf(end_time_ / world_->getDeltaTime());
 
 	int p = nrIterations_/50;
 
@@ -368,10 +370,22 @@ CrowdSimulator* CrowdSimulator::FromConfigFile(const std::string& filename, bool
 	auto& simulationHandle = docHandle.FirstChildElement("Simulation");
 	if (auto* simulationElement = simulationHandle.ToElement())
 	{
-		simulationElement->QueryIntAttribute("iterations", &crowdsimulator->nrIterations_);
-		float delta_time;
+		// the length of a simulation step
+		float delta_time = -1;
 		simulationElement->QueryFloatAttribute("delta_time", &delta_time);
+		if (delta_time <= 0)
+		{
+			std::cerr << "Error: No valid value for delta_time found in the XML file." << std::endl
+				<< "This attribute of Simulation is mandatory and should be positive." << std::endl;
+			delete crowdsimulator;
+			return nullptr;
+		}
 		crowdsimulator->GetWorld()->setDeltaTime(delta_time);
+		
+		// the total simulation time (optional)
+		float end_time = -1;
+		simulationElement->QueryFloatAttribute("end_time", &crowdsimulator->end_time_);
+		
 	}
 	else
 	{

@@ -45,9 +45,9 @@ private:
   /// This affects whether the program can write progress to the console.</summary>
   bool isConsoleApplication_;
 
-  /// <summary>An optional number of iterations that the simulation should run.
+  /// <summary>An optional time at which the simulation should end.
   /// Only used if this number is set in a configuration file.</summary>
-  int nrIterations_;
+  float end_time_;
 
   /// <summary>A list containing all navigation policies, ordered by ID.
   /// Each agent uses one of these policies for its navigation.</summary>
