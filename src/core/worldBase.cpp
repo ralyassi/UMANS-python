@@ -50,19 +50,6 @@ void WorldBase::setNumberOfThreads(int nrThreads)
 	omp_set_num_threads(nrThreads);
 }
 
-void WorldBase::addPolicy(int id, Policy* policy)
-{
-	policies_[id] = policy;
-}
-
-Policy* WorldBase::getPolicy(int id)
-{
-	auto findIt = policies_.find(id);
-	if (findIt == policies_.end())
-		return nullptr;
-	return findIt->second;
-}
-
 std::vector<const Agent*> WorldBase::computeNeighbors_Flat(const Vector2D& position, float search_radius, const Agent* queryingAgent) const
 {
 	// get the IDs of neighbors
@@ -256,9 +243,4 @@ WorldBase::~WorldBase()
 	// delete the mapping from IDs to agents
 	agentPositionsInVector.clear();
 	nextUnusedAgentID = 0;
-
-	// delete all policies
-	for (auto& policy : policies_)
-		delete policy.second;
-	policies_.clear();
 }

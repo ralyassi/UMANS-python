@@ -35,10 +35,23 @@ class CrowdSimulator
 {
 private:
 
+  /// <summary>The world in which the simulation takes place.</summary>
   std::unique_ptr<WorldBase> world_;
+
+  /// <summary>A pointer to an optional CSVWriter that can write the simulation output to CSV files.</summary>
   CSVWriter* writer_;
+
+  /// <summary>Whether or not the simulation is running as a console application.
+  /// This affects whether the program can write progress to the console.</summary>
   bool isConsoleApplication_;
+
+  /// <summary>An optional number of iterations that the simulation should run.
+  /// Only used if this number is set in a configuration file.</summary>
   int nrIterations_;
+
+  /// <summary>A list containing all navigation policies, ordered by ID.
+  /// Each agent uses one of these policies for its navigation.</summary>
+  std::map<int, Policy*> policies_;
 
 public:
 
@@ -66,7 +79,18 @@ public:
   void RunSimulationUntilEnd();
   
   /// <summary>Returns a pointer to the world in which the simulation takes place.</summary>
-  WorldBase* getWorld() { return world_.get(); }
+  WorldBase* GetWorld() { return world_.get(); }
+
+  /// <summary>Stores a navigation policy inside the simulation, under the given ID.</summary>
+  /// <param name="id">A unique ID for the policy.</param>
+  /// <param name="policy">A Policy object.</param>
+  /// <returns>true if the policy was succesfully added; false otherwise, i.e. if the ID was already taken.</returns>
+  bool AddPolicy(int id, Policy* policy);
+
+  /// <summary>Finds and returns the navigation policy with the given ID, or returns nullptr if it does not exist.</summary>
+  /// <param name="id">The ID of the policy to find.</param>
+  /// <returns>A pointer to the Policy stored under the given ID, or nullptr if no such Policy exists.</returns>
+  Policy* GetPolicy(int id);
 
 private:
 	CrowdSimulator(bool isConsoleApplication);

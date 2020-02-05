@@ -44,10 +44,10 @@ extern "C" {
 		if (cs == nullptr)
 			return false;
 
-		cs->getWorld()->setNumberOfThreads(numberOfThreads);
+		cs->GetWorld()->setNumberOfThreads(numberOfThreads);
 
 		// prepare the agentData array
-		agentDataSize = std::max((size_t)4, cs->getWorld()->getAgents().size() * 2);
+		agentDataSize = std::max((size_t)4, cs->GetWorld()->getAgents().size() * 2);
 		agentData = new AgentData[agentDataSize];
 
 		return true;
@@ -58,7 +58,7 @@ extern "C" {
 		if (cs == nullptr)
 			return false;
 
-		result_dt = cs->getWorld()->getDeltaTime();
+		result_dt = cs->GetWorld()->getDeltaTime();
 		return true;
 	}
 
@@ -76,7 +76,7 @@ extern "C" {
 		if (cs == nullptr)
 			return false;
 
-		const auto& agents = cs->getWorld()->getAgents();
+		const auto& agents = cs->GetWorld()->getAgents();
 
 		// check if the AgentData array is large enough; resize it if necessary
 		if (agents.size() > agentDataSize)
@@ -115,7 +115,7 @@ extern "C" {
 #pragma omp parallel for
 		for (int i = 0; i < nrAgents; ++i)
 		{
-			auto agent = cs->getWorld()->getAgent(agentData[i].id);
+			auto agent = cs->GetWorld()->getAgent(agentData[i].id);
 			if (agent != nullptr)
 			{
 				Vector2D position(agentData[i].x, agentData[i].y);
@@ -141,10 +141,10 @@ extern "C" {
 		settings.preferred_speed_ = prefSpeed;
 		settings.max_speed_ = maxSpeed;
 		settings.max_acceleration_ = maxAcceleration;
-		settings.policy_ = cs->getWorld()->getPolicy(policyID);
+		settings.policy_ = cs->GetPolicy(policyID);
 
 		// try to add an agent
-		auto agent = cs->getWorld()->addAgent(
+		auto agent = cs->GetWorld()->addAgent(
 			Vector2D(x, y), 
 			settings,
 			(customID >= 0 ? customID : std::numeric_limits<size_t>::max()));
@@ -167,7 +167,7 @@ extern "C" {
 		if (cs == nullptr)
 			return false;
 
-		return cs->getWorld()->removeAgent(id);
+		return cs->GetWorld()->removeAgent(id);
 	}
 
 	API_FUNCTION bool SetAgentGoal(int id, float x, float y)
@@ -175,7 +175,7 @@ extern "C" {
 		if (cs == nullptr)
 			return false; 
 		
-		auto* agent = cs->getWorld()->getAgent(id);
+		auto* agent = cs->GetWorld()->getAgent(id);
 		if (agent == nullptr)
 			return false;
 		

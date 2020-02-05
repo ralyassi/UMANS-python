@@ -46,8 +46,14 @@ void CrowdSimulator::SetCSVOutputDirectory(const std::string &dirname)
 
 CrowdSimulator::~CrowdSimulator()
 {
+	// delete the CSV writer?
 	if (writer_ != nullptr)
 		delete writer_;
+
+	// delete all policies
+	for (auto& policy : policies_)
+		delete policy.second;
+	policies_.clear();
 }
 
 void CrowdSimulator::RunSimulationSteps(int nrSteps)
@@ -96,6 +102,8 @@ void CrowdSimulator::RunSimulationUntilEnd()
 	if (writer_ != nullptr)
 		writer_->flush();
 }
+
+#pragma region [Loading a configuration file]
 
 bool CrowdSimulator::FromConfigFile_loadWorld(const tinyxml2::XMLElement* worldElement)
 {
@@ -224,7 +232,13 @@ bool CrowdSimulator::FromConfigFile_loadPolicy(const tinyxml2::XMLElement* polic
 
 	// --- Save the policy in the simulator
 
-	getWorld()->addPolicy(policyID, pl);
+	if (!AddPolicy(policyID, pl))
+	{
+		std::cerr << "Error: Failed to add Policy " << policyID << " because its ID is already taken" << std::endl;
+		delete pl;
+		return false;
+	}
+
 	return true;
 }
 
@@ -264,7 +278,7 @@ bool CrowdSimulator::FromConfigFile_loadAgent(const tinyxml2::XMLElement* agentE
 
 	int agentPolicyID;
 	policyElement->QueryIntAttribute("id", &agentPolicyID);
-	auto policy = getWorld()->getPolicy(agentPolicyID);
+	auto policy = GetPolicy(agentPolicyID);
 	if (policy == nullptr)
 	{
 		std::cerr << "Error: The policy with id " << agentPolicyID << " doesn't exist." << std::endl;
@@ -279,7 +293,7 @@ bool CrowdSimulator::FromConfigFile_loadAgent(const tinyxml2::XMLElement* agentE
 
 	// --- Add the agent to the world.
 
-	Agent* agent = getWorld()->addAgent(position, settings, (agentID >= 0 ? (size_t)agentID : std::numeric_limits<size_t>::max()), startTime);
+	Agent* agent = world_->addAgent(position, settings, (agentID >= 0 ? (size_t)agentID : std::numeric_limits<size_t>::max()), startTime);
 
 	// optional goal
 	Vector2D goal = position;
@@ -357,7 +371,7 @@ CrowdSimulator* CrowdSimulator::FromConfigFile(const std::string& filename, bool
 		simulationElement->QueryIntAttribute("iterations", &crowdsimulator->nrIterations_);
 		float delta_time;
 		simulationElement->QueryFloatAttribute("delta_time", &delta_time);
-		crowdsimulator->getWorld()->setDeltaTime(delta_time);
+		crowdsimulator->GetWorld()->setDeltaTime(delta_time);
 	}
 	else
 	{
@@ -407,11 +421,32 @@ CrowdSimulator* CrowdSimulator::FromConfigFile(const std::string& filename, bool
 	}
 
 	// if there are no agents at this point, print a warning
-	if (crowdsimulator->getWorld()->getAgents().empty())
+	if (crowdsimulator->GetWorld()->getAgents().empty())
 	{
 		std::cerr << "Warning: Failed to load any agents for the simulation." << std::endl
 			<< "The simulation will start without agents." << std::endl;
 	}
 
 	return crowdsimulator;
+}
+
+#pragma endregion
+
+bool CrowdSimulator::AddPolicy(int id, Policy* policy)
+{
+	// if a policy with this ID already existed, don't add the policy
+	if (policies_.find(id) != policies_.end())
+		return false;
+
+	// store the policy
+	policies_[id] = policy;
+	return true;
+}
+
+Policy* CrowdSimulator::GetPolicy(int id)
+{
+	auto findIt = policies_.find(id);
+	if (findIt == policies_.end())
+		return nullptr;
+	return findIt->second;
 }

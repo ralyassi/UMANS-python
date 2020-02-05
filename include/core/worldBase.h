@@ -91,10 +91,6 @@ private:
 	/// <summary>The agent ID that will be used for the next agent that gets added.</summary>
 	size_t nextUnusedAgentID;
 
-	/// <summary>A list containing all navigation policies, ordered by ID.
-	/// Each agent uses one of these policies for its navigation.</summary>
-	std::map<int, Policy*> policies_;
-
 protected:
 	 
 	/// <summary>The type of this world, e.g. infinite or toroidal.</summary>
@@ -122,8 +118,7 @@ protected:
 public:
 	void setNumberOfThreads(int nrThreads);
 
-	void addPolicy(int id, Policy* policy);
-	Policy* getPolicy(int id);
+	
 
 	/*
 	* Virtual function. Every world does a different neighbor search.
