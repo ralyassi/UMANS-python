@@ -32,6 +32,7 @@
 /// in the paper "A velocity-based approach for simulating human collision avoidance" (2010).</summary>
 /// <remarks>
 /// Note: This cost function already includes a goal-reaching component.
+/// To reproduce the original method, use this cost function in a sampling-based policy.
 /// ### Name in XML files:
 /// <tt>%Karamouzas</tt>
 /// ### Parameters: 

@@ -27,11 +27,27 @@
 
 #include <core/costFunction.h>
 
-/*
- * A cost fuction that replicates the collision-avoidance algorithm by Paris et al. (2007).
- */
+/// @ingroup costfunctions
+/// <summary>(Work in progress) A re-interpretation of the collision-avoidance model proposed by %Paris et al., 
+/// in the paper "Pedestrian reactive navigation for crowd simulation - A predictive approach" (2007).</summary>
+/// <remarks>
+/// The original description of this navigation model is not entirely clear, and its source code cannot be retrieved. 
+/// Therefore, this class is merely *our* interpretation of it, translated to the domain of cost functions.
+/// There is no guarantee that this interpretation perfectly matches the authors' original intentions.
+///
+/// Note: This cost function already includes a goal-reaching component.
+/// ### Name in XML files:
+/// <tt>%Paris</tt>
+/// ### Parameters: 
+/// <list>
+/// <item>w_a (float): A weight for the "collision avoidance" component of the cost function. 
+/// Determines the ratio between the "collision avoidance" and "preferred motion" components.</item>
+/// <item>w_b (float): A scalar that determines how the "collision avoidance" importance of a neighbor decreases as time-to-collision increases.
+/// <item>t_max (float): The maximum time-to-collision to consider.</item>
+/// </list></remarks>
 class Paris : public CostFunction
 {
+private:
 	struct NeighborAvoidanceRange
 	{
 		float t1, t2, s1, s2;
@@ -40,7 +56,6 @@ class Paris : public CostFunction
 
 	typedef std::vector<NeighborAvoidanceRange> NeighborAvoidanceRangeList;
 
-private:
 	float w_a = 0.5f; // weight in the cost function
 	float w_b = 0;
 	float t_max = 8; // maximum time to collision
@@ -55,7 +70,7 @@ public:
 	void parseParameters(const CostFunctionParameters & params) override;
 
 private:
-	std::pair<float, float> Paris::ComputeT1andT2(const Vector2D& origin, const Vector2D& velocity, const Vector2D& point, const float radius) const;
+	std::pair<float, float> ComputeT1andT2(const Vector2D& origin, const Vector2D& velocity, const Vector2D& point, const float radius) const;
 	NeighborAvoidanceRange ComputeNeighborAvoidanceRange(const Vector2D& direction, const Agent* agent, const PhantomAgent& neighbor) const;
 	NeighborAvoidanceRangeList ComputeAllNeighborAvoidanceRanges(const Vector2D& direction, const Agent* agent, const NeighborList& neighbors) const;
 
