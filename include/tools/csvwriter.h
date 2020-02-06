@@ -42,8 +42,10 @@
 #include <iostream>
 #include "tools/vector2D.h"
 
+/// <summary>A class for writing agent trajectories to CSV files in a specified folder.</summary>
 class CSVWriter
 {
+private:
     struct TimeAndPos
     {
         float t_, x_, y_;
@@ -56,20 +58,28 @@ class CSVWriter
     std::map<int, std::vector<TimeAndPos>> pos_log_;
 
 public:
+	/// <summary>Creates a CSVWriter object.</summary>
     CSVWriter() {}
 
-    /*!
-     * @warning: dirname should end with slash     *
-     */
-    void setDirectory(const std::string &dirname);
-    /*!
-     * @todo implement a policy for calling flush
-     */
-    void flush();
+	/// <summary>Tries to set the directory to which CSV output files will be written.
+	/// If this directory does not yet exist, the program will try to create it, but this operation might fail.</summary>
+	/// <param name="dirname">The path to the desired output directory.</param>
+	/// <returns>true if the directory was successfully set (and created if necessary); 
+	/// false otherwise, i.e. if the folder did not exist and could not be created for some reason.</returns>
+    bool SetOutputDirectory(const std::string &dirname);
 
-    void appendPedPosition(int pid, const Vector2D& pos, float t);
-    void appendPedPositions(std::map<int, Vector2D> &poss, float t);
+	/// <summary>Appends a set of agent positions to the output buffer. The result is not yet written to a file; you need to call Flush() for this.</summary>
+	/// <param name="poss">A list of agent positions, ordered by agent ID in a map.</param>
+	/// <param name="t">The current simulation time.</param>
+    void AppendAgentPositions(std::map<int, Vector2D> &poss, float t);
 
+	/// <summary>Writes all buffered output to CSV files, and then cleans the buffer.</summary>
+	/// <remarks>Call this method whenever you have finished gathering trajectory data via AppendAgentPositions().</remarks>
+	/// <returns>true if the output was successfully written; 
+	/// false otherwise, e.g. if the output folder was never specified via SetOutputDirectory().</returns>
+	bool Flush();
+
+	/// <summary>Cleans up this CSVWriter for removal. This includes a final call to flush().</summary>
 	~CSVWriter();
 };
 

@@ -39,9 +39,18 @@ CrowdSimulator::CrowdSimulator(bool isConsoleApplication)
 
 void CrowdSimulator::SetCSVOutputDirectory(const std::string &dirname)
 {    
+	// create the CSV writer if it did not exist yet
 	if (writer_ == nullptr)
 		writer_ = new CSVWriter();
-	writer_->setDirectory(dirname);
+
+	// try to set the directory
+	if (!writer_->SetOutputDirectory(dirname))
+	{
+		std::cerr << "Error: Could not set CSV output directory to " << dirname << "." << std::endl
+			<< "The program will be unable to write CSV output." << std::endl;
+		delete writer_;
+		writer_ = nullptr;
+	}
 }
 
 CrowdSimulator::~CrowdSimulator()
@@ -71,7 +80,7 @@ void CrowdSimulator::RunSimulationSteps(int nrSteps)
 			for (const Agent* agent : agents)
 				poss[(int)agent->getID()] = agent->getPosition();
 
-			writer_->appendPedPositions(poss, t);
+			writer_->AppendAgentPositions(poss, t);
 		}
 	}
 }
@@ -102,7 +111,7 @@ void CrowdSimulator::RunSimulationUntilEnd()
 		std::cout << "]" << std::endl;
 
 	if (writer_ != nullptr)
-		writer_->flush();
+		writer_->Flush();
 }
 
 #pragma region [Loading a configuration file]

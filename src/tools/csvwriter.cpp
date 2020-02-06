@@ -32,7 +32,7 @@
 //========================================================================
 
 #include "tools/csvwriter.h"
-//#include <boost/filesystem.hpp>
+
 #include <fstream>
 #if defined(_WIN32)
 #include <direct.h>
@@ -56,31 +56,39 @@ bool dirExists(const std::string &path)
 		return false;
 }
 
-void CSVWriter::setDirectory(const std::string &dirname)
+bool CSVWriter::SetOutputDirectory(const std::string &dirname)
 {
-    this->dirname_ = dirname;
+	// if necessary, append a slash to the directory path
+	if (dirname.back() == '/')
+		this->dirname_ = dirname;
+	else
+		this->dirname_ = dirname + '/';
 
-	if (!dirExists(dirname)) {
+	// if the directory does not yet exist, try to create it
+	if (!dirExists(dirname_))
+	{
 		int nError = 0;
 #if defined(_WIN32)
-		nError = _mkdir(dirname.c_str()); // can be used on Windows
+		nError = _mkdir(dirname_.c_str()); // can be used on Windows
 #else 
 		mode_t nMode = 0733;
-		nError = mkdir(dirname.c_str(), nMode); // can be used on non-Windows
+		nError = mkdir(dirname_.c_str(), nMode); // can be used on non-Windows
 #endif
-		if (nError != 0) {
-			// handle your error here
+		if (nError != 0)
+		{
+			dirname_ = std::string();
+			return false;
 		}
 	}
-	
-//	
-	/*
-    if (!boost::filesystem::exists(dirname))
-        boost::filesystem::create_directory(dirname);*/
+
+	return true;
 }
 
-void CSVWriter::flush()
+bool CSVWriter::Flush()
 {
+	if (dirname_.empty())
+		return false;
+
     mtx_.lock();
     std::map<int, std::vector<TimeAndPos>> pos_log_copy = pos_log_;
     pos_log_.clear();
@@ -96,16 +104,10 @@ void CSVWriter::flush()
         file_i.close();
         itr->second.clear();
     }
-}
 
-void CSVWriter::appendPedPosition(int pid, const Vector2D &pos, float t)
-{
-    mtx_.lock();
-    pos_log_[pid].push_back(TimeAndPos(t, pos.x(), pos.y()));
-    mtx_.unlock();
+	return true;
 }
-
-void CSVWriter::appendPedPositions(std::map<int, Vector2D> &poss, float t)
+void CSVWriter::AppendAgentPositions(std::map<int, Vector2D> &poss, float t)
 {
     mtx_.lock();
     for(auto itr=poss.begin(); itr != poss.end(); itr++)
@@ -113,6 +115,7 @@ void CSVWriter::appendPedPositions(std::map<int, Vector2D> &poss, float t)
     mtx_.unlock();
 }
 
-CSVWriter::~CSVWriter() {
-	flush();
+CSVWriter::~CSVWriter()
+{
+	Flush();
 }
