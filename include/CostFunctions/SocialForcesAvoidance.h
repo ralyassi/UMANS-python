@@ -27,6 +27,7 @@
 
 #include <CostFunctions/AgentInteractionForces.h>
 
+/// @ingroup costfunctions
 /// <summary>An implementation of the collision-avoidance force proposed by Helbing and Molnar,
 /// in the paper "Social force model for pedestrian dynamics" (1995).</summary>
 /// <remarks>

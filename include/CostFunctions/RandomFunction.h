@@ -27,7 +27,7 @@
 
 #include <core/costFunction.h>
 
-
+/// @ingroup costfunctions
 /// <summary>A "fake" navigation function that produces random costs and gradients.</summary>
 /// <remarks>This cost function can be used to add noise to an agent's navigation.
 /// ### Name in XML files:

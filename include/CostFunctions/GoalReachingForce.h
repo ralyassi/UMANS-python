@@ -26,6 +26,7 @@
 
 #include <CostFunctions/ForceBasedFunction.h>
 
+/// @ingroup costfunctions
 /// <summary>A force that attracts the agents towards its goal, as used by the Social Forces method (1995) and many other force-based methods.</summary>
 /// <remarks>
 /// ### Definition:

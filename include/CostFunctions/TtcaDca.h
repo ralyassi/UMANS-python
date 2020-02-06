@@ -27,6 +27,7 @@
 
 #include <core/costFunction.h>
 
+/// @ingroup costfunctions
 /// <summary>An implementation of the full navigation function proposed by Dutra et al.,
 /// in the paper "Gradient-based steering for vision-based crowd simulation algorithms" (2017).</summary>
 /// <remarks>This cost function is based on the the time and distance to closest approach (ttca, dca).

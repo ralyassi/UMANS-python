@@ -27,6 +27,7 @@
 
 #include <core/costFunction.h>
 
+/// @ingroup costfunctions
 /// <summary>An implementation of the full navigation function proposed by %Moussaid et al., 
 /// in the paper "How simple rules determine pedestrian behavior and crowd disasters" (2011).</summary>
 /// <remarks>

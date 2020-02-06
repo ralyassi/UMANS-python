@@ -27,6 +27,7 @@
 
 #include <core/costFunction.h>
 
+/// @ingroup costfunctions
 /// <summary>An implementation of the full navigation fuction proposed by Guy et al.,
 /// in the paper "PLEdestrians: A least-effort approach to crowd simulation" (2010).</summary>
 /// <remarks>

@@ -27,6 +27,7 @@
 #include <CostFunctions/AgentInteractionForces.h>
 #include <string>
 
+/// @ingroup costfunctions
 /// <summary>An implementation of the collision-avoidance force proposed by %Karamouzas et al.,
 /// in the paper "Universal Power Law Governing Pedestrian Interactions" (2014).</summary>
 /// <remarks>

@@ -28,6 +28,7 @@
 
 #include <core/costFunction.h>
 
+/// @ingroup costfunctions
 /// <summary>An implementation of the collision-avoidance cost function proposed by Lopez et al.,
 /// in the paper "Character navigation in dynamic environments based on optical flow" (2019).</summary>
 /// <remarks>This cost function attempts to achieve collision avoidance based on a neighbor's focus of expansion (FOE), 

@@ -42,6 +42,9 @@ typedef std::vector<std::pair<std::shared_ptr<const CostFunction>, float>> CostF
 
 const float MaxFloat = std::numeric_limits<float>::max();
 
+/// @defgroup costfunctions Cost functions
+/// Implementations of specific cost functions for local navigation.
+
 /// <summary>An abstract class for a cost function that agents use for their (local) navigation.</summary>
 /// <remarks>To create a new cost function, you need to create a new class that inherits from CostFunction.
 /// Your class should implement the following: 

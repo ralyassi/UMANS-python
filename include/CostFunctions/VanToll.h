@@ -27,6 +27,7 @@
 
 #include <core/costFunction.h>
 
+/// @ingroup costfunctions
 /// <summary>A custom navigation function by Wouter van Toll,
 /// also used in the paper "Connecting global and local agent navigation via topology" (2019).</summary>
 /// <remarks>

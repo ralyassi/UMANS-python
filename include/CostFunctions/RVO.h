@@ -27,6 +27,7 @@
 
 #include <core/costFunction.h>
 
+/// @ingroup costfunctions
 /// <summary>An implementation of the full navigation function proposed by van den Berg et al., 
 /// in the paper "Reciprocal velocity obstacles for real-time multi-agent navigation" (2008).</summary>
 /// <remarks>Although the %RVO paper describes the navigation problem in a closed mathematical form, 

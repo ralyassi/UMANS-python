@@ -27,6 +27,7 @@
 
 #include <core/costFunction.h>
 
+/// @ingroup costfunctions
 /// <summary>An implementation of the collision-avoidance cost function proposed by %Karamouzas & Overmars, 
 /// in the paper "A velocity-based approach for simulating human collision avoidance" (2010).</summary>
 /// <remarks>
