@@ -1,7 +1,6 @@
 
 #include "core/costFunctionFactory.h"
 #include "CostFunctions/costFunctionRegistration.h"
-#include "CostFunctions/directionalGoalReaching.h"
 #include "CostFunctions/FOEAvoidance.h"
 #include "CostFunctions/GenericCost.h"
 #include "CostFunctions/GoalReachingForce.h"
@@ -24,7 +23,6 @@ void RegisterCostFunctions()
 
 	registered = true;
 
-	REGISTER_COST_FUNCTION(DirGoalReaching);
 	REGISTER_COST_FUNCTION(FOEAvoidance);
 	REGISTER_COST_FUNCTION(GenericCost);
 	REGISTER_COST_FUNCTION(GoalReachingForce);

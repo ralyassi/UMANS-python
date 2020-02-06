@@ -3,7 +3,7 @@
 <World type="Toric" width="10" height="10">
     <Policies>
         <Policy id="0" OptimizationMethod="gradient">
-            <costfunction name="DirectionalGoalReaching" coeff="0.5"/>
+            <costfunction name="GoalReachingForce" coeff="0.5"/>
             <costfunction name="SocialForcesAvoidance" coeff="3"/>
             <costfunction name="RandomFunction" coeff="0.01"/>
         </Policy>
