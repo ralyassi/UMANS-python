@@ -23,6 +23,7 @@
 
 
 #include <core/costFunctionParameters.h>
+#include <tools/vector2D.h>
 
 bool CostFunctionParameters::ReadInt(const std::string &name, int &value) const
 {
@@ -57,15 +58,14 @@ bool CostFunctionParameters::ReadString(const std::string &name, std::string &va
 	return false;
 }
 
-bool CostFunctionParameters::ReadVector(const std::string &name, Vector2D &value) const 
+bool CostFunctionParameters::ReadVector2D(const std::string &nameX, const std::string &nameY, Vector2D &value) const
 {
 	float x, y;
-	bool success = true;
-	if (!ReadFloat(name + "x", x))
-		success = false;
-	if (!ReadFloat(name + "y", y))
-		success = false;
-	if (success)
-		value.set(x, y);
-	return success;
+	if (!ReadFloat(nameX, x))
+		return false;
+	if (!ReadFloat(nameY, y))
+		return false;
+
+	value.set(x, y);
+	return true;
 }
