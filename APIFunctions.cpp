@@ -85,7 +85,7 @@ extern "C" {
 			agentDataSize *= 2;
 			agentData = new AgentData[agentDataSize];
 		}
-		else if (agents.size() * 4 < agentDataSize)
+		else if (!agents.empty() && agents.size() * 4 < agentDataSize)
 		{
 			delete[] agentData;
 			agentDataSize /= 4;
