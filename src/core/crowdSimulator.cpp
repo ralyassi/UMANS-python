@@ -116,6 +116,12 @@ void CrowdSimulator::RunSimulationUntilEnd()
 
 #pragma region [Loading a configuration file]
 
+std::string getFolder(const std::string& filename)
+{
+	auto endOfPath = filename.find_last_of('/');
+	return (endOfPath == std::string::npos ? "" : filename.substr(0, endOfPath + 1));
+}
+
 bool CrowdSimulator::FromConfigFile_loadWorld(const tinyxml2::XMLElement* worldElement)
 {
 	WorldBase::Type worldType = WorldBase::Type::UNKNOWN;
@@ -157,7 +163,87 @@ bool CrowdSimulator::FromConfigFile_loadWorld(const tinyxml2::XMLElement* worldE
 	return true;
 }
 
-bool CrowdSimulator::FromConfigFile_loadPolicy(const tinyxml2::XMLElement* policyElement)
+bool CrowdSimulator::FromConfigFile_loadPoliciesBlock_ExternallyOrNot(const tinyxml2::XMLElement* xmlBlock, const std::string& fileFolder)
+{
+	// - if this block refers to another file, read it
+	const char* externalFilename = xmlBlock->Attribute("file");
+	if (externalFilename != nullptr)
+	{
+		tinyxml2::XMLDocument externalDoc;
+		externalDoc.LoadFile((fileFolder + externalFilename).data());
+		if (externalDoc.ErrorID() != 0)
+		{
+			std::cerr << "Could not load or parse Policies XML file at " << (fileFolder + externalFilename) << "." << std::endl
+				<< "Please check this file location, or place your Policies in the main XML file itself." << std::endl;
+			return false;
+		}
+
+		return FromConfigFile_loadPoliciesBlock(externalDoc.FirstChildElement("Policies"));
+	}
+
+	// - otherwise, read the agents straight from the file itself
+	return FromConfigFile_loadPoliciesBlock(xmlBlock);
+}
+
+bool CrowdSimulator::FromConfigFile_loadAgentsBlock_ExternallyOrNot(const tinyxml2::XMLElement* xmlBlock, const std::string& fileFolder)
+{
+	// - if this block refers to another file, read it
+	const char* externalFilename = xmlBlock->Attribute("file");
+	if (externalFilename != nullptr)
+	{
+		tinyxml2::XMLDocument externalDoc;
+		externalDoc.LoadFile((fileFolder + externalFilename).data());
+		if (externalDoc.ErrorID() != 0)
+		{
+			std::cerr << "Could not load or parse Agents XML file at " << (fileFolder + externalFilename) << "." << std::endl
+				<< "Please check this file location, or place your Agents in the main XML file itself." << std::endl;
+			return false;
+		}
+
+		return FromConfigFile_loadAgentsBlock(externalDoc.FirstChildElement("Agents"));
+	}
+
+	// - otherwise, read the agents straight from the file itself
+	return FromConfigFile_loadAgentsBlock(xmlBlock);
+}
+
+bool CrowdSimulator::FromConfigFile_loadPoliciesBlock(const tinyxml2::XMLElement* xmlBlock)
+{
+	// load the elements one by one
+	const tinyxml2::XMLElement* element = xmlBlock->FirstChildElement();
+	while (element != nullptr)
+	{
+		// load a single element
+		bool success = FromConfigFile_loadSinglePolicy(element);
+		if (!success)
+			return false;
+
+		// go to the next element
+		element = element->NextSiblingElement();
+	}
+
+	return true;
+}
+
+bool CrowdSimulator::FromConfigFile_loadAgentsBlock(const tinyxml2::XMLElement* xmlBlock)
+{
+	// load the elements one by one
+	const tinyxml2::XMLElement* element = xmlBlock->FirstChildElement();
+	while (element != nullptr)
+	{
+		// load a single element
+		bool success = FromConfigFile_loadSingleAgent(element);
+		if (!success)
+			return false;
+
+		// go to the next element
+		element = element->NextSiblingElement();
+	}
+
+	return true;
+}
+
+bool CrowdSimulator::FromConfigFile_loadSinglePolicy(const tinyxml2::XMLElement* policyElement)
 {
 	// --- Read mandatory parameters
 	
@@ -253,7 +339,7 @@ bool CrowdSimulator::FromConfigFile_loadPolicy(const tinyxml2::XMLElement* polic
 	return true;
 }
 
-bool CrowdSimulator::FromConfigFile_loadAgent(const tinyxml2::XMLElement* agentElement)
+bool CrowdSimulator::FromConfigFile_loadSingleAgent(const tinyxml2::XMLElement* agentElement)
 {
 	// optional ID
 	int agentID = -1;
@@ -339,6 +425,8 @@ CrowdSimulator* CrowdSimulator::FromConfigFile(const std::string& filename, bool
 
 	tinyxml2::XMLHandle docHandle(&doc);
 
+	const std::string& fileFolder = getFolder(filename);
+
 	// --- Check if this is a "main" config file that refers to another config file.
 
 	tinyxml2::XMLHandle simConfigPath = doc.FirstChildElement("configPath");
@@ -346,11 +434,7 @@ CrowdSimulator* CrowdSimulator::FromConfigFile(const std::string& filename, bool
 	{
 		// Location of the config file should be relative to the location of the *main* config file.
 		// Check if the main config file lies in a subfolder.
-		auto endOfPath = filename.find_last_of('/');
-		std::string mainPath = (endOfPath == std::string::npos ? "" : filename.substr(0, endOfPath + 1));
-
-		// Load that file
-		return CrowdSimulator::FromConfigFile(mainPath + simConfigPathElt->Attribute("path"), isConsoleApplication);
+		return CrowdSimulator::FromConfigFile(fileFolder + simConfigPathElt->Attribute("path"), isConsoleApplication);
 	}
 
 	// --- Otherwise, we assume that this is a "regular" config file that contains the simulation itself.
@@ -403,24 +487,17 @@ CrowdSimulator* CrowdSimulator::FromConfigFile(const std::string& filename, bool
 		return nullptr;
 	}
 
-	// parse the policies before the agents, because the agents reference them
-	auto& policyHandle = worldHandle.FirstChildElement("Policies").FirstChildElement("Policy");
-
-	// read all policies one by one
-	bool policyAdded = false;
-	tinyxml2::XMLElement* policyElement = policyHandle.ToElement();
-	while (policyElement != nullptr)
+	// read the block with all policies
+	auto* policiesBlock = worldHandle.FirstChildElement("Policies").ToElement();
+	if (!crowdsimulator->FromConfigFile_loadPoliciesBlock_ExternallyOrNot(policiesBlock, fileFolder))
 	{
-		// load a single policy
-		if (crowdsimulator->FromConfigFile_loadPolicy(policyElement))
-			policyAdded = true;
-
-		// go to the next policy element
-		policyElement = policyElement->NextSiblingElement();
+		std::cerr << "Error while loading policies. The simulation cannot be loaded." << std::endl;
+		delete crowdsimulator;
+		return nullptr;
 	}
 
-	// if there are no policies at this point, throw an error
-	if (!policyAdded)
+	// if there are no policies at this point, print an error, and stop loading
+	if (!crowdsimulator->HasPolicies())
 	{
 		std::cerr
 			<< "Error: Failed to load any policies for the simulation." << std::endl
@@ -429,18 +506,13 @@ CrowdSimulator* CrowdSimulator::FromConfigFile(const std::string& filename, bool
 		return nullptr;
 	}
 
-	// read agent data
-	tinyxml2::XMLHandle agentHandle = docHandle.FirstChildElement("World").FirstChildElement("Agents").FirstChildElement("Agent");
-
-	// load the agents one by one; there may be no agents at all, but this is OK
-	tinyxml2::XMLElement* agentElement = agentHandle.ToElement();
-	while (agentElement != nullptr)
+	// read the block with all agents
+	auto* agentsElement = docHandle.FirstChildElement("World").FirstChildElement("Agents").ToElement();
+	if (!crowdsimulator->FromConfigFile_loadAgentsBlock_ExternallyOrNot(agentsElement, fileFolder))
 	{
-		// load a single agent
-		crowdsimulator->FromConfigFile_loadAgent(agentElement);
-
-		// go to the next agent element
-		agentElement = agentElement->NextSiblingElement();
+		std::cerr << "Error while loading agents. The simulation cannot be loaded." << std::endl;
+		delete crowdsimulator;
+		return nullptr;
 	}
 
 	// if there are no agents at this point, print a warning

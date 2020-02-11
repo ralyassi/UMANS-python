@@ -92,12 +92,20 @@ public:
   /// <returns>A pointer to the Policy stored under the given ID, or nullptr if no such Policy exists.</returns>
   Policy* GetPolicy(int id);
 
+  inline bool HasPolicies() const { return !policies_.empty(); }
+
 private:
 	CrowdSimulator(bool isConsoleApplication);
 
 	bool FromConfigFile_loadWorld(const tinyxml2::XMLElement* worldElement);
-	bool FromConfigFile_loadPolicy(const tinyxml2::XMLElement* policyElement);
-	bool FromConfigFile_loadAgent(const tinyxml2::XMLElement* policyElement);
+
+	bool FromConfigFile_loadPoliciesBlock_ExternallyOrNot(const tinyxml2::XMLElement* policiesBlock, const std::string& fileFolder);
+	bool FromConfigFile_loadPoliciesBlock(const tinyxml2::XMLElement* policiesBlock);
+	bool FromConfigFile_loadSinglePolicy(const tinyxml2::XMLElement* policyElement);
+
+	bool FromConfigFile_loadAgentsBlock_ExternallyOrNot(const tinyxml2::XMLElement* agentsBlock, const std::string& fileFolder);
+	bool FromConfigFile_loadAgentsBlock(const tinyxml2::XMLElement* agentsBlock);
+	bool FromConfigFile_loadSingleAgent(const tinyxml2::XMLElement* agentElement);
 };
 
 #endif
