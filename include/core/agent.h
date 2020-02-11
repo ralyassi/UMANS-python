@@ -46,7 +46,9 @@ public:
 		/// <summary>The maximum walking speed of the agent (in meters per second).</summary>
 		float max_speed_ = 1.8f;
 		/// <summary>The maximum acceleration of the agent (in meters per second squared).</summary>
-		float max_acceleration_ = 0.5f;
+		/// <remarks>To allow abrupt changes in velocity, use a high value, 
+		/// combined with a low relaxation time in the agent's Policy.</remarks>
+		float max_acceleration_ = MaxFloat;
 
 		/// <summary>A pointer to the policy that describes the agent's navigation behavior.</summary>
 		Policy* policy_ = nullptr;

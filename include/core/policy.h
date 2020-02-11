@@ -116,7 +116,9 @@ private:
 	OptimizationMethod optimizationMethod_ = OptimizationMethod::GRADIENT;
 	/// <summary>The sampling parameters used by this Policy. Only used if the optimization method is OptimizationMethod::SAMPLING.</summary>
 	SamplingParameters samplingParameters_;
-	/// <summary>A "relaxation time" parameter used for interpolating between an agent's current and new velocity.</summary>
+	/// <summary>A "relaxation time" parameter used for interpolating between an agent's current and new velocity.
+	/// The Policy itself only uses it if the optimization method is *not* OptimizationMethod::GRADIENT.
+	/// In addition, specific cost functions may choose to use it (regardless of the optimization method).</summary>
 	float relaxationTime_ = 0;
 	/// <summary>A scaling factor to apply to contact forces. Use 0 to disable these forces completely.</summary>
 	float contactForceScale_ = 5000;
@@ -164,8 +166,8 @@ public:
 	inline void setContactForceScale(float s) { contactForceScale_ = s; }
 
 private:
-	/// <summary>Computes a new velocity for an agent by following the gradient of this Policy's cost functions.</summary>
-	Vector2D getNewVelocityGradient(Agent* agent, WorldBase* world);
+	/// <summary>Computes an acceleration vector for an agent by following the gradient of this Policy's cost functions.</summary>
+	Vector2D getAccelerationFromGradient(Agent* agent, WorldBase* world);
 	/// <summary> Computes a new velocity for an agent by finding the global minimum of this Policy's cost functions. 
 	/// If the cost function does not have a closed-form global optimum, or if the Policy has more than one cost function,
 	/// this method will use sampling to *approximate* the solution.</summary>
