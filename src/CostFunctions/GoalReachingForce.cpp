@@ -23,14 +23,9 @@
 
 #include <CostFunctions/GoalReachingForce.h>
 #include <core/agent.h>
+#include <core/worldBase.h>
 
 Vector2D GoalReachingForce::ComputeForce(Agent* agent, const WorldBase* world) const
 {
-	return (agent->getPreferredVelocity() - agent->getVelocity()) / attraction_relaxationTime;
-}
-
-void GoalReachingForce::parseParameters(const CostFunctionParameters & params)
-{
-	ForceBasedFunction::parseParameters(params);
-	params.ReadFloat("attraction_relaxationTime", attraction_relaxationTime);
+	return (agent->getPreferredVelocity() - agent->getVelocity()) / std::max(agent->getPolicy()->getRelaxationTime(), world->GetDeltaTime());
 }
