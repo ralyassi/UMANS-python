@@ -72,13 +72,6 @@ Vector2D CostFunction::GetGlobalMinimum(Agent* agent, const WorldBase* world) co
 	);
 }
 
-float GetRandomNumber(float minValue, float maxValue)
-{
-	int range = (int)((maxValue - minValue) * 1000);
-	float val = (std::rand() % range) / 1000.0f;
-	return minValue + val;
-}
-
 Vector2D CostFunction::ApproximateGlobalMinimumBySampling(Agent* agent, const WorldBase* world,
 	const SamplingParameters& params, const CostFunctionList& costFunctions)
 {
@@ -115,8 +108,8 @@ Vector2D CostFunction::ApproximateGlobalMinimumBySampling(Agent* agent, const Wo
 		for (int i = 0; i < params.randomSamples; ++i)
 		{
 			// create a random velocity in the cone/circle
-			float randomAngle = GetRandomNumber(-maxAngle, maxAngle);
-			float randomLength = GetRandomNumber(0, radius);
+			float randomAngle = agent->ComputeRandomNumber(-maxAngle, maxAngle);
+			float randomLength = agent->ComputeRandomNumber(0, radius);
 			const Vector2D& velocity = base + rotateCounterClockwise(baseDirection, randomAngle) * randomLength;
 
 			// compute the cost for this velocity
@@ -203,8 +196,8 @@ int CostFunction::SolveQuadraticEquation(float a, float b, float c, float& answe
 }
 
 float CostFunction::ComputeTimeToCollision(
-	const float radius1, const Vector2D& position1, const Vector2D& velocity1,
-	const float radius2, const Vector2D& position2, const Vector2D& velocity2) const
+	const Vector2D& position1, const Vector2D& velocity1, const float radius1,
+	const Vector2D& position2, const Vector2D& velocity2, const float radius2) const
 {
 	const Vector2D PDiff(position1 - position2);
 	const float Radii = radius1 + radius2;
@@ -238,15 +231,29 @@ float CostFunction::ComputeTimeToCollision(
 	return std::min(t1, t2);
 }
 
-float CostFunction::ComputeTimeToFirstCollision(const float radius, const Vector2D& position, const Vector2D& velocity, 
+float CostFunction::ComputeTimeToFirstCollision(const Vector2D& position, const Vector2D& velocity, const float radius,
 	const NeighborList& neighbors, bool ignoreCurrentCollisions) const
 {
 	float minTTC = MaxFloat;
 
-	for (const auto& neighbor : neighbors)
+	// check neighboring agents
+	for (const auto& neighborAgent : neighbors.first)
 	{
-		float ttc = ComputeTimeToCollision(radius, position, velocity, neighbor.realAgent->getRadius(), neighbor.position, neighbor.velocity);
+		float ttc = ComputeTimeToCollision(position, velocity, radius, neighborAgent.position, neighborAgent.velocity, neighborAgent.realAgent->getRadius());
 		
+		// ignore current collisions?
+		if (ignoreCurrentCollisions && ttc == 0)
+			continue;
+
+		if (ttc < minTTC)
+			minTTC = ttc;
+	}
+
+	// check neighboring obstacles
+	for (const auto& neighboringObstacle : neighbors.second)
+	{
+		float ttc = ComputeTimeToCollision_LineSegment(position, velocity, radius, neighboringObstacle);
+
 		// ignore current collisions?
 		if (ignoreCurrentCollisions && ttc == 0)
 			continue;
@@ -258,9 +265,66 @@ float CostFunction::ComputeTimeToFirstCollision(const float radius, const Vector
 	return minTTC;
 }
 
+float CostFunction::ComputeTimeToCollision_LineSegment(const Vector2D& position, const Vector2D& velocity, const float radius, const LineSegment2D& lineSegment) const
+{
+	// compute TTC for the first endpoint
+	float timeToEndpoint1 = ComputeTimeToCollision(position, velocity, radius, lineSegment.first, Vector2D(0,0), 0);
+	if (timeToEndpoint1 == 0)
+		return 0;
+
+	// if the line segment is actually a point, return the only TTC we've computed
+	if (lineSegment.first == lineSegment.second)
+		return timeToEndpoint1;
+
+	// compute TTC for the second endpoint
+	float timeToEndpoint2 = ComputeTimeToCollision(position, velocity, radius, lineSegment.second, Vector2D(0, 0), 0);
+	if (timeToEndpoint2 == 0)
+		return 0;
+
+	// compute TTC for the interior of the segment
+	float timeToInterior = ComputeTimeToCollision_LineSegmentInterior(position, velocity, radius, lineSegment);
+
+	// return the smallest of those three
+	return std::min(std::min(timeToEndpoint1, timeToEndpoint2), timeToInterior);
+}
+
+float CostFunction::ComputeTimeToCollision_LineSegmentInterior(const Vector2D& position, const Vector2D& velocity, const float radius, const LineSegment2D& lineSegment) const
+{
+	// Check if the disk is already colliding with the line segment right now
+	if (distanceToLine(position, lineSegment.first, lineSegment.second, true) <= radius)
+		return 0;
+
+	// Compute the intersection of the disk's future trajectory and the line segment, ignoring the disk's radius for now (we will correct this later)
+	Vector2D intersection;
+	bool intersects = getLineIntersection(position, position + velocity, lineSegment.first, lineSegment.second, intersection);
+	// - check if there is no intersection at all
+	if (!intersects)
+		return MaxFloat;
+	// - check if the intersection point lies behind the agent
+	if (velocity.dot(intersection - position) < 0)
+		return MaxFloat;
+	// - check if the intersection point actually lies on the segment
+	bool pointIsOnSegment;
+	nearestPointOnLine(intersection, lineSegment.first, lineSegment.second, false, &pointIsOnSegment);
+	if (!pointIsOnSegment)
+		return MaxFloat;
+
+	// Compute the time after which this intersection will occur
+	float speed = velocity.magnitude();
+	float timeToCollision = (intersection - position).magnitude() / speed;
+
+	// We now know when a *point* agent would hit the line segment, but a *disk* agent will hit it sooner.
+	// Apply a correction for this:
+	float lineAngle = angle(velocity, lineSegment.second - lineSegment.first);
+	float distanceToSubtract = radius / sinf(lineAngle);
+	float timeToSubtract = distanceToSubtract / speed;
+
+	return timeToCollision - timeToSubtract;
+}
+
 std::pair<float, float> CostFunction::ComputeTimeAndDistanceToClosestApproach(
-	const float radius1, const Vector2D& position1, const Vector2D& velocity1,
-	const float radius2, const Vector2D& position2, const Vector2D& velocity2) const
+	const Vector2D& position1, const Vector2D& velocity1, const float radius1,
+	const Vector2D& position2, const Vector2D& velocity2, const float radius2) const
 {
 	const Vector2D dp(position2 - position1);
 	const Vector2D dv(velocity2 - velocity1);

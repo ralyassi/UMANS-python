@@ -37,7 +37,7 @@ float VanToll::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase *
 	const float speed = velocity.magnitude();
 
 	// compute the time to collision
-	const float candidateTTC = ComputeTimeToFirstCollision(agent->getRadius(), currentPos, velocity, agent->getNeighborSubsetInRange(range_), false);
+	const float candidateTTC = ComputeTimeToFirstCollision(currentPos, velocity, agent->getRadius(), agent->getNeighborSubsetInRange(range_), false);
 
 	// compute the distance to collision, bounded by the viewing distance
 	float distanceToCollision = (candidateTTC == MaxFloat ? MaxFloat : candidateTTC * speed);

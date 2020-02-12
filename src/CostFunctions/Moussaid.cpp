@@ -33,7 +33,7 @@ float Moussaid::getDistanceToCollisionAtPreferredSpeed(const Vector2D& direction
 	const Vector2D& velocityWithPrefSpeed = direction * prefSpeed;
 
 	// compute the time to collision at this velocity
-	float ttc = ComputeTimeToFirstCollision(agent->getRadius(), agent->getPosition(), velocityWithPrefSpeed, neighbors, false);
+	float ttc = ComputeTimeToFirstCollision(agent->getPosition(), velocityWithPrefSpeed, agent->getRadius(), neighbors, false);
 
 	// convert to the distance to collision, clamped to a maximum distance
 	float distanceToCollision = (ttc == MaxFloat ? MaxFloat : ttc * prefSpeed);

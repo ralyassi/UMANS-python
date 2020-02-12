@@ -24,14 +24,7 @@
 #ifndef LIB_WORLD_TORIC_H
 #define LIB_WORLD_TORIC_H
 
-#include <vector>
-#include <memory>
-#include "core/agent.h"
-#include "core/obstacle.h"
-#include "core/worldBase.h"
-
-#include "tools/vector2D.h"
-#include <nanoflann.hpp>
+#include <core/worldBase.h>
 
 /// <summary>An implementation of WorldBase that treats the world as a torus, i.e. with horizontal and vertical wrap-around.</summary>
 /// <remarks>The world can be interpreted as a rectangle with a certain width and height, 
@@ -59,7 +52,7 @@ public:
 
 private:
 	void computeNeighbors_Displaced(const Vector2D& position, const Vector2D& displacement, float search_radius, const Agent* queryingAgent,
-		std::vector<PhantomAgent>& result) const;
+		NeighborList& result) const;
 };
 
 #endif //LIB_WORLD_TORIC_H

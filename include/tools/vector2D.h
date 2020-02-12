@@ -25,6 +25,7 @@
 #define LIB_VECTOR2D_H
 
 #include <math.h>
+#include <vector>
 
 const double PI = 3.1415926535897;
 
@@ -121,6 +122,8 @@ public:
 	}
 };
 
+typedef std::pair<Vector2D, Vector2D> LineSegment2D;
+
 #pragma region [Arithmetic operators]
 
 inline Vector2D operator-(Vector2D lhs, Vector2D rhs)
@@ -182,14 +185,18 @@ inline float angle(const Vector2D& va, const Vector2D& vb)
 {
 	const double lengths = va.magnitude() * vb.magnitude();
 	if (lengths == 0)
-		return 0;
+		return 0.0f;
 
 	return (float)acos(va.dot(vb) / lengths);
 }
 
 inline float cosAngle(const Vector2D& va, const Vector2D& vb)
 {
-	return cosf(angle(va, vb));
+	const double lengths = va.magnitude() * vb.magnitude();
+	if (lengths == 0)
+		return 0.0f;
+
+	return (float)(va.dot(vb) / lengths);
 }
 
 inline bool isClockwise(const Vector2D &vector1, const Vector2D &vector2)
@@ -248,6 +255,34 @@ inline bool getLineIntersection(const Vector2D& a, const Vector2D& b, const Vect
 	);
 
 	return true;
+}
+
+inline Vector2D nearestPointOnLine(const Vector2D& pt, const Vector2D& la, const Vector2D& lb,
+	bool onSegment = false, bool* resultIsOnSegment = nullptr, float* resultFrac = nullptr)
+{
+	if (la == lb)
+		return la;
+
+	float k = (pt - lb).dot(la - lb) / la.dot(lb);
+
+	if (onSegment)
+	{
+		if (k > 1) k = 1;
+		else if (k < 0) k = 0;
+	}
+
+	if (resultIsOnSegment != nullptr)
+		*resultIsOnSegment = (k >= 0 && k <= 1);
+
+	if (resultFrac != nullptr)
+		*resultFrac = 1 - k;
+
+	return (la * k) + (lb * (1 - k));
+}
+
+inline float distanceToLine(const Vector2D& pt, const Vector2D& la, const Vector2D& lb, bool onSegment = false)
+{
+	return (pt - nearestPointOnLine(pt, la, lb, onSegment)).magnitude();
 }
 
 #endif // LIB_VECTOR2D_H

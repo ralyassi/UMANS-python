@@ -30,7 +30,7 @@ Vector2D AgentInteractionForces::ComputeForce(Agent* agent, const WorldBase * wo
 	// loop over all neighbors; sum up the forces per neighbor
 	Vector2D AgentForces(0, 0);
 	const auto& neighbors = agent->getNeighborSubsetInRange(range_);
-	for (const PhantomAgent& other : neighbors)
+	for (const PhantomAgent& other : neighbors.first)
 		AgentForces += ComputeAgentInteractionForce(agent, other);
 
 	return AgentForces;

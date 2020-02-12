@@ -28,8 +28,9 @@
 #include <string>
 #include <queue>
 
-#include "core/agent.h"
-#include "core/AgentKDTree.h"
+#include <tools/Polygon2D.h>
+#include <core/agent.h>
+#include <core/AgentKDTree.h>
 
 /// <summary>A reference to an agent in the simulation, possibly with a transposed position.
 /// Nearest-neighbor queries in WorldBase return results of this type.</summary>
@@ -95,6 +96,8 @@ protected:
 	 
 	/// <summary>The type of this world, e.g. infinite or toric.</summary>
 	const Type type_;
+
+	std::vector<Polygon2D> obstacles_;
 
 	/// <summary>A list containing all agents that are currently in the crowd.</summary>
 	std::vector<Agent*> agents_;
@@ -208,7 +211,9 @@ protected:
 	/// Use nullptr to not exclude any agents.</param>
 	/// <returns>A list of pointers to agents queryingAgent lie within "search_radius" meters of "position", 
 	/// excluding the agent denoted by "queryingAgent" (if it exists).</returns>
-	std::vector<const Agent*> computeNeighbors_Flat(const Vector2D& position, float search_radius, const Agent* queryingAgent) const;
+	std::vector<const Agent*> computeNeighboringAgents_Flat(const Vector2D& position, float search_radius, const Agent* queryingAgent) const;
+
+	std::vector<LineSegment2D> computeNeighboringObstacles_Flat(const Vector2D& position, float search_radius) const;
 
 	/// <summary>Subroutine of DoStep() that moves all agents forward using their last computed "new velocities".</summary>
 	/// <remarks>Subclasses of WorldBase may override this method if they require special behavior (e.g. the wrap-around effect in WorldToric).</remarks>

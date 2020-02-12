@@ -75,9 +75,11 @@ float TtcaDca::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase *
 	float ObstacleCost = 0; 
 	float ObstacleCostScale = 0;
 
-	// for each agent of the neighbourhood
+	// get neighboring agents and obstacles
 	const auto& neighbors = agent->getNeighborSubsetInRange(range_);
-	for (const auto& neighbor : neighbors)
+	
+	// for each agent of the neighbourhood
+	for (const auto& neighbor : neighbors.first)
 	{
 		// Compute relative velocity and relative position
 		const Vector2D& relPos = neighbor.position - Position;
@@ -92,8 +94,8 @@ float TtcaDca::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase *
 		{
 			// computing ttc and dca
 			const auto& ttca_dca = ComputeTimeAndDistanceToClosestApproach(
-				Radius, Position, velocity, 
-				neighbor.realAgent->getRadius(), neighbor.position, neighbor.velocity);
+				Position, velocity, Radius,
+				neighbor.position, neighbor.velocity, neighbor.realAgent->getRadius());
 
 			if (ttca_dca.first < 0) continue;
 
@@ -105,6 +107,9 @@ float TtcaDca::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase *
 			ObstacleCost += cost;
 		}
 	}
+
+	// TODO: check neighboring obstacles
+	// ...
 	
 	if (ObstacleCostScale > 0)
 		ObstacleCost /= ObstacleCostScale;
@@ -128,9 +133,10 @@ Vector2D TtcaDca::GetGradient(const Vector2D& velocity, Agent* agent, const Worl
 	float GradS = 0;
 	float totalScale = 0;
 
-    // for each agent of the neighbourhood
-	const auto& neighbors = agent->getNeighborSubsetInRange(range_);
-	for (const auto& neighbor : neighbors)
+    const auto& neighbors = agent->getNeighborSubsetInRange(range_);
+	
+	// for each agent of the neighbourhood
+	for (const auto& neighbor : neighbors.first)
     {
 		// Compute relative velocity and relative position
 		const Vector2D& relPos = neighbor.position - Position;
@@ -199,6 +205,9 @@ Vector2D TtcaDca::GetGradient(const Vector2D& velocity, Agent* agent, const Worl
 			GradS += gradCSpeed * scale;
         }
     }
+
+	// TODO: check neighboring obstacles
+	// ...
 
 	// The original method averages over all pixels. 
 	// To simulate this, we should divide by the total scale we've applied per obstacle.

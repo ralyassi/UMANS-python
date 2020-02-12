@@ -51,7 +51,7 @@ std::pair<float, float> Paris::ComputeT1andT2(const Vector2D& origin, const Vect
 	// To find them, we must solve the following equation for t:
 	//    || origin + velocity*t - point || = radius
 	// We can re-use the time-to-collision solution to find t1:
-	float t1 = ComputeTimeToCollision(radius, origin, velocity, 0, point, Vector2D(0, 0));
+	float t1 = ComputeTimeToCollision(origin, velocity, radius, point, Vector2D(0, 0), 0);
 	if (t1 > t_max)
 		t1 = t_max;
 
@@ -109,7 +109,7 @@ Paris::NeighborAvoidanceRange Paris::ComputeNeighborAvoidanceRange(const Vector2
 	if (!intersects)
 	{
 		// check if the agents are on collision course
-		float ttc = ComputeTimeToCollision(radius1, agentPos, direction, radius2, neighbor.position, neighbor.velocity);
+		float ttc = ComputeTimeToCollision(agentPos, direction, radius1, neighbor.position, neighbor.velocity, radius2);
 
 		// if not (or if it's too far in the future), this direction is fine
 		if (ttc > t_max)
@@ -139,8 +139,14 @@ Paris::NeighborAvoidanceRange Paris::ComputeNeighborAvoidanceRange(const Vector2
 Paris::NeighborAvoidanceRangeList Paris::ComputeAllNeighborAvoidanceRanges(const Vector2D& direction, const Agent* agent, const NeighborList& neighbors) const
 {
 	NeighborAvoidanceRangeList result;
-	for (const auto& neighbor : neighbors)
+
+	// agents
+	for (const auto& neighbor : neighbors.first)
 		result.push_back(ComputeNeighborAvoidanceRange(direction, agent, neighbor));
+
+	// TODO: static obstacles?
+	// ...
+
 	return result;
 }
 
