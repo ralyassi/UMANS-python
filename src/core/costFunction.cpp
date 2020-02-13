@@ -319,7 +319,7 @@ float CostFunction::ComputeTimeToCollision_LineSegmentInterior(const Vector2D& p
 	float distanceToSubtract = radius / sinf(lineAngle);
 	float timeToSubtract = distanceToSubtract / speed;
 
-	return timeToCollision - timeToSubtract;
+	return std::max(0.0f, timeToCollision - timeToSubtract);
 }
 
 std::pair<float, float> CostFunction::ComputeTimeAndDistanceToClosestApproach(

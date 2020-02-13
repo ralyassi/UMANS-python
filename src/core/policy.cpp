@@ -101,6 +101,8 @@ Vector2D Policy::getNewVelocitySampling(Agent* agent, WorldBase * world)
 Vector2D Policy::ComputeContactForces(Agent* agent, WorldBase * world)
 {
 	Vector2D totalForce(0, 0);
+	const Vector2D& position = agent->getPosition();
+	const float radius = agent->getRadius();
 
 	if (contactForceScale_ > 0)
 	{
@@ -109,8 +111,8 @@ Vector2D Policy::ComputeContactForces(Agent* agent, WorldBase * world)
 		// check all colliding agents
 		for (const auto& neighborAgent : neighbors.first)
 		{
-			const auto& diff = agent->getPosition() - neighborAgent.position;
-			const float intersectionDistance = agent->getRadius() + neighborAgent.realAgent->getRadius() - diff.magnitude();
+			const auto& diff = position - neighborAgent.position;
+			const float intersectionDistance = radius + neighborAgent.realAgent->getRadius() - diff.magnitude();
 			if (intersectionDistance > 0)
 			{
 				const auto& F = diff.getnormalized() * (contactForceScale_ * intersectionDistance);
@@ -118,10 +120,17 @@ Vector2D Policy::ComputeContactForces(Agent* agent, WorldBase * world)
 			}
 		}
 
-		// TODO: check all colliding obstacles
+		// check all colliding obstacles
 		for (const auto& neighborObstacle : neighbors.second)
 		{
-
+			const auto& nearest = nearestPointOnLine(position, neighborObstacle.first, neighborObstacle.second, true);
+			const auto& diff = position - nearest;
+			const double intersectionDistance = radius - diff.magnitude();
+			if (intersectionDistance > 0)
+			{
+				const auto& F = diff.getnormalized() * (contactForceScale_ * intersectionDistance);
+				totalForce = totalForce + F;
+			}
 		}
 	}
 
