@@ -442,7 +442,9 @@ CrowdSimulator* CrowdSimulator::FromConfigFile(const std::string& filename, bool
 	CrowdSimulator* crowdsimulator = new CrowdSimulator(isConsoleApplication);
 
 	// read the world parameters
-	auto& worldHandle = docHandle.FirstChildElement("World");
+
+	tinyxml2::XMLHandle FirstChildElementWorld = docHandle.FirstChildElement("World");
+	auto& worldHandle = FirstChildElementWorld;
 	if (auto* worldElement = worldHandle.ToElement())
 	{
 		if (!crowdsimulator->FromConfigFile_loadWorld(worldElement))
@@ -460,7 +462,8 @@ CrowdSimulator* CrowdSimulator::FromConfigFile(const std::string& filename, bool
 	}
 
 	// read the simulation parameters
-	auto& simulationHandle = docHandle.FirstChildElement("Simulation");
+	tinyxml2::XMLHandle SimulationFirstChildElement = docHandle.FirstChildElement("Simulation");
+	auto& simulationHandle = SimulationFirstChildElement;
 	if (auto* simulationElement = simulationHandle.ToElement())
 	{
 		// the length of a simulation step
