@@ -196,6 +196,10 @@ public:
 	/// @}
 #pragma endregion
 
+	/// <summary>Adds an obstacle with the given vertices to the world.</summary>
+	/// <param name="points">A sequence of 2D points defining the obstacle's boundary vertices.</param>
+	virtual void AddObstacle(const std::vector<Vector2D>& points);
+
 	/// <summary>Cleans up this WorldBase object for removal.</summary>
 	virtual ~WorldBase();
 

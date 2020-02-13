@@ -243,6 +243,11 @@ void WorldBase::removeAgentAtListIndex(size_t index)
 
 #pragma endregion
 
+void WorldBase::AddObstacle(const std::vector<Vector2D>& points)
+{
+	obstacles_.push_back(Polygon2D(points));
+}
+
 WorldBase::~WorldBase()
 {
 	// delete the KD tree

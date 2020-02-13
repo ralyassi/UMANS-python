@@ -106,6 +106,10 @@ private:
 	bool FromConfigFile_loadAgentsBlock_ExternallyOrNot(const tinyxml2::XMLElement* agentsBlock, const std::string& fileFolder);
 	bool FromConfigFile_loadAgentsBlock(const tinyxml2::XMLElement* agentsBlock);
 	bool FromConfigFile_loadSingleAgent(const tinyxml2::XMLElement* agentElement);
+
+	bool FromConfigFile_loadObstaclesBlock_ExternallyOrNot(const tinyxml2::XMLElement* obstaclesBlock, const std::string& fileFolder);
+	bool FromConfigFile_loadObstaclesBlock(const tinyxml2::XMLElement* obstaclesBlock);
+	bool FromConfigFile_loadSingleObstacle(const tinyxml2::XMLElement* obstacleElement);
 };
 
 #endif

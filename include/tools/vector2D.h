@@ -263,7 +263,8 @@ inline Vector2D nearestPointOnLine(const Vector2D& pt, const Vector2D& la, const
 	if (la == lb)
 		return la;
 
-	float k = (pt - lb).dot(la - lb) / la.dot(lb);
+	Vector2D line(la - lb);
+	float k = (pt - lb).dot(line) / line.sqrMagnitude();
 
 	if (onSegment)
 	{
