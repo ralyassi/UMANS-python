@@ -125,7 +125,7 @@ Vector2D Policy::ComputeContactForces(Agent* agent, WorldBase * world)
 		{
 			const auto& nearest = nearestPointOnLine(position, neighborObstacle.first, neighborObstacle.second, true);
 			const auto& diff = position - nearest;
-			const double intersectionDistance = radius - diff.magnitude();
+			const float intersectionDistance = radius - diff.magnitude();
 			if (intersectionDistance > 0)
 			{
 				const auto& F = diff.getnormalized() * (contactForceScale_ * intersectionDistance);
