@@ -16,7 +16,7 @@
 **
 ** Authors: Axel Lopez Gandia, Javad Amirian, Florian Berton,
 **	Julien Legros, Lucas Pelerin, Beatriz Cabrero Daniel, Fabien Grzeskowiak,
-**	Alicia Nicás Miquel, Alexandre Bonneau, Wouter Van toll, Benjamin Niay.
+**	Alicia Nicï¿½s Miquel, Alexandre Bonneau, Wouter Van toll, Benjamin Niay.
 **
 **	Contact : crowd_group@inria.fr
 */
@@ -31,8 +31,8 @@ using namespace std;
 int main( int argc, char * argv[] )
 {
 	std::cout << argc << std::endl;
-	char * output = "./output/";
-	char * configFile = "./MainConfig.xml";
+	const char * output = "./output/";
+	const char * configFile = "./MainConfig.xml";
 	
 	if (argc == 2)
 	{

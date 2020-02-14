@@ -41,7 +41,9 @@ file( GLOB_RECURSE 3rd_party 3rd-party/tinyxml/* 3rd-party/nanoflann/*)
 option(OCSR_USE_MULTITHREADING "Allow the program to use multiple parallel threads" ON)
 if (OCSR_USE_MULTITHREADING)
 	if (MSVC)
-      set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /MP /openmp")
+	  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /MP /openmp")
+	else()
+	  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fopenmp")
     endif (MSVC)
 endif(OCSR_USE_MULTITHREADING)
 
@@ -49,7 +51,7 @@ endif(OCSR_USE_MULTITHREADING)
 
 if (NOT MSVC)
 	add_definitions(-fPIC)
-endif()
+endif()                     #
 
 # === Engine project: a static library that performs the simulation
 
