@@ -30,7 +30,7 @@ float Policy::getInteractionRange() const
 	float range = 0;
 	for (const auto& costFunction : cost_functions_)
 		range = std::max(range, costFunction.first->GetRange());
-	
+
 	return range;
 }
 
@@ -54,8 +54,8 @@ Vector2D Policy::ComputeNewVelocity(Agent* agent, WorldBase * world)
 	{
 		// compute the ideal velocity according to the cost functions
 		const Vector2D& bestVelocity = (optimizationMethod_ == OptimizationMethod::GLOBAL
-			? getNewVelocityGlobal(agent, world)
-			: getNewVelocitySampling(agent, world));
+			? getBestVelocityGlobal(agent, world)
+			: getBestVelocitySampling(agent, world));
 
 		// convert this to an acceleration using a relaxation time
 		// Note: the relaxation time should be at least the length of a frame.
@@ -72,17 +72,17 @@ Vector2D Policy::ComputeNewVelocity(Agent* agent, WorldBase * world)
 Vector2D Policy::getAccelerationFromGradient(Agent* agent, WorldBase * world)
 {
 	const Vector2D& CurrentVelocity = agent->getVelocity();
-	
+
 	// sum up the gradient of all cost functions
-	Vector2D TotalGradient(0, 0); 
+	Vector2D TotalGradient(0, 0);
 	for (auto& costFunction : cost_functions_)
 		TotalGradient += costFunction.second * costFunction.first->GetGradient(CurrentVelocity, agent, world);
 
 	// move in the opposite direction of this gradient
-	return -1*TotalGradient;
+	return -1 * TotalGradient;
 }
 
-Vector2D Policy::getNewVelocityGlobal(Agent* agent, WorldBase * world)
+Vector2D Policy::getBestVelocityGlobal(Agent* agent, WorldBase * world)
 {
 	// Note: True global optimization only works if this policy has a single cost function, 
 	// because it requires a closed-form solution that has to be implemented per function.
@@ -93,7 +93,7 @@ Vector2D Policy::getNewVelocityGlobal(Agent* agent, WorldBase * world)
 		: CostFunction::ApproximateGlobalMinimumBySampling(agent, world, SamplingParameters::ApproximateGlobalOptimization(), cost_functions_);
 }
 
-Vector2D Policy::getNewVelocitySampling(Agent* agent, WorldBase * world)
+Vector2D Policy::getBestVelocitySampling(Agent* agent, WorldBase * world)
 {
 	return CostFunction::ApproximateGlobalMinimumBySampling(agent, world, samplingParameters_, cost_functions_);
 }
@@ -101,19 +101,20 @@ Vector2D Policy::getNewVelocitySampling(Agent* agent, WorldBase * world)
 Vector2D Policy::ComputeContactForces(Agent* agent, WorldBase * world)
 {
 	Vector2D totalForce(0, 0);
+	const Vector2D& position = agent->getPosition();
+	const float radius = agent->getRadius();
 
 	if (contactForceScale_ > 0)
 	{
+		const auto& neighbors = agent->getNeighbors();
+
 		// check all colliding agents
-		for (const auto& neighbor : agent->getNeighbors())
+		for (const auto& neighborAgent : agent->getNeighbors())
 		{
-			const auto& diff = agent->getPosition() - neighbor.position;
-			const float intersectionDistance = agent->getRadius() + neighbor.realAgent->getRadius() - diff.magnitude();
+			const auto& diff = position - neighborAgent.position;
+			const float intersectionDistance = radius + neighborAgent.realAgent->getRadius() - diff.magnitude();
 			if (intersectionDistance > 0)
-			{
-				const auto& F = diff.getnormalized() * (contactForceScale_ * intersectionDistance);
-				totalForce += F;
-			}
+				totalForce += diff.getnormalized() * (contactForceScale_ * intersectionDistance);
 		}
 	}
 

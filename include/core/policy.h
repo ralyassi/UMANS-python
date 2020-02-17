@@ -39,15 +39,16 @@ struct SamplingParameters
 {
 	/// <summary>An enum describing the possible types of sampling: regular or random.</summary>
 	enum class Type
-	{ 
-		REGULAR, 
-		RANDOM 
+	{
+		REGULAR,
+		RANDOM
 	};
 	static bool TypeFromString(const std::string &method, Type& result);
-	
+
 	/// <summary>An enum describing the possible base velocities for sampling, i.e. the center of the disk in which samples are taken.</summary>
 	enum class Base
-	{ ZERO, CURRENT_VELOCITY
+	{
+		ZERO, CURRENT_VELOCITY
 	};
 	static bool BaseFromString(const std::string &method, Base& result);
 
@@ -58,7 +59,7 @@ struct SamplingParameters
 	/// <summary>An enum describing the possible radii for sampling, i.e. the radius of the disk in which samples are taken.</summary>
 	enum class Radius { PREFERRED_SPEED, MAXIMUM_SPEED, MAXIMUM_ACCELERATION };
 	static bool RadiusFromString(const std::string &method, Radius& result);
-	
+
 	// Default parameters for sampling:
 
 	Type type = Type::REGULAR;
@@ -96,16 +97,16 @@ class Policy
 {
 public:
 	/// <summary>An enum describing the possible optimization methods of a Policy.</summary>
-	enum class OptimizationMethod 
-	{ 
+	enum class OptimizationMethod
+	{
 		/// <summary>Indicates that a Policy computes a "best velocity" by following the gradient of its cost functions.</summary>
-		GRADIENT, 
+		GRADIENT,
 		/// <summary>Indicates that a Policy uses sampling to create several candidate velocities, 
 		/// computes the cost of each candidate, and returns the candidate with the lowest cost.</summary>
 		SAMPLING,
 		/// <summary>Indicates that a Policy computes a "best velocity" by global optimization of its cost function.
 		/// This option is useful for cost functions that have a closed-form solution for finding the optimum.</summary>
-		GLOBAL 
+		GLOBAL
 	};
 	static bool OptimizationMethodFromString(const std::string &method, OptimizationMethod& result);
 
@@ -128,7 +129,7 @@ public:
 	/// <param name="method">The optimization method that this policy should use.</param>
 	/// <param name="samplingParameters">The sampling parameters that this policy should use. 
 	/// Only used if the optimization method is OptimizationMethod::SAMPLING.</param>
-	Policy(OptimizationMethod method, SamplingParameters params) 
+	Policy(OptimizationMethod method, SamplingParameters params)
 		: optimizationMethod_(method), samplingParameters_(params) {}
 
 	/// <summary>Computes and returns a new velocity for a given agent, using the cost functions and optimization method of this Policy.</summary>
@@ -168,12 +169,12 @@ public:
 private:
 	/// <summary>Computes an acceleration vector for an agent by following the gradient of this Policy's cost functions.</summary>
 	Vector2D getAccelerationFromGradient(Agent* agent, WorldBase* world);
-	/// <summary> Computes a new velocity for an agent by finding the global minimum of this Policy's cost functions. 
+	/// <summary> Computes the best new velocity for an agent by finding the global minimum of this Policy's cost functions. 
 	/// If the cost function does not have a closed-form global optimum, or if the Policy has more than one cost function,
 	/// this method will use sampling to *approximate* the solution.</summary>
-	Vector2D getNewVelocityGlobal(Agent* agent, WorldBase* world);
-	/// <summary>Computes a new velocity for an agent by approaching the global minimum of this Policy's cost function via sampling.</summary>
-	Vector2D getNewVelocitySampling(Agent* agent, WorldBase* world);
+	Vector2D getBestVelocityGlobal(Agent* agent, WorldBase* world);
+	/// <summary>Computes the best velocity for an agent by approaching the global minimum of this Policy's cost function via sampling.</summary>
+	Vector2D getBestVelocitySampling(Agent* agent, WorldBase* world);
 };
 
 
