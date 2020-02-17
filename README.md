@@ -1,9 +1,9 @@
-UMANS (Unified Microscopic %Agent Navigation Simulator) {#mainpage}
+UMANS (Unified Microscopic Agent Navigation Simulator)
 =======================================================
 
 ![](doc/UMANS-Logo-Transparent-Medium.png)
 
-UMANS (short for Unified Microscopic %Agent Navigation Simulator) is an agent-based 
+UMANS (short for Unified Microscopic Agent Navigation Simulator) is an agent-based 
 crowd-simulation engine that focuses on the local (a.k.a. "microscopic") aspects of navigation. 
 
 Many algorithms for microscopic crowd simulation have been developed over the past decades.
