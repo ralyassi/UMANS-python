@@ -38,20 +38,20 @@ file( GLOB_RECURSE 3rd_party 3rd-party/tinyxml/* 3rd-party/nanoflann/*)
 
 # === Use multithreading?
 
-option(OCSR_USE_MULTITHREADING "Allow the program to use multiple parallel threads" ON)
-if (OCSR_USE_MULTITHREADING)
+option(UMANS_USE_MULTITHREADING "Allow the program to use multiple parallel threads" ON)
+if (UMANS_USE_MULTITHREADING)
 	if (MSVC)
 	  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /MP /openmp")
 	else()
 	  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fopenmp")
-    endif (MSVC)
-endif(OCSR_USE_MULTITHREADING)
+    endif ()
+endif (UMANS_USE_MULTITHREADING)
 
 # === Linux compatibility compiler option
 
 if (NOT MSVC)
 	add_definitions(-fPIC)
-endif()                     #
+endif() 
 
 # === Engine project: a static library that performs the simulation
 
@@ -60,17 +60,17 @@ add_library(Engine STATIC ${source_files} ${3rd_party})
 # === Console application
 
 if (WIN32)
-	add_executable(OCSR_ConsoleApplication_Windows main.cpp)
-	target_link_libraries(OCSR_ConsoleApplication_Windows Engine)
+	add_executable(UMANS_ConsoleApplication_Windows main.cpp)
+	target_link_libraries(UMANS_ConsoleApplication_Windows Engine)
 else()
-	add_executable(OCSR_ConsoleApplication_Linux main.cpp)
-	target_link_libraries(OCSR_ConsoleApplication_Linux Engine)
+	add_executable(UMANS_ConsoleApplication_Linux main.cpp)
+	target_link_libraries(UMANS_ConsoleApplication_Linux Engine)
 endif()
 
 # === Dynamic library (e.g. a DLL on Windows) to include into other programs
 
-add_library(OCSR_Library SHARED "APIFunctions.h" "APIFunctions.cpp")
-target_link_libraries(OCSR_Library Engine)
+add_library(UMANS_Library SHARED "APIFunctions.h" "APIFunctions.cpp")
+target_link_libraries(UMANS_Library Engine)
 
 # === Clean up the project's directory structure
 

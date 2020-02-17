@@ -32,7 +32,7 @@
 extern "C"
 {
 	/// <summary>A struct that describes the status of a single agent in the simulation.
-	/// This struct is used for communication between the OCSR library and external applications.</summary>
+	/// This struct is used for communication between the UMANS library and external applications.</summary>
 	struct AgentData
 	{
 		/// The unique ID of the agent.
@@ -106,7 +106,7 @@ extern "C"
 	///  i.e. if the simulation has not been initialized (correctly) yet, or if the agent with the given ID does not exist.</returns>
 	API_FUNCTION bool SetAgentGoal(int id, float x, float y);
 
-	/// <summary>Cleans up some objects related to the simulation. Call this method just before you finish using the OCSR library.</summary>
+	/// <summary>Cleans up some objects related to the simulation. Call this method just before you finish using the UMANS library.</summary>
 	/// <returns>true if the operation was successful; false otherwise, i.e. if the simulation has not been initialized (correctly) yet.</returns>
 	API_FUNCTION bool CleanUp();
 }
