@@ -38,11 +38,15 @@ This library can be used to compile two main applications:
 
 # Third-party code / licenses
 
-UMANS relies on the following third-party code:
+UMANS includes the following third-party code:
 
 ### nanoflann (kd-trees)
 - Source code: https://github.com/jlblancoc/nanoflann
 - License: BSD (https://github.com/jlblancoc/nanoflann/blob/master/COPYING)
+
+### tinyxml (XML parsing)
+- Source code: https://github.com/leethomason/tinyxml2
+- License: zlib (https://github.com/leethomason/tinyxml2/blob/master/LICENSE.txt)
 
 # Copyright statement
 
