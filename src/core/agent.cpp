@@ -1,39 +1,37 @@
-/* Crowd Simulator Engine
-** Copyright(C) 2018 - Inria Rennes - Rainbow - Julien Pettre
+/* UMANS: Unified Microscopic Agent Navigation Simulator
+** Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettré
 **
-** This program is free software; you can redistribute it and/or
-** modify it under the terms of the GNU General Public License
-** as published by the Free Software Foundation; either version 3
-** of the License, or (at your option) any later version.
+** This program is free software: you can redistribute it and/or modify
+** it under the terms of the GNU General Public License as published by
+** the Free Software Foundation, either version 3 of the License, or
+** (at your option) any later version.
 **
 ** This program is distributed in the hope that it will be useful,
 ** but WITHOUT ANY WARRANTY; without even the implied warranty of
-** MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.See the
+** MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 ** GNU General Public License for more details.
 **
 ** You should have received a copy of the GNU General Public License
-** along with this program.If not, see < https://www.gnu.org/licenses/>.
+** along with this program. If not, see <https://www.gnu.org/licenses/>.
 **
-** Authors: Axel Lopez Gandia, Javad Amirian, Florian Berton,
-**	Julien Legros, Lucas Pelerin, Beatriz Cabrero Daniel, Fabien Grzeskowiak,
-**	Alicia Nicás Miquel, Alexandre Bonneau, Wouter Van toll, Benjamin Niay.
-**
-**	Contact : crowd_group@inria.fr
+** Contact: crowd_group@inria.fr
+** Website: https://project.inria.fr/crowdscience/
+** See the file AUTHORS.md for a list of all contributors.
 */
 
 #include <core/agent.h>
 #include <core/worldBase.h>
 
 Agent::Agent(size_t id, const Agent::Settings& settings) :
-    id_(id), settings_(settings), 
+	id_(id), settings_(settings),
 	position_(0, 0),
-    velocity_(0, 0),
+	velocity_(0, 0),
 	preferred_velocity_(0, 0),
-    next_velocity_(0, 0),
-    goal_(0, 0),
-	velocity_without_forces_(0,0),
-	contact_forces_(0,0),
-	viewing_direction_(0,0)
+	next_velocity_(0, 0),
+	goal_(0, 0),
+	velocity_without_forces_(0, 0),
+	contact_forces_(0, 0),
+	viewing_direction_(0, 0)
 {
 	// set the seed for random-number generation
 	RNGengine_.seed((unsigned int)id);
@@ -75,7 +73,7 @@ void Agent::UpdateVelocityAndPosition(float dt)
 	// So, we may assume that next_velocity_ can be used immediately, without interpolation.
 	velocity_without_forces_ = next_velocity_;
 	velocity_ = next_velocity_;
-	
+
 	// update the viewing direction, which ignores contact forces
 	if (velocity_without_forces_.sqrMagnitude() > 0.01)
 		viewing_direction_ = velocity_without_forces_.getnormalized();
@@ -97,15 +95,14 @@ NeighborList Agent::getNeighborSubsetInRange(float range) const
 {
 	NeighborList result;
 
-	// Add neighbors as long as they are close enough to the agent.
-	// The "neighbors" list is sorted by distance, so filtering is easy.
+	// add all neighboring agents in range
 	const float sqrRange = range * range;
 	for (const auto& neighbor : neighbors_)
 	{
-		if ((neighbor.position - position_).sqrMagnitude() > sqrRange)
-			break;
-		result.push_back(neighbor);
+		if ((neighbor.position - position_).sqrMagnitude() <= sqrRange)
+			result.push_back(neighbor);
 	}
+
 	return result;
 }
 
@@ -132,7 +129,7 @@ void Agent::setVelocity_ExternalApplication(const Vector2D &velocity, const Vect
 
 void Agent::setGoal(const Vector2D &goal)
 {
-    goal_ = goal;
+	goal_ = goal;
 
 	// look straight towards the goal
 	if (goal_ != position_)
