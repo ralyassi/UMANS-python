@@ -50,13 +50,14 @@ UMANS includes the following third-party code:
 
 # Copyright statement
 
-Crowd Simulator Engine
-Copyright (C) 2018 - Inria Rennes - Rainbow - Julien Pettre
+UMANS: Unified Microscopic Agent Navigation Simulator
 
-This program is free software; you can redistribute it and/or
-modify it under the terms of the GNU General Public License
-as published by the Free Software Foundation; either version 3
-of the License, or (at your option) any later version.
+Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettré
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
 
 This program is distributed in the hope that it will be useful,
 but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -66,8 +67,8 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-Authors: Axel Lopez Gandia, Javad Amirian, Florian Berton,
-Julien Legros, Lucas Pelerin, Beatriz Cabrero Daniel, Fabien Grzeskowiak, 
-Alicia Nicás Miquel, Alexandre Bonneau, Wouter Van toll, Benjamin Niay.
-
 Contact: crowd_group@inria.fr
+
+Website: https://project.inria.fr/crowdscience/
+
+See the file AUTHORS.md for a list of all contributors.
