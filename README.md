@@ -21,7 +21,7 @@ These resources include UMANS (a simulation engine) and ChAOS (a visualization a
 
 To start using UMANS, perform the following steps:
 
-1. Clone or download the code from [our GitLab repository](https://gitlab.inria.fr/OCSR/OCSR/).
+1. Clone or download the code from [our GitLab repository](https://gitlab.inria.fr/OCSR/UMANS/).
 2. Download and install [CMake](https://cmake.org/).
 3. Use CMake to turn the codebase into a programming project for your IDE/compiler of choice. 
 (This step only succeeds if the libraries from step 2 have been properly installed.)
