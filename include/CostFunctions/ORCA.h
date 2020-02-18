@@ -23,6 +23,7 @@
 #define LIB_ORCA_H
 
 #include <core/costFunction.h>
+#include "../3rd-party/ORCA/ORCALine.h"
 
 /// @ingroup costfunctions
 /// <summary>The cost function of the %ORCA collision-avoidance model proposed by van den Berg et al.,
@@ -53,6 +54,9 @@ public:
 	virtual float GetCost(const Vector2D& velocity, Agent* agent, const WorldBase * world) const override;
 	virtual Vector2D GetGlobalMinimum(Agent* agent, const WorldBase* world) const override;
 	void parseParameters(const CostFunctionParameters & params) override;
+
+private:
+	const ORCALibrary::Solution& GetOrcaSolutionForAgent(Agent* agent, const WorldBase* world) const;
 };
 
 #endif //LIB_ORCA_H

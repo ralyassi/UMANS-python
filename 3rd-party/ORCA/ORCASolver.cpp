@@ -8,6 +8,7 @@
  * - Removed all Agent details; these are now managed by our own Agent class.
  *   Only the ORCA-specific calculations remain.
  * - Moved the Line class to a separate file.
+ * - Added the Solution struct.
  * - Changed the names of several functions.
  * - Some auxiliary classes and functions have different names in the UMANS library.
  *
@@ -57,7 +58,8 @@ namespace ORCALibrary
 	}
 
 	/* Search for the best new velocity. */
-	bool ORCASolver::solveOrcaProgram(const Agent& agent, Vector2D& result_newVelocity) const
+	Solution Solver::solveOrcaProgram(const Agent& agent, 
+		const float timeHorizon, const float currentTime, const float simulationTimeStep, const NeighborList& neighbors) const
 	{
 		const Vector2D& prefVelocity_ = agent.getPreferredVelocity();
 		const float maxSpeed_ = agent.getMaximumSpeed();
@@ -71,20 +73,28 @@ namespace ORCALibrary
 		// radius = 2.0f;
 		// maxSpeed = 2.0f;
 
-		const auto& orcaLines_ = agent.GetOrcaLines();
+		Solution result;
+
+		createAgentOrcaLines(agent, result.orcaLines, timeHorizon, simulationTimeStep, neighbors);
+
 		// TODO: include obstacle lines
-		const size_t numObstLines = 0;
+		// ...
 
 		// solve linear program
+		size_t lineFail = linearProgram2(result.orcaLines, maxSpeed_, prefVelocity_, false, result.velocity);
+		result.isFeasible = lineFail == result.orcaLines.size(); 
+		
+		// if the linear program is not feasible, compute the "least bad" velocity via another linear program
+		if (!result.isFeasible)
+			linearProgram3(result.orcaLines, result.numObstLines, lineFail, maxSpeed_, result.velocity);
+		
+		// store the simulation time
+		result.currentSimulationTime = currentTime;
 
-		size_t lineFail = linearProgram2(orcaLines_, maxSpeed_, prefVelocity_, false, result_newVelocity);
-		if (lineFail < orcaLines_.size())
-			linearProgram3(orcaLines_, numObstLines, lineFail, maxSpeed_, result_newVelocity);
-
-		return lineFail;
+		return result;
 	}
 
-	void ORCASolver::createAgentOrcaLines(const Agent& agent, std::vector<Line>& orcaLines_, const float timeHorizon_, const float simulationTimeStep,
+	void Solver::createAgentOrcaLines(const Agent& agent, std::vector<Line>& orcaLines_, const float timeHorizon_, const float simulationTimeStep,
 		const AgentNeighborList& agentNeighbors_) const
 	{
 		const Vector2D& position_ = agent.getPosition();

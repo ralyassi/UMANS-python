@@ -82,9 +82,7 @@ private:
 	// Random-number generation
 	std::default_random_engine RNGengine_;
 
-	std::vector<ORCALibrary::Line> orcaLines_;
-	bool orcaFeasible_;
-	Vector2D orcaResult_;
+	ORCALibrary::Solution orcaSolution_;
 
 public:
 
@@ -210,12 +208,8 @@ public:
 	float ComputeRandomNumber(float min, float max);
 
 #pragma region [ORCA]
-
-	void ComputeOrcaSolution(float timeHorizon, float simulationTimeStep, const NeighborList& agentNeighbors);
-	inline const std::vector<ORCALibrary::Line>& GetOrcaLines() const { return orcaLines_; }
-	inline bool IsOrcaFeasible() const { return orcaFeasible_; }
-	inline const Vector2D& GetOrcaResult() const { return orcaResult_; }
-
+	inline const ORCALibrary::Solution& GetOrcaSolution() const { return orcaSolution_; }
+	inline void SetOrcaSolution(const ORCALibrary::Solution& solution) { orcaSolution_ = solution; }
 #pragma endregion
 
 };

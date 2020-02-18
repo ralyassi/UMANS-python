@@ -8,6 +8,7 @@
  * - Removed all Agent details; these are now managed by our own Agent class.
  *   Only the ORCA-specific calculations remain.
  * - Moved the Line class to a separate file.
+ * - Added the Solution struct.
  * - Changed the names of several functions.
  * - Some auxiliary classes and functions have different names in the UMANS library.
  *
@@ -65,5 +66,14 @@ namespace ORCALibrary
 		* \brief     The direction of the directed line.
 		*/
 		Vector2D direction;
+	};
+
+	struct Solution
+	{
+		Vector2D velocity;
+		bool isFeasible;
+		std::vector<Line> orcaLines;
+		size_t numObstLines = 0;
+		float currentSimulationTime = -1;
 	};
 }

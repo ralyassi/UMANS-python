@@ -8,6 +8,7 @@
  * - Removed all Agent details; these are now managed by our own Agent class.
  *   Only the ORCA-specific calculations remain.
  * - Moved the Line class to a separate file.
+ * - Added the Solution struct.
  * - Changed the names of several functions.
  * - Some auxiliary classes and functions have different names in the UMANS library.
  *
@@ -59,11 +60,13 @@ namespace ORCALibrary
 	*/
 	const float EPSILON = 0.00001f;
 
-	class ORCASolver
+	class Solver
 	{
 	public:
-		bool solveOrcaProgram(const Agent& agent, Vector2D& result_newVelocity) const;
+		Solution solveOrcaProgram(const Agent& agent,
+			const float timeHorizon, const float currentTime, const float simulationTimeStep, const NeighborList& neighbors) const;
 
+	private:
 		/*void createObstacleOrcaLines(const Agent& agent, 
 			std::vector<Line>& orcaLines_, const float timeHorizonObst_, const float simulationTimeStep, const ObstacleNeighborList& obstacleNeighbors_) const;*/
 		void createAgentOrcaLines(const Agent& agent, 

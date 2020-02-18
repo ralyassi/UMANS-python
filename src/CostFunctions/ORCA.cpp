@@ -23,25 +23,35 @@
 #include <core/worldBase.h>
 #include "../3rd-party/ORCA/ORCASolver.h"
 
-using namespace std;
+const ORCALibrary::Solution& ORCA::GetOrcaSolutionForAgent(Agent* agent, const WorldBase* world) const
+{
+	// check if the agent needs to run ORCA again
+	const auto& cachedSolution = agent->GetOrcaSolution();
+	if (cachedSolution.currentSimulationTime < world->GetCurrentTime())
+	{
+		// run ORCA and store the solution in the agent
+		ORCALibrary::Solver solver;
+		agent->SetOrcaSolution(
+			solver.solveOrcaProgram(*agent, timeHorizon, world->GetCurrentTime(), world->GetDeltaTime(), agent->getNeighborSubsetInRange(range_))
+		);
+	}
+
+	// return the result
+	return agent->GetOrcaSolution();
+}
 
 float ORCA::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase * world) const
 {
 	const Vector2D& currentVelocity = agent->getVelocity();
 
-	// check if the agent needs to run ORCA again
-	if (agent->GetOrcaLines().empty())
-		agent->ComputeOrcaSolution(timeHorizon, world->GetDeltaTime(), agent->getNeighborSubsetInRange(range_));
+	// compute or re-use the ORCA solution for this agent
+	const auto& orcaSolution = GetOrcaSolutionForAgent(agent, world);
 
-	// get the result of the ORCA program
-	const auto& orcaLines = agent->GetOrcaLines();
-	const bool orcaFeasible = agent->IsOrcaFeasible();
-
-	if (orcaFeasible)
+	if (orcaSolution.isFeasible)
 	{
 		// In this case, if the query velocity lies on the wrong side of any ORCA line, its cost is infinite.
 		// Because the ORCA program is feasible, there should be at least one velocity for which this is not the case.
-		for (const auto& orcaLine : orcaLines)
+		for (const auto& orcaLine : orcaSolution.orcaLines)
 		{
 			float distanceToOrcaLine = (velocity - currentVelocity - 0.5f*orcaLine.point).dot(orcaLine.direction);
 			if (distanceToOrcaLine < 0)
@@ -56,7 +66,7 @@ float ORCA::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase * wo
 		// In this case, the ORCA program is infeasible, so any velocity lies on the wrong side of at least one ORCA line.
 		// We should then look for the "least bad" velocity. The cost of a velocity is the largest of all line distances (= the max of all negative numbers).
 		float bestDistance = -MaxFloat;
-		for (const auto& orcaLine : orcaLines)
+		for (const auto& orcaLine : orcaSolution.orcaLines)
 		{
 			float distanceToOrcaLine = (velocity - currentVelocity - 0.5f*orcaLine.point).dot(orcaLine.direction);
 			bestDistance = std::max(bestDistance, distanceToOrcaLine);
@@ -68,12 +78,11 @@ float ORCA::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase * wo
 
 Vector2D ORCA::GetGlobalMinimum(Agent* agent, const WorldBase* world) const
 {
-	// check if the agent needs to run ORCA again
-	if (agent->GetOrcaLines().empty())
-		agent->ComputeOrcaSolution(timeHorizon, world->GetDeltaTime(), agent->getNeighborSubsetInRange(range_));
+	// compute or re-use the ORCA solution for this agent
+	const auto& orcaSolution = GetOrcaSolutionForAgent(agent, world);
 
-	// return the solution that was computed by ORCA
-	return agent->GetOrcaResult();
+	// return the optimal velocity that was computed by ORCA
+	return orcaSolution.velocity;
 }
 
 void ORCA::parseParameters(const CostFunctionParameters & params)
