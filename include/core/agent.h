@@ -27,6 +27,7 @@
 #include <core/policy.h>
 #include <memory>
 #include <random>
+#include "../3rd-party/ORCA/ORCALine.h"
 
 class WorldBase;
 
@@ -80,6 +81,8 @@ private:
 
 	// Random-number generation
 	std::default_random_engine RNGengine_;
+
+	ORCALibrary::Solution orcaSolution_;
 
 public:
 
@@ -203,6 +206,11 @@ public:
 	/// <param name="max">A maximum value.</param>
 	/// <returns>A random number between min and max, obtained via uniform random sampling.</returns>
 	float ComputeRandomNumber(float min, float max);
+
+#pragma region [ORCA]
+	inline const ORCALibrary::Solution& GetOrcaSolution() const { return orcaSolution_; }
+	inline void SetOrcaSolution(const ORCALibrary::Solution& solution) { orcaSolution_ = solution; }
+#pragma endregion
 
 };
 

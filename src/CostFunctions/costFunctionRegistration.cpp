@@ -26,6 +26,7 @@
 #include "CostFunctions/GoalReachingForce.h"
 #include "CostFunctions/Karamouzas.h"
 #include "CostFunctions/Moussaid.h"
+#include "CostFunctions/ORCA.h"
 #include "CostFunctions/Paris.h"
 #include "CostFunctions/PLEdestrians.h"
 #include "CostFunctions/PowerLaw.h"
@@ -48,6 +49,7 @@ void RegisterCostFunctions()
 	REGISTER_COST_FUNCTION(GoalReachingForce);
 	REGISTER_COST_FUNCTION(Karamouzas);
 	REGISTER_COST_FUNCTION(Moussaid);
+	REGISTER_COST_FUNCTION(ORCA);
 	REGISTER_COST_FUNCTION(PowerLaw);
 	REGISTER_COST_FUNCTION(RandomFunction);
 	REGISTER_COST_FUNCTION(SocialForcesAvoidance);
