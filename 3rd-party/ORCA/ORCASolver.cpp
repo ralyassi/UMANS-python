@@ -4,8 +4,10 @@
  * It has been changed by Wouter van Toll for integration into the UMANS library.
  *
  * Overview of changes:
+ * - Renamed RVO(2) to ORCA.
  * - Removed all Agent details; these are now managed by our own Agent class.
  *   Only the ORCA-specific calculations remain.
+ * - Moved the Line class to a separate file.
  * - Changed the names of several functions.
  * - Some auxiliary classes and functions have different names in the UMANS library.
  *
@@ -55,8 +57,7 @@ namespace ORCALibrary
 	}
 
 	/* Search for the best new velocity. */
-	Vector2D ORCASolver::computeNewVelocity(const Agent& agent, 
-		const float timeHorizonObst_, const float timeHorizon_, const float simulationTimeStep, const NeighborList& neighbors_) const
+	bool ORCASolver::solveOrcaProgram(const Agent& agent, Vector2D& result_newVelocity) const
 	{
 		const Vector2D& prefVelocity_ = agent.getPreferredVelocity();
 		const float maxSpeed_ = agent.getMaximumSpeed();
@@ -70,23 +71,17 @@ namespace ORCALibrary
 		// radius = 2.0f;
 		// maxSpeed = 2.0f;
 
-		std::vector<Line> orcaLines_;
-
-		// TODO: handle obstacle line segments
-		//createObstacleOrcaLines(agent, orcaLines_, timeHorizonObst_, simulationTimeStep, neighbors_.second);
-
-		const size_t numObstLines = orcaLines_.size();
-
-		createAgentOrcaLines(agent, orcaLines_, timeHorizon_, simulationTimeStep, neighbors_);
+		const auto& orcaLines_ = agent.GetOrcaLines();
+		// TODO: include obstacle lines
+		const size_t numObstLines = 0;
 
 		// solve linear program
 
-		Vector2D newVelocity_; // will store the result
-		size_t lineFail = linearProgram2(orcaLines_, maxSpeed_, prefVelocity_, false, newVelocity_);
+		size_t lineFail = linearProgram2(orcaLines_, maxSpeed_, prefVelocity_, false, result_newVelocity);
 		if (lineFail < orcaLines_.size())
-			linearProgram3(orcaLines_, numObstLines, lineFail, maxSpeed_, newVelocity_);
+			linearProgram3(orcaLines_, numObstLines, lineFail, maxSpeed_, result_newVelocity);
 
-		return newVelocity_;
+		return lineFail;
 	}
 
 	void ORCASolver::createAgentOrcaLines(const Agent& agent, std::vector<Line>& orcaLines_, const float timeHorizon_, const float simulationTimeStep,
@@ -181,7 +176,7 @@ namespace ORCALibrary
 			const float denominator = det(lines[lineNo].direction, lines[i].direction);
 			const float numerator = det(lines[i].direction, lines[lineNo].point - lines[i].point);
 
-			if (std::fabs(denominator) <= RVO_EPSILON) {
+			if (std::fabs(denominator) <= EPSILON) {
 				/* Lines lineNo and i are (almost) parallel. */
 				if (numerator < 0.0f) {
 					return false;
@@ -283,7 +278,7 @@ namespace ORCALibrary
 
 					float determinant = det(lines[i].direction, lines[j].direction);
 
-					if (std::fabs(determinant) <= RVO_EPSILON) {
+					if (std::fabs(determinant) <= EPSILON) {
 						/* Line i and line j are parallel. */
 						if (lines[i].direction.dot(lines[j].direction) > 0.0f) {
 							/* Line i and line j point in the same direction. */

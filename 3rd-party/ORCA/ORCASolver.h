@@ -4,8 +4,10 @@
  * It has been changed by Wouter van Toll for integration into the UMANS library.
  *
  * Overview of changes:
+ * - Renamed RVO(2) to ORCA.
  * - Removed all Agent details; these are now managed by our own Agent class.
  *   Only the ORCA-specific calculations remain.
+ * - Moved the Line class to a separate file.
  * - Changed the names of several functions.
  * - Some auxiliary classes and functions have different names in the UMANS library.
  *
@@ -46,7 +48,7 @@
 #pragma once
 
 #include <core/agent.h>
-#include <tools/vector2D.h>
+#include "ORCALine.h"
 
 namespace ORCALibrary
 {
@@ -55,31 +57,13 @@ namespace ORCALibrary
 	/**
 	* \brief       A sufficiently small positive number.
 	*/
-	const float RVO_EPSILON = 0.00001f;
-
-	/**
-	* \brief      Defines a directed line.
-	*/
-	class Line {
-	public:
-		/**
-		* \brief     A point on the directed line.
-		*/
-		Vector2D point;
-
-		/**
-		* \brief     The direction of the directed line.
-		*/
-		Vector2D direction;
-	};
+	const float EPSILON = 0.00001f;
 
 	class ORCASolver
 	{
 	public:
-		Vector2D computeNewVelocity(const Agent& agent, 
-			const float timeHorizonObst_, const float timeHorizon_, const float simulationTimeStep, const NeighborList& agentNeighbors_) const;
+		bool solveOrcaProgram(const Agent& agent, Vector2D& result_newVelocity) const;
 
-	private:
 		/*void createObstacleOrcaLines(const Agent& agent, 
 			std::vector<Line>& orcaLines_, const float timeHorizonObst_, const float simulationTimeStep, const ObstacleNeighborList& obstacleNeighbors_) const;*/
 		void createAgentOrcaLines(const Agent& agent, 

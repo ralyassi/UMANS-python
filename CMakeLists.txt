@@ -27,12 +27,12 @@ set (CMAKE_CXX_STANDARD 14)
 # === Include 3rd-party code
 
 include_directories( ./include )
-include_directories(./3rd-party/tinyxml/ ./3rd-party/nanoflann/)
+include_directories(./3rd-party/tinyxml/ ./3rd-party/nanoflann/ ./3rd-party/ORCA/)
 
 #link_directories( ./lib/${CMAKE_BUILD_TYPE} )
 
 file( GLOB_RECURSE source_files src/* include/*)
-file( GLOB_RECURSE 3rd_party 3rd-party/tinyxml/* 3rd-party/nanoflann/*)
+file( GLOB_RECURSE 3rd_party 3rd-party/*)
 
 # === Use multithreading?
 

@@ -21,6 +21,7 @@
 
 #include <core/agent.h>
 #include <core/worldBase.h>
+#include "../3rd-party/ORCA/ORCASolver.h"
 
 Agent::Agent(size_t id, const Agent::Settings& settings) :
 	id_(id), settings_(settings),
@@ -85,6 +86,9 @@ void Agent::UpdateVelocityAndPosition(float dt)
 
 	// update the position
 	position_ = position_ + (velocity_ * dt);
+
+	// clear ORCA result for the next timestep
+	orcaLines_.clear();
 }
 
 #pragma endregion
@@ -142,4 +146,16 @@ float Agent::ComputeRandomNumber(float min, float max)
 {
 	auto distribution = std::uniform_real_distribution<float>(min, max);
 	return distribution(RNGengine_);
+}
+
+void Agent::ComputeOrcaSolution(float timeHorizon, float simulationTimeStep, const NeighborList& agentNeighbors)
+{
+	ORCALibrary::ORCASolver solver;
+
+	// compute ORCA lines
+	solver.createAgentOrcaLines(*this, orcaLines_, timeHorizon, simulationTimeStep, agentNeighbors);
+	// TODO: include obstacle lines
+
+	// try to solve the linear program
+	orcaFeasible_ = solver.solveOrcaProgram(*this, orcaResult_);
 }

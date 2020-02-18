@@ -27,14 +27,53 @@ using namespace std;
 
 float ORCA::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase * world) const
 {
-	// TODO: implement cost function for ORCA
-	return 0;
+	const Vector2D& currentVelocity = agent->getVelocity();
+
+	// check if the agent needs to run ORCA again
+	if (agent->GetOrcaLines().empty())
+		agent->ComputeOrcaSolution(timeHorizon, world->GetDeltaTime(), agent->getNeighborSubsetInRange(range_));
+
+	// get the result of the ORCA program
+	const auto& orcaLines = agent->GetOrcaLines();
+	const bool orcaFeasible = agent->IsOrcaFeasible();
+
+	if (orcaFeasible)
+	{
+		// In this case, if the query velocity lies on the wrong side of any ORCA line, its cost is infinite.
+		// Because the ORCA program is feasible, there should be at least one velocity for which this is not the case.
+		for (const auto& orcaLine : orcaLines)
+		{
+			float distanceToOrcaLine = (velocity - currentVelocity - 0.5f*orcaLine.point).dot(orcaLine.direction);
+			if (distanceToOrcaLine < 0)
+				return MaxFloat;
+		}
+
+		// otherwise, this velocity is apparently allowed, and the cost is the difference to vPref
+		return (velocity - agent->getPreferredVelocity()).magnitude();
+	}
+	else
+	{
+		// In this case, the ORCA program is infeasible, so any velocity lies on the wrong side of at least one ORCA line.
+		// We should then look for the "least bad" velocity. The cost of a velocity is the largest of all line distances (= the max of all negative numbers).
+		float bestDistance = -MaxFloat;
+		for (const auto& orcaLine : orcaLines)
+		{
+			float distanceToOrcaLine = (velocity - currentVelocity - 0.5f*orcaLine.point).dot(orcaLine.direction);
+			bestDistance = std::max(bestDistance, distanceToOrcaLine);
+		}
+
+		return bestDistance;
+	}
 }
 
 Vector2D ORCA::GetGlobalMinimum(Agent* agent, const WorldBase* world) const
 {
-	ORCALibrary::ORCASolver solver;
-	return solver.computeNewVelocity(*agent, timeHorizon, timeHorizon, world->GetDeltaTime(), agent->getNeighborSubsetInRange(range_));
+	// check if the agent needs to run ORCA again
+	if (agent->GetOrcaLines().empty())
+		agent->ComputeOrcaSolution(timeHorizon, world->GetDeltaTime(), agent->getNeighborSubsetInRange(range_));
+
+	// return the solution that was computed by ORCA
+	return agent->GetOrcaResult();
 }
 
 void ORCA::parseParameters(const CostFunctionParameters & params)

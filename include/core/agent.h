@@ -27,6 +27,7 @@
 #include <core/policy.h>
 #include <memory>
 #include <random>
+#include "../3rd-party/ORCA/ORCALine.h"
 
 class WorldBase;
 
@@ -80,6 +81,10 @@ private:
 
 	// Random-number generation
 	std::default_random_engine RNGengine_;
+
+	std::vector<ORCALibrary::Line> orcaLines_;
+	bool orcaFeasible_;
+	Vector2D orcaResult_;
 
 public:
 
@@ -203,6 +208,15 @@ public:
 	/// <param name="max">A maximum value.</param>
 	/// <returns>A random number between min and max, obtained via uniform random sampling.</returns>
 	float ComputeRandomNumber(float min, float max);
+
+#pragma region [ORCA]
+
+	void ComputeOrcaSolution(float timeHorizon, float simulationTimeStep, const NeighborList& agentNeighbors);
+	inline const std::vector<ORCALibrary::Line>& GetOrcaLines() const { return orcaLines_; }
+	inline bool IsOrcaFeasible() const { return orcaFeasible_; }
+	inline const Vector2D& GetOrcaResult() const { return orcaResult_; }
+
+#pragma endregion
 
 };
 
