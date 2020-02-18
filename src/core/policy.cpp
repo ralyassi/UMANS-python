@@ -1,24 +1,22 @@
-/* Crowd Simulator Engine
-** Copyright(C) 2018 - Inria Rennes - Rainbow - Julien Pettre
+/* UMANS: Unified Microscopic Agent Navigation Simulator
+** Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettré
 **
-** This program is free software; you can redistribute it and/or
-** modify it under the terms of the GNU General Public License
-** as published by the Free Software Foundation; either version 3
-** of the License, or (at your option) any later version.
+** This program is free software: you can redistribute it and/or modify
+** it under the terms of the GNU General Public License as published by
+** the Free Software Foundation, either version 3 of the License, or
+** (at your option) any later version.
 **
 ** This program is distributed in the hope that it will be useful,
 ** but WITHOUT ANY WARRANTY; without even the implied warranty of
-** MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.See the
+** MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 ** GNU General Public License for more details.
 **
 ** You should have received a copy of the GNU General Public License
-** along with this program.If not, see < https://www.gnu.org/licenses/>.
+** along with this program. If not, see <https://www.gnu.org/licenses/>.
 **
-** Authors: Axel Lopez Gandia, Javad Amirian, Florian Berton,
-**	Julien Legros, Lucas Pelerin, Beatriz Cabrero Daniel, Fabien Grzeskowiak,
-**	Alicia Nicás Miquel, Alexandre Bonneau, Wouter Van toll, Benjamin Niay.
-**
-**	Contact : crowd_group@inria.fr
+** Contact: crowd_group@inria.fr
+** Website: https://project.inria.fr/crowdscience/
+** See the file AUTHORS.md for a list of all contributors.
 */
 
 #include <core/policy.h>
@@ -30,7 +28,7 @@ float Policy::getInteractionRange() const
 	float range = 0;
 	for (const auto& costFunction : cost_functions_)
 		range = std::max(range, costFunction.first->GetRange());
-	
+
 	return range;
 }
 
@@ -54,8 +52,8 @@ Vector2D Policy::ComputeNewVelocity(Agent* agent, WorldBase * world)
 	{
 		// compute the ideal velocity according to the cost functions
 		const Vector2D& bestVelocity = (optimizationMethod_ == OptimizationMethod::GLOBAL
-			? getNewVelocityGlobal(agent, world)
-			: getNewVelocitySampling(agent, world));
+			? getBestVelocityGlobal(agent, world)
+			: getBestVelocitySampling(agent, world));
 
 		// convert this to an acceleration using a relaxation time
 		// Note: the relaxation time should be at least the length of a frame.
@@ -72,17 +70,17 @@ Vector2D Policy::ComputeNewVelocity(Agent* agent, WorldBase * world)
 Vector2D Policy::getAccelerationFromGradient(Agent* agent, WorldBase * world)
 {
 	const Vector2D& CurrentVelocity = agent->getVelocity();
-	
+
 	// sum up the gradient of all cost functions
-	Vector2D TotalGradient(0, 0); 
+	Vector2D TotalGradient(0, 0);
 	for (auto& costFunction : cost_functions_)
 		TotalGradient += costFunction.second * costFunction.first->GetGradient(CurrentVelocity, agent, world);
 
 	// move in the opposite direction of this gradient
-	return -1*TotalGradient;
+	return -1 * TotalGradient;
 }
 
-Vector2D Policy::getNewVelocityGlobal(Agent* agent, WorldBase * world)
+Vector2D Policy::getBestVelocityGlobal(Agent* agent, WorldBase * world)
 {
 	// Note: True global optimization only works if this policy has a single cost function, 
 	// because it requires a closed-form solution that has to be implemented per function.
@@ -93,7 +91,7 @@ Vector2D Policy::getNewVelocityGlobal(Agent* agent, WorldBase * world)
 		: CostFunction::ApproximateGlobalMinimumBySampling(agent, world, SamplingParameters::ApproximateGlobalOptimization(), cost_functions_);
 }
 
-Vector2D Policy::getNewVelocitySampling(Agent* agent, WorldBase * world)
+Vector2D Policy::getBestVelocitySampling(Agent* agent, WorldBase * world)
 {
 	return CostFunction::ApproximateGlobalMinimumBySampling(agent, world, samplingParameters_, cost_functions_);
 }
@@ -107,17 +105,14 @@ Vector2D Policy::ComputeContactForces(Agent* agent, WorldBase * world)
 	if (contactForceScale_ > 0)
 	{
 		const auto& neighbors = agent->getNeighbors();
-		
+
 		// check all colliding agents
 		for (const auto& neighborAgent : neighbors.first)
 		{
 			const auto& diff = position - neighborAgent.position;
 			const float intersectionDistance = radius + neighborAgent.realAgent->getRadius() - diff.magnitude();
 			if (intersectionDistance > 0)
-			{
-				const auto& F = diff.getnormalized() * (contactForceScale_ * intersectionDistance);
-				totalForce += F;
-			}
+				totalForce += diff.getnormalized() * (contactForceScale_ * intersectionDistance);
 		}
 
 		// check all colliding obstacles
