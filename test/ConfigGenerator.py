@@ -1,9 +1,9 @@
-NumIterations = 1000
 DeltaTime = 0.033
+EndTime = 100
 
-AgentRadius = 0.5
-AgentPreferredSpeed = 2
-AgentMaxSpeed = 3
+AgentRadius = 0.25
+AgentPreferredSpeed = 1.3
+AgentMaxSpeed = 1.6
 
 costfunctions = ["GoalReaching", "TtcaDca", "RandomFunction"]
 coeffs = [0.5, 1.5, 0.05]
@@ -58,7 +58,7 @@ def writePolicy(f, policyid, costfunctions, coeffs):
     if(len(costfunctions) != len(coeffs)):
         raise Exception("Array length mismatch.")
     writetabs(f, POLICYTABS)
-    writeline(f, "<Policy id=" + '"' + str(policyid) + '"' + ">")
+    writeline(f, "<Policy id=" + '"' + str(policyid) + '"' + " OptimizationMethod=\"gradient\">")
     for i in range(0, len(coeffs)):
         cf = costfunctions[i]
         c = coeffs[i]
@@ -71,7 +71,7 @@ def writePolicy(f, policyid, costfunctions, coeffs):
 #Generate file
 f = open("config.xml", "w+")
 writeline(f, """<?xml version="1.0" encoding="utf-8"?>""")
-writeline(f, """<Simulation delta_time=""" + '"' + str(DeltaTime) + '"' + """ iterations=""" + '"' + str(NumIterations) + '"' + """/>""")
+writeline(f, """<Simulation delta_time=""" + '"' + str(DeltaTime) + '"' + """ end_time=""" + '"' + str(EndTime) + '"' + """/>""")
 
 writeline(f, "<World>")
 #policy
