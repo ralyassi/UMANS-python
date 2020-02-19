@@ -36,29 +36,22 @@ Vector2D CostFunction::RotateGradientToEuclideanCoordinates(const float GradTh, 
 
 Vector2D CostFunction::GetGradient(const Vector2D& velocity, Agent* agent, const WorldBase* world) const
 {
-	// Sample velocities in a circle around 'velocity', and find the one with the lowest cost
-	float bestCost = GetCost(velocity, agent, world);
-	Vector2D bestVelocity = velocity;
+	// Default implementation of the gradient: a numerical approximation
 
-	const int nrSamples = 16;
-	float dAngle = (float)(2.0 * PI / nrSamples);
-	float dt = world->GetDeltaTime();
+	float delta = 0.1f;
+	Vector2D deltaX(delta, 0), deltaY(0, delta);
 
-	Vector2D dir(dt, 0);
-	for (int i = 0; i < nrSamples; ++i)
-	{
-		float candidateCost = GetCost(velocity + dir, agent, world);
-		if (candidateCost < bestCost)
-		{
-			bestCost = candidateCost;
-			bestVelocity = velocity + dir;
-		}
+	// approximate gradient in x direction
+	float costLeft = GetCost(velocity - deltaX, agent, world);
+	float costRight = GetCost(velocity + deltaX, agent, world);
+	float gradientX = (costRight - costLeft) / (2 * delta);
 
-		dir = rotateCounterClockwise(dir, dAngle);
-	}
+	// approximate gradient in y direction
+	float costBottom = GetCost(velocity - deltaY, agent, world);
+	float costTop = GetCost(velocity + deltaY, agent, world);
+	float gradientY = (costTop - costBottom) / (2 * delta);
 
-	// The gradient is the reverse of the direction of steepest descent
-	return (velocity - bestVelocity) / dt;
+	return Vector2D(gradientX, gradientY);
 }
 
 Vector2D CostFunction::GetGlobalMinimum(Agent* agent, const WorldBase* world) const
