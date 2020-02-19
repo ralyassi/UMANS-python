@@ -180,9 +180,15 @@ inline float angle(const Vector2D& va, const Vector2D& vb)
 {
 	const double lengths = va.magnitude() * vb.magnitude();
 	if (lengths == 0)
-		return 0;
+		return 0.0f;
 
-	return (float)acos(va.dot(vb) / lengths);
+	const double frac = (va.dot(vb) / lengths);
+
+	// check if frac is out of range (this can happend due to numerical imprecision)
+	if (frac < -1 || frac > 1)
+		return 0.0f;
+
+	return (float)acos(frac);
 }
 
 inline float cosAngle(const Vector2D& va, const Vector2D& vb)
