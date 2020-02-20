@@ -31,11 +31,20 @@
 /// <remarks>
 /// This paper defines a force per neighboring agent, and thus the implementation inherits from AgentInteractionForces.
 ///
-/// Note: This cost function does *not* include a goal-reaching component. 
-/// To reproduce the full navigation method, use a gradient-based policy that combines this force with GoalReachingForce.
-///
+/// ### Notes: 
+/// <list>
+/// <item>This cost function does *not* include a goal-reaching component. 
+/// Thus, to bring agents to their goals, you need to combine this cost function with (for example) GoalReachingForce.</item>
+/// <item>The <tt>%PowerLaw.xml</tt> policy in our example files reproduces the original algorithm.
+/// using two cost functions: PowerLaw and GoalReachingForce.</item>
+/// <item><strong>WARNING:</strong> This cost function does not yet support static obstacles, so any obstacles will be ignored for now.
+/// This feature should be added in the future. Unfortunately, the original paper does not describe how obstacles are handled, 
+/// and its original implementation cannot be freely used.</item>
+/// </list>
+/// 
 /// ### Name in XML files:
 /// <tt>%PowerLaw</tt>
+///
 /// ### Parameters:
 /// <list>
 /// <item>k (float): A scaling factor for the overall force.</item>

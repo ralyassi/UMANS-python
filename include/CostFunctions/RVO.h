@@ -27,23 +27,26 @@
 /// @ingroup costfunctions
 /// <summary>An implementation of the full navigation function proposed by van den Berg et al., 
 /// in the paper "Reciprocal velocity obstacles for real-time multi-agent navigation" (2008).</summary>
-/// <remarks>Although the %RVO paper describes the navigation problem in a closed mathematical form, 
+/// <remarks>
+/// ### Notes: 
+/// <list>
+/// <item>This cost function already includes a goal-reaching component.</item>
+/// <item>Although the %RVO paper describes the navigation problem in a closed mathematical form, 
 /// the authors eventually propose a sampling-based implementation. 
-/// Thus, our implementation does not contain a closed-form solution for finding the optimal velocity.
-///
-/// Note: This is *not* the %ORCA method (sometimes referred to as "RVO2") that uses linear programming.
+/// Thus, our implementation does not contain a closed-form solution for finding the optimal velocity.</item>
+/// <item>This is **not** the %ORCA method (sometimes referred to as "RVO2") that uses linear programming.
+/// If you want to use that, use the ORCA cost function instead.</item>
+/// <item>The <tt>%RVO.xml</tt> policy in our example files reproduces the original algorithm.</item>
+/// </list>
 /// 
-/// Note: This cost function already includes a goal-reaching component.
-/// To reproduce the original method, use this cost function in a sampling-based policy.
-/// 
-/// ### Definition:
-/// cost(v') = w / TimeToCollision(v') + || vPref - v' ||
 /// ### Name in XML files:
 /// <tt>%RVO</tt>
+///
 /// ### Parameters: 
 /// <list>
 /// <item>w: A weight for one of the two main components of the cost function.</item>
-/// </list></remarks>
+/// </list>
+/// </remarks>
 class RVO : public CostFunction
 {
 private:

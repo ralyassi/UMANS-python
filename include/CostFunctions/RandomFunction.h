@@ -30,7 +30,7 @@
 /// ### Name in XML files:
 /// <tt>%RandomFunction</tt>
 /// ### Parameters: 
-/// None
+/// None. You can use the common <tt>coeff</tt> parameter to scale the effect of this cost function.
 /// </remarks>
 class RandomFunction : public CostFunction
 {

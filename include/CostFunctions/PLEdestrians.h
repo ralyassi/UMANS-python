@@ -28,19 +28,24 @@
 /// <summary>An implementation of the full navigation fuction proposed by Guy et al.,
 /// in the paper "PLEdestrians: A least-effort approach to crowd simulation" (2010).</summary>
 /// <remarks>
-/// Note: This cost function already includes a goal-reaching component.
-/// 
-/// The original paper presents a closed-form solution for finding the optimal velocity.
+/// ### Notes: 
+/// <list>
+/// <item>This cost function already includes a goal-reaching component.</item>
+/// <item>The original paper presents a closed-form solution for finding the optimal velocity.
 /// Our implementation (currently) does not contain this closed-form solution.
-/// To obtain an approximation of the original method, use this cost function in a sampling-based policy.
+/// To obtain an approximation of the original method, use this cost function in a sampling-based policy.</item>
+/// <item>The <tt>%PLEdestrians.xml</tt> policy in our example files gives a good approximation of the original algorithm.</item>
+/// </list>
 /// 
 /// ### Name in XML files:
 /// <tt>%PLEdestrians</tt>
+///
 /// ### Parameters: 
 /// <list>
 /// <item>w_a, w_b (float): two weights for the main components of the cost function.</item>
 /// <item>t_min, t_max (float): two time thresholds.</item>
-/// </list></remarks>
+/// </list>
+/// </remarks>
 class PLEdestrians : public CostFunction
 {
 private:

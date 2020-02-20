@@ -29,18 +29,25 @@
 /// <summary>The cost function of the %ORCA collision-avoidance model proposed by van den Berg et al.,
 /// in the paper "Reciprocal n-body collision avoidance" (2011).</summary>
 /// <remarks>
-/// Note: This cost function already includes a goal-reaching component.
-/// 
-/// The original paper describes a cost function, but also a closed-form solution for finding the optimal velocity.
-/// Our implementation contains both options, using the original source code provided by the paper's authors.
-/// To reproduce the original method, use this cost function in a global-optimization-based policy.
+/// ### Notes: 
+/// <list>
+/// <item>This cost function already includes a goal-reaching component.</item>
+/// <item>The original paper describes a cost function, but also a closed-form solution for finding the optimal velocity.
+/// Our implementation contains both options, using the original source code provided by the paper's authors.</item>
+/// <item>The <tt>%ORCA.xml</tt> policy in our example files reproduces the original algorithm.</item>
+/// <item><strong>WARNING:</strong> This cost function does not yet support static obstacles, so any obstacles will be ignored for now.
+/// This feature should be added in the future. The original ORCA code uses a different obstacle representation than we do, 
+/// which makes this integration a bit difficult.</item>
+/// </list>
 /// 
 /// ### Name in XML files:
 /// <tt>%ORCA</tt>
+///
 /// ### Parameters: 
 /// <list>
 /// <item>timeHorizon (float): The time (in seconds) over which velocity obstacles are defined.</item>
-/// </list></remarks>
+/// </list>
+/// </remarks>
 class ORCA : public CostFunction
 {
 private:

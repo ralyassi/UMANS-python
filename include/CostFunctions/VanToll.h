@@ -28,15 +28,20 @@
 /// <summary>A custom navigation function by Wouter van Toll,
 /// also used in the paper "Connecting global and local agent navigation via topology" (2019).</summary>
 /// <remarks>
-/// Note: This cost function already includes a goal-reaching component.
-/// To reproduce the original method, use this cost function in a sampling-based policy.
-///
+/// ### Notes: 
+/// <list>
+/// <item>This cost function already includes a goal-reaching component.</item>
+/// <item>The <tt>%VanToll.xml</tt> policy in our example files reproduces the original algorithm.</item>
+/// </list>
+/// 
 /// ### Name in XML files:
 /// <tt>%VanToll</tt>
+/// 
 /// ### Parameters: 
 /// <list>
 /// <item>max_distance: The maximum distance-to-collision to consider.</item>
-/// </list></remarks>
+/// </list>
+/// </remarks>
 class VanToll : public CostFunction
 {
 private:
