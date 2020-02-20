@@ -114,6 +114,12 @@ float TtcaDca::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase *
 
 Vector2D TtcaDca::GetGradient(const Vector2D& velocity, Agent* agent, const WorldBase * world) const
 {
+	// For now, use the approximated gradient
+
+	return CostFunction::GetGradient(velocity, agent, world);
+
+	// Below is the code for the analytical gradient. It seems incorrect, although it literally follows the paper by Dutra et al.
+
 	const float Radius = agent->getRadius();
 	const Vector2D& Position = agent->getPosition();
 	const Vector2D& VelNorm = velocity.getnormalized();
@@ -142,17 +148,18 @@ Vector2D TtcaDca::GetGradient(const Vector2D& velocity, Agent* agent, const Worl
 		float relVelocitySqrMagnitude = relVelocity.sqrMagnitude();
         if (relVelocitySqrMagnitude > eps)
         {
-			/*// Option 1: TTCA and DCA according to our reusable functions
+			// Option 1: TTCA and DCA according to our reusable functions
 			const auto& ttca_dca = ComputeTimeAndDistanceToClosestApproach(
 				Radius, Position, velocity,
 				neighbor.realAgent->getRadius(), neighbor.position, neighbor.velocity);
 			float ttca = ttca_dca.first;
-			float dca = ttca_dca.second;*/
+			float dca = ttca_dca.second;
+			const Vector2D& vdca = (relPos + ttca * relVelocity);
 
 			// Option 2: TTCA and DCA according to Dutra et al.
-			float ttca = -relPos.dot(relVelocity) / relVelocitySqrMagnitude;
-			const Vector2D& vdca = (relPos + ttca * relVelocity);
-			float dca = vdca.magnitude();
+			//float ttca = -relPos.dot(relVelocity) / relVelocitySqrMagnitude;
+			//const Vector2D& vdca = (relPos + ttca * relVelocity);
+			//float dca = vdca.magnitude();
 
 			if (ttca < 0.001) 
 				continue;
@@ -209,8 +216,8 @@ Vector2D TtcaDca::GetGradient(const Vector2D& velocity, Agent* agent, const Worl
 	// --- add the "goal reaching" component
 
 	const auto& GradThS_movement = getMovementCostGradient(velocity, agent);
-	GradTh = GradThS_movement.first;
-	GradS = GradThS_movement.second;
+	GradTh += GradThS_movement.first;
+	GradS += GradThS_movement.second;
 
 	// clamp the change in angle
 	//GradTh = clamp(GradTh, -1.f, 1.f);
