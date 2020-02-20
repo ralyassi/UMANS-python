@@ -45,11 +45,17 @@ Vector2D SocialForcesAvoidance::ComputeAgentInteractionForce(const Agent* agent,
 	if (B < 0.001)
 		return Vector2D(0,0);
 
-	// Potential = repulsion_scale * e^(-b / repulsion_sigma)
-	// Derivative = repulsion_scale * e^(-b / sigma) * DB, where DB = the following:
+	// Potential = scale * e^(-B / sigma)
+	// Derivative = scale * e^(-B / sigma) * DB, where DB = the following:
 	const Vector2D& DB = (1 / (4 * B))*(pow(magR + magR2, 2) / (magR * magR2))*R;
 
 	return scale * exp(-B / sigma) * DB;
+}
+
+Vector2D SocialForcesAvoidance::ComputeObstacleInteractionForce(const Agent* agent, const LineSegment2D& obstacle) const
+{
+	// TODO: implement obstacle force
+	return Vector2D(0, 0);
 }
 
 void SocialForcesAvoidance::parseParameters(const CostFunctionParameters & params)

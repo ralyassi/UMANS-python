@@ -19,11 +19,11 @@
 ** See the file AUTHORS.md for a list of all contributors.
 */
 
-#include <CostFunctions/AgentInteractionForces.h>
+#include <CostFunctions/ObjectInteractionForces.h>
 #include <core/agent.h>
 #include <core/worldBase.h>
 
-Vector2D AgentInteractionForces::ComputeForce(Agent* agent, const WorldBase * world) const
+Vector2D ObjectInteractionForces::ComputeForce(Agent* agent, const WorldBase * world) const
 {
 	// loop over all neighbors; sum up the forces per neighbor
 	Vector2D AgentForces(0, 0);
@@ -31,5 +31,9 @@ Vector2D AgentInteractionForces::ComputeForce(Agent* agent, const WorldBase * wo
 	for (const PhantomAgent& other : neighbors.first)
 		AgentForces += ComputeAgentInteractionForce(agent, other);
 
-	return AgentForces;
+	Vector2D ObstacleForces(0, 0);
+	for (const LineSegment2D& obs : neighbors.second)
+		ObstacleForces += ComputeObstacleInteractionForce(agent, obs);
+
+	return AgentForces + ObstacleForces;
 }

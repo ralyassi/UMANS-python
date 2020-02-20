@@ -22,14 +22,14 @@
 #ifndef LIB_POWER_LAW_H
 #define LIB_POWER_LAW_H
 
-#include <CostFunctions/AgentInteractionForces.h>
+#include <CostFunctions/ObjectInteractionForces.h>
 #include <string>
 
 /// @ingroup costfunctions
 /// <summary>An implementation of the collision-avoidance force proposed by %Karamouzas et al.,
 /// in the paper "Universal Power Law Governing Pedestrian Interactions" (2014).</summary>
 /// <remarks>
-/// This paper defines a force per neighboring agent, and thus the implementation inherits from AgentInteractionForces.
+/// This paper defines a force per neighboring agent, and thus the implementation inherits from ObjectInteractionForces.
 ///
 /// ### Notes: 
 /// <list>
@@ -51,14 +51,14 @@
 /// <item>tau0 (float): A time threshold, which could be interpreted as the "maximum time-to-collision of interest".</item>
 /// </list>
 /// </remarks>
-class PowerLaw : public AgentInteractionForces
+class PowerLaw : public ObjectInteractionForces
 {
 private:
 	float k = 1.5f;
 	float tau0 = 3;
 
 public:
-	PowerLaw() : AgentInteractionForces() {}
+	PowerLaw() : ObjectInteractionForces() {}
 	virtual ~PowerLaw() {}
 	const static std::string GetName() { return "PowerLaw"; }
 
@@ -66,6 +66,7 @@ public:
 
 protected:
 	virtual Vector2D ComputeAgentInteractionForce(const Agent* agent, const PhantomAgent& other) const override;
+	virtual Vector2D ComputeObstacleInteractionForce(const Agent* agent, const LineSegment2D& obstacle) const override;
 };
 
 #endif //LIB_POWER_LAW_H

@@ -61,6 +61,12 @@ Vector2D PowerLaw::ComputeAgentInteractionForce(const Agent* agent, const Phanto
 	return component1 * component2;
 }
 
+Vector2D PowerLaw::ComputeObstacleInteractionForce(const Agent* agent, const LineSegment2D& obstacle) const
+{
+	// TODO: implement obstacle force
+	return Vector2D(0, 0);
+}
+
 void PowerLaw::parseParameters(const CostFunctionParameters & params)
 {
 	ForceBasedFunction::parseParameters(params);

@@ -22,13 +22,13 @@
 #ifndef LIB_SOCIAL_FORCES_H
 #define LIB_SOCIAL_FORCES_H
 
-#include <CostFunctions/AgentInteractionForces.h>
+#include <CostFunctions/ObjectInteractionForces.h>
 
 /// @ingroup costfunctions
 /// <summary>An implementation of the collision-avoidance force proposed by Helbing and Molnar,
 /// in the paper "Social force model for pedestrian dynamics" (1995).</summary>
 /// <remarks>
-/// This paper defines a force per neighboring agent, and thus the implementation inherits from AgentInteractionForces.
+/// This paper defines a force per neighboring agent, and thus the implementation inherits from ObjectInteractionForces.
 ///
 /// ### Notes:
 /// <list>
@@ -49,7 +49,7 @@
 /// <item>sigma (float): Determines the steepness of the exponential function defining the inter-agent force.</item>
 /// </list>
 /// </remarks>
-class SocialForcesAvoidance : public AgentInteractionForces
+class SocialForcesAvoidance : public ObjectInteractionForces
 {
 private:
 	float dt = 1;
@@ -57,13 +57,14 @@ private:
 	float sigma = 0.3f;
 
 public:
-	SocialForcesAvoidance() : AgentInteractionForces() {}
+	SocialForcesAvoidance() : ObjectInteractionForces() {}
 	virtual ~SocialForcesAvoidance() {}
 	const static std::string GetName() { return "SocialForcesAvoidance"; }
+	void parseParameters(const CostFunctionParameters & params) override;
 
 protected:
 	virtual Vector2D ComputeAgentInteractionForce(const Agent* agent, const PhantomAgent& other) const override;
-	void parseParameters(const CostFunctionParameters & params) override;
+	virtual Vector2D ComputeObstacleInteractionForce(const Agent* agent, const LineSegment2D& obstacle) const override;
 };
 
 #endif //LIB_SOCIAL_FORCES_H
