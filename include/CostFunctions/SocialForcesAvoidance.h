@@ -36,8 +36,6 @@
 /// Thus, to bring agents to their goals, you need to combine this cost function with (for example) GoalReachingForce.</item>
 /// <item>The <tt>%SocialForces.xml</tt> policy in our example files reproduces the original algorithm, 
 /// using two cost functions: SocialForces and GoalReachingForce.</item>
-/// <item><strong>WARNING:</strong> This cost function does not yet support static obstacles, so any obstacles will be ignored for now.
-/// This feature should be added in the future.</item>
 ///
 /// ### Name in XML files:
 /// <tt>%SocialForcesAvoidance</tt>
