@@ -45,16 +45,22 @@
 /// ### Parameters:
 /// <list>
 /// <item>dt (float): A time window parameter used in force calculations. It does not have a very intuitive meaning.</item>
-/// <item>scale (float): A scaling factor for the overall force.</item>
-/// <item>sigma (float): Determines the steepness of the exponential function defining the inter-agent force.</item>
+/// <item>V0 (float): A scaling factor for all agent-avoidance forces.</item>
+/// <item>sigma (float): Determines the steepness of the exponential function defining an agent-avoidance force.
+/// Could be interpreted as the distance (in meters) that an agent wants to keep from another agent.</item>
+/// <item>U0 (float): A scaling factor for all obstacle-avoidance forces.</item>
+/// <item>R (float): Determines the steepness of the exponential function defining an obstacle-avoidance force. 
+/// Could be interpreted as the distance (in meters) that an agent wants to keep from obstacles.</item>
 /// </list>
 /// </remarks>
 class SocialForcesAvoidance : public ObjectInteractionForces
 {
 private:
 	float dt = 1;
-	float scale = 2.1f;
+	float V0 = 2.1f;
 	float sigma = 0.3f;
+	float U0 = 10;
+	float R = 0.2f;
 
 public:
 	SocialForcesAvoidance() : ObjectInteractionForces() {}
