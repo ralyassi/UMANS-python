@@ -68,6 +68,7 @@ struct SamplingParameters
 	int speedSamples = 4;
 	int angleSamples = 11;
 	int randomSamples = 100;
+	bool includeBaseAsSample = false;
 
 	/// <summary>Creates a SamplingParameters object with the default settings for approximating global optimization.</summary>
 	static SamplingParameters ApproximateGlobalOptimization()
@@ -79,7 +80,8 @@ struct SamplingParameters
 		params.radius = Radius::MAXIMUM_SPEED;
 		params.angle = 360;
 		params.angleSamples = 36;
-		params.speedSamples = 5;
+		params.speedSamples = 11;
+		params.includeBaseAsSample = true;
 		return params;
 	}
 };

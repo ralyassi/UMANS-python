@@ -133,12 +133,12 @@ Vector2D CostFunction::ApproximateGlobalMinimumBySampling(Agent* agent, const Wo
 		const float startAngle = -maxAngle;
 		const float endAngle = maxAngle;
 		const float deltaAngle = (endAngle - startAngle) / (params.angle == 360 ? params.angleSamples : (params.angleSamples - 1));
-		const float deltaLength = radius / params.speedSamples;
+		const float deltaLength = radius / (params.includeBaseAsSample ? (params.speedSamples - 1) : params.speedSamples);
 
 		// speed samples
 		for (int s = 1; s <= params.speedSamples; ++s)
 		{
-			const float candidateLength = deltaLength * s;
+			const float candidateLength = deltaLength * (params.includeBaseAsSample ? s-1 : s);
 			float candidateAngle = startAngle;
 
 			// angle samples
@@ -158,6 +158,10 @@ Vector2D CostFunction::ApproximateGlobalMinimumBySampling(Agent* agent, const Wo
 					bestVelocity = velocity;
 					bestCost = totalCost;
 				}
+
+				// if we are currently checking the base velocity, we don't have to sample any more angles
+				if (params.includeBaseAsSample && s == 1)
+					break;
 			}
 		}
 	}
