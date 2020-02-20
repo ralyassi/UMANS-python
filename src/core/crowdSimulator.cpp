@@ -305,6 +305,7 @@ bool CrowdSimulator::FromConfigFile_loadSinglePolicy(const tinyxml2::XMLElement*
 		policyElement->QueryAttribute("SpeedSamples", &params.speedSamples);
 		policyElement->QueryAttribute("AngleSamples", &params.angleSamples);
 		policyElement->QueryAttribute("RandomSamples", &params.randomSamples);
+		policyElement->QueryBoolAttribute("IncludeBaseAsSample", &params.includeBaseAsSample);
 
 		// type of sampling (= random or regular)
 		const char * res = policyElement->Attribute("SamplingType");
