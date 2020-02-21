@@ -477,80 +477,78 @@ CrowdSimulator* CrowdSimulator::FromConfigFile(const std::string& filename, bool
 	doc.LoadFile(filename.data());
 	if (doc.ErrorID() != 0)
 	{
-		std::cerr << "Could not load or parse XML file at " << filename << std::endl;
+		std::cerr << "Error: Could not load or parse XML file at " << filename << std::endl;
 		return nullptr;
 	}
-
-	tinyxml2::XMLHandle docHandle(&doc);
 
 	const std::string& fileFolder = getFolder(filename);
 
 	// --- Check if this is a "main" config file that refers to another config file.
 
-	tinyxml2::XMLHandle simConfigPath = doc.FirstChildElement("configPath");
-	if (tinyxml2::XMLElement* simConfigPathElt = simConfigPath.ToElement())
+	tinyxml2::XMLElement* simConfigPathElement = doc.FirstChildElement("configPath");
+	if (simConfigPathElement != nullptr)
 	{
 		// Location of the config file should be relative to the location of the *main* config file.
 		// Check if the main config file lies in a subfolder.
-		return CrowdSimulator::FromConfigFile(fileFolder + simConfigPathElt->Attribute("path"), isConsoleApplication);
+		return CrowdSimulator::FromConfigFile(fileFolder + simConfigPathElement->Attribute("path"), isConsoleApplication);
 	}
 
 	// --- Otherwise, we assume that this is a "regular" config file that contains the simulation itself.
 
+	tinyxml2::XMLElement* simulationElement = doc.FirstChildElement("Simulation");
+	if (simulationElement == nullptr)
+	{
+		std::cerr << "Error: No main Simulation element in the XML file" << std::endl;
+		return nullptr;
+	}
+
 	CrowdSimulator* crowdsimulator = new CrowdSimulator(isConsoleApplication);
 
-	// read the world parameters
+	//
+	// --- Read the world parameters
+	//
 
-	tinyxml2::XMLHandle FirstChildElementWorld = docHandle.FirstChildElement("World");
-	auto& worldHandle = FirstChildElementWorld;
-	if (auto* worldElement = worldHandle.ToElement())
+	tinyxml2::XMLElement* worldElement = simulationElement->FirstChildElement("World");
+	if (worldElement == nullptr)
 	{
-		if (!crowdsimulator->FromConfigFile_loadWorld(worldElement))
-		{
-			std::cerr << "Error: Failed to load the world from the XML file" << std::endl;
-			delete crowdsimulator;
-			return nullptr;
-		}
+		std::cerr << "Error: No World element in the XML file" << std::endl;
+		delete crowdsimulator;
+		return nullptr;
 	}
-	else
+	if (!crowdsimulator->FromConfigFile_loadWorld(worldElement))
 	{
-		std::cerr << "Error: No world specified in the XML file" << std::endl;
+		std::cerr << "Error: Failed to load the world from the XML file" << std::endl;
 		delete crowdsimulator;
 		return nullptr;
 	}
 
-	// read the simulation parameters
-	tinyxml2::XMLHandle SimulationFirstChildElement = docHandle.FirstChildElement("Simulation");
-	auto& simulationHandle = SimulationFirstChildElement;
-	if (auto* simulationElement = simulationHandle.ToElement())
+	//
+	// --- Read the simulation parameters
+	//
+
+	// the length of a simulation step
+	float delta_time = -1;
+	simulationElement->QueryFloatAttribute("delta_time", &delta_time);
+	if (delta_time <= 0)
 	{
-		// the length of a simulation step
-		float delta_time = -1;
-		simulationElement->QueryFloatAttribute("delta_time", &delta_time);
-		if (delta_time <= 0)
-		{
-			std::cerr << "Error: No valid value for delta_time found in the XML file." << std::endl
-				<< "This attribute of Simulation is mandatory and should be positive." << std::endl;
-			delete crowdsimulator;
-			return nullptr;
-		}
-		crowdsimulator->GetWorld()->SetDeltaTime(delta_time);
-		
-		// the total simulation time (optional)
-		float end_time = -1;
-		simulationElement->QueryFloatAttribute("end_time", &crowdsimulator->end_time_);
-		
-	}
-	else
-	{
-		std::cerr << "Error: No simulation parameters in the XML file" << std::endl;
+		std::cerr << "Error: No valid value for delta_time found in the XML file." << std::endl
+			<< "This attribute of Simulation is mandatory and should be positive." << std::endl;
 		delete crowdsimulator;
 		return nullptr;
 	}
+	crowdsimulator->GetWorld()->SetDeltaTime(delta_time);
+		
+	// the total simulation time (optional)
+	float end_time = -1;
+	simulationElement->QueryFloatAttribute("end_time", &crowdsimulator->end_time_);
+
+	//
+	// --- Read policies
+	//
 
 	// read the block with all policies
-	auto* policiesBlock = worldHandle.FirstChildElement("Policies").ToElement();
-	if (policiesBlock != nullptr && !crowdsimulator->FromConfigFile_loadPoliciesBlock_ExternallyOrNot(policiesBlock, fileFolder))
+	tinyxml2::XMLElement* policiesElement = simulationElement->FirstChildElement("Policies");
+	if (policiesElement != nullptr && !crowdsimulator->FromConfigFile_loadPoliciesBlock_ExternallyOrNot(policiesElement, fileFolder))
 	{
 		std::cerr << "Error while loading policies. The simulation cannot be loaded." << std::endl;
 		delete crowdsimulator;
@@ -567,8 +565,12 @@ CrowdSimulator* CrowdSimulator::FromConfigFile(const std::string& filename, bool
 		return nullptr;
 	}
 
+	//
+	// --- Read agents
+	//
+
 	// read the block with all agents
-	auto* agentsElement = worldHandle.FirstChildElement("Agents").ToElement();
+	tinyxml2::XMLElement* agentsElement = simulationElement->FirstChildElement("Agents");
 	if (agentsElement != nullptr && !crowdsimulator->FromConfigFile_loadAgentsBlock_ExternallyOrNot(agentsElement, fileFolder))
 	{
 		std::cerr << "Error while loading agents. The simulation cannot be loaded." << std::endl;
@@ -576,15 +578,19 @@ CrowdSimulator* CrowdSimulator::FromConfigFile(const std::string& filename, bool
 		return nullptr;
 	}
 
-	// if there are no agents at this point, print a warning
+	// if there are no agents at this point, print a warning (but not an error, because an empty crowd is allowed)
 	if (crowdsimulator->GetWorld()->GetAgents().empty())
 	{
 		std::cerr << "Warning: Failed to load any agents for the simulation." << std::endl
 			<< "The simulation will start without agents." << std::endl;
 	}
 
+	// 
+	// --- Read obstacles
+	//
+
 	// read the block with all obstacles
-	auto* obstaclesElement = worldHandle.FirstChildElement("Obstacles").ToElement();
+	tinyxml2::XMLElement* obstaclesElement = worldElement->FirstChildElement("Obstacles");
 	if (obstaclesElement != nullptr && !crowdsimulator->FromConfigFile_loadObstaclesBlock_ExternallyOrNot(obstaclesElement, fileFolder))
 	{
 		std::cerr << "Error while loading obstacles. The simulation cannot be loaded." << std::endl;
