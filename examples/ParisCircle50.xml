@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Simulation delta_time="0.1"/>
-<World>
+<Simulation delta_time="0.1">
+	<World type="Infinite" />
     <Policies file="policies/Paris.xml" />
     <Agents file="agents/Circle50.xml" />
-</World>
+</Simulation>
