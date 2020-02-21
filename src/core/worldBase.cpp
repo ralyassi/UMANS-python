@@ -48,7 +48,7 @@ void WorldBase::SetNumberOfThreads(int nrThreads)
 	omp_set_num_threads(nrThreads);
 }
 
-std::vector<const Agent*> WorldBase::computeNeighbors_Flat(const Vector2D& position, float search_radius, const Agent* queryingAgent) const
+std::vector<const Agent*> WorldBase::computeNeighboringAgents_Flat(const Vector2D& position, float search_radius, const Agent* queryingAgent) const
 {
 	// get the IDs of neighbors
 	const auto& agentIDs = agentKDTree->FindAllAgentsInRange(position, search_radius, queryingAgent);
@@ -57,6 +57,26 @@ std::vector<const Agent*> WorldBase::computeNeighbors_Flat(const Vector2D& posit
 	std::vector<const Agent*> result;
 	for (const auto& ID : agentIDs)
 		result.push_back(GetAgent_const(ID));
+
+	return result;
+}
+
+std::vector<LineSegment2D> WorldBase::computeNeighboringObstacles_Flat(const Vector2D& position, float search_radius) const
+{
+	// TODO: implement more efficient neighbor search for obstacles
+
+	std::vector<LineSegment2D> result;
+
+	// loop over all obstacle edges
+	for (const auto& obs : obstacles_)
+	{
+		for (const auto& edge : obs.GetEdges())
+		{
+			// if this line segment is clsoe enough, add it to the result
+			if (distanceToLine(position, edge.first, edge.second, true) <= search_radius)
+				result.push_back(edge);
+		}
+	}
 
 	return result;
 }
@@ -76,24 +96,26 @@ void WorldBase::DoStep()
 		delete agentKDTree;
 	agentKDTree = new AgentKDTree(agents_);
 
+	int n = (int)agents_.size();
+
 	// 2. compute nearest neighbors for each agent
 #pragma omp parallel for
-	for (int i = 0; i < (int)agents_.size(); ++i)
+	for (int i = 0; i < n; ++i)
 		agents_[i]->ComputeNeighbors(this);
 
 	// 3. compute a preferred velocity for each agent
 #pragma omp parallel for
-	for (int i = 0; i < (int)agents_.size(); ++i)
+	for (int i = 0; i < n; ++i)
 		agents_[i]->ComputePreferredVelocity();
 
 	// 4. perform local navigation for each agent, to compute a new velocity for them
 #pragma omp parallel for
-	for (int i = 0; i < (int)agents_.size(); ++i)
+	for (int i = 0; i < n; ++i)
 		agents_[i]->ComputeNextVelocity(this);
 
 	// 5. compute contact forces for all agents
 #pragma omp parallel for
-	for (int i = 0; i < (int)agents_.size(); ++i)
+	for (int i = 0; i < n; ++i)
 		agents_[i]->ComputeContactForces(this);
 
 	// 6. move all agents to their new positions
@@ -105,7 +127,7 @@ void WorldBase::DoStep()
 	time_ += delta_time_;
 
 	// remove agents who have reached their goal
-	for (int i = (int)agents_.size()-1; i >= 0; --i)
+	for (int i = n-1; i >= 0; --i)
 		if (agents_[i]->getRemoveAtGoal() && agents_[i]->hasReachedGoal())
 			removeAgentAtListIndex(i);
 }
@@ -218,6 +240,11 @@ void WorldBase::removeAgentAtListIndex(size_t index)
 }
 
 #pragma endregion
+
+void WorldBase::AddObstacle(const std::vector<Vector2D>& points)
+{
+	obstacles_.push_back(Polygon2D(points));
+}
 
 WorldBase::~WorldBase()
 {

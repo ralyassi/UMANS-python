@@ -28,13 +28,20 @@
 /// <summary>An implementation of the full navigation function proposed by %Moussaid et al., 
 /// in the paper "How simple rules determine pedestrian behavior and crowd disasters" (2011).</summary>
 /// <remarks>
-/// Note: This cost function already includes a goal-reaching component.
+/// ### Notes: 
+/// <list>
+/// <item>This cost function already includes a goal-reaching component.</item>
+/// <item>The <tt>%Moussaid.xml</tt> policy in our example files reproduces the original algorithm.</item>
+/// </list>
+/// 
 /// ### Name in XML files:
 /// <tt>%Moussaid</tt>
+/// 
 /// ### Parameters: 
 /// <list>
 /// <item>d_max: The maximum distance-to-collision to consider.</item>
-/// </list></remarks>
+/// </list>
+/// </remarks>
 class Moussaid : public CostFunction
 {
 private:

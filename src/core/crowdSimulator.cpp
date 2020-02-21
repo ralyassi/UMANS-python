@@ -122,6 +122,7 @@ std::string getFolder(const std::string& filename)
 
 bool CrowdSimulator::FromConfigFile_loadWorld(const tinyxml2::XMLElement* worldElement)
 {
+	// load the world type
 	WorldBase::Type worldType = WorldBase::Type::UNKNOWN;
 	const char* type = worldElement->Attribute("type");
 	if (type != nullptr)
@@ -139,6 +140,7 @@ bool CrowdSimulator::FromConfigFile_loadWorld(const tinyxml2::XMLElement* worldE
 		std::cout << "Created Infinite world." << std::endl;
 	}
 
+	// for toric worlds, load the width and height
 	else if (worldType == WorldBase::Type::TORIC)
 	{
 		float width = -1, height = -1;
@@ -205,6 +207,28 @@ bool CrowdSimulator::FromConfigFile_loadAgentsBlock_ExternallyOrNot(const tinyxm
 	return FromConfigFile_loadAgentsBlock(xmlBlock);
 }
 
+bool CrowdSimulator::FromConfigFile_loadObstaclesBlock_ExternallyOrNot(const tinyxml2::XMLElement* xmlBlock, const std::string& fileFolder)
+{
+	// - if this block refers to another file, read it
+	const char* externalFilename = xmlBlock->Attribute("file");
+	if (externalFilename != nullptr)
+	{
+		tinyxml2::XMLDocument externalDoc;
+		externalDoc.LoadFile((fileFolder + externalFilename).data());
+		if (externalDoc.ErrorID() != 0)
+		{
+			std::cerr << "Could not load or parse Obstacles XML file at " << (fileFolder + externalFilename) << "." << std::endl
+				<< "Please check this file location, or place your Obstacles in the main XML file itself." << std::endl;
+			return false;
+		}
+
+		return FromConfigFile_loadObstaclesBlock(externalDoc.FirstChildElement("Obstacles"));
+	}
+
+	// - otherwise, read the agents straight from the file itself
+	return FromConfigFile_loadObstaclesBlock(xmlBlock);
+}
+
 bool CrowdSimulator::FromConfigFile_loadPoliciesBlock(const tinyxml2::XMLElement* xmlBlock)
 {
 	// load the elements one by one
@@ -212,12 +236,11 @@ bool CrowdSimulator::FromConfigFile_loadPoliciesBlock(const tinyxml2::XMLElement
 	while (element != nullptr)
 	{
 		// load a single element
-		bool success = FromConfigFile_loadSinglePolicy(element);
-		if (!success)
+		if (!FromConfigFile_loadSinglePolicy(element))
 			return false;
 
 		// go to the next element
-		element = element->NextSiblingElement();
+		element = element->NextSiblingElement("Policy");
 	}
 
 	return true;
@@ -230,12 +253,28 @@ bool CrowdSimulator::FromConfigFile_loadAgentsBlock(const tinyxml2::XMLElement* 
 	while (element != nullptr)
 	{
 		// load a single element
-		bool success = FromConfigFile_loadSingleAgent(element);
-		if (!success)
+		if (!FromConfigFile_loadSingleAgent(element))
 			return false;
 
 		// go to the next element
-		element = element->NextSiblingElement();
+		element = element->NextSiblingElement("Agent");
+	}
+
+	return true;
+}
+
+bool CrowdSimulator::FromConfigFile_loadObstaclesBlock(const tinyxml2::XMLElement* xmlBlock)
+{
+	// load the elements one by one
+	const tinyxml2::XMLElement* element = xmlBlock->FirstChildElement();
+	while (element != nullptr)
+	{
+		// load a single element
+		if (!FromConfigFile_loadSingleObstacle(element))
+			return false;
+
+		// go to the next element
+		element = element->NextSiblingElement("Obstacle");
 	}
 
 	return true;
@@ -410,6 +449,26 @@ bool CrowdSimulator::FromConfigFile_loadSingleAgent(const tinyxml2::XMLElement* 
 	return true;
 }
 
+bool CrowdSimulator::FromConfigFile_loadSingleObstacle(const tinyxml2::XMLElement* obstacleElement)
+{
+	std::vector<Vector2D> points;
+
+	// load coordinates
+	auto* pointElement = obstacleElement->FirstChildElement("Point");
+	while (pointElement != nullptr)
+	{
+		float x, y;
+		pointElement->QueryFloatAttribute("x", &x);
+		pointElement->QueryFloatAttribute("y", &y);
+		pointElement = pointElement->NextSiblingElement("Point");
+		points.push_back(Vector2D(x, y));
+	}
+
+	// add obstacle to world
+	world_->AddObstacle(points);
+	return true;
+}
+
 CrowdSimulator* CrowdSimulator::FromConfigFile(const std::string& filename, bool isConsoleApplication)
 {
 	// Parse the XML into the property tree.
@@ -491,7 +550,7 @@ CrowdSimulator* CrowdSimulator::FromConfigFile(const std::string& filename, bool
 
 	// read the block with all policies
 	auto* policiesBlock = worldHandle.FirstChildElement("Policies").ToElement();
-	if (!crowdsimulator->FromConfigFile_loadPoliciesBlock_ExternallyOrNot(policiesBlock, fileFolder))
+	if (policiesBlock != nullptr && !crowdsimulator->FromConfigFile_loadPoliciesBlock_ExternallyOrNot(policiesBlock, fileFolder))
 	{
 		std::cerr << "Error while loading policies. The simulation cannot be loaded." << std::endl;
 		delete crowdsimulator;
@@ -503,14 +562,14 @@ CrowdSimulator* CrowdSimulator::FromConfigFile(const std::string& filename, bool
 	{
 		std::cerr
 			<< "Error: Failed to load any policies for the simulation." << std::endl
-			<< "A simulation needs at least one valid Policy element." << std::endl;
+			<< "A simulation needs a Policy block with at least one valid Policy element." << std::endl;
 		delete crowdsimulator;
 		return nullptr;
 	}
 
 	// read the block with all agents
-	auto* agentsElement = docHandle.FirstChildElement("World").FirstChildElement("Agents").ToElement();
-	if (!crowdsimulator->FromConfigFile_loadAgentsBlock_ExternallyOrNot(agentsElement, fileFolder))
+	auto* agentsElement = worldHandle.FirstChildElement("Agents").ToElement();
+	if (agentsElement != nullptr && !crowdsimulator->FromConfigFile_loadAgentsBlock_ExternallyOrNot(agentsElement, fileFolder))
 	{
 		std::cerr << "Error while loading agents. The simulation cannot be loaded." << std::endl;
 		delete crowdsimulator;
@@ -522,6 +581,15 @@ CrowdSimulator* CrowdSimulator::FromConfigFile(const std::string& filename, bool
 	{
 		std::cerr << "Warning: Failed to load any agents for the simulation." << std::endl
 			<< "The simulation will start without agents." << std::endl;
+	}
+
+	// read the block with all obstacles
+	auto* obstaclesElement = worldHandle.FirstChildElement("Obstacles").ToElement();
+	if (obstaclesElement != nullptr && !crowdsimulator->FromConfigFile_loadObstaclesBlock_ExternallyOrNot(obstaclesElement, fileFolder))
+	{
+		std::cerr << "Error while loading obstacles. The simulation cannot be loaded." << std::endl;
+		delete crowdsimulator;
+		return nullptr;
 	}
 
 	return crowdsimulator;

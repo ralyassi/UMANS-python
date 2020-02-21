@@ -98,10 +98,17 @@ NeighborList Agent::getNeighborSubsetInRange(float range) const
 
 	// add all neighboring agents in range
 	const float sqrRange = range * range;
-	for (const auto& neighbor : neighbors_)
+	for (const auto& neighbor : neighbors_.first)
 	{
 		if ((neighbor.position - position_).sqrMagnitude() <= sqrRange)
-			result.push_back(neighbor);
+			result.first.push_back(neighbor);
+	}
+
+	// add all neighboring obstacles in range
+	for (const auto& neighbor : neighbors_.second)
+	{
+		if (distanceToLine(position_, neighbor.first, neighbor.second, true) <= range)
+			result.second.push_back(neighbor);
 	}
 
 	return result;

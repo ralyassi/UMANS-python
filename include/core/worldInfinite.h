@@ -23,15 +23,12 @@
 #define LIB_WORLD_INFINITE_H
 
 #include <core/worldBase.h>
-#include <core/agent.h>
-#include <tools/vector2D.h>
 
 /// <summary>The simplest implementation of WorldBase: an unbounded plane with no wrap-around effects.</summary>
 class WorldInfinite : public WorldBase
 {
 public:
 	WorldInfinite();
-  
 	NeighborList ComputeNeighbors(const Vector2D& position, float search_radius, const Agent* queryingAgent) const override;
 };
 

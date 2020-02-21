@@ -37,7 +37,10 @@ class CostFunction;
 struct SamplingParameters;
 struct PhantomAgent;
 
-typedef std::vector<PhantomAgent> NeighborList;
+typedef std::vector<PhantomAgent> AgentNeighborList;
+typedef std::vector<LineSegment2D> ObstacleNeighborList;
+typedef std::pair<AgentNeighborList, ObstacleNeighborList> NeighborList;
+
 typedef std::vector<std::pair<std::shared_ptr<const CostFunction>, float>> CostFunctionList;
 
 const float MaxFloat = std::numeric_limits<float>::max();
@@ -198,46 +201,46 @@ protected:
 	/// Useful methods that can come in handy for many CostFunction implementations.
 	/// @{
 
-	/// <summary>Computes the expected time to collision of two disk-shaped agents with two hypothetical velocities.</summary>
-	/// <param name="radius1">The radius (in meters) of agent 1.</param>
-	/// <param name="position1">The current position of agent 1.</param>
-	/// <param name="velocity1">The hypothetical velocity of agent 1.</param>
-	/// <param name="radius2">The radius (in meters) of agent 2.</param>
-	/// <param name="position2">The current position of agent 2.</param>
-	/// <param name="velocity2">The hypothetical velocity of agent 2.</param>
-	/// <returns>The time (in seconds) after which the two agents will collide if they move at the given velocities. 
-	/// This value is 0 if the agents are already colliding, and it is MaxFloat if the agents will never collide.</returns>
+	/// <summary>Computes the expected time to collision of two disk-shaped objects with two hypothetical velocities.</summary>
+	/// <param name="position1">The current position of object 1.</param>
+	/// <param name="velocity1">The hypothetical velocity of object 1.</param>
+	/// <param name="radius1">The radius (in meters) of object 1.</param>
+	/// <param name="position2">The current position of object 2.</param>
+	/// <param name="velocity2">The hypothetical velocity of object 2.</param>
+	/// <param name="radius2">The radius (in meters) of object 2.</param>
+	/// <returns>The time (in seconds) after which the two objects will collide if they move at the given velocities. 
+	/// This value is 0 if the objects are already colliding, and it is MaxFloat if the objects will never collide.</returns>
 	float ComputeTimeToCollision(
-		const float radius1, const Vector2D& position1, const Vector2D& velocity1, 
-		const float radius2, const Vector2D& position2, const Vector2D& velocity2) const;
+		const Vector2D& position1, const Vector2D& velocity1, const float radius1,
+		const Vector2D& position2, const Vector2D& velocity2, const float radius2) const;
 
-	/// <summary>Computes the expected time to the first collision with a set of neighboring agents.</summary>
-	/// <param name="radius">The radius (in meters) of the querying agent.</param>
+	/// <summary>Computes the expected time to the first collision with a set of neighboring agents and obstacles.</summary>
 	/// <param name="position">The current position of the querying agent.</param>
 	/// <param name="velocity">The hypothetical velocity of the querying agent.</param>
-	/// <param name="neighbors">A list of neighboring agents.</param>
+	/// <param name="radius">The radius (in meters) of the querying agent.</param>
+	/// <param name="neighbors">A list of neighboring agents and obstacles.</param>
 	/// <param name="ignoreCurrentCollisions">Whether or not to ignore any collisions that are already happening now.</param>
 	/// <returns>The smallest time to collision (in seconds) of the querying agent with all neighbors in the list. 
-	/// This value may be 0 if there is already a collision with any of the neighboring agents.
+	/// This value may be 0 if there is already a collision with any of the neighboring objects.
 	/// However, if ignoreCurrentCollisions is set to true, any neighbors that are already colliding will be ignored, 
 	/// and the result will be larger than zero.</returns>
 	/// <seealso cref="ComputeTimeToCollision"/>
 	float ComputeTimeToFirstCollision(
-		const float radius, const Vector2D& position, const Vector2D& velocity, 
+		const Vector2D& position, const Vector2D& velocity, const float radius,
 		const NeighborList& neighbors, bool ignoreCurrentCollisions = true) const;
 
-	/// <summary>Computes the expected time at which the distance between two disk-shaped agents is minimal, and the value of this distance.</summary>
-	/// <param name="radius1">The radius (in meters) of agent 1.</param>
-	/// <param name="position1">The current position of agent 1.</param>
-	/// <param name="velocity1">The hypothetical velocity of agent 1.</param>
-	/// <param name="radius2">The radius (in meters) of agent 2.</param>
-	/// <param name="position2">The current position of agent 2.</param>
-	/// <param name="velocity2">The hypothetical velocity of agent 2.</param>
+	/// <summary>Computes the expected time at which the distance between two disk-shaped objects is minimal, and the value of this distance.</summary>
+	/// <param name="position1">The current position of object 1.</param>
+	/// <param name="velocity1">The hypothetical velocity of object 1.</param>
+	/// <param name="radius1">The radius (in meters) of object 1.</param>
+	/// <param name="position2">The current position of object 2.</param>
+	/// <param name="velocity2">The hypothetical velocity of object 2.</param>
+	/// <param name="radius2">The radius (in meters) of object 2.</param>
 	/// <returns>A pair of two floating-point numbers, where the first is the time to closest approach (ttca) 
 	/// and the second is the distance of closest approach (dca).</returns>
 	std::pair<float, float> ComputeTimeAndDistanceToClosestApproach(
-		const float radius1, const Vector2D& position1, const Vector2D& velocity1,
-		const float radius2, const Vector2D& position2, const Vector2D& velocity2) const;
+		const Vector2D& position1, const Vector2D& velocity1, const float radius1,
+		const Vector2D& position2, const Vector2D& velocity2, const float radius2) const;
 
 	/// <summary>Converts a gradient in the "(angle,speed) domain" to a gradient in the Euclidean (vx,vy) domain.</summary>
 	/// <param name="GradTh">The angular component of the gradient to convert.</param>
@@ -262,6 +265,19 @@ private:
 	/// This will only receive a value if there are 2 solutions.</param>
 	/// <returns>The number of solutions to the equation, i.e. 0, 1, or 2.</returns>
 	int SolveQuadraticEquation(float a, float b, float c, float& answer1, float& answer2) const;
+
+	/// <summary>Computes the expected time to collision of a moving disk-shaped object and a static line segment.</summary>
+	/// <param name="position">The current position of the moving object.</param>
+	/// <param name="velocity">The hypothetical velocity of the moving object.</param>
+	/// <param name="radius">The radius (in meters) of the moving object.</param>
+	/// <param name="lineSegment">The static line-segment object.</param>
+	/// <returns>The time (in seconds) after which the two objects will collide if the disk moves at the given velocity.
+	/// This value is 0 if the objects are already colliding, and it is MaxFloat if the objects will never collide.</returns>
+	float ComputeTimeToCollision_LineSegment(const Vector2D& position, const Vector2D& velocity, const float radius,
+		const LineSegment2D& lineSegment) const;
+
+	float ComputeTimeToCollision_LineSegmentInterior(const Vector2D& position, const Vector2D& velocity, const float radius,
+		const LineSegment2D& lineSegment) const;
 };
 
 #endif //LIB_COST_FUNCTION_H

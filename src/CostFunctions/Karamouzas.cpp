@@ -33,7 +33,7 @@ float Karamouzas::GetCost(const Vector2D& velocity, Agent* agent, const WorldBas
 	const auto& speed = velocity.magnitude();
 	const float maxSpeed = agent->getMaximumSpeed();
 
-	float TTC_preferred = ComputeTimeToFirstCollision(agent->getRadius(), agent->getPosition(), prefVelocity, neighbors);
+	float TTC_preferred = ComputeTimeToFirstCollision(agent->getPosition(), prefVelocity, agent->getRadius(), neighbors);
 	
 	// This collision-avoidance method has a dynamic angular range, so ignore velocities that are outside it
 	if (angle(velocity, prefVelocity) > getMaxDeviationAngle(agent, TTC_preferred))
@@ -44,7 +44,7 @@ float Karamouzas::GetCost(const Vector2D& velocity, Agent* agent, const WorldBas
 		return MaxFloat;
 	
 	// compute time to collision at this candidate velocity
-	float TTC = ComputeTimeToFirstCollision(agent->getRadius(), agent->getPosition(), velocity, neighbors);
+	float TTC = ComputeTimeToFirstCollision(agent->getPosition(), velocity, agent->getRadius(), neighbors);
 
 	// the cost is a weighted sum of factors:
 

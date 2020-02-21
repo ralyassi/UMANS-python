@@ -107,12 +107,25 @@ Vector2D Policy::ComputeContactForces(Agent* agent, WorldBase * world)
 		const auto& neighbors = agent->getNeighbors();
 
 		// check all colliding agents
-		for (const auto& neighborAgent : agent->getNeighbors())
+		for (const auto& neighborAgent : neighbors.first)
 		{
 			const auto& diff = position - neighborAgent.position;
 			const float intersectionDistance = radius + neighborAgent.realAgent->getRadius() - diff.magnitude();
 			if (intersectionDistance > 0)
 				totalForce += diff.getnormalized() * (contactForceScale_ * intersectionDistance);
+		}
+
+		// check all colliding obstacles
+		for (const auto& neighborObstacle : neighbors.second)
+		{
+			const auto& nearest = nearestPointOnLine(position, neighborObstacle.first, neighborObstacle.second, true);
+			const auto& diff = position - nearest;
+			const float intersectionDistance = radius - diff.magnitude();
+			if (intersectionDistance > 0)
+			{
+				const auto& F = diff.getnormalized() * (contactForceScale_ * intersectionDistance);
+				totalForce = totalForce + F;
+			}
 		}
 	}
 

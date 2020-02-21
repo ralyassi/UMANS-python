@@ -19,31 +19,30 @@
 ** See the file AUTHORS.md for a list of all contributors.
 */
 
-#include "core/obstacle.h"
-#include <cassert>
+#ifndef LIB_POLYGON2D_H
+#define LIB_POLYGON2D_H
 
-std::vector<Vector2D> Obstacle::vertices() const
-{
-    return vertices_;
-}
+#include <vector>
+#include <tools/vector2D.h>
 
-Vector2D Obstacle::vertex(int i)
+class Polygon2D
 {
-    assert(i<(int)vertices_.size());
-    return vertices_[i];
-}
+private:
+	std::vector<Vector2D> vertices_;
+	std::vector<LineSegment2D> edges_;
 
-void Obstacle::setVertices(const std::vector<Vector2D> &vertices)
-{
-    vertices_ = vertices;
-}
+public:
+	Polygon2D(const std::vector<Vector2D> & vertices) : vertices_(vertices)
+	{
+		// compute the list of edges
+		const size_t n = vertices.size();
+		edges_.resize(n);
+		for (size_t i = 0; i < vertices.size(); ++i)
+			edges_[i] = { vertices[i], vertices[(i + 1) % n] };
+	}
 
-void Obstacle::appendVertex(const Vector2D &vertex)
-{
-    vertices_.push_back(vertex);
-}
+	inline const std::vector<Vector2D>& GetVertices() const { return vertices_; }
+	inline const std::vector<LineSegment2D>& GetEdges() const { return edges_; }
 
-int Obstacle::getNumberOfVertices() const
-{
-    return (int)vertices_.size();
-}
+};
+#endif //LIB_POLYGON2D_H

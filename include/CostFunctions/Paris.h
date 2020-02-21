@@ -28,20 +28,28 @@
 /// <summary>(Work in progress) A re-interpretation of the collision-avoidance model proposed by %Paris et al., 
 /// in the paper "Pedestrian reactive navigation for crowd simulation - A predictive approach" (2007).</summary>
 /// <remarks>
-/// The original description of this navigation model is not entirely clear, and its source code cannot be retrieved. 
+/// ### Notes: 
+/// <list>
+/// <item>This cost function already includes a goal-reaching component.</item>
+/// <item>The original description of this navigation model is not entirely clear, and its source code cannot be retrieved. 
 /// Therefore, this class is merely *our* interpretation of it, translated to the domain of cost functions.
-/// There is no guarantee that this interpretation perfectly matches the authors' original intentions.
+/// There is no guarantee that this interpretation perfectly matches the authors' original intentions.</item>
+/// <item>The <tt>%Paris.xml</tt> policy in our example files attempts to reproduce the original algorithm, but (again) without any guarantees.</item>
+/// <item><strong>WARNING:</strong> This cost function does not yet support static obstacles, so any obstacles will be ignored for now.
+/// This feature should be added in the future. Unfortunately, the original paper does not clearly define what to do with obstacles.</item>
+/// </list>
 ///
-/// Note: This cost function already includes a goal-reaching component.
 /// ### Name in XML files:
 /// <tt>%Paris</tt>
+///
 /// ### Parameters: 
 /// <list>
 /// <item>w_a (float): A weight for the "collision avoidance" component of the cost function. 
 /// Determines the ratio between the "collision avoidance" and "preferred motion" components.</item>
 /// <item>w_b (float): A scalar that determines how the "collision avoidance" importance of a neighbor decreases as time-to-collision increases.
 /// <item>t_max (float): The maximum time-to-collision to consider.</item>
-/// </list></remarks>
+/// </list>
+/// </remarks>
 class Paris : public CostFunction
 {
 private:
