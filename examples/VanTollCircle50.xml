@@ -3,5 +3,4 @@
 	<World type="Infinite" />
     <Policies file="policies/VanToll.xml" />    
     <Agents file="agents/Circle50.xml" />
-</World>
-Simulation
+</Simulation>
