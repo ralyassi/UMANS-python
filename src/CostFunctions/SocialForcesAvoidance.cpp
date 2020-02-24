@@ -25,6 +25,26 @@
 
 Vector2D SocialForcesAvoidance::ComputeAgentInteractionForce(const Agent* agent, const PhantomAgent& other) const
 {
+	// This is an implementation of equations from the paper by Helbing and Molnar:
+	//
+	// R = agent.position - other.position,
+	// F = -nabla_R V(b(R)), {Eq. 3}
+	// where V is a scalar potential function: 
+	// V(b(R)) = V0 * e^(-b(R) / sigma), {Eq. 13}
+	// where b is the axis of an ellipse: 
+	// b(R) = 0.5 * sqrt[(||R|| + ||R - vb*dt*Eb||)^2 - (vb*dt)^2]. {Eq. 4}
+	//
+	// Unfortunately, the math in the paper seems ambiguous. 
+	// We assume that nabla_R V(b(R)) means "directional derivative of V(b(R)) with respect to vector R",
+	// so Eq. 3 can be rewritten to:
+	// F = -R * d/dR V(b(R))
+	//   = -R * d/dR [ V0 * e^(-b(R) / sigma) ]
+	//   = -R * V0 * -1 / sigma * e^(-b(R) / sigma) * d/dR b(R)
+	//   =  R * V0/sigma * e^(-b(R) / sigma) * d/dR b(R)
+	//
+	// This means that the force always points exactly in the opposite direction of R.
+	// The complicated part is finding its *magnitude*.
+
 	const Vector2D& R = agent->getPosition() - other.position;
 	float magR = R.magnitude();
 
@@ -32,40 +52,55 @@ Vector2D SocialForcesAvoidance::ComputeAgentInteractionForce(const Agent* agent,
 	if (magR <= agent->getRadius() + other.realAgent->getRadius())
 		return Vector2D(0, 0);
 
-	float Vb = other.velocity.magnitude();
-	const Vector2D& eb = other.realAgent->getPreferredVelocity().getnormalized();
+	// preferred velocity of the other agent
+	float vb = other.velocity.magnitude();
+	const Vector2D& Eb = other.realAgent->getPreferredVelocity().getnormalized();
 
 	// B = semi-minor axis of an ellipse, describing the repulsive potential,
-	// defined in Eq. 4 of the paper as: B(R) = 0.5 * sqrt[(||R|| + ||R - Vb*dt*eb||)^2 - (Vb*dt)^2],
-	// so D_Bsq2(R) = (||R|| + ||R - Vb*dt*eb||)^2 - (Vb*dt)^2
-	const Vector2D& R2 = (R - Vb * dt*eb);
+	// defined in Eq. 4 of the paper as: b(R) = 0.5 * sqrt[(||R|| + ||R - vb*dt*Eb||)^2 - (vb*dt)^2],
+	// so (2b)^2 = (||R|| + ||R - vb*dt*Eb||)^2 - (vb*dt)^2
+	const Vector2D& V = vb * dt*Eb;
+	float magV = V.magnitude();
+	const Vector2D& R2 = R - V;
 	float magR2 = R2.magnitude();
-	float Bsquared2 = pow(magR + magR2, 2) - pow(Vb*dt, 2);
-	if (Bsquared2 <= 0)
+	float bSquared2 = pow(magR + magR2, 2) - pow(vb*dt, 2);
+	if (bSquared2 <= 0)
 		return Vector2D(0, 0);
 
-	float B = 0.5f*sqrtf(Bsquared2);
-	if (B < 0.001f)
+	float b = 0.5f*sqrtf(bSquared2);
+	if (b < 0.001f)
 		return Vector2D(0, 0);
 
-	// Let's simplify "R - Vb*dt*eb" to "X(R)". (This is "R2" in the code above.)
+	// The closed form of d/dR b(R) is never reported in literature, so perhaps it is considered trivial.
+	// Because we do not agree with that, here is our expansion: 
+	//
+	// d/dR b(R) = d/dR [ 1/2 * sqrt[(||R|| + ||R - V||)^2 - (vb*dt)^2] ]
+	//           = d/dR [ 1/2 * sqrt(bSquared2(R)) ]                 { def. of bSquared2 as computed above }
+	//           = 1/(4*sqrt(bSquared2(R))) * d/dR bSquared2(R)      { chain rule }
+	//           = 1/(4*2b(R)) * d/dR bSquared2(R)                   { because sqrt(bSquared2(R)) = 2*b(R) }
+	//           = 1/(8b(R))   * d/dR bSquared2(R)
+	//
+	// where
+	// d/dR bSquared2(R) = 2 * (||R|| + ||R - V||) * [ d/dR ||R|| + d/dR ||R - V|| ]    { chain rule }
+	//                   = 2 * (||R|| + ||R - V||) * [  1         + d/dR ||R - V|| ]
+	//
+	// where
+	// d/dR ||R - V|| = 1/(2*||R - V||) * d/dR (||R - V||)                         { chain rule }
+	// d/dR ||R - V|| = 1/(2*||R - V||) * d/dR (||R||^2 + ||V||^2 - 2.R.V)         { expansion of ||R - V|| }
+	//                = 1/(2*||R - V||) * [d/dR ||R||^2 - 2*d/dR R.V]
+	//                = 1/(2*||R - V||) * [2||R||       - 2||V||*cos(angle(R,V)) ]
 
-	// Potential(R) = V0 * e^(-B(R) / sigma)
-	// Gradient(R) = R * V0 * e^(-B(R) / sigma) * -D(B(R)) / sigma,
-	// where D(B(R)) = derivative of "B(R) = 0.5 * sqrt[(||R|| + ||X(R)||)^2 - (Vb*dt)^2] = 0.5 * sqrt(BSquared2)"
-	//               = 1/(4*sqrt(BSquared2)) * D(Bsq2(R))
-	//               = 1/(4*2B) * D(Bsq2(R))   { because sqrt(Bsq2) = 2B }
-	//               = 1/(8B) * D(Bsq2(R))
+	// Compute these derivatives bottom-up:
+	const float d_magR2 = 1 / (2 * magR2) * (2 * magR - 2 * magV *cosAngle(R, V));
 
-	// and D(Bsq2(R)) = 2 * (||R|| + ||X(R)||) * [ D(R) + D(X(R)) ]
-	//                = 2 * (||R|| + ||X(R)||) * [  1   + 2||R|| - 2||X||*cos(angle(R,X)) ]
-	const float D_Bsq2 = 2 * (magR + magR2) * (1 + 2 * magR - 2 * magR2*cosAngle(R, R2));
+	const float d_bSquared2 = 2 * (magR + magR2) * (1 + d_magR2);
 
-	//const Vector2D& DB = (1 / (8 * B)) *(pow(magR + magR2, 2) / (magR * magR2))*R;
-	const float D_B = (1 / (8 * B)) * D_Bsq2;
+	const float d_b = (1 / (8 * b)) * d_bSquared2;
 
-	// finally, Force = -Gradient(R), so the two minuses cancel out
-	const Vector2D& Force = R * V0 * exp(-B / sigma) * D_B / sigma;
+	const float d_V = -V0 / sigma * exp(-b / sigma) * d_b;
+
+	// finally, compute the force
+	const Vector2D& Force = -R * d_V;
 
 	// scale the force down if the other agent is outside our view
 	const float viewingAngleHalf = (float)(100.0 * PI / 180.0);
@@ -85,11 +120,23 @@ Vector2D SocialForcesAvoidance::ComputeObstacleInteractionForce(const Agent* age
 	if (dist < 0.001f)
 		return Vector2D(0, 0);
 
-	// Potential = U0 * e^(-dist / R)
-	// Derivative = U0 * e^(-dist / R) * -1/R, because dist can be treated as a constant here
-	// (unlike B in the agent-interaction force, which depends on the difference between agent positions)
-	float derivateOfPotential = -U0 * exp(-dist / R) / R;
-	return -diff.getnormalized() * derivateOfPotential;
+	// Note: just like in ComputeAgentInteractionForce(), the math by Helbing and Molnar seems ambiguous.
+	// Again, we interpret nabla_R U(R) as "directional derivative of U(R) with respect to vector R".
+	//
+	// F = -nabla U(R), { Eq. 5 in the paper }
+	//   = -R * d/dR U(R)
+	// where U(R) is a scalar potential function:
+	// U(R) = U0 * e^(-||R|| / sigma). { Eq. 13 }
+	// 
+	// d/dR U(R) = -U0/sigma * e^(-||R|| / sigma) * d/dR ||R||
+	//           = -U0/sigma * e^(-||R|| / sigma).
+	//
+	// (Watch out: the 'sigma' here is actually called 'R' in the paper and in the code, 
+	// but our explanation uses naming that matches the one from ComputeAgentInteractionForce().)
+	//
+	float d_U = -U0 / R * exp(-dist / R);
+
+	return -diff * d_U;
 }
 
 void SocialForcesAvoidance::parseParameters(const CostFunctionParameters & params)
