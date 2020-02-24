@@ -42,6 +42,7 @@ typedef std::vector<LineSegment2D> ObstacleNeighborList;
 typedef std::pair<AgentNeighborList, ObstacleNeighborList> NeighborList;
 
 typedef std::vector<std::pair<std::shared_ptr<const CostFunction>, float>> CostFunctionList;
+typedef std::vector<std::pair<const CostFunction*, float>> CostFunctionList_Pointers;
 
 const float MaxFloat = std::numeric_limits<float>::max();
 
@@ -186,7 +187,7 @@ public:
 	/// <param name="costFunctions">A list of cost functions to evaluate.</param>
 	/// <returns>The sample velocity for which the sum of all cost-function values is lowest.</param>
 	static Vector2D ApproximateGlobalMinimumBySampling(Agent* agent, const WorldBase* world, 
-		const SamplingParameters& params, const CostFunctionList& costFunctions);
+		const SamplingParameters& params, const CostFunctionList_Pointers& costFunctions);
 
 	/// <summary>Parses the parameters of the cost function.</summary>
 	/// <remarks>By default, this method already loads the "range" parameter. 

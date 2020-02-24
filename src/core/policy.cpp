@@ -53,7 +53,7 @@ Vector2D Policy::ComputeNewVelocity(Agent* agent, WorldBase * world)
 		// compute the ideal velocity according to the cost functions
 		const Vector2D& bestVelocity = (optimizationMethod_ == OptimizationMethod::GLOBAL
 			? getBestVelocityGlobal(agent, world)
-			: getBestVelocitySampling(agent, world));
+			: getBestVelocitySampling(agent, world, samplingParameters_));
 
 		// convert this to an acceleration using a relaxation time
 		// Note: the relaxation time should be at least the length of a frame.
@@ -88,12 +88,18 @@ Vector2D Policy::getBestVelocityGlobal(Agent* agent, WorldBase * world)
 
 	return cost_functions_.size() == 1
 		? cost_functions_[0].first->GetGlobalMinimum(agent, world)
-		: CostFunction::ApproximateGlobalMinimumBySampling(agent, world, SamplingParameters::ApproximateGlobalOptimization(), cost_functions_);
+		: getBestVelocitySampling(agent, world, SamplingParameters::ApproximateGlobalOptimization());
 }
 
-Vector2D Policy::getBestVelocitySampling(Agent* agent, WorldBase * world)
+Vector2D Policy::getBestVelocitySampling(Agent* agent, WorldBase * world, const SamplingParameters& params)
 {
-	return CostFunction::ApproximateGlobalMinimumBySampling(agent, world, samplingParameters_, cost_functions_);
+	// convert the cost-function list to other types of pointers
+	size_t f = cost_functions_.size();
+	CostFunctionList_Pointers costFunctions_pointers(f);
+	for (size_t i = 0; i < f; ++i)
+		costFunctions_pointers[i] = { cost_functions_[i].first.get(), cost_functions_[i].second };
+
+	return CostFunction::ApproximateGlobalMinimumBySampling(agent, world, params, costFunctions_pointers);
 }
 
 Vector2D Policy::ComputeContactForces(Agent* agent, WorldBase * world)

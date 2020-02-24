@@ -174,7 +174,7 @@ private:
 	/// this method will use sampling to *approximate* the solution.</summary>
 	Vector2D getBestVelocityGlobal(Agent* agent, WorldBase* world);
 	/// <summary>Computes the best velocity for an agent by approaching the global minimum of this Policy's cost function via sampling.</summary>
-	Vector2D getBestVelocitySampling(Agent* agent, WorldBase* world);
+	Vector2D getBestVelocitySampling(Agent* agent, WorldBase* world, const SamplingParameters& params);
 };
 
 
