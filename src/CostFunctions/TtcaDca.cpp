@@ -26,7 +26,7 @@
 
 using namespace std;
 
-const double eps = 0.0000001;
+const float eps = 0.001f;
 
 /*
  * The cost function for a single ttca-dca pair
@@ -127,8 +127,8 @@ Vector2D TtcaDca::GetGradient(const Vector2D& velocity, Agent* agent, const Worl
 
 	const float Radius = agent->getRadius();
 	const Vector2D& Position = agent->getPosition();
-	const Vector2D& VelNorm = velocity.getnormalized();
 	const float VelMagnitude = velocity.magnitude();
+	const Vector2D& VelNorm = velocity / VelMagnitude;
 	const Vector2D VelRot(velocity.y(), -velocity.x());
 
 	// --- collision avoidance
@@ -152,63 +152,63 @@ Vector2D TtcaDca::GetGradient(const Vector2D& velocity, Agent* agent, const Worl
 
         // there is adaptation only if relative velocity is not zero
 		float relVelocitySqrMagnitude = relVelocity.sqrMagnitude();
-        if (relVelocitySqrMagnitude > eps)
-        {
-			// Option 1: TTCA and DCA according to our reusable functions
-			const auto& ttca_dca = ComputeTimeAndDistanceToClosestApproach(
-				Position, velocity, Radius,
-				neighbor.position, neighbor.velocity, neighbor.realAgent->getRadius());
-			float ttca = ttca_dca.first;
-			float dca = ttca_dca.second;
-			const Vector2D& vdca = (relPos + ttca * relVelocity);
+		if (relVelocitySqrMagnitude <= eps)
+			continue;
 
-			// Option 2: TTCA and DCA according to Dutra et al.
-			//float ttca = -relPos.dot(relVelocity) / relVelocitySqrMagnitude;
-			//const Vector2D& vdca = (relPos + ttca * relVelocity);
-			//float dca = vdca.magnitude();
+		/*// Option 1: TTCA and DCA according to our reusable functions
+		const auto& ttca_dca = ComputeTimeAndDistanceToClosestApproach(
+			Position, velocity, Radius,
+			neighbor.position, neighbor.velocity, neighbor.realAgent->getRadius());
+		float ttca = ttca_dca.first;
+		float dca = ttca_dca.second;
+		const Vector2D& vdca = (relPos + ttca * relVelocity);*/
 
-			if (ttca < 0.001) 
-				continue;
+		// Option 2: TTCA and DCA according to Dutra et al.
+		// (the only difference is that it does not include agents' radii for DCA)
+		float ttca = -relPos.dot(relVelocity) / relVelocitySqrMagnitude;
+		const Vector2D& vdca = (relPos + ttca * relVelocity);
+		float dca = vdca.magnitude();
 
-			// skip extreme TTCAs
-			if (ttca > 10)
-				continue;
+		if (ttca <= eps) 
+			continue;
 
-            // compute the cost based on TTCA and DCA
-            float cost = costForTtcaDca(ttca, dca);
-            
-            // Partial derivatives of TTCA and DCA (Eq. 36 and 37 of Dutra et al.)
-			const Vector2D& rel = (relPos + 2 * ttca*relVelocity);
-            float gradTtcaAngle = -rel.dot(VelRot) / relVelocitySqrMagnitude;
-			float gradTtcaSpeed = rel.dot(VelNorm) / relVelocitySqrMagnitude;
+		// skip extreme TTCAs
+		if (ttca > 10)
+			continue;
 
-            float gradDcaAngle, gradDcaSpeed;
-			if (abs(dca) > eps)
-			{
-                gradDcaAngle = vdca.dot(gradTtcaAngle*relVelocity + ttca * VelRot) / dca;
-                gradDcaSpeed = vdca.dot(gradTtcaSpeed*relVelocity - ttca * VelNorm) / dca;
-            }
-            else 
-			{ 
-                //TODO non fixed gradient
-                gradDcaAngle = 0;//std::numeric_limits<float>::max();
-                gradDcaSpeed = 0;//std::numeric_limits<float>::max();
-            }
+        // Partial derivatives of TTCA (Eq. 29 and 30 of Dutra et al.)
+		const Vector2D& rel = (relPos + 2 * ttca*relVelocity);
+        float gradTtcaAngle = -rel.dot(VelRot) / relVelocitySqrMagnitude;
+		float gradTtcaSpeed = rel.dot(VelNorm) / relVelocitySqrMagnitude;
 
-			// Gradients of the obstacle cost function (Eq. 16 and 17 in Dutra et al.)
-			float ttcaFrac = ttca / (sigTtca_*sigTtca_);
-			float dcaFrac = dca / (sigDca_*sigDca_);
-            float gradCSpeed = -cost * gradTtcaSpeed * ttcaFrac + gradDcaSpeed * dcaFrac;
-            float gradCAngle = -cost * gradTtcaAngle * ttcaFrac + gradDcaAngle * dcaFrac;
-
-			// The original method does this per pixel; we do it per obstacle.
-			// To simulate the "number of pixels" for this obstacle, scale by the distance
-			float scale = 1 / relPos.sqrMagnitude();
-			totalScale += scale;
-
-			GradTh += gradCAngle * scale;
-			GradS += gradCSpeed * scale;
+		// Partial derivatives of DCA (Eq. 36 and 37 of Dutra et al.)
+        float gradDcaAngle, gradDcaSpeed;
+		if (abs(dca) > eps)
+		{
+            gradDcaAngle = vdca.dot(gradTtcaAngle*relVelocity + ttca * VelRot) / dca;
+            gradDcaSpeed = vdca.dot(gradTtcaSpeed*relVelocity - ttca * VelNorm) / dca;
         }
+        else 
+		{ 
+            // DCA is too small, so gradient cannot be properly determined
+            gradDcaAngle = 0;
+            gradDcaSpeed = 0;
+        }
+
+		// Overall gradients of the obstacle cost function (Eq. 16 and 17 in Dutra et al.)
+		float cost = costForTtcaDca(ttca, dca); 
+		float ttcaFrac = ttca / (sigTtca_*sigTtca_);
+		float dcaFrac = dca / (sigDca_*sigDca_);
+        float gradCSpeed = -cost * (gradTtcaSpeed * ttcaFrac + gradDcaSpeed * dcaFrac);
+        float gradCAngle = -cost * (gradTtcaAngle * ttcaFrac + gradDcaAngle * dcaFrac);
+
+		// The original method does this per pixel; we do it per obstacle.
+		// To simulate the "number of pixels" for this obstacle, scale by the distance
+		float scale = 1 / relPos.sqrMagnitude();
+		totalScale += scale;
+
+		GradTh += gradCAngle * scale;
+		GradS += gradCSpeed * scale;
     }
 
 	// TODO: check neighboring obstacles
@@ -235,7 +235,7 @@ Vector2D TtcaDca::GetGradient(const Vector2D& velocity, Agent* agent, const Worl
 
 	if (VelMagnitude < 0.1)
 	{
-		// If the velocity is exactly zero, then the transformation will return (0,0) and the agent will never start moving.
+		// If the velocity is zero, then the transformation will return (0,0) and the agent will never start moving.
 		Gradient = RotateGradientToEuclideanCoordinates(GradTh, GradS,
 			agent->getPreferredVelocity().getnormalized(), agent->getPreferredVelocity().magnitude());
 	}
