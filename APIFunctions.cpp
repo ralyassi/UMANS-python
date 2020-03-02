@@ -190,7 +190,9 @@ extern "C" {
 			return false;
 
 		delete cs;
+		cs = nullptr;
 		delete[] agentData;
+		agentData = nullptr;
 
 		return true;
 	}
