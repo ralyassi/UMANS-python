@@ -27,38 +27,76 @@
 
 using namespace std;
 
+void printBasicInfo()
+{
+	std::cout
+		<< "-----------------------------------------------------" << std::endl
+		<< "UMANS: Unified Microscopic Agent Navigation Simulator" << std::endl
+		<< "Copyright(C) 2018 - 2020 Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettre" << std::endl
+		<< "-----------------------------------------------------" << std::endl << std::endl;
+}
+
+void printUsageInfo(const std::string& programName)
+{
+	std::cout
+		<< "Usage: " << programName << " -i -o [-t]" << std::endl
+		<< "  -i (or -input)     = An XML file describing the simulation scenario to run." << std::endl
+		<< "                       For help on creating scenario files, please see the UMANS documentation." << std::endl
+		<< "  -o (or -output)    = Name of a folder to which the simulation output will be written." << std::endl
+		<< "                       The program will write a CSV file for each agent's trajectory." << std::endl
+		<< "  -t (or -nrThreads) = (optional, default=1) The number of parallel threads to use." << std::endl << std::endl;
+}
+
 int main( int argc, char * argv[] )
 {
-	std::cout << argc << std::endl;
-	const char * output = "./output/";
-	const char * configFile = "./MainConfig.xml";
+	printBasicInfo();
 	
-	if (argc == 2)
+	std::string configFile = "", outputFolder = "";
+	int nrThreads = 1;
+
+	// parse the arguments one by one
+	for (int i = 1; i + 1 < argc; i += 2)
 	{
-		if (strcmp("-h", argv[1])==0 || strcmp("-c", argv[1]) == 0 || strcmp("-help", argv[1]) == 0) 
+		std::string paramName(argv[i]);
+		std::string paramValue(argv[i + 1]);
+
+		if (paramName[0] != '-')
 		{
-			std::cout <<  " The optional arguments are :  " << std::endl;
-			std::cout << argv[0] << " outputDirectory" << std::endl;
-			std::cout << argv[0] <<" outputDirectory  mainConfigDirectory/MainConfig.xml " << std::endl;
-			std::cout << argv[0] << " -c  mainConfigDirectory/MainConfig.xml " << std::endl;
-			return -1;
+			std::cerr << "Input error: " << paramName << " is not a valid parameter name." << std::endl;
+			printUsageInfo(argv[0]);
+			return 0;
 		}
 
-		else
-			output = argv[1];
+		if (paramName == "-i" || paramName == "-input")
+			configFile = paramValue;
+		else if (paramName == "-o" || paramName == "-output")
+			outputFolder = paramValue;
+		else if (paramName == "-t" || paramName == "-nrThreads")
+			nrThreads = atoi(paramValue.c_str());
 	}
 
-	else if (argc == 3)
+	// if any argument is incorrect, show an error
+	if (configFile == "" || outputFolder == "")
 	{
-		if (strcmp("-c", argv[1]) != 0)
-			output = argv[1];
-		configFile = argv[2];
+		std::cerr << "Input error: Please specify all required arguments." << std::endl;
+		printUsageInfo(argv[0]);
+		return 0;
 	}
 
+	if (nrThreads < 1)
+	{
+		std::cerr << "Input error: Please specify a positive number of threads." << std::endl;
+		printUsageInfo(argv[0]);
+		return 0;
+	}
 	
+	// run the simulation
 	CrowdSimulator* cs = CrowdSimulator::FromConfigFile(configFile, true);
-    cs->SetCSVOutputDirectory(output);
-	cs->RunSimulationUntilEnd();
+	if (cs != nullptr)
+	{
+		cs->SetCSVOutputDirectory(outputFolder);
+		cs->RunSimulationUntilEnd();
+	}
 
 	std::cout << "Simulation done" << std::endl;
 
