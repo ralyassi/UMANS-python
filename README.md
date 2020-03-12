@@ -17,6 +17,20 @@ Some parts of the project may still use this old name.
 Since 2020, the term "OCSR" refers to the collective of open crowd-simulation resources developed at Inria Rennes. 
 These resources include UMANS (a simulation engine) and ChAOS (a visualization application).
 
+# Reference
+
+The UMANS software has been described in the following scientific publication: 
+
+> Wouter van Toll, Fabien Grzeskowiak, Axel López, Javad Amirian, Florian Berton, 
+> Julien Bruneau, Beatriz Cabrero Daniel, Alberto Jovane, Julien Pettré.
+>
+> [*"Generalized Microscopic Crowd Simulation using Costs in Velocity Space"*](https://project.inria.fr/crowdscience/generalized-microscopic-crowd-simulation-using-costs-in-velocity-space-i3d-2020/). 
+>
+> In ACM SIGGRAPH Symposium on Interactive 3D Graphics and Games, 2020.
+
+
+Please cite this publication when referring to UMANS in your work.
+
 # Getting started
 
 To start using UMANS, perform the following steps:
