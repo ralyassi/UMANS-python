@@ -50,6 +50,7 @@
 
 #include <core/agent.h>
 #include "ORCALine.h"
+#include "stddef.h"
 
 namespace ORCALibrary
 {
