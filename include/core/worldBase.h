@@ -1,166 +1,235 @@
-/* Crowd Simulator Engine
-** Copyright(C) 2018 - Inria Rennes - Rainbow - Julien Pettre
+/* UMANS: Unified Microscopic Agent Navigation Simulator
+** Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettr√©
 **
-** This program is free software; you can redistribute it and/or
-** modify it under the terms of the GNU General Public License
-** as published by the Free Software Foundation; either version 3
-** of the License, or (at your option) any later version.
+** This program is free software: you can redistribute it and/or modify
+** it under the terms of the GNU General Public License as published by
+** the Free Software Foundation, either version 3 of the License, or
+** (at your option) any later version.
 **
 ** This program is distributed in the hope that it will be useful,
 ** but WITHOUT ANY WARRANTY; without even the implied warranty of
-** MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.See the
+** MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 ** GNU General Public License for more details.
 **
 ** You should have received a copy of the GNU General Public License
-** along with this program.If not, see < https://www.gnu.org/licenses/>.
+** along with this program. If not, see <https://www.gnu.org/licenses/>.
 **
-** Authors: Axel Lopez Gandia, Javad Amirian, Florian Berton,
-**	Julien Legros, Lucas Pelerin, Beatriz Cabrero Daniel, Fabien Grzeskowiak,
-**	Alicia Nic·s Miquel, Alexandre Bonneau, Wouter Van toll, Benjamin Niay.
-**
-**	Contact : crowd_group@inria.fr
+** Contact: crowd_group@inria.fr
+** Website: https://project.inria.fr/crowdscience/
+** See the file AUTHORS.md for a list of all contributors.
 */
+
 #ifndef LIB_WORLD_BASE_H
 #define LIB_WORLD_BASE_H
 
 #include <vector>
 #include <memory>
 #include <string>
-#include "core/agent.h"
-#include "core/obstacle.h"
+#include <queue>
+#include <limits> // std::reference_wrapper
 
-#include "tools/vector2D.h"
-#include <nanoflann.hpp>
+#include <tools/Polygon2D.h>
+#include <core/agent.h>
+#include <core/AgentKDTree.h>
 
-/*
-* Types of world allowed.
-*/
-enum WorldType { BASE, INFINITE, TORIC };
-WorldType StringToWorldType(std::string type);
-/*
-* Define phantom agents. Neighbor queries should return instances of this struct.
-*/
-struct PhantomAgent {
+/// <summary>A reference to an agent in the simulation, possibly with a transposed position.
+/// Nearest-neighbor queries in WorldBase return results of this type.</summary>
+struct PhantomAgent
+{
+	/// <summary>The agent's position, possibly transposed to match the type of world in which the simulation takes place.</summary>
 	Vector2D position; 
+	
+	/// <summary>The agent's velocity, possibly transposed to match the type of world in which the simulation takes place.</summary>
 	Vector2D velocity;
-	Agent * realAgent; //reference to the corresponding agent (if any)
-	PhantomAgent(Vector2D pos, Vector2D vel, Agent * agent = nullptr) : position(pos), velocity(vel), realAgent(agent){}
-	PhantomAgent() {}
+
+	/// <summary>A pointer to the original Agent in the simulation.</summary>
+	const Agent* realAgent;
+
+	/// <summary>Creates a PhantomAgent with the given details.</summary>
+	/// <param name="pos">The position of the PhantomAgent.</param>
+	/// <param name="vel">The velocity of the PhantomAgent.</param>
+	/// <param name="agent">A pointer to the original Agent in the simulation.</param>
+	PhantomAgent(const Vector2D& pos, const Vector2D& vel, const Agent* agent) 
+		: position(pos), velocity(vel), realAgent(agent){}
+
+	PhantomAgent() : realAgent(nullptr) {}
 };
-/**
- * Contains the state of the world (agents and obstacles).
- * Defines the scenario (Infinite, toroidal, etc).
- * Updates agent position and manages collisions.
- */
+
+/// <summary>An abstract class describing a world in which a simulation can take place.</summary>
 class WorldBase
 {
-  protected:
-	  
-	  const WorldType type_;
-    //std::vector<Agent*> agents_;
-    //std::vector<Obstacle*> obstacles_;
+public:
 
-	std::vector<std::unique_ptr<Agent> > agents_;
-	std::vector<std::unique_ptr<Obstacle> > obstacles_;
+	/// <summary>An enum containing the types of world in which a simulation takes place.</summary>
+	enum Type { UNKNOWN, INFINITE, TORIC };
+	static Type StringToWorldType(const std::string& type);
 
-  int iterations_;
-  float delta_time_;
+private:
 
+	typedef std::pair<Agent*, double> AgentTimePair; 
+	struct AgentTimePairComparator
+	{
+		bool operator()(const AgentTimePair& a, const AgentTimePair& b)
+		{
+			return a.second > b.second;
+		}
+	};
 
+	typedef std::priority_queue<AgentTimePair, std::vector<AgentTimePair>, AgentTimePairComparator> AgentQueue;
+	
+	/// <summary>A list of agents (sorted by time) that will be added to the simulation in the future.</summary>
+	AgentQueue agentsToAdd;
+
+	/// <summary>A kd-tree of agent positions, used for nearest-neighbor queries.</summary>
+	AgentKDTree* agentKDTree;
+
+	/// <summary>A mapping from agent IDs to positions in the agents_ list.</summary>
+	/// <remarks>Because agents can be removed during the simulation, the ID of an agent is not necessarily the same 
+	/// as its position in the list. This is why we need this extra administration.
+	/// (We could also put all agents directly in a map, but then we could not loop over the agents in parallel with OpenMP.)</remarks>
+	std::map<size_t, size_t> agentPositionsInVector;
+
+	/// <summary>The agent ID that will be used for the next agent that gets added.</summary>
+	size_t nextUnusedAgentID;
+
+protected:
+	 
+	/// <summary>The type of this world, e.g. infinite or toric.</summary>
+	const Type type_;
+
+	std::vector<Polygon2D> obstacles_;
+
+	/// <summary>A list containing all agents that are currently in the crowd.</summary>
+	std::vector<Agent*> agents_;
+
+	/// <summary>The length (in seconds) of a simulation step.</summary>
+	float delta_time_;
+
+	/// <summary>The simulation time (in seconds) that has passed so far.</summary>
     float time_;
 	
-	//nanoflann kdtree class
-	typedef nanoflann::KDTreeSingleIndexAdaptor <
-		nanoflann::L2_Simple_Adaptor<float, WorldBase >,
-		WorldBase,
-		2 /* dim */
-	> kd_tree_t;
-	kd_tree_t kdtree;
+public:
 
-   /**
-   * Finds the nearest neighbor of an agent
-   * @param agent_id the id of the agent
-   * @param agentPosition the center of the neighborhood search
-   * @param search_radius
-   * @returns a pointer to the nearest neighbor of the agent, or a null pointer if none exists
-   */
-    Agent * findNearestNeighborWithinRadius(size_t agent_id, const Vector2D & agentPosition, float search_radius);
+#pragma region [Basic getters]
+	/// @name Basic getters
+	/// Methods that directly return a value stored in the world.
+	/// @{
 
-  public :
-    WorldBase(WorldType type);
+	/// <summary>Returns the list of agents. Use this if you want to retrieve information from all agents in an arbitrary order.</summary>
+	/// <returns>A non-mutable reference to the list of Agent objects.</returns>
+	inline const std::vector<Agent*>& GetAgents() const { return agents_; }
 
-    /**
-     * Computes a simple neighbourhood of an agent
-     * @param agent_id
-     * @returns a vector containing the agents located in the neighbourhood
-     */
-    std::vector<PhantomAgent> getNeighboursOfAgent(int agent_id, float search_radius);
+	/// <summary>Returns the current simulation time (in seconds).</summary>
+	/// <returns>The time (in seconds) that has been simulated since the simulation started.</returns>
+	inline float GetCurrentTime() const { return time_; }
 
-	/*
-	* Virtual function. Every world does a different neighbor search.
-	*/
-	virtual std::vector<PhantomAgent> getNeighbours(Vector2D position, float search_radius) = 0;
-	/*
-	* Neighbor search for an infinite flat world (helper for other neighbor search functions).s
-	*/
-	std::vector<Agent*> getNeighboursFlat(Vector2D position, float search_radius);
+	/// <summary>Returns the duration of a single simulation time step (in seconds), i.e. the time that is simulated in a single execution of DoStep().</summary>
+	/// <returns>The durection of a single simulation time step (in seconds).</summary>
+	inline float GetDeltaTime() const { return delta_time_; }
 
-    /**
-     * Computes each agent's new velocity and position
-     */
-    virtual void updateAllAgents();
+	/// <summary>Returns the type of this world, i.e. infinite or toric.</summary>
+	/// <returns>The value of the Type enum describing the type of this world.</returns>
+	inline Type GetType() { return type_; }
 
-    /**
-     * Updates each agent's position according to their wanted new velocity,
-     * managing eventual collisions
-     */
-    void doStep();
+	/// @}
+#pragma endregion
 
-    //void setAgents(const std::vector<Agent *> &agents);
-    //void setObstacles(const std::vector<Obstacle *> &obstacles);
+#pragma region [Basic setters]
+	/// @name Basic setters
+	/// Methods that directly change the world's internal status.
+	/// @{
 
-	/*
-	* Get agent id.
-	*/
-	Agent* getAgent(int id);
-	int getNumAgents();
-    std::vector<Agent *> getAgents() const;
-    std::vector<Obstacle *> getObstacles() const;
-    float getTime() const;
+	/// <summary>Sets the number of parallel threads that this class may use for the simulation.</summary>
+	/// <remarks>The given number is sent to OpenMP. Whether this number can be used depends on the numer of (virtual) cores of your machine.</remarks>
+	/// <param name="nrThreads">The desired number of threads to use.</param>
+	void SetNumberOfThreads(int nrThreads);
 
-    int getIterations() const;
-    float getDeltaTime() const;
-    void setDeltaTime(float delta_time);
-    void setIterations(int iterations);
+	/// <summary>Sets the length of simulation time steps.</summary>
+	/// <param name="delta_time">The desired length (in seconds) of a single simulation frame.</param>
+	inline void SetDeltaTime(float delta_time) { delta_time_ = delta_time; }
 
-	/**
-	 * Creates an Agent. Agents should only be created through this function.
-	 */
-	Agent* createAgent();
+	/// @}
+#pragma endregion
 
-	WorldType getType();
+	/// <summary>Performs a single iteration of the simulation. 
+	/// All agents compute their new desired velocity and then move forward.</summary>
+	void DoStep();
+	
+	/// <summary>Computes and returns a list of all agents that are within a given radius of a given position.</summary>
+	/// <remarks>Subclasses of WorldBase must implement this method, because the result may depend on special properties (e.g. the wrap-around effect in WorldToric).</remarks>
+	virtual NeighborList ComputeNeighbors(const Vector2D& position, float search_radius, const Agent* queryingAgent) const = 0;
 
+#pragma region [Finding, adding, and removing agents]
+	/// @name Finding, adding, and removing agents
+	/// Methods for finding, adding, and removing agents in the simulation.
+	/// @{
+
+	/// <summary>Finds and returns the agent with the given ID, if it exists.</summary>
+	/// <param name="id">The ID of the agent to find.</param>
+	/// <returns>A mutable pointer to the Agent stored under the given ID, or nullptr if this agent does not exist.</returns>
+	Agent* GetAgent(size_t id);
+
+	/// <summary>Finds and returns the agent with the given ID, if it exists.</summary>
+	/// <param name="id">The ID of the agent to find.</param>
+	/// <returns>A non-mutable pointer to the Agent stored under the given ID, or nullptr if this agent does not exist.</returns>
+	const Agent* GetAgent_const(size_t id) const;
+
+	/// <summary>Creates a new Agent object to be added to the simulation at the given time.</summary>
+	/// <remarks>If the given time has already been reached, the agent will be added to the simulation immediately. 
+	/// Otherwise, the agent will be scheduled for insertion at the given moment.</remarks>
+	/// <param name="position">The start position of the agent.</param>
+	/// <param name="settings">The simulation settings of the agent.</param>
+	/// <param name="desiredID">(optional) The desired ID of the agent. 
+	/// If it is not set, or if this ID is already taken, a suitable ID will be chosen automatically.</param>
+	/// <param name="startTime">(optional) The simulation time at which the agent should be added. 
+	/// If it is not set (or set to a value lower than the current simulation time), the agent will be added immediately.
+	/// Otherwise, the agent will be scheduled for insertion at the given moment.</param>
+	/// <returns>A pointer to the newly created Agent object. The agent may have a different ID than the desired one.
+	/// Also, the WorldBase class manages the memory of agents, so you do not have to delete this object yourself.</returns>
+	Agent* AddAgent(const Vector2D& position, const Agent::Settings& settings, size_t desiredID = std::numeric_limits<size_t>::max(), float startTime = 0);
+
+	/// <summary>Tries to remove the agent with the given ID from the simulation.</summary>
+	/// <param name="id">The ID of the agent to remove.</param>
+	/// <returns>true if the agent was successfully removed; false otherwise, i.e. if the agent with the given ID does not exist.</returns>
+	bool RemoveAgent(int id);
+
+	/// @}
+#pragma endregion
+
+	/// <summary>Adds an obstacle with the given vertices to the world.</summary>
+	/// <param name="points">A sequence of 2D points defining the obstacle's boundary vertices.</param>
+	virtual void AddObstacle(const std::vector<Vector2D>& points);
+
+	/// <summary>Cleans up this WorldBase object for removal.</summary>
 	virtual ~WorldBase();
 
-	/*******Nanoflann interface********/
-	// Must return the number of data agents
-	inline size_t kdtree_get_point_count() const { return agents_.size(); }
+protected:
 
-	// Returns the dim'th component of the idx'th point in the class:
-	// Since this is inlined and the "dim" argument is typically an immediate value, the
-	//  "if/else's" are actually solved at compile time.
-	inline float kdtree_get_pt(const size_t idx, const size_t dim) const
-	{
-		if (dim == 0) return agents_[idx]->getPosition().x();
-		else return agents_[idx]->getPosition().y();
-	}
+	/// <summary>Creates a WorldBase object of the given type.</summary>
+	WorldBase(Type type);
 
-	// Optional bounding-box computation: return false to default to a standard bbox computation loop.
-	//   Return true if the BBOX was already computed by the class and returned in "bb" so it can be avoided to redo it again.
-	//   Look at bb.size() to find out the expected dimensionality (e.g. 2 or 3 for point clouds)
-	template <class BBOX>
-	bool kdtree_get_bbox(BBOX& /* bb */) const { return false; }
-	/*******End Nanoflann interface********/
+	/// <summary>Computes and returns a list of all agents that lie within a given radius of a given position.</summary>
+	/// <param name="position">A query position.</param>
+	/// <param name="search_radius">A query radius.</param>
+	/// <param name="queryingAgent">A pointer to the Agent object performing the query. This agent will be excluded from the results.
+	/// Use nullptr to not exclude any agents.</param>
+	/// <returns>A list of pointers to agents queryingAgent lie within "search_radius" meters of "position", 
+	/// excluding the agent denoted by "queryingAgent" (if it exists).</returns>
+	std::vector<const Agent*> computeNeighboringAgents_Flat(const Vector2D& position, float search_radius, const Agent* queryingAgent) const;
+
+	std::vector<LineSegment2D> computeNeighboringObstacles_Flat(const Vector2D& position, float search_radius) const;
+
+	/// <summary>Subroutine of DoStep() that moves all agents forward using their last computed "new velocities".</summary>
+	/// <remarks>Subclasses of WorldBase may override this method if they require special behavior (e.g. the wrap-around effect in WorldToric).</remarks>
+	virtual void DoStep_MoveAllAgents();
+
+private:
+	/// Adds a (previously created) agent to the simulation.
+	void addAgentToList(Agent* agent);
+
+	/// Removes the agent at a given position in the list, 
+	/// and does the necessary management to keep this list valid.
+	void removeAgentAtListIndex(size_t index);
 };
 
 #endif //LIB_WORLD_BASE_H

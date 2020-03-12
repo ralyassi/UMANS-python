@@ -1,25 +1,24 @@
-/* Crowd Simulator Engine
-** Copyright(C) 2018 - Inria Rennes - Rainbow - Julien Pettre
-**
-** This program is free software; you can redistribute it and/or
-** modify it under the terms of the GNU General Public License
-** as published by the Free Software Foundation; either version 3
-** of the License, or (at your option) any later version.
-**
+/* UMANS: Unified Microscopic Agent Navigation Simulator
+** Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettré
+** 
+** This program is free software: you can redistribute it and/or modify
+** it under the terms of the GNU General Public License as published by
+** the Free Software Foundation, either version 3 of the License, or
+** (at your option) any later version.
+** 
 ** This program is distributed in the hope that it will be useful,
 ** but WITHOUT ANY WARRANTY; without even the implied warranty of
-** MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.See the
+** MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 ** GNU General Public License for more details.
-**
+** 
 ** You should have received a copy of the GNU General Public License
-** along with this program.If not, see < https://www.gnu.org/licenses/>.
+** along with this program. If not, see <https://www.gnu.org/licenses/>.
 **
-** Authors: Axel Lopez Gandia, Javad Amirian, Florian Berton,
-**	Julien Legros, Lucas Pelerin, Beatriz Cabrero Daniel, Fabien Grzeskowiak,
-**	Alicia Nicás Miquel, Alexandre Bonneau, Wouter Van toll, Benjamin Niay.
-**
-**	Contact : crowd_group@inria.fr
+** Contact: crowd_group@inria.fr
+** Website: https://project.inria.fr/crowdscience/
+** See the file AUTHORS.md for a list of all contributors.
 */
+
 #include "tools/localsearch.h"
 #include "tools/vector2D.h"
 
@@ -28,11 +27,11 @@ using namespace std;
 
 
 // (𝑥 − 2)^2  ==> 𝑥* = 2
-double testfunc(Vector2D x, Vector2D* grad = NULL)
+double testfunc(Vector2D x, Vector2D* grad = nullptr)
 {
     double y = pow(x.x() -2, 2);
     cout << "f(" << x.x() << ") = " << y << endl;
-    if(grad)
+    if (grad)
     {
         double g = 2 * pow((x.x()-2), 1);
         cout << "grad(" << x.x() << ") = " << g << endl;
@@ -43,7 +42,7 @@ double testfunc(Vector2D x, Vector2D* grad = NULL)
 
 double f(Vector2D x)
 {
-    return testfunc(x, NULL);
+    return testfunc(x, nullptr);
 }
 
 int main(int argc, char *argv[])

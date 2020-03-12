@@ -1,53 +1,35 @@
-/* Crowd Simulator Engine
-** Copyright(C) 2018 - Inria Rennes - Rainbow - Julien Pettre
+/* UMANS: Unified Microscopic Agent Navigation Simulator
+** Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettré
 **
-** This program is free software; you can redistribute it and/or
-** modify it under the terms of the GNU General Public License
-** as published by the Free Software Foundation; either version 3
-** of the License, or (at your option) any later version.
+** This program is free software: you can redistribute it and/or modify
+** it under the terms of the GNU General Public License as published by
+** the Free Software Foundation, either version 3 of the License, or
+** (at your option) any later version.
 **
 ** This program is distributed in the hope that it will be useful,
 ** but WITHOUT ANY WARRANTY; without even the implied warranty of
-** MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.See the
+** MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 ** GNU General Public License for more details.
 **
 ** You should have received a copy of the GNU General Public License
-** along with this program.If not, see < https://www.gnu.org/licenses/>.
+** along with this program. If not, see <https://www.gnu.org/licenses/>.
 **
-** Authors: Axel Lopez Gandia, Javad Amirian, Florian Berton,
-**	Julien Legros, Lucas Pelerin, Beatriz Cabrero Daniel, Fabien Grzeskowiak,
-**	Alicia Nicás Miquel, Alexandre Bonneau, Wouter Van toll, Benjamin Niay.
-**
-**	Contact : crowd_group@inria.fr
+** Contact: crowd_group@inria.fr
+** Website: https://project.inria.fr/crowdscience/
+** See the file AUTHORS.md for a list of all contributors.
 */
 
 #ifndef LIB_WORLD_INFINITE_H
 #define LIB_WORLD_INFINITE_H
 
-#include <vector>
-#include <memory>
-#include "core/agent.h"
-#include "core/obstacle.h"
-#include "core/worldBase.h"
+#include <core/worldBase.h>
 
-#include "tools/vector2D.h"
-#include <nanoflann.hpp>
-
-/**
- * Contains the state of the world (agents and obstacles).
- * Defines the scenario (Infinite, toroidal, etc).
- * Updates agent position and manages collisions.
- */
+/// <summary>The simplest implementation of WorldBase: an unbounded plane with no wrap-around effects.</summary>
 class WorldInfinite : public WorldBase
 {
-  public :
-  WorldInfinite();
-
-  /*
-  * Neighbor search in an infinite world.
-  */
-  std::vector<PhantomAgent> getNeighbours(Vector2D position, float search_radius) override;
-
+public:
+	WorldInfinite();
+	NeighborList ComputeNeighbors(const Vector2D& position, float search_radius, const Agent* queryingAgent) const override;
 };
 
 #endif //LIB_WORLD_INFINITE_H

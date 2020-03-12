@@ -1,24 +1,22 @@
-/* Crowd Simulator Engine
-** Copyright(C) 2018 - Inria Rennes - Rainbow - Julien Pettre
+/* UMANS: Unified Microscopic Agent Navigation Simulator
+** Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettré
 **
-** This program is free software; you can redistribute it and/or
-** modify it under the terms of the GNU General Public License
-** as published by the Free Software Foundation; either version 3
-** of the License, or (at your option) any later version.
+** This program is free software: you can redistribute it and/or modify
+** it under the terms of the GNU General Public License as published by
+** the Free Software Foundation, either version 3 of the License, or
+** (at your option) any later version.
 **
 ** This program is distributed in the hope that it will be useful,
 ** but WITHOUT ANY WARRANTY; without even the implied warranty of
-** MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.See the
+** MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 ** GNU General Public License for more details.
 **
 ** You should have received a copy of the GNU General Public License
-** along with this program.If not, see < https://www.gnu.org/licenses/>.
+** along with this program. If not, see <https://www.gnu.org/licenses/>.
 **
-** Authors: Axel Lopez Gandia, Javad Amirian, Florian Berton,
-**	Julien Legros, Lucas Pelerin, Beatriz Cabrero Daniel, Fabien Grzeskowiak,
-**	Alicia Nicás Miquel, Alexandre Bonneau, Wouter Van toll, Benjamin Niay.
-**
-**	Contact : crowd_group@inria.fr
+** Contact: crowd_group@inria.fr
+** Website: https://project.inria.fr/crowdscience/
+** See the file AUTHORS.md for a list of all contributors.
 */
 
 #include "tools/localsearch.h"
@@ -59,36 +57,38 @@ double LocalSearch::backtr(Vector2D &x0, Vector2D grad, double (*F)(Vector2D), d
         %
     */
 
-
-    Vector2D Xk = x0;
-    Vector2D dk = grad;
+    const Vector2D& Xk = x0;
+    const Vector2D& dk = grad;
     F(Xk); // test
+
+	float dkSqrMag = dk.sqrMagnitude();
+	float dkMag = sqrtf(dkSqrMag);
 
     // positive direction (+)alpha
     double alpha = alpha_0;
-    while (F(Xk+alpha*dk)>F(Xk)-gamma*alpha*alpha*pow(norm(dk),2))
+    while (F(Xk+(float)alpha*dk)>F(Xk)-gamma*alpha*alpha*dkSqrMag)
     {
-        if (alpha*norm(dk) < rhok)
-            alpha  = 0;      //        % <-- failure to search for a value of alpha nonzero
+        if (alpha*dkMag < rhok)
+            alpha = 0;             //  % <-- failure to search for a value of alpha nonzero
         else
             alpha = alpha*delta;   //  % <-- reduction of the steplength
     }
 
     double alpha1 = alpha;
-    double F1 = F(Xk+alpha1*dk)-(F(Xk)-gamma*alpha1*alpha1*pow(norm(dk),2));
+    double F1 = F(Xk+(float)alpha1*dk)-(F(Xk)-gamma*alpha1*alpha1*dkSqrMag);
 
     // negative direction (-)alpha
     alpha = alpha_0;
-    while (F(Xk-alpha*dk)>F(Xk)-gamma*alpha*alpha*pow(norm(dk),2))
+    while (F(Xk-(float)alpha*dk)>F(Xk)-gamma*alpha*alpha*dkSqrMag)
     {
-        if (alpha*norm(dk) < rhok)
-            alpha   = 0;    //          % <-- failure to search for a value of alpha nonzero
+        if (alpha*dkMag < rhok)
+            alpha = 0;            //    % <-- failure to search for a value of alpha nonzero
         else
             alpha = alpha*delta;  //    % <-- reduction of the steplength
     }
 
     double alpha2 = -alpha;
-    double F2 = F(Xk+alpha2*dk)-(F(Xk)-gamma*alpha2*alpha2*pow(norm(dk),2));
+    double F2 = F(Xk+(float)alpha2*dk)-(F(Xk)-gamma*alpha2*alpha2*dkSqrMag);
     // choice of the value of alpha for which it is provided with sufficient reduction
     if (F1<F2)
         alpha = alpha1;

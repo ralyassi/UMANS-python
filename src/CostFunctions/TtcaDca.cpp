@@ -1,161 +1,257 @@
-/* Crowd Simulator Engine
-** Copyright(C) 2018 - Inria Rennes - Rainbow - Julien Pettre
+/* UMANS: Unified Microscopic Agent Navigation Simulator
+** Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettré
 **
-** This program is free software; you can redistribute it and/or
-** modify it under the terms of the GNU General Public License
-** as published by the Free Software Foundation; either version 3
-** of the License, or (at your option) any later version.
+** This program is free software: you can redistribute it and/or modify
+** it under the terms of the GNU General Public License as published by
+** the Free Software Foundation, either version 3 of the License, or
+** (at your option) any later version.
 **
 ** This program is distributed in the hope that it will be useful,
 ** but WITHOUT ANY WARRANTY; without even the implied warranty of
-** MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.See the
+** MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 ** GNU General Public License for more details.
 **
 ** You should have received a copy of the GNU General Public License
-** along with this program.If not, see < https://www.gnu.org/licenses/>.
+** along with this program. If not, see <https://www.gnu.org/licenses/>.
 **
-** Authors: Axel Lopez Gandia, Javad Amirian, Florian Berton,
-**	Julien Legros, Lucas Pelerin, Beatriz Cabrero Daniel, Fabien Grzeskowiak,
-**	Alicia Nicás Miquel, Alexandre Bonneau, Wouter Van toll, Benjamin Niay.
-**
-**	Contact : crowd_group@inria.fr
+** Contact: crowd_group@inria.fr
+** Website: https://project.inria.fr/crowdscience/
+** See the file AUTHORS.md for a list of all contributors.
 */
 
 #include <CostFunctions/TtcaDca.h>
 #include <core/worldBase.h>
 #include <core/agent.h>
-#include <math.h>
-#include <limits>
-#include <iostream>
-#include "tools/Matrix.h"
-#include "core/costFunctionFactory.h"
+#include <tools/Matrix.h>
+
 using namespace std;
 
-const std::string TtcaDca::Name = "TtcaDca";
-const double eps = 0.0000001;
+const float eps = 0.001f;
 
 /*
- * Initialise parameters with default values
+ * The cost function for a single ttca-dca pair
  */
-TtcaDca::TtcaDca() {
-
+float TtcaDca::costForTtcaDca(float ttca, float dca) const
+{
+    return (float)exp(-0.5*( pow(ttca/sigTtca_,2) + pow(dca/sigDca_,2) ) );
 }
 
-bool TtcaDca::setSigTtca(float sigTtca){
-    bool success = true;
-    if(sigTtca < 0 || sigTtca > 10){ success = false; }
-    else{ sigTtca_ = sigTtca; }
-    return success;
-}
-
-bool TtcaDca::setSigDca(float sigDca){
-    bool success = true;
-    if(sigDca < 0 || sigDca > 10){ success = false; }
-    else{ sigDca_ = sigDca; }
-    return success;
-}
-
-/*
- * Compute the cost function
- */
-float TtcaDca::Cost(float ttca, float dca){
-    return (float)exp(-0.5*( (ttca/sigTtca_)*(ttca/sigTtca_) + (dca/sigDca_)*(dca/sigDca_) ) );
-}
-
-CostFunctionValues TtcaDca::GetCostFunctionGradient(Agent* agent, WorldBase * world) {
-
-	CostFunctionValues Result;
+float TtcaDca::getMovementCost(const Vector2D& velocity, const Agent* agent) const
+{
+	float alpha = angle(velocity, agent->getPreferredVelocity());
+	float ds = (velocity.magnitude() - agent->getPreferredSpeed()); 
 	
-	Vector2D Velocity = agent->getVelocity();
-	Vector2D Vnorm = Velocity.getnormalized();
-	Matrix R(Vector2D(Vnorm.y(), -Vnorm.x()), Vnorm);
+	float C_angle = (float)exp(-0.5 * pow(alpha / sigAngle_goal_, 2.0));
+	float C_speed = (float)exp(-0.5 * pow(ds / sigSpeed_goal_, 2.0));
 
-    Result.TotalCost = 0;
+	return 1 - (C_angle + C_speed) / 2.0f;
+}
+
+std::pair<float, float> TtcaDca::getMovementCostGradient(const Vector2D& velocity, const Agent* agent) const
+{
+	float alpha = counterClockwiseAngle(velocity, agent->getPreferredVelocity());
+	float ds = (velocity.magnitude() - agent->getPreferredSpeed()); 
+
+	// Gradients of the movement cost C_m (Eq. 14 and 15 in Dutra et al.)
+	double DC_angle = -alpha / (2*sigAngle_goal_*sigAngle_goal_) * exp(-0.5 * pow(alpha / sigAngle_goal_, 2.0));
+	double DC_speed = ds / (2*sigSpeed_goal_*sigSpeed_goal_) * exp(-0.5 * pow(ds / sigSpeed_goal_, 2.0));
+
+	return { (float)DC_angle, (float)DC_speed };
+}
+
+float TtcaDca::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase * world) const
+{
+	const float Radius = agent->getRadius();
+	const Vector2D& Position = agent->getPosition();
+
+	// --- movement towards the goal
+
+	float MovementCost = getMovementCost(velocity, agent);
+
+	// --- collision avoidance
+
+	float ObstacleCost = 0; 
+	float ObstacleCostScale = 0;
+
+	// get neighboring agents and obstacles
+	const auto& neighbors = agent->getNeighborSubsetInRange(range_);
+	
+	// for each agent of the neighbourhood
+	for (const auto& neighbor : neighbors.first)
+	{
+		// Compute relative velocity and relative position
+		const Vector2D& relPos = neighbor.position - Position;
+		const Vector2D& relVelocity = neighbor.velocity - velocity;
+
+		// Only see agents in front of the direction of motion
+		if (relPos.dot(velocity) < 0)
+			continue;
+
+		// there is adaptation only if relative velocity is not zero
+		if (relVelocity.sqrMagnitude() > eps)
+		{
+			// computing ttc and dca
+			const auto& ttca_dca = ComputeTimeAndDistanceToClosestApproach(
+				Position, velocity, Radius,
+				neighbor.position, neighbor.velocity, neighbor.realAgent->getRadius());
+
+			if (ttca_dca.first < 0) continue;
+
+			// computing the cost for this neighbor
+			float scale = 1 / relPos.sqrMagnitude(); //simulate num of pixels of an agent in screen
+			ObstacleCostScale += scale;
+
+			float cost = costForTtcaDca(ttca_dca.first, ttca_dca.second) * scale;
+			ObstacleCost += cost;
+		}
+	}
+
+	// TODO: check neighboring obstacles
+	// ...
+	
+	if (ObstacleCostScale > 0)
+		ObstacleCost /= ObstacleCostScale;
+
+	// --- total
+	
+	return ObstacleCost + MovementCost;
+}
+
+Vector2D TtcaDca::GetGradient(const Vector2D& velocity, Agent* agent, const WorldBase * world) const
+{
+	// For now, use the approximated gradient
+
+	return CostFunction::GetGradient(velocity, agent, world);
+
+	// Below is the code for the analytical gradient. It seems incorrect, although it literally follows the paper by Dutra et al.
+
+	const float Radius = agent->getRadius();
+	const Vector2D& Position = agent->getPosition();
+	const float VelMagnitude = velocity.magnitude();
+	const Vector2D& VelNorm = velocity / VelMagnitude;
+	const Vector2D VelRot(velocity.y(), -velocity.x());
+
+	// --- collision avoidance
+    
 	float GradTh = 0;
 	float GradS = 0;
-    
-    //get the neighbourhood
-    std::vector<PhantomAgent> agts = world->getNeighboursOfAgent(agent->getID(), range_);
-	//std::vector<Agent* > agts = world->getNeighboursOfAgent(agent->getID(), agent->getRadius()*20);
+	float totalScale = 0;
 
-	int NumAgentsVisible = 0;
-    // for each agent of the neighbourhood
-    for (size_t i = 0; i < agts.size(); i++)
+    const auto& neighbors = agent->getNeighborSubsetInRange(range_);
+	
+	// for each agent of the neighbourhood
+	for (const auto& neighbor : neighbors.first)
     {
-		PhantomAgent &other = agts[i];
-        // Compute relative velocity and relative position
-        Vector2D relPos = other.position - agent->getPosition();
-        Vector2D relVelocity = other.position - agent->getVelocity();
+		// Compute relative velocity and relative position
+		const Vector2D& relPos = neighbor.position - Position;
+		const Vector2D& relVelocity = neighbor.velocity - velocity;
 
-		//Only see agents in front of the direction of motion
-		if (relPos.dot(agent->getVelocity()) < 0) {
+		// Only see agents in front of the direction of motion
+		if (relPos.dot(velocity) < 0)
 			continue;
-		}
-
-        float ttca = 0;
-        float dca = 0;
-		Vector2D vdca = Vector2D(0, 0);
 
         // there is adaptation only if relative velocity is not zero
-        if (relVelocity.sqrMagnitude() > eps)
-        {
-            // computing ttc and dca
-            ttca = -relPos.dot(relVelocity) / relVelocity.sqrMagnitude();
-			vdca = (relPos + ttca * relVelocity);
-            dca = vdca.magnitude();
-			if (ttca < 0) continue;
+		float relVelocitySqrMagnitude = relVelocity.sqrMagnitude();
+		if (relVelocitySqrMagnitude <= eps)
+			continue;
 
-            // saving the total cost
-            float cost = Cost(ttca,dca);
-			cost = cost * (coefficient_ / relPos.sqrMagnitude()); //simulate num of pixels of an agent in screen
-            Result.TotalCost += cost;
-            
-            // computing gradients of the cost regarding the speed and velocity of the main agent
-            Vector2D velRot = Vector2D(agent->getVelocity().y(),-agent->getVelocity().x());
-            float gradTtcaAngle = -(relPos + 2*ttca*relVelocity).dot(velRot) / (relVelocity.dot(relVelocity));
-            float gradTtcaSpeed = (relPos + 2*ttca*relVelocity).dot(agent->getVelocity().getnormalized()) / (relVelocity.dot(relVelocity));
+		/*// Option 1: TTCA and DCA according to our reusable functions
+		const auto& ttca_dca = ComputeTimeAndDistanceToClosestApproach(
+			Position, velocity, Radius,
+			neighbor.position, neighbor.velocity, neighbor.realAgent->getRadius());
+		float ttca = ttca_dca.first;
+		float dca = ttca_dca.second;
+		const Vector2D& vdca = (relPos + ttca * relVelocity);*/
 
-            float gradDcaAngle, gradDcaSpeed;
-            //if( dca > eps || -dca > eps ) { 
-			if(abs(dca) > eps){
-                gradDcaAngle = (vdca).dot(gradTtcaAngle*relVelocity + ttca*velRot) / dca;
-                gradDcaSpeed = (vdca).dot(gradTtcaSpeed*relVelocity - ttca * (agent->getVelocity().getnormalized()))/ dca;
-            }
-            else { 
-                //TODO non fixed gradient
-                gradDcaAngle = 0;//std::numeric_limits<float>::max();
-                gradDcaSpeed = 0;//std::numeric_limits<float>::max();
-            }
+		// Option 2: TTCA and DCA according to Dutra et al.
+		// (the only difference is that it does not include agents' radii for DCA)
+		float ttca = -relPos.dot(relVelocity) / relVelocitySqrMagnitude;
+		const Vector2D& vdca = (relPos + ttca * relVelocity);
+		float dca = vdca.magnitude();
 
-            float gradCSpeed = -cost * ( gradTtcaSpeed * (ttca/(sigTtca_*sigTtca_)) +  gradDcaSpeed * (dca/(sigDca_*sigDca_)));
-            float gradCAngle = -cost * ( gradTtcaAngle * (ttca/(sigTtca_*sigTtca_)) + gradDcaAngle * (dca/(sigDca_*sigDca_)));
+		if (ttca <= eps) 
+			continue;
 
-            //gradCSpeed *= coefficient_;
-            //gradCAngle *= coefficient_;
+		// skip extreme TTCAs
+		if (ttca > 10)
+			continue;
 
-			GradTh += gradCAngle;
-			GradS += gradCSpeed;
+        // Partial derivatives of TTCA (Eq. 29 and 30 of Dutra et al.)
+		const Vector2D& rel = (relPos + 2 * ttca*relVelocity);
+        float gradTtcaAngle = -rel.dot(VelRot) / relVelocitySqrMagnitude;
+		float gradTtcaSpeed = rel.dot(VelNorm) / relVelocitySqrMagnitude;
 
-			++NumAgentsVisible;
+		// Partial derivatives of DCA (Eq. 36 and 37 of Dutra et al.)
+        float gradDcaAngle, gradDcaSpeed;
+		if (abs(dca) > eps)
+		{
+            gradDcaAngle = vdca.dot(gradTtcaAngle*relVelocity + ttca * VelRot) / dca;
+            gradDcaSpeed = vdca.dot(gradTtcaSpeed*relVelocity - ttca * VelNorm) / dca;
         }
+        else 
+		{ 
+            // DCA is too small, so gradient cannot be properly determined
+            gradDcaAngle = 0;
+            gradDcaSpeed = 0;
+        }
+
+		// Overall gradients of the obstacle cost function (Eq. 16 and 17 in Dutra et al.)
+		float cost = costForTtcaDca(ttca, dca); 
+		float ttcaFrac = ttca / (sigTtca_*sigTtca_);
+		float dcaFrac = dca / (sigDca_*sigDca_);
+        float gradCSpeed = -cost * (gradTtcaSpeed * ttcaFrac + gradDcaSpeed * dcaFrac);
+        float gradCAngle = -cost * (gradTtcaAngle * ttcaFrac + gradDcaAngle * dcaFrac);
+
+		// The original method does this per pixel; we do it per obstacle.
+		// To simulate the "number of pixels" for this obstacle, scale by the distance
+		float scale = 1 / relPos.sqrMagnitude();
+		totalScale += scale;
+
+		GradTh += gradCAngle * scale;
+		GradS += gradCSpeed * scale;
     }
-	//GradTh *= coefficient_;
-	//GradS *= coefficient_; 
-	GradS = 0; //Not working 
-	GradTh = clamp(GradTh, -1.f, 1.f);
-	
-	Result.Gradient = -1 * R*(Vector2D(sin(GradTh), 1 - cos(GradTh))*agent->getVelocity().magnitude() + Vector2D(0, GradS));
-	if (NumAgentsVisible > 0) {
-		Result.Gradient = Result.Gradient / (float)NumAgentsVisible;
-		Result.TotalCost = Result.TotalCost / (float)NumAgentsVisible;
+
+	// TODO: check neighboring obstacles
+	// ...
+
+	// The original method averages over all pixels. 
+	// To simulate this, we should divide by the total scale we've applied per obstacle.
+	if (totalScale > 0)
+	{
+		GradTh /= totalScale;
+		GradS /= totalScale;
 	}
-	return Result;
+
+	// --- add the "goal reaching" component
+
+	const auto& GradThS_movement = getMovementCostGradient(velocity, agent);
+	GradTh += GradThS_movement.first;
+	GradS += GradThS_movement.second;
+
+	// clamp the change in angle
+	//GradTh = clamp(GradTh, -1.f, 1.f);
+	
+	Vector2D Gradient;
+
+	if (VelMagnitude < 0.1)
+	{
+		// If the velocity is zero, then the transformation will return (0,0) and the agent will never start moving.
+		Gradient = RotateGradientToEuclideanCoordinates(GradTh, GradS,
+			agent->getPreferredVelocity().getnormalized(), agent->getPreferredVelocity().magnitude());
+	}
+	else
+	{
+		Gradient = RotateGradientToEuclideanCoordinates(GradTh, GradS, VelNorm, VelMagnitude);
+	}
+
+	return Gradient;
 }
 
 void TtcaDca::parseParameters(const CostFunctionParameters & params)
 {
-	range_ = 50;
 	CostFunction::parseParameters(params);
+	params.ReadFloat("sigmaAngle_goal", sigAngle_goal_);
+	params.ReadFloat("sigmaSpeed_goal", sigSpeed_goal_);
 	params.ReadFloat("sigmaTtca", sigTtca_);
 	params.ReadFloat("sigmaDca", sigDca_);
 }

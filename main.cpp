@@ -1,80 +1,107 @@
-/* Crowd Simulator Engine
-** Copyright(C) 2018 - Inria Rennes - Rainbow - Julien Pettre
+/* UMANS: Unified Microscopic Agent Navigation Simulator
+** Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettr√©
 **
-** This program is free software; you can redistribute it and/or
-** modify it under the terms of the GNU General Public License
-** as published by the Free Software Foundation; either version 3
-** of the License, or (at your option) any later version.
+** This program is free software: you can redistribute it and/or modify
+** it under the terms of the GNU General Public License as published by
+** the Free Software Foundation, either version 3 of the License, or
+** (at your option) any later version.
 **
 ** This program is distributed in the hope that it will be useful,
 ** but WITHOUT ANY WARRANTY; without even the implied warranty of
-** MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.See the
+** MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 ** GNU General Public License for more details.
 **
 ** You should have received a copy of the GNU General Public License
-** along with this program.If not, see < https://www.gnu.org/licenses/>.
+** along with this program. If not, see <https://www.gnu.org/licenses/>.
 **
-** Authors: Axel Lopez Gandia, Javad Amirian, Florian Berton,
-**	Julien Legros, Lucas Pelerin, Beatriz Cabrero Daniel, Fabien Grzeskowiak,
-**	Alicia Nic·s Miquel, Alexandre Bonneau, Wouter Van toll, Benjamin Niay.
-**
-**	Contact : crowd_group@inria.fr
+** Contact: crowd_group@inria.fr
+** Website: https://project.inria.fr/crowdscience/
+** See the file AUTHORS.md for a list of all contributors.
 */
+
+#include <core/crowdSimulator.h>
+
 #include <vector>
-#include <iostream>
-#include "core/crowdSimulator.h"
-#include <CostFunctions/goalReaching.h>
-#include <CostFunctions/socialforces.h>
-#include <CostFunctions/directionalGoalReaching.h>
 #include <iostream>
 #include <fstream>
 
 using namespace std;
 
+void printBasicInfo()
+{
+	std::cout
+		<< "-----------------------------------------------------" << std::endl
+		<< "UMANS: Unified Microscopic Agent Navigation Simulator" << std::endl
+		<< "Copyright(C) 2018 - 2020 Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettre" << std::endl
+		<< "-----------------------------------------------------" << std::endl << std::endl;
+}
+
+void printUsageInfo(const std::string& programName)
+{
+	std::cout
+		<< "Usage: " << programName << " -i -o [-t]" << std::endl
+		<< "  -i (or -input)     = An XML file describing the simulation scenario to run." << std::endl
+		<< "                       For help on creating scenario files, please see the UMANS documentation." << std::endl
+		<< "  -o (or -output)    = Name of a folder to which the simulation output will be written." << std::endl
+		<< "                       The program will write a CSV file for each agent's trajectory." << std::endl
+		<< "  -t (or -nrThreads) = (optional, default=1) The number of parallel threads to use." << std::endl << std::endl;
+}
+
 int main( int argc, char * argv[] )
 {
-	std::cout << argc << std::endl;
-    CrowdSimulator cs;
-	char * output = "./output/";
-	char * masterConfigFile = "./MainConfig.xml";
+	printBasicInfo();
 	
-	if (argc ==2) {
-	
-		if (strcmp("-h", argv[1])==0 || strcmp("-c", argv[1]) == 0 || strcmp("-help", argv[1]) == 0) {
-			std::cout <<  " The optional arguments are :  " << std::endl;
-			std::cout << argv[0] << " outputDirectory" << std::endl;
-			std::cout << argv[0] <<" outputDirectory  mainConfigDirectory/MainConfig.xml " << std::endl;
-			std::cout << argv[0] << " -c  mainConfigDirectory/MainConfig.xml " << std::endl;
-			return -1;
+	std::string configFile = "", outputFolder = "";
+	int nrThreads = 1;
+
+	// parse the arguments one by one
+	for (int i = 1; i + 1 < argc; i += 2)
+	{
+		std::string paramName(argv[i]);
+		std::string paramValue(argv[i + 1]);
+
+		if (paramName[0] != '-')
+		{
+			std::cerr << "Input error: " << paramName << " is not a valid parameter name." << std::endl;
+			printUsageInfo(argv[0]);
+			return 0;
 		}
 
-		else {
-			output = argv[1];
-		}
-		
+		if (paramName == "-i" || paramName == "-input")
+			configFile = paramValue;
+		else if (paramName == "-o" || paramName == "-output")
+			outputFolder = paramValue;
+		else if (paramName == "-t" || paramName == "-nrThreads")
+			nrThreads = atoi(paramValue.c_str());
 	}
 
-	if (argc == 3) {
-		if (strcmp("-c", argv[1]) != 0) {
-			output = argv[1];
-		}
-		masterConfigFile = argv[2];
-
+	// if any argument is incorrect, show an error
+	if (configFile == "" || outputFolder == "")
+	{
+		std::cerr << "Input error: Please specify all required arguments." << std::endl;
+		printUsageInfo(argv[0]);
+		return 0;
 	}
-    cs.setOutputDir(output);
-    cs.runMasterConfigFile(masterConfigFile);
-	//cs.runWorld(1000, 0.0333);
 
-  std::cout << "Simulation done"<< std::endl;
+	if (nrThreads < 1)
+	{
+		std::cerr << "Input error: Please specify a positive number of threads." << std::endl;
+		printUsageInfo(argv[0]);
+		return 0;
+	}
+	
+	// run the simulation
+	CrowdSimulator* cs = CrowdSimulator::FromConfigFile(configFile, true);
+	if (cs != nullptr)
+	{
+		cs->SetCSVOutputDirectory(outputFolder);
+		cs->RunSimulationUntilEnd();
+	}
 
+	std::cout << "Simulation done" << std::endl;
 
-  std::cout << "---------------" << std::endl;
+	delete cs;
 
+	std::cout << "---------------" << std::endl;
 
-
-//  for(int i = 0; i < MAX_AGENTS; i++){
-//    agents.push_back(new Agent());
-//  }
-
-  //agents[20]->printPosition();
 }

@@ -1,110 +1,153 @@
-/* Crowd Simulator Engine
-** Copyright(C) 2018 - Inria Rennes - Rainbow - Julien Pettre
+/* UMANS: Unified Microscopic Agent Navigation Simulator
+** Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettré
 **
-** This program is free software; you can redistribute it and/or
-** modify it under the terms of the GNU General Public License
-** as published by the Free Software Foundation; either version 3
-** of the License, or (at your option) any later version.
+** This program is free software: you can redistribute it and/or modify
+** it under the terms of the GNU General Public License as published by
+** the Free Software Foundation, either version 3 of the License, or
+** (at your option) any later version.
 **
 ** This program is distributed in the hope that it will be useful,
 ** but WITHOUT ANY WARRANTY; without even the implied warranty of
-** MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.See the
+** MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 ** GNU General Public License for more details.
 **
 ** You should have received a copy of the GNU General Public License
-** along with this program.If not, see < https://www.gnu.org/licenses/>.
+** along with this program. If not, see <https://www.gnu.org/licenses/>.
 **
-** Authors: Axel Lopez Gandia, Javad Amirian, Florian Berton,
-**	Julien Legros, Lucas Pelerin, Beatriz Cabrero Daniel, Fabien Grzeskowiak,
-**	Alicia Nicás Miquel, Alexandre Bonneau, Wouter Van toll, Benjamin Niay.
-**
-**	Contact : crowd_group@inria.fr
+** Contact: crowd_group@inria.fr
+** Website: https://project.inria.fr/crowdscience/
+** See the file AUTHORS.md for a list of all contributors.
 */
 
 #include <core/agent.h>
+#include <core/worldBase.h>
+#include "../3rd-party/ORCA/ORCASolver.h"
 
-Agent::Agent():
-    position_(0.0, 0.0),
-    velocity_(0.0, 0.0),
-    next_velocity_(0.0, 0.0),
-    goal_(0.0, 0.0)
+Agent::Agent(size_t id, const Agent::Settings& settings) :
+	id_(id), settings_(settings),
+	position_(0, 0),
+	velocity_(0, 0),
+	preferred_velocity_(0, 0),
+	next_velocity_(0, 0),
+	goal_(0, 0),
+	velocity_without_forces_(0, 0),
+	contact_forces_(0, 0),
+	viewing_direction_(0, 0)
 {
-
+	// set the seed for random-number generation
+	RNGengine_.seed((unsigned int)id);
 }
 
-void Agent::runPolicy(WorldBase* world) {
-  next_velocity_ = policy_->getNewVelocity(this, world);
-}
+#pragma region [Simulation-loop methods]
 
-const Vector2D& Agent::getPosition() const
+void Agent::ComputeNeighbors(WorldBase* world)
 {
-    return position_;
+	// get the query radius
+	float range = getPolicy()->getInteractionRange();
+
+	// perform the query and store the result
+	neighbors_ = world->ComputeNeighbors(position_, range, this);
 }
+
+void Agent::ComputePreferredVelocity()
+{
+	if (hasReachedGoal())
+		preferred_velocity_ = Vector2D(0, 0);
+
+	else
+		preferred_velocity_ = (goal_ - position_).getnormalized() * getPreferredSpeed();
+}
+
+void Agent::ComputeNextVelocity(WorldBase* world)
+{
+	next_velocity_ = getPolicy()->ComputeNewVelocity(this, world);
+}
+
+void Agent::ComputeContactForces(WorldBase* world)
+{
+	contact_forces_ = getPolicy()->ComputeContactForces(this, world);
+}
+
+void Agent::UpdateVelocityAndPosition(float dt)
+{
+	// The concept of a "relaxation time" is already part of the policy. 
+	// So, we may assume that next_velocity_ can be used immediately, without interpolation.
+	velocity_without_forces_ = next_velocity_;
+	velocity_ = next_velocity_;
+
+	// update the viewing direction, which ignores contact forces
+	if (velocity_without_forces_.sqrMagnitude() > 0.01)
+		viewing_direction_ = velocity_without_forces_.getnormalized();
+
+	// apply forces
+	const float mass = 80.0f; // TODO: parameter?
+	const auto& acceleration_forces = contact_forces_ / mass;
+	velocity_ = velocity_ + (acceleration_forces * dt);
+
+	// update the position
+	position_ = position_ + (velocity_ * dt);
+}
+
+#pragma endregion
+
+#pragma region [Advanced getters]
+
+NeighborList Agent::getNeighborSubsetInRange(float range) const
+{
+	NeighborList result;
+
+	// add all neighboring agents in range
+	const float sqrRange = range * range;
+	for (const auto& neighbor : neighbors_.first)
+	{
+		if ((neighbor.position - position_).sqrMagnitude() <= sqrRange)
+			result.first.push_back(neighbor);
+	}
+
+	// add all neighboring obstacles in range
+	for (const auto& neighbor : neighbors_.second)
+	{
+		if (distanceToLine(position_, neighbor.first, neighbor.second, true) <= range)
+			result.second.push_back(neighbor);
+	}
+
+	return result;
+}
+
+bool Agent::hasReachedGoal() const
+{
+	return (goal_ - position_).sqrMagnitude() <= getRadius() * getRadius();
+}
+
+#pragma endregion
+
+#pragma region [Basic setters]
 
 void Agent::setPosition(const Vector2D &position)
 {
-    position_ = position;
+	position_ = position;
 }
 
-void Agent::setPosition(float px, float py)
+void Agent::setVelocity_ExternalApplication(const Vector2D &velocity, const Vector2D &viewingDirection)
 {
-    position_.set(px, py);
-}
-
-const Vector2D& Agent::getVelocity() const
-{
-    return velocity_;
-}
-
-void Agent::setVelocity(const Vector2D &velocity)
-{
-    velocity_ = velocity;
-}
-
-const Vector2D& Agent::getGoal() const
-{
-    return goal_;
+	velocity_ = velocity;
+	velocity_without_forces_ = velocity;
+	viewing_direction_ = viewingDirection;
 }
 
 void Agent::setGoal(const Vector2D &goal)
 {
-    goal_ = goal;
+	goal_ = goal;
+
+	// look straight towards the goal
+	if (goal_ != position_)
+		viewing_direction_ = (goal_ - position_).getnormalized();
 }
 
-void Agent::setGoal(float gx, float gy)
+#pragma endregion
+
+float Agent::ComputeRandomNumber(float min, float max)
 {
-    goal_.set(gx, gy);
-}
-
-const Vector2D& Agent::getNextVelocity() const
-{
-  return next_velocity_;
-}
-
-void Agent::setNextVelocity(const Vector2D &nextVelocity)
-{
-  next_velocity_ = nextVelocity;
-}
-
-void Agent::setPreferredSpeed(float speed) {
-    preferred_speed_ = speed;
-}
-
-void Agent::setMaximumSpeed(float speed) {
-    max_speed_ = speed;
-}
-
-
-
-void Agent::setID(int id) {
-    id_ = id;
-}
-
-void Agent::setPolicy(std::shared_ptr<Policy> &policy) {
-    policy_ = policy;
-}
-
-Policy* Agent::getPolicy() const
-{
-    return policy_.get();
+	auto distribution = std::uniform_real_distribution<float>(min, max);
+	return distribution(RNGengine_);
 }
