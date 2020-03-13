@@ -33,6 +33,14 @@ extern "C" {
 	AgentData* agentData;
 	size_t agentDataSize;
 
+	void resizeAgentData(bool deleteOldData = true)
+	{
+		if (deleteOldData)
+			delete[] agentData;
+		agentDataSize = (size_t)pow(2, 1 + (int)ceil(log2(cs->GetWorld()->GetAgents().size())));
+		agentData = new AgentData[agentDataSize];
+	}
+
 	API_FUNCTION bool StartSimulation(const char* configFileName, int numberOfThreads)
 	{
 		omp_set_num_threads(numberOfThreads);
@@ -45,8 +53,7 @@ extern "C" {
 		cs->GetWorld()->SetNumberOfThreads(numberOfThreads);
 
 		// prepare the agentData array
-		agentDataSize = std::max((size_t)4, cs->GetWorld()->GetAgents().size() * 2);
-		agentData = new AgentData[agentDataSize];
+		resizeAgentData(false);
 
 		return true;
 	}
@@ -77,18 +84,8 @@ extern "C" {
 		const auto& agents = cs->GetWorld()->GetAgents();
 
 		// check if the AgentData array is large enough; resize it if necessary
-		if (agents.size() > agentDataSize)
-		{
-			delete[] agentData; 
-			agentDataSize *= 2;
-			agentData = new AgentData[agentDataSize];
-		}
-		else if (!agents.empty() && agents.size() * 4 < agentDataSize)
-		{
-			delete[] agentData;
-			agentDataSize /= 4;
-			agentData = new AgentData[agentDataSize];
-		}
+		if (agents.size() > agentDataSize || agents.size() * 4 < agentDataSize)
+			resizeAgentData(true);
 
 		// fill the AgentData array with the current agent data
 #pragma omp parallel for
