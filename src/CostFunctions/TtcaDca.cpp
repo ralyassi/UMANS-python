@@ -63,6 +63,7 @@ float TtcaDca::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase *
 {
 	const float Radius = agent->getRadius();
 	const Vector2D& Position = agent->getPosition();
+	const float rangeSquared = range_ * range_;
 
 	// --- movement towards the goal
 
@@ -73,12 +74,14 @@ float TtcaDca::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase *
 	float ObstacleCost = 0; 
 	float ObstacleCostScale = 0;
 
-	// get neighboring agents and obstacles
-	const auto& neighbors = agent->getNeighborSubsetInRange(range_);
-	
+	const auto& neighbors = agent->getNeighbors();
+
 	// for each agent of the neighbourhood
 	for (const auto& neighbor : neighbors.first)
 	{
+		if (distanceSquared(neighbor.position, Position) >= rangeSquared)
+			continue;
+
 		// Compute relative velocity and relative position
 		const Vector2D& relPos = neighbor.position - Position;
 		const Vector2D& relVelocity = neighbor.velocity - velocity;
@@ -130,6 +133,7 @@ Vector2D TtcaDca::GetGradient(const Vector2D& velocity, Agent* agent, const Worl
 	const float VelMagnitude = velocity.magnitude();
 	const Vector2D& VelNorm = velocity / VelMagnitude;
 	const Vector2D VelRot(velocity.y, -velocity.x);
+	const float rangeSquared = range_ * range_;
 
 	// --- collision avoidance
     
@@ -137,11 +141,14 @@ Vector2D TtcaDca::GetGradient(const Vector2D& velocity, Agent* agent, const Worl
 	float GradS = 0;
 	float totalScale = 0;
 
-    const auto& neighbors = agent->getNeighborSubsetInRange(range_);
+    const auto& neighbors = agent->getNeighbors();
 	
 	// for each agent of the neighbourhood
 	for (const auto& neighbor : neighbors.first)
     {
+		if (distanceSquared(Position, neighbor.position) > rangeSquared)
+			continue;
+		
 		// Compute relative velocity and relative position
 		const Vector2D& relPos = neighbor.position - Position;
 		const Vector2D& relVelocity = neighbor.velocity - velocity;

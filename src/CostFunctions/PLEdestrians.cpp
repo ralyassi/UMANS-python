@@ -27,7 +27,7 @@ using namespace std;
 
 float PLEdestrians::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase * world) const
 {
-	float ttc = ComputeTimeToFirstCollision(agent->getPosition(), velocity, agent->getRadius(), agent->getNeighborSubsetInRange(range_));
+	float ttc = ComputeTimeToFirstCollision(agent->getPosition(), velocity, agent->getRadius(), agent->getNeighbors(), range_, true);
 	if (ttc < t_min)
 		return MaxFloat;
 

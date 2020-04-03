@@ -59,7 +59,7 @@ namespace ORCALibrary
 
 	/* Search for the best new velocity. */
 	Solution Solver::solveOrcaProgram(const Agent& agent, 
-		const float timeHorizon, const float currentTime, const float simulationTimeStep, const NeighborList& neighbors) const
+		const float timeHorizon, const float currentTime, const float simulationTimeStep, const NeighborList& neighbors, const float maxDistance) const
 	{
 		const Vector2D& prefVelocity_ = agent.getPreferredVelocity();
 		const float maxSpeed_ = agent.getMaximumSpeed();
@@ -75,7 +75,7 @@ namespace ORCALibrary
 
 		Solution result;
 
-		createAgentOrcaLines(agent, result.orcaLines, timeHorizon, simulationTimeStep, neighbors.first);
+		createAgentOrcaLines(agent, result.orcaLines, timeHorizon, simulationTimeStep, neighbors.first, maxDistance);
 
 		// TODO: include obstacle lines
 		// ...
@@ -95,17 +95,20 @@ namespace ORCALibrary
 	}
 
 	void Solver::createAgentOrcaLines(const Agent& agent, std::vector<Line>& orcaLines_, const float timeHorizon_, const float simulationTimeStep,
-		const AgentNeighborList& agentNeighbors_) const
+		const AgentNeighborList& agentNeighbors_, const float maxDistance) const
 	{
 		const Vector2D& position_ = agent.getPosition();
 		const Vector2D& velocity_ = agent.getVelocity();
 		const float maxSpeed_ = agent.getMaximumSpeed();
 		const float radius_ = agent.getRadius();
 		const float radiusSq = radius_ * radius_;
+		const float maxDistSq = maxDistance * maxDistance;
 
 		/* Create agent ORCA lines. */
-		for (size_t i = 0; i < agentNeighbors_.size(); ++i) {
-			const PhantomAgent& other = agentNeighbors_[i];
+		for (const PhantomAgent& other : agentNeighbors_)
+		{
+			if (distanceSquared(other.position, position_) > maxDistSq)
+				continue;
 
 			const Vector2D& relativePosition = other.position - position_;
 			const Vector2D& relativeVelocity = velocity_ - other.velocity;

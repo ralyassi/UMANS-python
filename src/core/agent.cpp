@@ -96,33 +96,6 @@ void Agent::UpdateVelocityAndPosition(float dt)
 
 #pragma region [Advanced getters]
 
-NeighborList Agent::getNeighborSubsetInRange(float range) const
-{
-	// if the requested range is big enough, simply return all neighbors that were already computed
-	if (range >= settings_.policy_->getInteractionRange())
-		return neighbors_;
-	
-	// otherwise, create a new list that contains a subset
-	NeighborList result;
-
-	// add all neighboring agents in range
-	const float sqrRange = range * range;
-	for (const auto& neighbor : neighbors_.first)
-	{
-		if ((neighbor.position - position_).sqrMagnitude() <= sqrRange)
-			result.first.push_back(neighbor);
-	}
-
-	// add all neighboring obstacles in range
-	for (const auto& neighbor : neighbors_.second)
-	{
-		if (distanceToLine(position_, neighbor.first, neighbor.second, true) <= range)
-			result.second.push_back(neighbor);
-	}
-
-	return result;
-}
-
 bool Agent::hasReachedGoal() const
 {
 	return (goal_ - position_).sqrMagnitude() <= getRadius() * getRadius();

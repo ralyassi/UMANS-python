@@ -149,6 +149,16 @@ inline Vector2D operator-(Vector2D lhs)
 	return Vector2D(-lhs.x, -lhs.y);
 }
 
+inline float distance(const Vector2D& p, const Vector2D& q)
+{
+	return (p - q).magnitude();
+}
+
+inline float distanceSquared(const Vector2D& p, const Vector2D& q)
+{
+	return (p - q).sqrMagnitude();
+}
+
 #pragma endregion
 
 #pragma region [Angle-related functions]
@@ -296,7 +306,12 @@ inline Vector2D nearestPointOnLine(const Vector2D& pt, const Vector2D& la, const
 
 inline float distanceToLine(const Vector2D& pt, const Vector2D& la, const Vector2D& lb, bool onSegment = false)
 {
-	return (pt - nearestPointOnLine(pt, la, lb, onSegment)).magnitude();
+	return distance(pt, nearestPointOnLine(pt, la, lb, onSegment));
+}
+
+inline float distanceToLineSquared(const Vector2D& pt, const Vector2D& la, const Vector2D& lb, bool onSegment = false)
+{
+	return distanceSquared(pt, nearestPointOnLine(pt, la, lb, onSegment));
 }
 
 #endif // LIB_VECTOR2D_H

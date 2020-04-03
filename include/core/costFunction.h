@@ -220,6 +220,8 @@ protected:
 	/// <param name="velocity">The hypothetical velocity of the querying agent.</param>
 	/// <param name="radius">The radius (in meters) of the querying agent.</param>
 	/// <param name="neighbors">A list of neighboring agents and obstacles.</param>
+	/// <param name="maximumDistance">The maximum distance between the query position and a neighboring object.
+	/// Any objects farther away will be ignored.</param>
 	/// <param name="ignoreCurrentCollisions">Whether or not to ignore any collisions that are already happening now.</param>
 	/// <returns>The smallest time to collision (in seconds) of the querying agent with all neighbors in the list. 
 	/// This value may be 0 if there is already a collision with any of the neighboring objects.
@@ -228,7 +230,7 @@ protected:
 	/// <seealso cref="ComputeTimeToCollision"/>
 	float ComputeTimeToFirstCollision(
 		const Vector2D& position, const Vector2D& velocity, const float radius,
-		const NeighborList& neighbors, bool ignoreCurrentCollisions = true) const;
+		const NeighborList& neighbors, float maximumDistance, bool ignoreCurrentCollisions) const;
 
 	/// <summary>Computes the expected time at which the distance between two disk-shaped objects is minimal, and the value of this distance.</summary>
 	/// <param name="position1">The current position of object 1.</param>

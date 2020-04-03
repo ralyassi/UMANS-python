@@ -228,13 +228,17 @@ float CostFunction::ComputeTimeToCollision(
 }
 
 float CostFunction::ComputeTimeToFirstCollision(const Vector2D& position, const Vector2D& velocity, const float radius,
-	const NeighborList& neighbors, bool ignoreCurrentCollisions) const
+	const NeighborList& neighbors, const float maximumDistance, bool ignoreCurrentCollisions) const
 {
 	float minTTC = MaxFloat;
+	const float maxDistSquared = maximumDistance * maximumDistance;
 
 	// check neighboring agents
 	for (const auto& neighborAgent : neighbors.first)
 	{
+		if (distanceSquared(position, neighborAgent.position) > maxDistSquared)
+			continue;
+
 		float ttc = ComputeTimeToCollision(position, velocity, radius, neighborAgent.position, neighborAgent.velocity, neighborAgent.realAgent->getRadius());
 		
 		// ignore current collisions?
@@ -248,6 +252,9 @@ float CostFunction::ComputeTimeToFirstCollision(const Vector2D& position, const 
 	// check neighboring obstacles
 	for (const auto& neighboringObstacle : neighbors.second)
 	{
+		if (distanceToLineSquared(position, neighboringObstacle.first, neighboringObstacle.second, true) > maxDistSquared)
+			continue;
+
 		float ttc = ComputeTimeToCollision_LineSegment(position, velocity, radius, neighboringObstacle);
 
 		// ignore current collisions?
