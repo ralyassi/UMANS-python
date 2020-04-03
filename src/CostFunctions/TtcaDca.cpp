@@ -129,7 +129,7 @@ Vector2D TtcaDca::GetGradient(const Vector2D& velocity, Agent* agent, const Worl
 	const Vector2D& Position = agent->getPosition();
 	const float VelMagnitude = velocity.magnitude();
 	const Vector2D& VelNorm = velocity / VelMagnitude;
-	const Vector2D VelRot(velocity.y(), -velocity.x());
+	const Vector2D VelRot(velocity.y, -velocity.x);
 
 	// --- collision avoidance
     

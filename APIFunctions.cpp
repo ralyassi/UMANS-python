@@ -92,12 +92,12 @@ extern "C" {
 		for (int i = 0; i < (int)agents.size(); ++i)
 		{
 			agentData[i].id = (int)agents[i]->getID();
-			agentData[i].position_x = agents[i]->getPosition().x();
-			agentData[i].position_y = agents[i]->getPosition().y();
-			agentData[i].velocity_x = agents[i]->getVelocity().x();
-			agentData[i].velocity_y = agents[i]->getVelocity().y();
-			agentData[i].viewingDirection_x = agents[i]->getViewingDirection().x();
-			agentData[i].viewingDirection_y = agents[i]->getViewingDirection().y();
+			agentData[i].position_x = agents[i]->getPosition().x;
+			agentData[i].position_y = agents[i]->getPosition().y;
+			agentData[i].velocity_x = agents[i]->getVelocity().x;
+			agentData[i].velocity_y = agents[i]->getVelocity().y;
+			agentData[i].viewingDirection_x = agents[i]->getViewingDirection().x;
+			agentData[i].viewingDirection_y = agents[i]->getViewingDirection().y;
 		}
 
 		// store references to these results, for the client program to use

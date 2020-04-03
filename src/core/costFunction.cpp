@@ -30,7 +30,7 @@ CostFunction::~CostFunction() {}
 
 Vector2D CostFunction::RotateGradientToEuclideanCoordinates(const float GradTh, const float GradS, const Vector2D& direction, const float speed) const
 {
-	Matrix R(Vector2D(direction.y(), -direction.x()), direction);
+	Matrix R(Vector2D(direction.y, -direction.x), direction);
 	return R * (Vector2D(sin(GradTh), 1 - cos(GradTh))*speed + Vector2D(0, GradS));
 }
 
