@@ -294,7 +294,7 @@ float CostFunction::ComputeTimeToCollision_LineSegment(const Vector2D& position,
 float CostFunction::ComputeTimeToCollision_LineSegmentInterior(const Vector2D& position, const Vector2D& velocity, const float radius, const LineSegment2D& lineSegment) const
 {
 	// Check if the disk is already colliding with the line segment right now
-	if (distanceToLine(position, lineSegment.first, lineSegment.second, true) <= radius)
+	if (distanceToLineSquared(position, lineSegment.first, lineSegment.second, true) <= radius*radius)
 		return 0;
 
 	// Compute the intersection of the disk's future trajectory and the line segment, ignoring the disk's radius for now (we will correct this later)
