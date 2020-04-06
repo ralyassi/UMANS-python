@@ -162,13 +162,6 @@ public:
 	/// Methods that compute and return a result based on the agent's internal state.
 	/// @{
 
-	/// <summary>Returns the neighbors that are within a given range of this agent.</summary>
-	/// <remarks>This method uses the pre-computed list of neighbors and filters it by the given distance. 
-	/// The method does *not* perform a new nearest-neighbor query.</remarks>
-	/// <param name="range">A distance in meters; this method will return all neighbors within 'range' meters from the agent.</param>
-	/// <returns>A copy of the agent's NeighborList containing only the neighbors that lie witihn the given distance.</returns>
-	NeighborList getNeighborSubsetInRange(float range) const;
-
 	/// <summary>Checks and returns whether the agent has reached its goal position.</summary>
 	/// <returns>true if the agent's current position is sufficiently close to its goal; false otherwise.</returns>
 	bool hasReachedGoal() const;

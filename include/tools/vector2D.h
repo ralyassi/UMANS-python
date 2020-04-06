@@ -30,32 +30,26 @@ const double PI = 3.1415926535897;
 /// <summary>A 2D vector, used for representing positions, velocities, etc.</summary>
 class Vector2D
 {
-private:
-	/// <summary>The x component of this vector.</summary>
-	float x_;
-	/// <summary>The y component of this vector.</summary>
-	float y_;
-
 public:
+	/// <summary>The x component of this vector.</summary>
+	float x;
+	/// <summary>The y component of this vector.</summary>
+	float y;
+
 	/// <summary>Creates a Vector2D with both components set to zero.</summary>
-	Vector2D() : x_(0.0f), y_(0.0f) {}
+	Vector2D() : x(0.0f), y(0.0f) {}
 	/// <summary>Creates a Vector2D with the given x and y components.</summary>
 	/// <param name="x">The desired x component of the vector.</param>
 	/// <param name="y">The desired y component of the vector.</param>
-	Vector2D(float x, float y) : x_(x), y_(y) { }
-
-	/// <summary>Retrieves the x component of this Vector2D.</summary>
-	inline float x() const { return x_; }
-	/// <summary>Retrieves the y component of this Vector2D.</summary>
-	inline float y() const { return y_; }
+	Vector2D(float x, float y) : x(x), y(y) { }
 
 	/// <summary>Computes and returns the magnitude of this Vector2D.</summary>
 	/// <returns>The vector's magnitude, i.e. sqrt(x*x + y*y).</returns>
-	inline float magnitude() const { return sqrtf(x_ * x_ + y_ * y_); }
+	inline float magnitude() const { return sqrtf(x * x + y * y); }
 
 	/// <summary>Computes and returns the squared magnitude of this Vector2D.</summary>
 	/// <returns>The vector's squared magnitude, i.e. x*x + y*y.</returns>
-	inline float sqrMagnitude() const { return x_ * x_ + y_ * y_; }
+	inline float sqrMagnitude() const { return x * x + y * y; }
 
 	/// <summary>Normalizes this Vector2D to unit length, by dividing both x and y by the magnitude.</summary>
 	inline void normalize()
@@ -63,8 +57,8 @@ public:
 		float mag = magnitude();
 		if (mag > 0)
 		{
-			x_ /= mag;
-			y_ /= mag;
+			x /= mag;
+			y /= mag;
 		}
 	}
 
@@ -72,7 +66,7 @@ public:
 	/// <returns>A Vector2D with the same direction as the current vector, but with unit length.</returns>
 	inline Vector2D getnormalized() const
 	{
-		Vector2D Result(x_, y_);
+		Vector2D Result(x, y);
 		Result.normalize();
 		return Result;
 	}
@@ -82,16 +76,7 @@ public:
 	/// <returns>The dot product of the current Vector2D and 'other', i.e. x*other.x + y*other.y.</returns>
 	inline float dot(const Vector2D& other) const
 	{
-		return x_ * other.x_ + y_ * other.y_;
-	}
-
-	/// <summary>Sets the x and y components of this Vector2D to the given values.</summary>
-	/// <param name="x">The desired new x component of this vector.</param>
-	/// <param name="y">The desired new y component of this vector.</param>
-	void set(float x, float y)
-	{
-		x_ = x;
-		y_ = y;
+		return x * other.x + y * other.y;
 	}
 
 	/// <summary>Adds another Vector2D to the current Vector2D.</summary>
@@ -99,7 +84,7 @@ public:
 	/// <returns>A reference to the current Vector2D after the operation has been performed.</returns>
 	inline Vector2D& operator+=(const Vector2D& rhs)
 	{
-		x_ += rhs.x(); y_ += rhs.y();
+		x += rhs.x; y += rhs.y;
 		return *this;
 	}
 
@@ -108,7 +93,7 @@ public:
 	/// <returns>A reference to the current Vector2D after the operation has been performed.</returns>
 	inline Vector2D& operator-=(const Vector2D& rhs)
 	{
-		x_ -= rhs.x(); y_ -= rhs.y();
+		x -= rhs.x; y -= rhs.y;
 		return *this;
 	}
 
@@ -116,7 +101,7 @@ public:
 	/// <returns>true if both x and y are 0; false otherwise.</returns>
 	inline bool isZero() const
 	{
-		return x_ == 0 && y_ == 0;
+		return x == 0 && y == 0;
 	}
 };
 
@@ -124,44 +109,54 @@ typedef std::pair<Vector2D, Vector2D> LineSegment2D;
 
 #pragma region [Arithmetic operators]
 
-inline Vector2D operator-(Vector2D lhs, Vector2D rhs)
+inline Vector2D operator-(const Vector2D& lhs, const Vector2D& rhs)
 {
-	return Vector2D(lhs.x() - rhs.x(), lhs.y() - rhs.y());
+	return Vector2D(lhs.x - rhs.x, lhs.y - rhs.y);
 }
 
-inline Vector2D operator+(Vector2D lhs, Vector2D rhs)
+inline Vector2D operator+(const Vector2D& lhs, const Vector2D& rhs)
 {
-	return Vector2D(lhs.x() + rhs.x(), lhs.y() + rhs.y());
+	return Vector2D(lhs.x + rhs.x, lhs.y + rhs.y);
 }
 
-inline Vector2D operator*(float lhs, Vector2D rhs)
+inline Vector2D operator*(float lhs, const Vector2D& rhs)
 {
-	return Vector2D(rhs.x() * lhs, rhs.y() * lhs);
+	return Vector2D(rhs.x * lhs, rhs.y * lhs);
 }
 
-inline Vector2D operator*(Vector2D lhs, float rhs)
+inline Vector2D operator*(const Vector2D& lhs, float rhs)
 {
 	return rhs * lhs;
 }
 
-inline Vector2D operator/(Vector2D lhs, float rhs)
+inline Vector2D operator/(const Vector2D& lhs, float rhs)
 {
 	return (1.0f / rhs) * lhs;
 }
 
 inline bool operator==(const Vector2D& p, const Vector2D& q)
 {
-	return p.x() == q.x() && p.y() == q.y();
+	return p.x == q.x && p.y == q.y;
 }
 
 inline bool operator!=(const Vector2D& p, const Vector2D& q)
 {
-	return p.x() != q.x() || p.y() != q.y();
+	return p.x != q.x || p.y != q.y;
 }
 
-inline Vector2D operator-(Vector2D lhs)
+inline Vector2D operator-(const Vector2D& lhs)
 {
-	return Vector2D(-lhs.x(), -lhs.y());
+	return Vector2D(-lhs.x, -lhs.y);
+}
+
+inline float distance(const Vector2D& p, const Vector2D& q)
+{
+	return (p - q).magnitude();
+}
+
+inline float distanceSquared(const Vector2D& p, const Vector2D& q)
+{
+	return (p - q).sqrMagnitude();
 }
 
 #pragma endregion
@@ -171,7 +166,7 @@ inline Vector2D operator-(Vector2D lhs)
 inline Vector2D rotateCounterClockwise(const Vector2D& v, float radians)
 {
 	const double Cos = cos(radians), Sin = sin(radians);
-	return Vector2D((float)(Cos*v.x() - Sin * v.y()), (float)(Sin*v.x() + Cos * v.y()));
+	return Vector2D((float)(Cos*v.x - Sin * v.y), (float)(Sin*v.x + Cos * v.y));
 }
 
 inline Vector2D rotateCounterClockwiseAroundPoint(const Vector2D& v, const Vector2D& pivot, float radians)
@@ -205,13 +200,13 @@ inline float cosAngle(const Vector2D& va, const Vector2D& vb)
 
 inline bool isClockwise(const Vector2D &vector1, const Vector2D &vector2)
 {
-	float cross = vector1.x() * vector2.y() - vector1.y() * vector2.x();
+	float cross = vector1.x * vector2.y - vector1.y * vector2.x;
 	return cross < 0;
 }
 
 inline bool isCounterClockwise(const Vector2D &vector1, const Vector2D &vector2)
 {
-	float cross = vector1.x() * vector2.y() - vector1.y() * vector2.x();
+	float cross = vector1.x * vector2.y - vector1.y * vector2.x;
 	return cross > 0;
 }
 
@@ -263,14 +258,14 @@ inline Vector2D clamp(const Vector2D& v, float maxLength)
 inline bool getLineIntersection(const Vector2D& a, const Vector2D& b, const Vector2D& c, const Vector2D& d, Vector2D& result)
 {
 	// Line AB represented as a1x + b1y = c1 
-	double a1 = b.y() - a.y();
-	double b1 = a.x() - b.x();
-	double c1 = a1 * a.x() + b1 * a.y();
+	double a1 = b.y - a.y;
+	double b1 = a.x - b.x;
+	double c1 = a1 * a.x + b1 * a.y;
 
 	// Line CD represented as a2x + b2y = c2 
-	double a2 = d.y() - c.y();
-	double b2 = c.x() - d.x();
-	double c2 = a2 * c.x() + b2 * c.y();
+	double a2 = d.y - c.y;
+	double b2 = c.x - d.x;
+	double c2 = a2 * c.x + b2 * c.y;
 
 	double determinant = a1 * b2 - a2 * b1;
 
@@ -311,7 +306,12 @@ inline Vector2D nearestPointOnLine(const Vector2D& pt, const Vector2D& la, const
 
 inline float distanceToLine(const Vector2D& pt, const Vector2D& la, const Vector2D& lb, bool onSegment = false)
 {
-	return (pt - nearestPointOnLine(pt, la, lb, onSegment)).magnitude();
+	return distance(pt, nearestPointOnLine(pt, la, lb, onSegment));
+}
+
+inline float distanceToLineSquared(const Vector2D& pt, const Vector2D& la, const Vector2D& lb, bool onSegment = false)
+{
+	return distanceSquared(pt, nearestPointOnLine(pt, la, lb, onSegment));
 }
 
 #endif // LIB_VECTOR2D_H

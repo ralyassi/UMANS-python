@@ -27,14 +27,11 @@ using namespace std;
 
 float Paris::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase * world) const
 {
-	// get all neighboring agents
-	const auto& neighbors = agent->getNeighborSubsetInRange(range_);
-	
 	const Vector2D& direction = velocity.getnormalized();
 
 	// Compute t1 and t2 for each neighbor, as defined in this paper:
 	// the agent will avoid a neighbor by passing in front of it (before t1) or behind it (after t2).
-	const auto& neighborAvoidanceTimes = ComputeAllNeighborAvoidanceRanges(direction, agent, neighbors);
+	const auto& neighborAvoidanceTimes = ComputeAllNeighborAvoidanceRanges(direction, agent);
 
 	float directionCost = GetDirectionCost(direction, agent, neighborAvoidanceTimes);
 	float speedDeviationCost = GetSpeedDeviationCost(velocity.magnitude(), direction, agent, neighborAvoidanceTimes);
@@ -134,13 +131,21 @@ Paris::NeighborAvoidanceRange Paris::ComputeNeighborAvoidanceRange(const Vector2
 	return NeighborAvoidanceRange(t12.first, t12.second, s1, s2);
 }
 
-Paris::NeighborAvoidanceRangeList Paris::ComputeAllNeighborAvoidanceRanges(const Vector2D& direction, const Agent* agent, const NeighborList& neighbors) const
+Paris::NeighborAvoidanceRangeList Paris::ComputeAllNeighborAvoidanceRanges(const Vector2D& direction, const Agent* agent) const
 {
 	NeighborAvoidanceRangeList result;
+	const Vector2D& Position = agent->getPosition();
+	const auto& neighbors = agent->getNeighbors();
+	const float rangeSquared = range_ * range_;
 
 	// agents
 	for (const auto& neighbor : neighbors.first)
+	{
+		if (distanceSquared(Position, neighbor.position) > rangeSquared)
+			continue;
+
 		result.push_back(ComputeNeighborAvoidanceRange(direction, agent, neighbor));
+	}
 
 	// TODO: static obstacles?
 	// ...

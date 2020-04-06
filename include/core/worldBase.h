@@ -26,7 +26,8 @@
 #include <memory>
 #include <string>
 #include <queue>
-#include <limits> // std::reference_wrapper
+#include <limits>
+#include <unordered_map>
 
 #include <tools/Polygon2D.h>
 #include <core/agent.h>
@@ -87,7 +88,7 @@ private:
 	/// <remarks>Because agents can be removed during the simulation, the ID of an agent is not necessarily the same 
 	/// as its position in the list. This is why we need this extra administration.
 	/// (We could also put all agents directly in a map, but then we could not loop over the agents in parallel with OpenMP.)</remarks>
-	std::map<size_t, size_t> agentPositionsInVector;
+	std::unordered_map<size_t, size_t> agentPositionsInVector;
 
 	/// <summary>The agent ID that will be used for the next agent that gets added.</summary>
 	size_t nextUnusedAgentID;

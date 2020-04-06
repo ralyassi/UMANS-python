@@ -54,12 +54,12 @@ namespace ORCALibrary
 {
 	inline float det(const Vector2D &vector1, const Vector2D &vector2)
 	{
-		return (float)(vector1.x() * vector2.y() - vector1.y() * vector2.x());
+		return (float)(vector1.x * vector2.y - vector1.y * vector2.x);
 	}
 
 	/* Search for the best new velocity. */
 	Solution Solver::solveOrcaProgram(const Agent& agent, 
-		const float timeHorizon, const float currentTime, const float simulationTimeStep, const NeighborList& neighbors) const
+		const float timeHorizon, const float currentTime, const float simulationTimeStep, const NeighborList& neighbors, const float maxDistance) const
 	{
 		const Vector2D& prefVelocity_ = agent.getPreferredVelocity();
 		const float maxSpeed_ = agent.getMaximumSpeed();
@@ -75,7 +75,7 @@ namespace ORCALibrary
 
 		Solution result;
 
-		createAgentOrcaLines(agent, result.orcaLines, timeHorizon, simulationTimeStep, neighbors.first);
+		createAgentOrcaLines(agent, result.orcaLines, timeHorizon, simulationTimeStep, neighbors.first, maxDistance);
 
 		// TODO: include obstacle lines
 		// ...
@@ -95,17 +95,20 @@ namespace ORCALibrary
 	}
 
 	void Solver::createAgentOrcaLines(const Agent& agent, std::vector<Line>& orcaLines_, const float timeHorizon_, const float simulationTimeStep,
-		const AgentNeighborList& agentNeighbors_) const
+		const AgentNeighborList& agentNeighbors_, const float maxDistance) const
 	{
 		const Vector2D& position_ = agent.getPosition();
 		const Vector2D& velocity_ = agent.getVelocity();
 		const float maxSpeed_ = agent.getMaximumSpeed();
 		const float radius_ = agent.getRadius();
 		const float radiusSq = radius_ * radius_;
+		const float maxDistSq = maxDistance * maxDistance;
 
 		/* Create agent ORCA lines. */
-		for (size_t i = 0; i < agentNeighbors_.size(); ++i) {
-			const PhantomAgent& other = agentNeighbors_[i];
+		for (const PhantomAgent& other : agentNeighbors_)
+		{
+			if (distanceSquared(other.position, position_) > maxDistSq)
+				continue;
 
 			const Vector2D& relativePosition = other.position - position_;
 			const Vector2D& relativeVelocity = velocity_ - other.velocity;
@@ -129,7 +132,7 @@ namespace ORCALibrary
 					const float wLength = std::sqrt(wLengthSq);
 					const Vector2D& unitW = w / wLength;
 
-					line.direction = Vector2D(unitW.y(), -unitW.x());
+					line.direction = Vector2D(unitW.y, -unitW.x);
 					u = unitW * (combinedRadius / timeHorizon_ - wLength);
 				}
 				else {
@@ -138,11 +141,11 @@ namespace ORCALibrary
 
 					if (det(relativePosition, w) > 0.0f) {
 						/* Project on left leg. */
-						line.direction = Vector2D(relativePosition.x() * leg - relativePosition.y() * combinedRadius, relativePosition.x() * combinedRadius + relativePosition.y() * leg) / distSq;
+						line.direction = Vector2D(relativePosition.x * leg - relativePosition.y * combinedRadius, relativePosition.x * combinedRadius + relativePosition.y * leg) / distSq;
 					}
 					else {
 						/* Project on right leg. */
-						line.direction = Vector2D(relativePosition.x() * leg + relativePosition.y() * combinedRadius, -relativePosition.x() * combinedRadius + relativePosition.y() * leg) * -1 / distSq;
+						line.direction = Vector2D(relativePosition.x * leg + relativePosition.y * combinedRadius, -relativePosition.x * combinedRadius + relativePosition.y * leg) * -1 / distSq;
 					}
 
 					const float dotProduct2 = relativeVelocity.dot(line.direction);
@@ -159,7 +162,7 @@ namespace ORCALibrary
 				const float wLength = w.sqrMagnitude();
 				const Vector2D unitW = w / wLength;
 
-				line.direction = Vector2D(unitW.y(), -unitW.x());
+				line.direction = Vector2D(unitW.y, -unitW.x);
 				u = unitW * (combinedRadius / simulationTimeStep - wLength);
 			}
 
@@ -309,7 +312,7 @@ namespace ORCALibrary
 
 				const Vector2D tempResult = result;
 
-				if (linearProgram2(projLines, radius, Vector2D(-lines[i].direction.y(), lines[i].direction.x()), true, result) < projLines.size()) {
+				if (linearProgram2(projLines, radius, Vector2D(-lines[i].direction.y, lines[i].direction.x), true, result) < projLines.size()) {
 					/* This should in principle not happen.  The result is by definition
 						* already in the feasible region of this linear program. If it fails,
 						* it is due to small floating point error, and the current result is

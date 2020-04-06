@@ -30,7 +30,7 @@ CostFunction::~CostFunction() {}
 
 Vector2D CostFunction::RotateGradientToEuclideanCoordinates(const float GradTh, const float GradS, const Vector2D& direction, const float speed) const
 {
-	Matrix R(Vector2D(direction.y(), -direction.x()), direction);
+	Matrix R(Vector2D(direction.y, -direction.x), direction);
 	return R * (Vector2D(sin(GradTh), 1 - cos(GradTh))*speed + Vector2D(0, GradS));
 }
 
@@ -228,13 +228,17 @@ float CostFunction::ComputeTimeToCollision(
 }
 
 float CostFunction::ComputeTimeToFirstCollision(const Vector2D& position, const Vector2D& velocity, const float radius,
-	const NeighborList& neighbors, bool ignoreCurrentCollisions) const
+	const NeighborList& neighbors, const float maximumDistance, bool ignoreCurrentCollisions) const
 {
 	float minTTC = MaxFloat;
+	const float maxDistSquared = maximumDistance * maximumDistance;
 
 	// check neighboring agents
 	for (const auto& neighborAgent : neighbors.first)
 	{
+		if (distanceSquared(position, neighborAgent.position) > maxDistSquared)
+			continue;
+
 		float ttc = ComputeTimeToCollision(position, velocity, radius, neighborAgent.position, neighborAgent.velocity, neighborAgent.realAgent->getRadius());
 		
 		// ignore current collisions?
@@ -248,6 +252,9 @@ float CostFunction::ComputeTimeToFirstCollision(const Vector2D& position, const 
 	// check neighboring obstacles
 	for (const auto& neighboringObstacle : neighbors.second)
 	{
+		if (distanceToLineSquared(position, neighboringObstacle.first, neighboringObstacle.second, true) > maxDistSquared)
+			continue;
+
 		float ttc = ComputeTimeToCollision_LineSegment(position, velocity, radius, neighboringObstacle);
 
 		// ignore current collisions?
@@ -287,7 +294,7 @@ float CostFunction::ComputeTimeToCollision_LineSegment(const Vector2D& position,
 float CostFunction::ComputeTimeToCollision_LineSegmentInterior(const Vector2D& position, const Vector2D& velocity, const float radius, const LineSegment2D& lineSegment) const
 {
 	// Check if the disk is already colliding with the line segment right now
-	if (distanceToLine(position, lineSegment.first, lineSegment.second, true) <= radius)
+	if (distanceToLineSquared(position, lineSegment.first, lineSegment.second, true) <= radius*radius)
 		return 0;
 
 	// Compute the intersection of the disk's future trajectory and the line segment, ignoring the disk's radius for now (we will correct this later)

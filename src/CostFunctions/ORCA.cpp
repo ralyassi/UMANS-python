@@ -32,7 +32,7 @@ const ORCALibrary::Solution& ORCA::GetOrcaSolutionForAgent(Agent* agent, const W
 		// run ORCA and store the solution in the agent
 		ORCALibrary::Solver solver;
 		agent->SetOrcaSolution(
-			solver.solveOrcaProgram(*agent, timeHorizon, world->GetCurrentTime(), world->GetDeltaTime(), agent->getNeighborSubsetInRange(range_))
+			solver.solveOrcaProgram(*agent, timeHorizon, world->GetCurrentTime(), world->GetDeltaTime(), agent->getNeighbors(), range_)
 		);
 	}
 

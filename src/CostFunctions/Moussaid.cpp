@@ -25,13 +25,13 @@
 
 using namespace std;
 
-float Moussaid::getDistanceToCollisionAtPreferredSpeed(const Vector2D& direction, const Agent* agent, const NeighborList& neighbors) const
+float Moussaid::getDistanceToCollisionAtPreferredSpeed(const Vector2D& direction, const Agent* agent) const
 {
 	const float prefSpeed = agent->getPreferredSpeed();
 	const Vector2D& velocityWithPrefSpeed = direction * prefSpeed;
 
 	// compute the time to collision at this velocity
-	float ttc = ComputeTimeToFirstCollision(agent->getPosition(), velocityWithPrefSpeed, agent->getRadius(), neighbors, false);
+	float ttc = ComputeTimeToFirstCollision(agent->getPosition(), velocityWithPrefSpeed, agent->getRadius(), agent->getNeighbors(), range_, false);
 
 	// convert to the distance to collision, clamped to a maximum distance
 	float distanceToCollision = (ttc == MaxFloat ? MaxFloat : ttc * prefSpeed);
@@ -43,13 +43,12 @@ float Moussaid::getDistanceToCollisionAtPreferredSpeed(const Vector2D& direction
 
 float Moussaid::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase * world) const
 {
-	const auto& neighbors = agent->getNeighborSubsetInRange(range_);
 	const float speed = velocity.magnitude(); 
 	const float prefSpeed = agent->getPreferredSpeed();
 
 	// compute the distance to collision at maximum speed
 	const auto& dir = velocity.getnormalized();
-	float DC = getDistanceToCollisionAtPreferredSpeed(dir, agent, neighbors);
+	float DC = getDistanceToCollisionAtPreferredSpeed(dir, agent);
 
 	// compute the cost for this direction, assuming maximum speed
 	float K = d_max * d_max + DC * DC - 2 * d_max * DC*cosAngle(dir, agent->getPreferredVelocity());
