@@ -109,27 +109,27 @@ typedef std::pair<Vector2D, Vector2D> LineSegment2D;
 
 #pragma region [Arithmetic operators]
 
-inline Vector2D operator-(Vector2D lhs, Vector2D rhs)
+inline Vector2D operator-(const Vector2D& lhs, const Vector2D& rhs)
 {
 	return Vector2D(lhs.x - rhs.x, lhs.y - rhs.y);
 }
 
-inline Vector2D operator+(Vector2D lhs, Vector2D rhs)
+inline Vector2D operator+(const Vector2D& lhs, const Vector2D& rhs)
 {
 	return Vector2D(lhs.x + rhs.x, lhs.y + rhs.y);
 }
 
-inline Vector2D operator*(float lhs, Vector2D rhs)
+inline Vector2D operator*(float lhs, const Vector2D& rhs)
 {
 	return Vector2D(rhs.x * lhs, rhs.y * lhs);
 }
 
-inline Vector2D operator*(Vector2D lhs, float rhs)
+inline Vector2D operator*(const Vector2D& lhs, float rhs)
 {
 	return rhs * lhs;
 }
 
-inline Vector2D operator/(Vector2D lhs, float rhs)
+inline Vector2D operator/(const Vector2D& lhs, float rhs)
 {
 	return (1.0f / rhs) * lhs;
 }
@@ -144,7 +144,7 @@ inline bool operator!=(const Vector2D& p, const Vector2D& q)
 	return p.x != q.x || p.y != q.y;
 }
 
-inline Vector2D operator-(Vector2D lhs)
+inline Vector2D operator-(const Vector2D& lhs)
 {
 	return Vector2D(-lhs.x, -lhs.y);
 }
