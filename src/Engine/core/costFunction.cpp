@@ -23,7 +23,6 @@
 
 #include <core/worldBase.h>
 #include <tools/Matrix.h>
-#include "tinyxml2.h"
 
 CostFunction::CostFunction() {}
 CostFunction::~CostFunction() {}

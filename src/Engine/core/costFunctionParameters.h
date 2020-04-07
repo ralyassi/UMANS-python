@@ -23,7 +23,8 @@
 #define LIB_COST_FUNCTION_PARAMETERS_H
 
 #include <string>
-#include "tinyxml2.h"
+#include <3rd-party/tinyxml/tinyxml2.h>
+
 class Vector2D;
 
 /// <summary>A helper class that represents an XML element with cost-function parameters. 

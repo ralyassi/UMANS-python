@@ -22,7 +22,7 @@
 #ifndef LIB_POLICY_H
 #define LIB_POLICY_H
 
-#include "tinyxml2.h"
+#include <3rd-party/tinyxml/tinyxml2.h>
 #include <core/costFunction.h>
 #include <tools/vector2D.h>
 #include <vector>

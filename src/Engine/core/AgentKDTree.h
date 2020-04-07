@@ -24,7 +24,7 @@
 
 #include <vector>
 #include <core/agent.h>
-#include <nanoflann.hpp>
+#include <3rd-party/nanoflann/nanoflann.hpp>
 
 /// <summary>A 2-dimensional KD-tree of agent positions (using the *nanoflann* library), which can be used for nearest-neighbor queries.</summary>
 /// <remarks>Note: The KD-tree does not automatically change over time as the agents move.
