@@ -32,10 +32,13 @@ WorldToric::WorldToric(float width, float height)
 void WorldToric::computeNeighbors_Displaced(const Vector2D& position, const Vector2D& displacement, float search_radius, const Agent* queryingAgent,
 	NeighborList& result) const
 {
-	// agents
-	const auto& agents = computeNeighboringAgents_Flat(position + displacement, search_radius, queryingAgent);
-	for (const Agent* agent : agents)
-		result.first.push_back(PhantomAgent(agent->getPosition() - displacement, agent->getVelocity(), agent));
+	if (agentKDTree != nullptr)
+	{
+		// agents
+		const auto& agents = computeNeighboringAgents_Flat(position + displacement, search_radius, queryingAgent);
+		for (const Agent* agent : agents)
+			result.first.push_back(PhantomAgent(agent->getPosition() - displacement, agent->getVelocity(), agent));
+	}
 
 	// obstacles
 	const auto& obstacles = computeNeighboringObstacles_Flat(position + displacement, search_radius);

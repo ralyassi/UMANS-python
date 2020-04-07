@@ -30,10 +30,14 @@ WorldInfinite::WorldInfinite() : WorldBase(INFINITE_WORLD)
 
 NeighborList WorldInfinite::ComputeNeighbors(const Vector2D& position, float search_radius, const Agent* queryingAgent) const
 {
-	const auto& agents = computeNeighboringAgents_Flat(position, search_radius, queryingAgent);
-	vector<PhantomAgent> phantoms;
-	for (const Agent* agent : agents)
-		phantoms.push_back(PhantomAgent(agent->getPosition(), agent->getVelocity(), agent));
+	vector<PhantomAgent> phantoms; 
+	if (agentKDTree != nullptr)
+	{
+		const auto& agents = computeNeighboringAgents_Flat(position, search_radius, queryingAgent);
+
+		for (const Agent* agent : agents)
+			phantoms.push_back(PhantomAgent(agent->getPosition(), agent->getVelocity(), agent));
+	}
 
 	return { phantoms, computeNeighboringObstacles_Flat(position, search_radius) };
 }

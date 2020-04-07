@@ -81,9 +81,6 @@ private:
 	/// <summary>A list of agents (sorted by time) that will be added to the simulation in the future.</summary>
 	AgentQueue agentsToAdd;
 
-	/// <summary>A kd-tree of agent positions, used for nearest-neighbor queries.</summary>
-	AgentKDTree* agentKDTree;
-
 	/// <summary>A mapping from agent IDs to positions in the agents_ list.</summary>
 	/// <remarks>Because agents can be removed during the simulation, the ID of an agent is not necessarily the same 
 	/// as its position in the list. This is why we need this extra administration.
@@ -102,6 +99,9 @@ protected:
 
 	/// <summary>A list containing all agents that are currently in the crowd.</summary>
 	std::vector<Agent*> agents_;
+
+	/// <summary>A kd-tree of agent positions, used for nearest-neighbor queries.</summary>
+	AgentKDTree* agentKDTree;
 
 	/// <summary>The length (in seconds) of a simulation step.</summary>
 	float delta_time_;
