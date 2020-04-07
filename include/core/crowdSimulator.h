@@ -51,6 +51,8 @@ private:
   /// Each agent uses one of these policies for its navigation.</summary>
   std::map<int, Policy*> policies_;
 
+  std::string scenarioFilename_;
+
 public:
 
   /// <summary>Creates a new CrowdSimulator object by loading a given configuration file.</summary>
@@ -64,9 +66,13 @@ public:
   /// <summary>Destroys this CrowdSimulator object.</summary>
   ~CrowdSimulator();
 
+  const std::string& GetScenarioFilename() const { return scenarioFilename_; }
+
   /// <summary>Prepares this CrowdSimulator for writing simulation output (as CSV files) to the given directory.</summary>
   /// <param name="dirname">The name of the directory to use for output.</param>
-  void SetCSVOutputDirectory(const std::string& dirname);
+  void StartCSVOutput(const std::string& dirname);
+
+  void StopCSVOutput();
 
   /// <summary>Runs the given number of simulation steps.</summary>
   /// <param name="nrSteps">The number of simulation steps to run; should be at least 1, otherwise nothing happens.</param>

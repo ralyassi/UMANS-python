@@ -65,6 +65,10 @@ UMANS includes the following third-party code:
 ### tinyxml (XML parsing)
 - Source code: https://github.com/leethomason/tinyxml2
 - License: zlib (https://github.com/leethomason/tinyxml2/blob/master/LICENSE.txt)
+  
+### earcut (Polygon triangulation)
+- Source code: https://github.com/mapbox/earcut.hpp
+- License: ISC (https://github.com/mapbox/earcut.hpp/blob/master/LICENSE)
 
 # Copyright statement
 

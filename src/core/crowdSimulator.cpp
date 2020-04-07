@@ -35,7 +35,7 @@ CrowdSimulator::CrowdSimulator(bool isConsoleApplication)
 	end_time_ = MaxFloat;
 }
 
-void CrowdSimulator::SetCSVOutputDirectory(const std::string &dirname)
+void CrowdSimulator::StartCSVOutput(const std::string &dirname)
 {    
 	// create the CSV writer if it did not exist yet
 	if (writer_ == nullptr)
@@ -49,6 +49,12 @@ void CrowdSimulator::SetCSVOutputDirectory(const std::string &dirname)
 		delete writer_;
 		writer_ = nullptr;
 	}
+}
+
+void CrowdSimulator::StopCSVOutput()
+{
+	if (writer_ != nullptr)
+		delete writer_;
 }
 
 CrowdSimulator::~CrowdSimulator()
@@ -123,25 +129,25 @@ std::string getFolder(const std::string& filename)
 bool CrowdSimulator::FromConfigFile_loadWorld(const tinyxml2::XMLElement* worldElement)
 {
 	// load the world type
-	WorldBase::Type worldType = WorldBase::Type::UNKNOWN;
+	WorldBase::Type worldType = WorldBase::Type::UNKNOWN_WORLD_TYPE;
 	const char* type = worldElement->Attribute("type");
 	if (type != nullptr)
 		worldType = WorldBase::StringToWorldType(type);
 
-	if (worldType == WorldBase::Type::UNKNOWN)
+	if (worldType == WorldBase::Type::UNKNOWN_WORLD_TYPE)
 	{
 		std::cerr << "Warning: No valid world type specified in the XML file. Selecting default type (Infinite)." << std::endl;
-		worldType = WorldBase::Type::INFINITE;
+		worldType = WorldBase::Type::INFINITE_WORLD;
 	}
 
-	if (worldType == WorldBase::Type::INFINITE)
+	if (worldType == WorldBase::Type::INFINITE_WORLD)
 	{
 		world_ = std::make_unique<WorldInfinite>();
 		std::cout << "Created Infinite world." << std::endl;
 	}
 
 	// for toric worlds, load the width and height
-	else if (worldType == WorldBase::Type::TORIC)
+	else if (worldType == WorldBase::Type::TORIC_WORLD)
 	{
 		float width = -1, height = -1;
 		worldElement->QueryFloatAttribute("width", &width);
@@ -503,6 +509,7 @@ CrowdSimulator* CrowdSimulator::FromConfigFile(const std::string& filename, bool
 	}
 
 	CrowdSimulator* crowdsimulator = new CrowdSimulator(isConsoleApplication);
+	crowdsimulator->scenarioFilename_ = filename;
 
 	//
 	// --- Read the world parameters

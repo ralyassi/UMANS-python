@@ -28,11 +28,11 @@ using namespace std;
 WorldBase::Type WorldBase::StringToWorldType(const std::string& type)
 {
 	if (type == "Infinite")
-		return Type::INFINITE;
+		return Type::INFINITE_WORLD;
 	else if (type == "Toric")
-		return Type::TORIC;
+		return Type::TORIC_WORLD;
 	else
-		return Type::UNKNOWN;
+		return Type::UNKNOWN_WORLD_TYPE;
 }
 
 WorldBase::WorldBase(WorldBase::Type type) : type_(type)
@@ -198,7 +198,7 @@ void WorldBase::addAgentToList(Agent* agent)
 	agents_.push_back(agent);
 }
 
-bool WorldBase::RemoveAgent(int id)
+bool WorldBase::RemoveAgent(size_t id)
 {
 	// find out if the agent with this ID exists
 	auto positionInList = agentPositionsInVector.find(id);

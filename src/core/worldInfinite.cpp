@@ -24,7 +24,7 @@
 using namespace nanoflann;
 using namespace std;
 
-WorldInfinite::WorldInfinite() : WorldBase(INFINITE)
+WorldInfinite::WorldInfinite() : WorldBase(INFINITE_WORLD)
 {
 }
 

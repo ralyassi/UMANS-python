@@ -23,6 +23,7 @@
 #include <core/agent.h>
 #include <core/worldBase.h>
 #include <tools/Matrix.h>
+#include <tools/HelperFunctions.h>
 
 using namespace std;
 
@@ -42,7 +43,7 @@ float Importance(float ttc)
 
 	float t0 = 5, I0 = 10, a = -I0 / t0;
 	float I = a * ttc + I0;
-	return clamp(I, 0.1f, 10.f);
+	return HelperFunctions::Clamp<float>(I, 0.1f, 10.f);
 	//return 1;
 }
 
@@ -133,9 +134,9 @@ Vector2D FOEAvoidance::GetGradient(const Vector2D& velocity, Agent* agent, const
 	// TODO: check neighboring obstacles
 	// ...
 
-	gradtheta = clamp(gradtheta, -0.1f, 0.1f);
+	gradtheta = HelperFunctions::Clamp(gradtheta, -0.1f, 0.1f);
 	//gradtheta = -gradtheta;
-	//gradv = clamp(gradv, -1.f, 1.f);
+	//gradv = HelperFunctions::Clamp(gradv, -1.f, 1.f);
 	//gradv = 0;
 
 	return -1 * R*(velocity.magnitude()*Vector2D(sin(gradtheta), 1 - cos(gradtheta)) + Vector2D(0, gradv));

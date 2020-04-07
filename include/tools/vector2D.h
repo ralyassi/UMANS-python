@@ -238,15 +238,6 @@ inline bool isPointRightOfLine(const Vector2D& p, const Vector2D& la, const Vect
 
 #pragma endregion
 
-template<typename T> T clamp(T v, T min, T max)
-{
-	if (v < min)
-		return min;
-	if (v > max)
-		return max;
-	return v;
-}
-
 inline Vector2D clamp(const Vector2D& v, float maxLength)
 {
 	float mag = v.magnitude();
@@ -312,6 +303,36 @@ inline float distanceToLine(const Vector2D& pt, const Vector2D& la, const Vector
 inline float distanceToLineSquared(const Vector2D& pt, const Vector2D& la, const Vector2D& lb, bool onSegment = false)
 {
 	return distanceSquared(pt, nearestPointOnLine(pt, la, lb, onSegment));
+}
+
+inline std::vector<Vector2D> approximateDisk_Outline(const Vector2D& center, const float radius, int nrSegments = 16)
+{
+	float angDiff = (float)(2*PI / nrSegments);
+	Vector2D rad(radius, 0);
+
+	std::vector<Vector2D> corners;
+	for (int i = 0; i < nrSegments; ++i)
+	{
+		float ang = i * angDiff;
+		corners.push_back(center + rotateCounterClockwise(rad, ang));
+	}
+
+	return corners;
+}
+
+inline std::vector<Vector2D> approximateDisk_Triangles(const Vector2D& center, const float radius, int nrSegments = 16)
+{
+	const auto& corners = approximateDisk_Outline(center, radius, nrSegments);
+
+	std::vector<Vector2D> res;
+	for (int i = 0; i < nrSegments; ++i)
+	{
+		res.push_back(center);
+		res.push_back(corners[i]);
+		res.push_back(corners[(i + 1) % nrSegments]);
+	}
+
+	return res;
 }
 
 #endif // LIB_VECTOR2D_H

@@ -62,7 +62,7 @@ class WorldBase
 public:
 
 	/// <summary>An enum containing the types of world in which a simulation takes place.</summary>
-	enum Type { UNKNOWN, INFINITE, TORIC };
+	enum Type { UNKNOWN_WORLD_TYPE, INFINITE_WORLD, TORIC_WORLD };
 	static Type StringToWorldType(const std::string& type);
 
 private:
@@ -119,6 +119,10 @@ public:
 	/// <summary>Returns the list of agents. Use this if you want to retrieve information from all agents in an arbitrary order.</summary>
 	/// <returns>A non-mutable reference to the list of Agent objects.</returns>
 	inline const std::vector<Agent*>& GetAgents() const { return agents_; }
+
+	/// <summary>Returns the list of obstacles.</summary>
+	/// <returns>A non-mutable reference to the list of Polygon2D objects, each representing one obstacle in the world.</returns>
+	inline const std::vector<Polygon2D>& GetObstacles() const { return obstacles_; }
 
 	/// <summary>Returns the current simulation time (in seconds).</summary>
 	/// <returns>The time (in seconds) that has been simulated since the simulation started.</returns>
@@ -192,7 +196,7 @@ public:
 	/// <summary>Tries to remove the agent with the given ID from the simulation.</summary>
 	/// <param name="id">The ID of the agent to remove.</param>
 	/// <returns>true if the agent was successfully removed; false otherwise, i.e. if the agent with the given ID does not exist.</returns>
-	bool RemoveAgent(int id);
+	bool RemoveAgent(size_t id);
 
 	/// @}
 #pragma endregion

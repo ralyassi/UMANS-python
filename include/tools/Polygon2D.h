@@ -30,19 +30,18 @@ class Polygon2D
 private:
 	std::vector<Vector2D> vertices_;
 	std::vector<LineSegment2D> edges_;
+	std::vector<size_t> triangleIndices;
 
 public:
-	Polygon2D(const std::vector<Vector2D> & vertices) : vertices_(vertices)
-	{
-		// compute the list of edges
-		const size_t n = vertices.size();
-		edges_.resize(n);
-		for (size_t i = 0; i < vertices.size(); ++i)
-			edges_[i] = { vertices[i], vertices[(i + 1) % n] };
-	}
+	Polygon2D(const std::vector<Vector2D> & vertices);
 
 	inline const std::vector<Vector2D>& GetVertices() const { return vertices_; }
 	inline const std::vector<LineSegment2D>& GetEdges() const { return edges_; }
+
+	std::vector<std::vector<Vector2D>> GetTriangles() const;
+
+private:
+	void computeTriangulation();
 
 };
 #endif //LIB_POLYGON2D_H

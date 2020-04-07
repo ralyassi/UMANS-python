@@ -34,6 +34,10 @@ include_directories(./3rd-party/tinyxml/ ./3rd-party/nanoflann/ ./3rd-party/ORCA
 file( GLOB_RECURSE source_files src/* include/*)
 file( GLOB_RECURSE 3rd_party 3rd-party/*)
 
+# === include the GUI application (which requires Qt)?
+
+option(UMANS_USE_GUI_APPLICATION "Include a GUI demo application (which relies on Qt)" OFF)
+
 # === Use multithreading?
 
 option(UMANS_USE_MULTITHREADING "Allow the program to use multiple parallel threads" ON)
@@ -58,17 +62,49 @@ add_library(Engine STATIC ${source_files} ${3rd_party})
 # === Console application
 
 if (WIN32)
-	add_executable(UMANS_ConsoleApplication_Windows main.cpp)
+	add_executable(UMANS_ConsoleApplication_Windows ConsoleApplication/main.cpp)
 	target_link_libraries(UMANS_ConsoleApplication_Windows Engine)
 else()
-	add_executable(UMANS_ConsoleApplication_Linux main.cpp)
+	add_executable(UMANS_ConsoleApplication_Linux ConsoleApplication/main.cpp)
 	target_link_libraries(UMANS_ConsoleApplication_Linux Engine)
 endif()
 
 # === Dynamic library (e.g. a DLL on Windows) to include into other programs
 
-add_library(UMANS_Library SHARED "APIFunctions.h" "APIFunctions.cpp")
+add_library(UMANS_Library SHARED Library/APIFunctions.h Library/APIFunctions.cpp)
 target_link_libraries(UMANS_Library Engine)
+
+# === Qt demo project (if enabled)
+
+if (UMANS_USE_GUI_APPLICATION)
+
+	set(CMAKE_AUTOMOC ON)
+	set(CMAKE_AUTOUIC ON)
+	set (CMAKE_INCLUDE_CURRENT_DIR ON)
+	# --- NOTE: To let this line work, add the following environment variable:
+	#	  CMAKE_PREFIX_PATH
+	#     with a value such as C:\Qt\5.12.0\msvc2017_64 (depending on your Qt installation)
+	find_package(Qt5 COMPONENTS Core Widgets REQUIRED)
+
+	# --- include the Qt resources, so that the application icon gets shown
+	set(UI_RESOURCES QtDemo/UMANSQtGuiApplication.qrc )
+	qt5_add_resources(UI_RESOURCES_RCC ${UI_RESOURCES})
+
+	# --- define the project itself
+	file( GLOB_RECURSE src_QtDemo QtDemo/*)
+	add_executable(UMANS_QtDemo QtDemo/main.cpp ${src_QtDemo} ${UI_RESOURCES_RCC})
+
+	# --- the project depends on some libraries
+	target_link_libraries(UMANS_QtDemo Engine Qt5::Widgets opengl32.lib glu32.lib)
+
+	# --- post-build command: copy the required Qt DLLs, to prevent runtime errors
+	add_custom_command(TARGET UMANS_QtDemo POST_BUILD
+		COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:Qt5::Core> $<TARGET_FILE_DIR:UMANS_QtDemo>
+		COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:Qt5::Gui> $<TARGET_FILE_DIR:UMANS_QtDemo>
+		COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:Qt5::Widgets> $<TARGET_FILE_DIR:UMANS_QtDemo>
+		)
+
+endif (UMANS_USE_GUI_APPLICATION)
 
 # === Clean up the project's directory structure
 

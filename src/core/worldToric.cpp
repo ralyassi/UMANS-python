@@ -25,7 +25,7 @@ using namespace nanoflann;
 using namespace std;
 
 WorldToric::WorldToric(float width, float height) 
-	: WorldBase(TORIC), width_(width), height_(height)
+	: WorldBase(TORIC_WORLD), width_(width), height_(height)
 {
 }
 

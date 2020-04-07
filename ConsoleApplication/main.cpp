@@ -104,7 +104,7 @@ int main( int argc, char * argv[] )
 	if (cs != nullptr)
 	{
 		if (outputFolder != "")
-			cs->SetCSVOutputDirectory(outputFolder);
+			cs->StartCSVOutput(outputFolder);
 		cs->RunSimulationUntilEnd();
 	}
 
