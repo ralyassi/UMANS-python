@@ -105,7 +105,7 @@ bool CSVWriter::Flush()
 
 	return true;
 }
-void CSVWriter::AppendAgentPositions(std::map<int, Vector2D> &poss, float t)
+void CSVWriter::AppendAgentPositions(std::map<int, Vector2D> &poss, double t)
 {
     mtx_.lock();
     for(auto itr=poss.begin(); itr != poss.end(); itr++)

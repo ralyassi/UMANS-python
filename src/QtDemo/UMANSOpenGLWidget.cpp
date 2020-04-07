@@ -84,6 +84,7 @@ static const char *fragmentShaderSource =
 "	gl_FragColor = vec4(f_color.r, f_color.g, f_color.b, 1.0);\n"
 "}\n";
 
+static const std::string Target_Grid = "grid";
 static const std::string Target_Environment_Solid = "env1";
 static const std::string Target_Environment_Contours = "env2";
 static const std::string Target_Agents_Solid = "ag1";
@@ -98,7 +99,8 @@ static const int nrThreadsForSimulation = 4;
 
 static const std::string DefaultScenarioFile = "../examples/Circle15-RVO.xml";
 
-const double Depth_Obstacles = 0.1;
+const double Depth_Grid = 0.1;
+const double Depth_Obstacles = 0.2;
 const double Depth_Agents = 0.5;
 
 UMANSOpenGLWidget::UMANSOpenGLWidget(QWidget *parent) : QOpenGLWidget(parent), simulationTimer(nullptr), simulator(nullptr), activeAgent(nullptr)
@@ -123,7 +125,7 @@ void UMANSOpenGLWidget::resetVisualization(bool deleteCurrentVisualization)
 		ZoomToFit();
 	}
 
-	drawScene();
+	drawEnvironment();
 	drawSimulation();
 
 	// visualize the new simulation time
@@ -192,6 +194,13 @@ void UMANSOpenGLWidget::ResetSimulation()
 void UMANSOpenGLWidget::ToggleScreenshots()
 {
 	makeScreenshotsPerFrame = !makeScreenshotsPerFrame;
+}
+
+void UMANSOpenGLWidget::ToggleGrid()
+{
+	// show or hide the grid
+	visualizationData[Target_Grid]->ToggleEnabled();
+	update();
 }
 
 void UMANSOpenGLWidget::SetPlaybackMultiplier(int value)
@@ -401,11 +410,12 @@ void UMANSOpenGLWidget::drawAgent(const Agent& agent)
 		addPointsToBuffer(approximateDisk_Triangles(pt, radius / 3.0), agentQColorLight, Target_DynamicData_Solid, Depth_Obstacles);*/
 }
 
-void UMANSOpenGLWidget::drawScene(const bool refresh)
+void UMANSOpenGLWidget::drawEnvironment(const bool refresh)
 {
 	// clear the old visualization?
 	if (refresh)
 	{
+		visualizationData[Target_Grid]->ClearData();
 		visualizationData[Target_Environment_Solid]->ClearData();
 		visualizationData[Target_Environment_Contours]->ClearData();
 	}
@@ -414,6 +424,29 @@ void UMANSOpenGLWidget::drawScene(const bool refresh)
 	for (const auto& ob : simulator->GetWorld()->GetObstacles())
 		for (const auto& t : ob.GetTriangles())
 			addPointsToBuffer(t, QColor(195, 195, 195), Target_Environment_Solid, Depth_Obstacles);
+
+	// - draw a grid for scale
+	std::vector<LineSegment2D> grid, grid_major;
+	const int xMin = -100, xMax = 100, yMin = -100, yMax = 100, majorSteps = 10;
+	for (int x = xMin; x <= xMax; ++x)
+	{
+		LineSegment2D seg(Vector2D(x, yMin), Vector2D(x, yMax));
+		if (x % majorSteps == 0)
+			grid_major.push_back(seg);
+		else
+			grid.push_back(seg);
+	}
+	for (int y = yMin; y <= yMax; ++y)
+	{
+		LineSegment2D seg(Vector2D(xMin, y), Vector2D(xMax, y));
+		if (y % majorSteps == 0)
+			grid_major.push_back(seg);
+		else
+			grid.push_back(seg);
+	}
+
+	addSegmentsToBuffer(grid_major, QColor(120, 120, 120), Target_Grid, Depth_Grid);
+	addSegmentsToBuffer(grid, QColor(220, 220, 220), Target_Grid, Depth_Grid);
 }
 
 #pragma endregion
@@ -448,6 +481,7 @@ void UMANSOpenGLWidget::initializeGL()
 	matrixLocationInShader = program.uniformLocation("projectionMatrix");
 
 	// Prepare the vertex array object for first-time use
+	visualizationData[Target_Grid] = new VisualizationData(f, GL_LINES);
 	visualizationData[Target_Environment_Solid] = new VisualizationData(f, GL_TRIANGLES);
 	visualizationData[Target_Environment_Contours] = new VisualizationData(f, GL_LINES);
 	visualizationData[Target_Agents_Solid] = new VisualizationData(f, GL_TRIANGLES);
@@ -568,7 +602,9 @@ void UMANSOpenGLWidget::mouseReleaseEvent(QMouseEvent *event)
 			Agent::Settings settings;
 			settings.policy_ = simulator->GetPolicy(0);
 
-			setActiveAgent(simulator->GetWorld()->AddAgent(p, settings));
+			Agent* agent = simulator->GetWorld()->AddAgent(p, settings);
+			agent->setGoal(p);
+			activeAgent = agent;
 		}
 
 		drawSimulation();

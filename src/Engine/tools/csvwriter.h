@@ -45,8 +45,9 @@ class CSVWriter
 private:
     struct TimeAndPos
     {
-        float t_, x_, y_;
-        TimeAndPos(float t, float x, float y) {
+		double t_;
+		float x_, y_;
+        TimeAndPos(double t, float x, float y) {
             t_ = t; x_ = x; y_ = y;
         }
     };
@@ -68,7 +69,7 @@ public:
 	/// <summary>Appends a set of agent positions to the output buffer. The result is not yet written to a file; you need to call Flush() for this.</summary>
 	/// <param name="poss">A list of agent positions, ordered by agent ID in a map.</param>
 	/// <param name="t">The current simulation time.</param>
-    void AppendAgentPositions(std::map<int, Vector2D> &poss, float t);
+    void AppendAgentPositions(std::map<int, Vector2D> &poss, double t);
 
 	/// <summary>Writes all buffered output to CSV files, and then cleans the buffer.</summary>
 	/// <remarks>Call this method whenever you have finished gathering trajectory data via AppendAgentPositions().</remarks>

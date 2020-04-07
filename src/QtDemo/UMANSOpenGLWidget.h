@@ -75,6 +75,7 @@ public slots:
 	void OpenScenarioFileDialog();
 	void ToggleCSVOutput();
 	void ZoomToFit();
+	void ToggleGrid();
 	void ToggleScreenshots();
 	void MakeScreenshot();
 
@@ -103,7 +104,7 @@ private:
 
 	void drawSimulation();
 	void drawAgent(const Agent& agent);
-	void drawScene(const bool refresh=false);
+	void drawEnvironment(const bool refresh=false);
 	void addPointsToBuffer(const std::vector<Vector2D>& points, const QColor& color, const std::string& target, const double depth);
 	void addSegmentsToBuffer(const std::vector<LineSegment2D>& segments, const QColor& color, const std::string& target, const double depth);
 

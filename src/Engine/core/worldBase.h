@@ -107,7 +107,7 @@ protected:
 	float delta_time_;
 
 	/// <summary>The simulation time (in seconds) that has passed so far.</summary>
-    float time_;
+	double time_;
 	
 public:
 
@@ -126,7 +126,7 @@ public:
 
 	/// <summary>Returns the current simulation time (in seconds).</summary>
 	/// <returns>The time (in seconds) that has been simulated since the simulation started.</returns>
-	inline float GetCurrentTime() const { return time_; }
+	inline double GetCurrentTime() const { return time_; }
 
 	/// <summary>Returns the duration of a single simulation time step (in seconds), i.e. the time that is simulated in a single execution of DoStep().</summary>
 	/// <returns>The durection of a single simulation time step (in seconds).</summary>

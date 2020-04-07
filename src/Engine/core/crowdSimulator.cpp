@@ -75,7 +75,7 @@ void CrowdSimulator::RunSimulationSteps(int nrSteps)
 	{
 		world_->DoStep();
 
-		float t = world_->GetCurrentTime(); 
+		double t = world_->GetCurrentTime(); 
 		const auto& agents = world_->GetAgents();
 
 		if (writer_ != nullptr)

@@ -369,7 +369,7 @@
         <x>10</x>
         <y>340</y>
         <width>231</width>
-        <height>91</height>
+        <height>151</height>
        </rect>
       </property>
       <property name="title">
@@ -379,7 +379,7 @@
        <property name="geometry">
         <rect>
          <x>10</x>
-         <y>50</y>
+         <y>90</y>
          <width>211</width>
          <height>23</height>
         </rect>
@@ -388,17 +388,36 @@
         <string>Zoom to default scale</string>
        </property>
       </widget>
-      <widget class="QCheckBox" name="CheckBox_ToggleScreenshots">
+      <widget class="QCheckBox" name="CheckBox_ToggleGrid">
        <property name="geometry">
         <rect>
          <x>10</x>
-         <y>20</y>
+         <y>30</y>
          <width>221</width>
          <height>17</height>
         </rect>
        </property>
        <property name="toolTip">
-        <string>Show or hide the navigation mesh.</string>
+        <string>Show or hide a grid that helps understand the size of the environment.</string>
+       </property>
+       <property name="text">
+        <string>Show grid with 1x1 m cells</string>
+       </property>
+       <property name="checked">
+        <bool>true</bool>
+       </property>
+      </widget>
+      <widget class="QCheckBox" name="CheckBox_ToggleScreenshots">
+       <property name="geometry">
+        <rect>
+         <x>10</x>
+         <y>60</y>
+         <width>221</width>
+         <height>17</height>
+        </rect>
+       </property>
+       <property name="toolTip">
+        <string>If enabled, the program saves a screenshot of each frame.</string>
        </property>
        <property name="text">
         <string>Make screenshots of frames</string>
@@ -409,7 +428,7 @@
       <property name="geometry">
        <rect>
         <x>10</x>
-        <y>450</y>
+        <y>510</y>
         <width>231</width>
         <height>221</height>
        </rect>
@@ -555,6 +574,7 @@
     <slot>ToggleCSVOutput()</slot>
     <slot>ZoomToFit()</slot>
     <slot>ToggleScreenshots()</slot>
+    <slot>ToggleGrid()</slot>
    </slots>
   </customwidget>
  </customwidgets>
@@ -564,7 +584,7 @@
   <tabstop>Button_Pause</tabstop>
   <tabstop>Button_Reset</tabstop>
   <tabstop>Slider_Speed</tabstop>
-  <tabstop>CheckBox_ToggleScreenshots</tabstop>
+  <tabstop>CheckBox_ToggleGrid</tabstop>
   <tabstop>CheckBox_ToggleCSVOutput</tabstop>
   <tabstop>Button_ZoomToDefault</tabstop>
  </tabstops>
@@ -579,8 +599,8 @@
    <slot>PlaySimulation()</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>990</x>
-     <y>427</y>
+     <x>1080</x>
+     <y>222</y>
     </hint>
     <hint type="destinationlabel">
      <x>475</x>
@@ -595,8 +615,8 @@
    <slot>PauseSimulation()</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>1050</x>
-     <y>430</y>
+     <x>1160</x>
+     <y>222</y>
     </hint>
     <hint type="destinationlabel">
      <x>309</x>
@@ -611,8 +631,8 @@
    <slot>SetPlaybackMultiplier(int)</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>1110</x>
-     <y>497</y>
+     <x>1230</x>
+     <y>291</y>
     </hint>
     <hint type="destinationlabel">
      <x>482</x>
@@ -627,8 +647,8 @@
    <slot>ZoomToFit()</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>1110</x>
-     <y>612</y>
+     <x>1230</x>
+     <y>452</y>
     </hint>
     <hint type="destinationlabel">
      <x>674</x>
@@ -643,8 +663,8 @@
    <slot>OpenScenarioFileDialog()</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>1110</x>
-     <y>178</y>
+     <x>1230</x>
+     <y>62</y>
     </hint>
     <hint type="destinationlabel">
      <x>798</x>
@@ -659,28 +679,12 @@
    <slot>ResetSimulation()</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>1110</x>
-     <y>417</y>
+     <x>1230</x>
+     <y>222</y>
     </hint>
     <hint type="destinationlabel">
      <x>782</x>
      <y>392</y>
-    </hint>
-   </hints>
-  </connection>
-  <connection>
-   <sender>CheckBox_ToggleScreenshots</sender>
-   <signal>clicked()</signal>
-   <receiver>SimulationView</receiver>
-   <slot>ToggleScreenshots()</slot>
-   <hints>
-    <hint type="sourcelabel">
-     <x>1110</x>
-     <y>589</y>
-    </hint>
-    <hint type="destinationlabel">
-     <x>797</x>
-     <y>557</y>
     </hint>
    </hints>
   </connection>
@@ -697,6 +701,38 @@
     <hint type="destinationlabel">
      <x>499</x>
      <y>499</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>CheckBox_ToggleScreenshots</sender>
+   <signal>clicked()</signal>
+   <receiver>SimulationView</receiver>
+   <slot>ToggleScreenshots()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>1044</x>
+     <y>410</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>971</x>
+     <y>410</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>CheckBox_ToggleGrid</sender>
+   <signal>clicked()</signal>
+   <receiver>SimulationView</receiver>
+   <slot>ToggleGrid()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>1026</x>
+     <y>375</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>970</x>
+     <y>376</y>
     </hint>
    </hints>
   </connection>
