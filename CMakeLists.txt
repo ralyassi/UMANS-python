@@ -86,7 +86,7 @@ if (UMANS_USE_GUI_APPLICATION)
 	find_package(Qt5 COMPONENTS Core Widgets REQUIRED)
 
 	# --- include the Qt resources, so that the application icon gets shown
-	set(UI_RESOURCES QtDemo/UMANSQtGuiApplication.qrc )
+	set(UI_RESOURCES src/QtDemo/UMANSQtGuiApplication.qrc )
 	qt5_add_resources(UI_RESOURCES_RCC ${UI_RESOURCES})
 
 	# --- define the project itself
