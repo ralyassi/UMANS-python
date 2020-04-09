@@ -55,9 +55,13 @@ private:
     std::string dirname_;
     std::map<int, std::vector<TimeAndPos>> pos_log_;
 
+	/// <summary>Whether or not this CSVWriter immediately calls Flush() at the end of each call to AppendAgentPositions().</summary>
+	bool flushImmediately;
+
 public:
 	/// <summary>Creates a CSVWriter object.</summary>
-    CSVWriter() {}
+	/// <param name="flushImmediately">Whether or not this CSVWriter should immediately call Flush() at the end of each call to AppendAgentPositions().</summary>
+    CSVWriter(bool flushImmediately) : flushImmediately(flushImmediately) {}
 
 	/// <summary>Tries to set the directory to which CSV output files will be written.
 	/// If this directory does not yet exist, the program will try to create it, but this operation might fail.</summary>
@@ -66,7 +70,8 @@ public:
 	/// false otherwise, i.e. if the folder did not exist and could not be created for some reason.</returns>
     bool SetOutputDirectory(const std::string &dirname);
 
-	/// <summary>Appends a set of agent positions to the output buffer. The result is not yet written to a file; you need to call Flush() for this.</summary>
+	/// <summary>Appends a set of agent positions to the output buffer. 
+	/// Note: if the flushImmediately parameter is false, the result is not yet written to a file, and you need to call Flush() yourself.</summary>
 	/// <param name="poss">A list of agent positions, ordered by agent ID in a map.</param>
 	/// <param name="t">The current simulation time.</param>
     void AppendAgentPositions(std::map<int, Vector2D> &poss, double t);

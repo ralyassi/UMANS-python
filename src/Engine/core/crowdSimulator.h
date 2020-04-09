@@ -70,7 +70,10 @@ public:
 
   /// <summary>Prepares this CrowdSimulator for writing simulation output (as CSV files) to the given directory.</summary>
   /// <param name="dirname">The name of the directory to use for output.</param>
-  void StartCSVOutput(const std::string& dirname);
+  /// <param name="flushImmediately">Whether or not the CSV writer should write its output files as fast as possible. 
+  /// If it is true, the output files will be updated after each simulation frame.
+  /// If it is false, the data to write will be cached, and files will be written when the CrowdSimulator gets destroyed.</param>
+  void StartCSVOutput(const std::string& dirname, bool flushImmediately);
 
   void StopCSVOutput();
 

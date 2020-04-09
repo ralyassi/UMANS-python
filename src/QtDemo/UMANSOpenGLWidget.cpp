@@ -76,6 +76,8 @@ UMANSOpenGLWidget::UMANSOpenGLWidget(QWidget *parent) : QOpenGLWidget(parent), s
 	panning = false;
 	simulationRunning = false;
 	inAgentSelectMode = false;
+
+	writeCSVOutput = false;
 	makeScreenshotsPerFrame = false;
 
 	setFocusPolicy(Qt::FocusPolicy::ClickFocus);
@@ -223,7 +225,7 @@ void UMANSOpenGLWidget::ToggleCSVOutput()
 {
 	writeCSVOutput = !writeCSVOutput;
 	if (writeCSVOutput)
-		simulator->StartCSVOutput("../output/");
+		simulator->StartCSVOutput("../output/", true); // true = write output continuously
 	else
 		simulator->StopCSVOutput();
 }
@@ -274,9 +276,8 @@ void UMANSOpenGLWidget::MakeScreenshot()
 	std::string scenarioPath = simulator->GetScenarioFilename();
 	auto lastSlash = scenarioPath.find_last_of("/");
 	std::string scenarioName = (lastSlash == std::string::npos ? scenarioPath : scenarioPath.substr(lastSlash + 1));
-	std::string scenarioFolder = (lastSlash == std::string::npos ? "" : scenarioPath.substr(0, lastSlash));
 
-	std::string filename = scenarioFolder + "/screenshots/" + scenarioName + "-" + HelperFunctions::ToStringWithLeadingZeros((int)(simulator->GetWorld()->GetCurrentTime()*1000), 4) + ".png";
+	std::string filename = "../screenshots/" + scenarioName + "-" + HelperFunctions::ToStringWithLeadingZeros((int)(simulator->GetWorld()->GetCurrentTime()*10), 4) + ".png";
 	pixmap.save(filename.c_str());
 }
 

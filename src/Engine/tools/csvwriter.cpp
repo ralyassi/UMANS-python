@@ -111,6 +111,9 @@ void CSVWriter::AppendAgentPositions(std::map<int, Vector2D> &poss, double t)
     for(auto itr=poss.begin(); itr != poss.end(); itr++)
         pos_log_[itr->first].push_back(TimeAndPos(t, itr->second.x, itr->second.y));
     mtx_.unlock();
+
+	if (flushImmediately)
+		Flush();
 }
 
 CSVWriter::~CSVWriter()

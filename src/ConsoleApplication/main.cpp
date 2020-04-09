@@ -104,7 +104,7 @@ int main( int argc, char * argv[] )
 	if (cs != nullptr)
 	{
 		if (outputFolder != "")
-			cs->StartCSVOutput(outputFolder);
+			cs->StartCSVOutput(outputFolder, false); // false = don't save any files until the simulation ends
 		cs->RunSimulationUntilEnd();
 	}
 

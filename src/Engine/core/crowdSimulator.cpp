@@ -35,11 +35,11 @@ CrowdSimulator::CrowdSimulator(bool isConsoleApplication)
 	end_time_ = MaxFloat;
 }
 
-void CrowdSimulator::StartCSVOutput(const std::string &dirname)
+void CrowdSimulator::StartCSVOutput(const std::string &dirname, bool flushImmediately)
 {    
 	// create the CSV writer if it did not exist yet
 	if (writer_ == nullptr)
-		writer_ = new CSVWriter();
+		writer_ = new CSVWriter(flushImmediately);
 
 	// try to set the directory
 	if (!writer_->SetOutputDirectory(dirname))
@@ -54,7 +54,10 @@ void CrowdSimulator::StartCSVOutput(const std::string &dirname)
 void CrowdSimulator::StopCSVOutput()
 {
 	if (writer_ != nullptr)
+	{
 		delete writer_;
+		writer_ = nullptr;
+	}
 }
 
 CrowdSimulator::~CrowdSimulator()
@@ -75,11 +78,11 @@ void CrowdSimulator::RunSimulationSteps(int nrSteps)
 	{
 		world_->DoStep();
 
-		double t = world_->GetCurrentTime(); 
-		const auto& agents = world_->GetAgents();
-
 		if (writer_ != nullptr)
 		{
+			double t = world_->GetCurrentTime();
+			const auto& agents = world_->GetAgents();
+
 			std::map<int, Vector2D> poss;
 			for (const Agent* agent : agents)
 				poss[(int)agent->getID()] = agent->getPosition();
