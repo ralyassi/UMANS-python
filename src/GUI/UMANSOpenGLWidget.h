@@ -30,6 +30,9 @@
 
 class UMANSQtGuiApplication;
 
+/// <summary>Contains the visualization and behavior of the UMANS GUI application. 
+/// This class includes functions for drawing simulation details on the screen, 
+/// and functions that respond to interaction with UI elements.</summary>
 class UMANSOpenGLWidget : public QOpenGLWidget
 {
 	Q_OBJECT
@@ -110,9 +113,7 @@ private:
 	bool makeScreenshotsPerFrame;
 	bool writeCSVOutput;
 
-	/// <summary>
-	/// The part of the world that is currently being shown in the OpenGL widget.
-	/// </summary>
+	/// <summary>The part of the world that is currently being shown in the OpenGL widget.</summary>
 	QRectF viewBounds;
 
 	/// <summary>The width and height of theis OpenGL widget, in pixels.</summary>

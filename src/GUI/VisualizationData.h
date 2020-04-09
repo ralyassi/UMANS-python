@@ -26,6 +26,8 @@
 #include <QOpenGLVertexArrayObject>
 #include <QOpenGLBuffer>
 
+/// <summary>A struct that can contain data to be shown on the screen. 
+/// Used by the UMANSOpenGLWidget class in the UMANS GUI application.</summary>
 struct VisualizationData
 {
 private:

@@ -27,6 +27,7 @@
 
 class OGLWidget;
 
+/// <summary>Wrapper for the UMANS GUI application.</summary>
 class UMANSQtGuiApplication : public QWidget
 {
 	Q_OBJECT
