@@ -66,6 +66,10 @@ UMANS includes the following third-party code:
 - Source code: https://github.com/leethomason/tinyxml2
 - License: zlib (https://github.com/leethomason/tinyxml2/blob/master/LICENSE.txt)
 
+### ORCA (one of the collision-avoidance algorithms in UMANS)
+- Source code: https://github.com/snape/RVO2
+- License: Apache (https://github.com/snape/RVO2/blob/master/LICENSE)
+
 # Copyright statement
 
 UMANS: Unified Microscopic Agent Navigation Simulator
