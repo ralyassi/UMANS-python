@@ -32,12 +32,12 @@
 #ifndef _CSV_WRITER_H
 #define _CSV_WRITER_H
 
+#include <tools/vector2D.h>
+
 #include <string>
 #include <vector>
 #include <mutex>
 #include <map>
-#include <iostream>
-#include "tools/vector2D.h"
 
 /// <summary>A class for writing agent trajectories to CSV files in a specified folder.</summary>
 class CSVWriter

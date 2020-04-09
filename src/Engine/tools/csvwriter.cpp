@@ -29,30 +29,10 @@
 */
 //========================================================================
 
-#include "tools/csvwriter.h"
+#include <tools/csvwriter.h>
+#include <tools/HelperFunctions.h>
 
 #include <fstream>
-#if defined(_WIN32)
-#include <direct.h>
-#endif
-#include <stdlib.h>
-#include <stdio.h>
-#include <sys/types.h> 
-#include <sys/stat.h>
-#include <iostream>
-#include <cstdint>
-
-bool dirExists(const std::string &path)
-{
-	struct stat info;
-
-	if (stat(path.c_str(), &info) != 0)
-		return false;
-	else if (info.st_mode & S_IFDIR)
-		return true;
-	else
-		return false;
-}
 
 bool CSVWriter::SetOutputDirectory(const std::string &dirname)
 {
@@ -62,24 +42,9 @@ bool CSVWriter::SetOutputDirectory(const std::string &dirname)
 	else
 		this->dirname_ = dirname + '/';
 
-	// if the directory does not yet exist, try to create it
-	if (!dirExists(dirname_))
-	{
-		int nError = 0;
-#if defined(_WIN32)
-		nError = _mkdir(dirname_.c_str()); // can be used on Windows
-#else 
-		mode_t nMode = 0733;
-		nError = mkdir(dirname_.c_str(), nMode); // can be used on non-Windows
-#endif
-		if (nError != 0)
-		{
-			dirname_ = std::string();
-			return false;
-		}
-	}
-
-	return true;
+	// try to create the directory, and return if the directory exists
+	HelperFunctions::CreateDirectoryIfNonExistent(this->dirname_);
+	return HelperFunctions::DirectoryExists(this->dirname_);
 }
 
 bool CSVWriter::Flush()

@@ -221,15 +221,6 @@ void UMANSOpenGLWidget::OpenScenarioFileDialog()
 	startNewSimulation(fileName.toStdString());
 }
 
-void UMANSOpenGLWidget::ToggleCSVOutput()
-{
-	writeCSVOutput = !writeCSVOutput;
-	if (writeCSVOutput)
-		simulator->StartCSVOutput("../output/", true); // true = write output continuously
-	else
-		simulator->StopCSVOutput();
-}
-
 void UMANSOpenGLWidget::ZoomToFit()
 {
 	// find the bbox and aspect ratio of the environment
@@ -268,17 +259,45 @@ void UMANSOpenGLWidget::ZoomToFit()
 	update();
 }
 
+std::string getScenarioNameFromFullPath(const std::string& scenarioPath)
+{
+	// remove the path path
+	auto lastSlash = scenarioPath.find_last_of("/");
+	std::string scenarioName = (lastSlash == std::string::npos ? scenarioPath : scenarioPath.substr(lastSlash + 1));
+
+	// remove the file extension
+	auto lastPoint = scenarioName.find_last_of(".");
+	scenarioName = (lastPoint == std::string::npos ? scenarioName : scenarioName.substr(0, lastPoint));
+
+	return scenarioName;
+}
+
+void UMANSOpenGLWidget::ToggleCSVOutput()
+{
+	writeCSVOutput = !writeCSVOutput;
+	if (writeCSVOutput)
+	{
+		const auto& scenarioName = getScenarioNameFromFullPath(simulator->GetScenarioFilename());
+		simulator->StartCSVOutput("../output/" + scenarioName + "/", true); // true = write output continuously
+	}
+	else
+		simulator->StopCSVOutput();
+}
+
 void UMANSOpenGLWidget::MakeScreenshot()
 {
 	const QRect rect(0, 0, width(), height());
 	QPixmap pixmap = grab(rect);
 
-	std::string scenarioPath = simulator->GetScenarioFilename();
-	auto lastSlash = scenarioPath.find_last_of("/");
-	std::string scenarioName = (lastSlash == std::string::npos ? scenarioPath : scenarioPath.substr(lastSlash + 1));
+	const std::string& scenarioName = getScenarioNameFromFullPath(simulator->GetScenarioFilename());
+	const std::string& dirName = "../screenshots/" + scenarioName + "/";
+	bool dirExists = HelperFunctions::CreateDirectoryIfNonExistent(dirName);
 
-	std::string filename = "../screenshots/" + scenarioName + "-" + HelperFunctions::ToStringWithLeadingZeros((int)(simulator->GetWorld()->GetCurrentTime()*10), 4) + ".png";
-	pixmap.save(filename.c_str());
+	if (dirExists)
+	{
+		std::string filename = dirName + HelperFunctions::ToStringWithLeadingZeros((int)(simulator->GetWorld()->GetCurrentTime() * 10), 4) + ".png";
+		pixmap.save(filename.c_str());
+	}
 }
 
 #pragma endregion

@@ -56,6 +56,9 @@ namespace HelperFunctions
 
 		return val;
 	}
+
+	bool DirectoryExists(const std::string& dirname);
+	bool CreateDirectoryIfNonExistent(const std::string& dirname);
 };
 
 #endif //HELPER_FUNCTIONS_H

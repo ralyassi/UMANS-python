@@ -24,6 +24,10 @@
 #include <sstream>
 #include <iomanip>
 
+#if defined(_WIN32)
+#include <direct.h>
+#endif
+
 namespace HelperFunctions
 {
 	Timestamp GetCurrentTime()
@@ -161,5 +165,35 @@ namespace HelperFunctions
 		output[0] = (int)((Rs + m) * 255);
 		output[1] = (int)((Gs + m) * 255);
 		output[2] = (int)((Bs + m) * 255);
+	}
+
+	bool DirectoryExists(const std::string &dirname)
+	{
+		struct stat info;
+
+		if (stat(dirname.c_str(), &info) != 0)
+			return false;
+		else if (info.st_mode & S_IFDIR)
+			return true;
+		else
+			return false;
+	}
+
+	bool CreateDirectoryIfNonExistent(const std::string& dirname)
+	{
+		// if the directory does not yet exist, try to create it
+		if (!DirectoryExists(dirname))
+		{
+			int nError = 0;
+#if defined(_WIN32)
+			nError = _mkdir(dirname.c_str()); // can be used on Windows
+#else 
+			mode_t nMode = 0733;
+			nError = mkdir(dirname.c_str(), nMode); // can be used on non-Windows
+#endif
+			return (nError == 0);
+		}
+
+		return true;
 	}
 };
