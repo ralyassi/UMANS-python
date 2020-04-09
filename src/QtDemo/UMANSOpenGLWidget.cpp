@@ -34,6 +34,8 @@
 #include <tools/Color.h>
 #include <tools/HelperFunctions.h>
 
+#include <Engine/core/worldToric.h>
+
 // Vertex shader: calculates the position of a vertex in the OpenGL view, and passes a color onto the fragment shader.
 static const char *vertexShaderSource =
 "attribute vec3 vertex;\n"
@@ -68,6 +70,7 @@ static const int nrThreadsForSimulation = 4;
 static const std::string DefaultScenarioFile = "../examples/Circle15-RVO.xml";
 
 const double Depth_Grid = 0.1;
+const double Depth_GridBoundary = 0.15;
 const double Depth_Obstacles = 0.2;
 const double Depth_Agents = 0.5;
 
@@ -224,7 +227,12 @@ void UMANSOpenGLWidget::OpenScenarioFileDialog()
 void UMANSOpenGLWidget::ZoomToFit()
 {
 	// find the bbox and aspect ratio of the environment
-	const std::pair<Vector2D, Vector2D>& bbox = { {-10, -10}, {10, 10} };
+	std::pair<Vector2D, Vector2D> bbox;
+	if (simulator->GetWorld()->GetType() == WorldBase::Type::TORIC_WORLD)
+		bbox = dynamic_cast<const WorldToric*>(simulator->GetWorld())->GetBoundingBox();
+	else
+		bbox = { {-10, -10}, {10, 10} };
+
 	double width_environment = bbox.second.x - bbox.first.x;
 	double height_environment = bbox.second.y - bbox.first.y;
 	double aspect_environment = width_environment / height_environment;
@@ -400,33 +408,71 @@ void UMANSOpenGLWidget::drawAgent(const Agent& agent)
 
 void UMANSOpenGLWidget::drawEnvironment(const bool refresh)
 {
+	const WorldBase* world = simulator->GetWorld();
+
 	// clear the old visualization?
 	if (refresh)
 	{
-		visualizationData[Target_Grid]->ClearData();
 		visualizationData[Target_Environment_Solid]->ClearData();
 		visualizationData[Target_Environment_Contours]->ClearData();
 	}
 
 	// - draw the interior of all obstacles
-	for (const auto& ob : simulator->GetWorld()->GetObstacles())
+	for (const auto& ob : world->GetObstacles())
 		for (const auto& t : ob.GetTriangles())
 			addPointsToBuffer(t, QColor(195, 195, 195), Target_Environment_Solid, Depth_Obstacles);
 
-	// - draw a grid for scale
-	std::vector<LineSegment2D> grid, grid_major;
-	const int xMin = -100, xMax = 100, yMin = -100, yMax = 100, majorSteps = 10;
-	for (int x = xMin; x <= xMax; ++x)
+	// - draw a grid
+	drawGrid(refresh);
+}
+
+void UMANSOpenGLWidget::drawGrid(bool refresh)
+{
+	const WorldBase* world = simulator->GetWorld();
+
+	// clear the old visualization?
+	if (refresh)
 	{
-		LineSegment2D seg(Vector2D(x, yMin), Vector2D(x, yMax));
+		visualizationData[Target_Grid]->ClearData();
+	}
+	
+	// Determine the bounds of the grid
+	std::pair<Vector2D, Vector2D> bbox;
+	// - in toric worlds, use the actual width and height of the world
+	if (simulator->GetWorld()->GetType() == WorldBase::TORIC_WORLD)
+	{
+		bbox = dynamic_cast<const WorldToric*>(world)->GetBoundingBox();
+
+		// draw the bounding box in a different color
+		std::vector<LineSegment2D> grid_boundary = {
+			LineSegment2D({bbox.first.x,  bbox.first.y }, {bbox.first.x,  bbox.second.y}),
+			LineSegment2D({bbox.second.x, bbox.first.y }, {bbox.second.x, bbox.second.y}),
+			LineSegment2D({bbox.first.x,  bbox.first.y }, {bbox.second.x, bbox.first.y }),
+			LineSegment2D({bbox.first.x,  bbox.second.y}, {bbox.second.x, bbox.second.y})
+		};
+		addSegmentsToBuffer(grid_boundary, QColor(255, 0, 0), Target_Grid, Depth_GridBoundary);
+	}
+	// - otherwise, use a default range of -100 to +100
+	else
+		bbox = { {-100,-100}, {100, 100} };
+
+	std::vector<LineSegment2D> grid, grid_major;
+	const int majorSteps = 10;
+
+	// vertical lines
+	for (int x = (int)ceil(bbox.first.x); x <= bbox.second.x; ++x)
+	{
+		LineSegment2D seg(Vector2D(x, bbox.first.y), Vector2D(x, bbox.second.y));
 		if (x % majorSteps == 0)
 			grid_major.push_back(seg);
 		else
 			grid.push_back(seg);
 	}
-	for (int y = yMin; y <= yMax; ++y)
+
+	// horizontal lines
+	for (int y = (int)ceil(bbox.first.y); y <= bbox.second.y; ++y)
 	{
-		LineSegment2D seg(Vector2D(xMin, y), Vector2D(xMax, y));
+		LineSegment2D seg(Vector2D(bbox.first.x, y), Vector2D(bbox.second.x, y));
 		if (y % majorSteps == 0)
 			grid_major.push_back(seg);
 		else

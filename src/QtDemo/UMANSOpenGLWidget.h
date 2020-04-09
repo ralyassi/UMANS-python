@@ -75,7 +75,8 @@ private:
 
 	void drawSimulation();
 	void drawAgent(const Agent& agent);
-	void drawEnvironment(const bool refresh=false);
+	void drawEnvironment(const bool refresh = false);
+	void drawGrid(const bool refresh = false);
 	void addPointsToBuffer(const std::vector<Vector2D>& points, const QColor& color, const std::string& target, const double depth);
 	void addSegmentsToBuffer(const std::vector<LineSegment2D>& segments, const QColor& color, const std::string& target, const double depth);
 

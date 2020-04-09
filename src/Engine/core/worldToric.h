@@ -48,6 +48,21 @@ public:
 	/// It moves all agents forward and then possibly teleports them to the other end of the world, to simulate a wrap-around effect.</summary>
 	virtual void DoStep_MoveAllAgents() override;
 
+	/// <summary>Returns the width of this toric world.</summary>
+	inline float GetWidth() const { return width_; }
+
+	/// <summary>Returns the height of this toric world.</summary>
+	inline float GetHeight() const { return height_; }
+
+	/// <summary>Creates and returns two 2D vectors denoting this world's bounding box.</summary>
+	/// <returns>A pair of Vector2D objects: the first denotes the bottom-left corner of the toric world, 
+	/// and the second denotes the top-right corner.</returns>
+	inline std::pair<Vector2D, Vector2D> GetBoundingBox() const
+	{
+		float halfW = width_ / 2.f, halfH = height_ / 2.f;
+		return { Vector2D(-halfW,-halfH), Vector2D(halfW, halfH) };
+	}
+
 private:
 	void computeNeighbors_Displaced(const Vector2D& position, const Vector2D& displacement, float search_radius, const Agent* queryingAgent,
 		NeighborList& result) const;
