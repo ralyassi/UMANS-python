@@ -27,6 +27,8 @@
 #include <QOpenGLShaderProgram>
 #include <QCoreApplication>
 #include <QFileDialog>
+#include <QMessageBox>
+
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -107,6 +109,12 @@ void UMANSOpenGLWidget::resetVisualization(bool deleteCurrentVisualization)
 	update();
 }
 
+void UMANSOpenGLWidget::showErrorMessage(const std::string& title, const std::string& details) const
+{
+	QMessageBox messageBox(mainApplication);
+	messageBox.critical(0, QString::fromStdString(title), QString::fromStdString(details));
+}
+
 void UMANSOpenGLWidget::startNewSimulation(const std::string& scenarioFilename)
 {
 	bool firstTime = simulator == nullptr;
@@ -122,6 +130,11 @@ void UMANSOpenGLWidget::startNewSimulation(const std::string& scenarioFilename)
 		setActiveAgent(nullptr);
 
 		simulator = newSimulator;
+	}
+	else
+	{
+		showErrorMessage("Error",
+			"Failed to start a new simulation based on the file \"" + scenarioFilename + "\". Please see the console for more information.");
 	}
 
 	// reset the UI

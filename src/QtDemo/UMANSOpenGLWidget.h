@@ -67,6 +67,7 @@ protected:
 	void keyReleaseEvent(QKeyEvent *event) override;
 
 private:
+	void showErrorMessage(const std::string& title, const std::string& details) const;
 	void startNewSimulation(const std::string& scenarioFilename);
 	void resetVisualization(bool deleteCurrentVisualization);
 

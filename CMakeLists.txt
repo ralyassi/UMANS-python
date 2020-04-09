@@ -35,7 +35,7 @@ include_directories( ./src/ ./src/Engine/ )
 
 # === Include the GUI application (which requires Qt)?
 
-option(UMANS_USE_GUI_APPLICATION "Include a GUI demo application (which relies on Qt)" OFF)
+option(UMANS_USE_GUI_APPLICATION "Include a GUI demo application (which relies on Qt)" ON)
 
 # === Use multithreading?
 
@@ -61,17 +61,17 @@ add_library(Engine STATIC ${src_Engine})
 # === Console application
 
 if (WIN32)
-	add_executable(UMANS_ConsoleApplication_Windows ${src_ConsoleApplication})
-	target_link_libraries(UMANS_ConsoleApplication_Windows Engine)
+	add_executable(UMANS-ConsoleApplication-Windows ${src_ConsoleApplication})
+	target_link_libraries(UMANS-ConsoleApplication-Windows Engine)
 else()
-	add_executable(UMANS_ConsoleApplication_Linux  ${src_ConsoleApplication})
-	target_link_libraries(UMANS_ConsoleApplication_Linux Engine)
+	add_executable(UMANS-ConsoleApplication-Linux  ${src_ConsoleApplication})
+	target_link_libraries(UMANS-ConsoleApplication-Linux Engine)
 endif()
 
 # === Dynamic library (e.g. a DLL on Windows) to include into other programs
 
-add_library(UMANS_Library SHARED ${src_Library})
-target_link_libraries(UMANS_Library Engine)
+add_library(UMANS-Library SHARED ${src_Library})
+target_link_libraries(UMANS-Library Engine)
 
 # === Qt demo project (if enabled)
 
@@ -90,16 +90,16 @@ if (UMANS_USE_GUI_APPLICATION)
 	qt5_add_resources(UI_RESOURCES_RCC ${UI_RESOURCES})
 
 	# --- define the project itself
-	add_executable(UMANS_QtDemo src/QtDemo/main.cpp ${src_QtDemo} ${UI_RESOURCES_RCC})
+	add_executable(UMANS-GUI src/QtDemo/main.cpp ${src_QtDemo} ${UI_RESOURCES_RCC})
 
 	# --- the project depends on some libraries
-	target_link_libraries(UMANS_QtDemo Engine Qt5::Widgets opengl32.lib glu32.lib)
+	target_link_libraries(UMANS-GUI Engine Qt5::Widgets opengl32.lib glu32.lib)
 
 	# --- post-build command: copy the required Qt DLLs, to prevent runtime errors
-	add_custom_command(TARGET UMANS_QtDemo POST_BUILD
-		COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:Qt5::Core> $<TARGET_FILE_DIR:UMANS_QtDemo>
-		COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:Qt5::Gui> $<TARGET_FILE_DIR:UMANS_QtDemo>
-		COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:Qt5::Widgets> $<TARGET_FILE_DIR:UMANS_QtDemo>
+	add_custom_command(TARGET UMANS-GUI POST_BUILD
+		COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:Qt5::Core> $<TARGET_FILE_DIR:UMANS-GUI>
+		COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:Qt5::Gui> $<TARGET_FILE_DIR:UMANS-GUI>
+		COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:Qt5::Widgets> $<TARGET_FILE_DIR:UMANS-GUI>
 		)
 
 endif (UMANS_USE_GUI_APPLICATION)
