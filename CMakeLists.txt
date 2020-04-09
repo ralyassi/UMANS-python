@@ -28,7 +28,7 @@ file( GLOB_RECURSE src_All src/*)
 file( GLOB_RECURSE src_Engine src/Engine/* src/3rd-party/* )
 file( GLOB_RECURSE src_Library src/Library/* )
 file( GLOB_RECURSE src_ConsoleApplication src/ConsoleApplication/* )
-file( GLOB_RECURSE src_QtDemo src/QtDemo/* )
+file( GLOB_RECURSE src_GUI src/GUI/* )
 
 # --- ensure that certain directories are recognized in "#include <...>" lines
 include_directories( ./src/ ./src/Engine/ )
@@ -86,11 +86,11 @@ if (UMANS_USE_GUI_APPLICATION)
 	find_package(Qt5 COMPONENTS Core Widgets REQUIRED)
 
 	# --- include the Qt resources, so that the application icon gets shown
-	set(UI_RESOURCES src/QtDemo/UMANSQtGuiApplication.qrc )
+	set(UI_RESOURCES src/GUI/UMANSQtGuiApplication.qrc )
 	qt5_add_resources(UI_RESOURCES_RCC ${UI_RESOURCES})
 
 	# --- define the project itself
-	add_executable(UMANS-GUI src/QtDemo/main.cpp ${src_QtDemo} ${UI_RESOURCES_RCC})
+	add_executable(UMANS-GUI src/GUI/main.cpp ${src_GUI} ${UI_RESOURCES_RCC})
 
 	# --- the project depends on some libraries
 	target_link_libraries(UMANS-GUI Engine Qt5::Widgets opengl32.lib glu32.lib)

@@ -15,7 +15,7 @@
   </property>
   <property name="windowIcon">
    <iconset resource="UMANSQtGuiApplication.qrc">
-    <normaloff>:/QtDemo/Resources/ApplicationIcon.png</normaloff>:/QtDemo/Resources/ApplicationIcon.png</iconset>
+    <normaloff>:/GUI/Resources/ApplicationIcon.png</normaloff>:/GUI/Resources/ApplicationIcon.png</iconset>
   </property>
   <layout class="QHBoxLayout" name="horizontalLayout">
    <property name="spacing">
@@ -583,7 +583,7 @@
        <string/>
       </property>
       <property name="pixmap">
-       <pixmap resource="UMANSQtGuiApplication.qrc">:/QtDemo/Resources/ApplicationLogo.png</pixmap>
+       <pixmap resource="UMANSQtGuiApplication.qrc">:/GUI/Resources/ApplicationLogo.png</pixmap>
       </property>
       <property name="scaledContents">
        <bool>false</bool>
@@ -605,7 +605,7 @@
        <string/>
       </property>
       <property name="pixmap">
-       <pixmap resource="UMANSQtGuiApplication.qrc">:/QtDemo/Resources/InriaLogo.png</pixmap>
+       <pixmap resource="UMANSQtGuiApplication.qrc">:/GUI/Resources/InriaLogo.png</pixmap>
       </property>
       <property name="scaledContents">
        <bool>true</bool>
