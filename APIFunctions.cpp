@@ -28,7 +28,6 @@
 #include <omp.h>
 #include <cstring>
 #include <string>
-#include <unistd.h>
 
 extern "C"
 {
