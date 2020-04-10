@@ -1,5 +1,5 @@
 /* UMANS: Unified Microscopic Agent Navigation Simulator
-** Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettré
+** Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettrï¿½
 **
 ** This program is free software: you can redistribute it and/or modify
 ** it under the terms of the GNU General Public License as published by
@@ -23,12 +23,11 @@
 #ifdef WIN32
 #define API_FUNCTION __declspec(dllexport) 
 #else
-#define API_FUNCTION __attribute__((visibility("default")))
+#define API_FUNCTION 
 #endif
 #endif
 
-extern "C"
-{
+extern "C"{
 	/// <summary>A struct that describes the status of a single agent in the simulation.
 	/// This struct is used for communication between the UMANS library and external applications.</summary>
 	struct AgentData
@@ -52,7 +51,7 @@ extern "C"
 	/// <summary>Sets up a simulation based on a configuration file. 
 	/// After this function call, the simulation will be ready for its first time step.</summary>
 	/// <returns>true if the operation was successful; false otherwise, e.g. if the configuration file is invalid.</returns>
-	API_FUNCTION bool StartSimulation(const char* configFileName, int nrThreads);
+	API_FUNCTION  bool StartSimulation(const char* configFileName, int nrThreads);
 
 	/// <summary>Gets the step size of the simulation, in seconds.</summary>
 	/// <param ref="result_dt">[out] Will store the step size of the simulation.</param>

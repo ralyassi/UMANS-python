@@ -20,7 +20,7 @@
 
 cmake_minimum_required( VERSION 2.8 )
 project( UMANS )
-set (CMAKE_CXX_STANDARD 14)
+set (CMAKE_CXX_STANDARD 17)
 
 #set(EXECUTABLE_OUTPUT_PATH bin/${CMAKE_BUILD_TYPE})
 
@@ -51,7 +51,7 @@ endif (UMANS_USE_MULTITHREADING)
 # === Linux compatibility compiler option
 
 if (NOT MSVC)
-	add_definitions(-fPIC)
+	add_definitions(-O3 -lstdc++fs -fPIC -shared)
 endif() 
 
 # === Engine project: a static library that performs the simulation

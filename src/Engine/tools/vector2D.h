@@ -1,5 +1,5 @@
 /* UMANS: Unified Microscopic Agent Navigation Simulator
-** Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettré
+** Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettrï¿½
 **
 ** This program is free software: you can redistribute it and/or modify
 ** it under the terms of the GNU General Public License as published by
@@ -238,7 +238,7 @@ inline bool isPointRightOfLine(const Vector2D& p, const Vector2D& la, const Vect
 
 #pragma endregion
 
-inline Vector2D clamp(const Vector2D& v, float maxLength)
+inline Vector2D clampVector(const Vector2D& v, float maxLength)
 {
 	float mag = v.magnitude();
 	if (mag <= maxLength)
