@@ -53,27 +53,31 @@ float FOEAvoidance::GetCost(const Vector2D& velocity, Agent* agent, const WorldB
 	
 	const Vector2D& Position = agent->getPosition();
 	const Vector2D& Vnorm = velocity.getnormalized();
-	Matrix R(Vector2D(Vnorm.y(), -Vnorm.x()), Vnorm);
+	Matrix R(Vector2D(Vnorm.y, -Vnorm.x), Vnorm);
 	const Matrix& RT = R.GetTransposed();
+	const float rangeSquared = range_ * range_;
+	const auto& neighbors = agent->getNeighbors();
 
 	float Cost = 0;
-	const auto& neighbors = agent->getNeighborSubsetInRange(range_);
 
 	// check neighboring agents
 	for (const PhantomAgent& neighbor : neighbors.first)
 	{
+		if (distanceSquared(Position, neighbor.position) > rangeSquared)
+			continue;
+
 		Vector2D Vel = RT * (neighbor.velocity - velocity);
 		Vector2D Pos = RT * (neighbor.position - Position);
 
-		if (Pos.y() < MIN_DISTANCE || Vel.y() > -MIN_VELOCITY)
+		if (Pos.y < MIN_DISTANCE || Vel.y > -MIN_VELOCITY)
 			continue;
 
-		float xf = Vel.x() / Vel.y();
-		float xg = Pos.x() / Pos.y();
+		float xf = Vel.x / Vel.y;
+		float xg = Pos.x / Pos.y;
 		float dx = xg - xf;
-		float ttc = -Pos.y() / Vel.y();
+		float ttc = -Pos.y / Vel.y;
 
-		float sigma = (float)(((agent->getRadius() + neighbor.realAgent->getRadius()) / Pos.y()) / log(10));
+		float sigma = (float)(((agent->getRadius() + neighbor.realAgent->getRadius()) / Pos.y) / log(10));
 
 		float localCost = Importance(ttc)*exp(-abs(dx) / sigma);
 
@@ -93,30 +97,34 @@ Vector2D FOEAvoidance::GetGradient(const Vector2D& velocity, Agent* agent, const
 
 	const Vector2D& Position = agent->getPosition();
 	const Vector2D& Vnorm = velocity.getnormalized();
-	Matrix R(Vector2D(Vnorm.y(), -Vnorm.x()), Vnorm);
+	Matrix R(Vector2D(Vnorm.y, -Vnorm.x), Vnorm);
 	const Matrix& RT = R.GetTransposed();
+	const float rangeSquared = range_ * range_;
+	const auto& neighbors = agent->getNeighbors();
 
 	float gradtheta = 0, gradv = 0;
-	const auto& neighbors = agent->getNeighborSubsetInRange(range_);
 
 	// check neighboring agents
 	for (const PhantomAgent& neighbor : neighbors.first)
 	{
+		if (distanceSquared(Position, neighbor.position) > rangeSquared)
+			continue;
+
 		Vector2D Vel = RT * (neighbor.velocity - velocity);
 		Vector2D Pos = RT * (neighbor.position - Position);
 
-		if (Pos.y() < MIN_DISTANCE || Vel.y() > -MIN_VELOCITY)
+		if (Pos.y < MIN_DISTANCE || Vel.y > -MIN_VELOCITY)
 			continue;
 
-		float xf = Vel.x() / Vel.y();
-		float xg = Pos.x() / Pos.y();
+		float xf = Vel.x / Vel.y;
+		float xg = Pos.x / Pos.y;
 		float dx = xg - xf;
-		float ttc = -Pos.y() / Vel.y();
+		float ttc = -Pos.y / Vel.y;
 
-		float sigma = (float)(((agent->getRadius() + neighbor.realAgent->getRadius()) / Pos.y()) / log(10));
+		float sigma = (float)(((agent->getRadius() + neighbor.realAgent->getRadius()) / Pos.y) / log(10));
 
-		float localgradtheta = Importance(ttc)*exp(-abs(dx) / sigma) * sgn(dx)*(xf*xf - xg * xg - (velocity.magnitude() / (-Vel.y()))) / sigma;
-		float localgradv = Importance(ttc)*exp(-abs(dx) / sigma) * sgn(dx)*(-xf / (-Vel.y())) / sigma;
+		float localgradtheta = Importance(ttc)*exp(-abs(dx) / sigma) * sgn(dx)*(xf*xf - xg * xg - (velocity.magnitude() / (-Vel.y))) / sigma;
+		float localgradv = Importance(ttc)*exp(-abs(dx) / sigma) * sgn(dx)*(-xf / (-Vel.y)) / sigma;
 
 		gradtheta += localgradtheta;
 		gradv += localgradv;

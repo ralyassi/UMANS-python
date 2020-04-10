@@ -51,7 +51,7 @@ public:
 	/// <param name="v1">A 2D vector containing the desired left column of the matrix.</param>
 	/// <param name="v2">A 2D vector containing the desired right column of the matrix.</param>
 	Matrix(const Vector2D& v1, const Vector2D& v2)
-		: a11_(v1.x()), a12_(v2.x()), a21_(v1.y()), a22_(v2.y()) {}
+		: a11_(v1.x), a12_(v2.x), a21_(v1.y), a22_(v2.y) {}
 
 	/// <summary>Computes and returns the transposed version of this Matrix.</summary>
 	/// <returns>A Matrix object similar to the current one, but with a21 and a12 swapped.</return>
@@ -113,12 +113,12 @@ inline Matrix operator*(const Matrix& lhs, const float &rhs)
 
 inline Vector2D operator*(const Matrix& lhs, const Vector2D& rhs)
 {
-	return Vector2D(lhs.a11()*rhs.x() + lhs.a12()*rhs.y(), lhs.a21()*rhs.x() + lhs.a22()*rhs.y());
+	return Vector2D(lhs.a11()*rhs.x + lhs.a12()*rhs.y, lhs.a21()*rhs.x + lhs.a22()*rhs.y);
 }
 
 inline Matrix outerProduct(const Vector2D& lhs, const Vector2D& rhs)
 {
-	return Matrix(lhs.x()*rhs.x(), lhs.x()*rhs.y(), lhs.y()*rhs.x(), lhs.y()*rhs.y());
+	return Matrix(lhs.x*rhs.x, lhs.x*rhs.y, lhs.y*rhs.x, lhs.y*rhs.y);
 }
 
 #endif // LIB_MATRIX_H

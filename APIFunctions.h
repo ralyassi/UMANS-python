@@ -34,13 +34,17 @@
 		/// The unique ID of the agent.
 		int id;
 		/// The x coordinate of the agent at the current time.
-		float x;
+		float position_x;
 		/// The y coordinate of the agent at the current time.
-		float y;
+		float position_y;
 		/// The x component of the agent's velocity at the current time.
-		float vx;
+		float velocity_x;
 		/// The y component of the agent's velocity at the current time.
-		float vy;
+		float velocity_y;
+		/// The x component of the agent's viewing direction at the current time.
+		float viewingDirection_x;
+		/// The y component of the agent's viewing direction at the current time.
+		float viewingDirection_y;
 	};
 
 	/// <summary>Sets up a simulation based on a configuration file. 

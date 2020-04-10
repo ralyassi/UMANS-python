@@ -48,16 +48,16 @@ NeighborList WorldToric::ComputeNeighbors(const Vector2D& position, float search
 	NeighborList result;
 	computeNeighbors_Displaced(position, Vector2D(0, 0), search_radius, queryingAgent, result);
 
-	if (position.x() - search_radius < -0.5*width_)
+	if (position.x - search_radius < -0.5*width_)
 		computeNeighbors_Displaced(position, Vector2D(width_, 0), search_radius, queryingAgent, result);
 	
-	if (position.x() + search_radius > 0.5*width_)
+	if (position.x + search_radius > 0.5*width_)
 		computeNeighbors_Displaced(position, Vector2D(-width_, 0), search_radius, queryingAgent, result);
 	
-	if (position.y() - search_radius < -0.5*height_)
+	if (position.y - search_radius < -0.5*height_)
 		computeNeighbors_Displaced(position, Vector2D(0, height_), search_radius, queryingAgent, result);
 
-	if (position.x() + search_radius > 0.5*height_)
+	if (position.x + search_radius > 0.5*height_)
 		computeNeighbors_Displaced(position, Vector2D(0, -height_), search_radius, queryingAgent, result);
 
 	return result;
@@ -77,15 +77,15 @@ void WorldToric::DoStep_MoveAllAgents()
 		agent->UpdateVelocityAndPosition(delta_time_);
 		
 		// if the agent has crossed the bounding rectangle, warp it to the other side
-		float x = agent->getPosition().x();
-		float y = agent->getPosition().y();
+		float x = agent->getPosition().x;
+		float y = agent->getPosition().y;
 		if (x > halfWidth)
 			x -= width_;
 		else if (x < -halfWidth)
 			x += width_;
-		if (y > halfWidth)
+		if (y > halfHeight)
 			y -= height_;
-		else if (y < -halfWidth)
+		else if (y < -halfHeight)
 			y += height_;
 
 		agent->setPosition(Vector2D(x,y));

@@ -57,12 +57,10 @@ bool CostFunctionParameters::ReadString(const std::string &name, std::string &va
 
 bool CostFunctionParameters::ReadVector2D(const std::string &nameX, const std::string &nameY, Vector2D &value) const
 {
-	float x, y;
-	if (!ReadFloat(nameX, x))
+	if (!ReadFloat(nameX, value.x))
 		return false;
-	if (!ReadFloat(nameY, y))
+	if (!ReadFloat(nameY, value.y))
 		return false;
 
-	value.set(x, y);
 	return true;
 }

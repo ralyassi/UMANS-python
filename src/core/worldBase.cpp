@@ -64,7 +64,7 @@ std::vector<const Agent*> WorldBase::computeNeighboringAgents_Flat(const Vector2
 std::vector<LineSegment2D> WorldBase::computeNeighboringObstacles_Flat(const Vector2D& position, float search_radius) const
 {
 	// TODO: implement more efficient neighbor search for obstacles
-
+	const float radiusSquared = search_radius * search_radius;
 	std::vector<LineSegment2D> result;
 
 	// loop over all obstacle edges
@@ -73,7 +73,7 @@ std::vector<LineSegment2D> WorldBase::computeNeighboringObstacles_Flat(const Vec
 		for (const auto& edge : obs.GetEdges())
 		{
 			// if this line segment is clsoe enough, add it to the result
-			if (distanceToLine(position, edge.first, edge.second, true) <= search_radius)
+			if (distanceToLineSquared(position, edge.first, edge.second, true) <= radiusSquared)
 				result.push_back(edge);
 		}
 	}

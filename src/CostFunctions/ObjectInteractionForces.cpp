@@ -25,15 +25,24 @@
 
 Vector2D ObjectInteractionForces::ComputeForce(Agent* agent, const WorldBase * world) const
 {
+	const Vector2D& Position = agent->getPosition();
+	const float rangeSquared = range_ * range_;
+
 	// loop over all neighbors; sum up the forces per neighbor
 	Vector2D AgentForces(0, 0);
-	const auto& neighbors = agent->getNeighborSubsetInRange(range_);
+	const auto& neighbors = agent->getNeighbors();
 	for (const PhantomAgent& other : neighbors.first)
-		AgentForces += ComputeAgentInteractionForce(agent, other);
+	{
+		if (distanceSquared(other.position, Position) <= rangeSquared)
+			AgentForces += ComputeAgentInteractionForce(agent, other);
+	}
 
 	Vector2D ObstacleForces(0, 0);
 	for (const LineSegment2D& obs : neighbors.second)
-		ObstacleForces += ComputeObstacleInteractionForce(agent, obs);
+	{
+		if (distanceToLineSquared(Position, obs.first, obs.second, true) <= rangeSquared)
+			ObstacleForces += ComputeObstacleInteractionForce(agent, obs);
+	}
 
 	return AgentForces + ObstacleForces;
 }

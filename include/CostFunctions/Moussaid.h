@@ -56,7 +56,7 @@ public:
 	void parseParameters(const CostFunctionParameters & params) override;
 
 private:
-	float getDistanceToCollisionAtPreferredSpeed(const Vector2D& direction, const Agent* agent, const NeighborList& neighbors) const;
+	float getDistanceToCollisionAtPreferredSpeed(const Vector2D& direction, const Agent* agent) const;
 };
 
 #endif //LIB_MOUSSAID_H

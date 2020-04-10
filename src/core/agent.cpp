@@ -73,16 +73,20 @@ void Agent::UpdateVelocityAndPosition(float dt)
 	// The concept of a "relaxation time" is already part of the policy. 
 	// So, we may assume that next_velocity_ can be used immediately, without interpolation.
 	velocity_without_forces_ = next_velocity_;
-	velocity_ = next_velocity_;
-
-	// update the viewing direction, which ignores contact forces
-	if (velocity_without_forces_.sqrMagnitude() > 0.01)
-		viewing_direction_ = velocity_without_forces_.getnormalized();
 
 	// apply forces
 	const float mass = 80.0f; // TODO: parameter?
 	const auto& acceleration_forces = contact_forces_ / mass;
-	velocity_ = velocity_ + (acceleration_forces * dt);
+	velocity_ = velocity_without_forces_ + (acceleration_forces * dt);
+
+	// update the viewing direction:
+	// a) as a weighted average of the preferred and actual velocity
+	const auto& vDiff = (2 * velocity_ + preferred_velocity_) / 3;
+	if (vDiff.sqrMagnitude() > 0.01)
+		viewing_direction_ = vDiff.getnormalized();
+	// b) based on the velocity that ignores contact forces
+	//if (velocity_without_forces_.sqrMagnitude() > 0.01)
+	//	viewing_direction_ = velocity_without_forces_.getnormalized();
 
 	// update the position
 	position_ = position_ + (velocity_ * dt);
@@ -91,28 +95,6 @@ void Agent::UpdateVelocityAndPosition(float dt)
 #pragma endregion
 
 #pragma region [Advanced getters]
-
-NeighborList Agent::getNeighborSubsetInRange(float range) const
-{
-	NeighborList result;
-
-	// add all neighboring agents in range
-	const float sqrRange = range * range;
-	for (const auto& neighbor : neighbors_.first)
-	{
-		if ((neighbor.position - position_).sqrMagnitude() <= sqrRange)
-			result.first.push_back(neighbor);
-	}
-
-	// add all neighboring obstacles in range
-	for (const auto& neighbor : neighbors_.second)
-	{
-		if (distanceToLine(position_, neighbor.first, neighbor.second, true) <= range)
-			result.second.push_back(neighbor);
-	}
-
-	return result;
-}
 
 bool Agent::hasReachedGoal() const
 {

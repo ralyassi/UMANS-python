@@ -53,8 +53,8 @@ private:
 		//  "if/else's" are actually solved at compile time.
 		inline double kdtree_get_pt(const size_t idx, const size_t dim) const
 		{
-			if (dim == 0) return agentPositions[idx].second.x();
-			else return agentPositions[idx].second.y();
+			if (dim == 0) return agentPositions[idx].second.x;
+			else return agentPositions[idx].second.y;
 		}
 
 		// Optional bounding-box computation: return false to default to a standard bbox computation loop.
