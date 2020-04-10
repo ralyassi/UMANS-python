@@ -1,5 +1,5 @@
 /* UMANS: Unified Microscopic Agent Navigation Simulator
-** Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettré
+** Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettrï¿½
 **
 ** This program is free software: you can redistribute it and/or modify
 ** it under the terms of the GNU General Public License as published by
@@ -28,8 +28,7 @@
 
 namespace HelperFunctions
 {
-	typedef std::chrono::time_point<std::chrono::steady_clock> Timestamp;
-
+	typedef std::chrono::time_point<std::chrono::high_resolution_clock> Timestamp;
 	Timestamp GetCurrentTime();
 	double GetIntervalMilliseconds(const Timestamp& startTime, const Timestamp& endTime);
 	
