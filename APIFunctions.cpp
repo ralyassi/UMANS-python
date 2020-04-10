@@ -28,6 +28,7 @@
 #include <omp.h>
 #include <cstring>
 #include <string>
+#include <clocale>
 
 extern "C"
 {
