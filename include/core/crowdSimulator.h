@@ -1,5 +1,5 @@
 /* UMANS: Unified Microscopic Agent Navigation Simulator
-** Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettré
+** Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettrï¿½
 **
 ** This program is free software: you can redistribute it and/or modify
 ** it under the terms of the GNU General Public License as published by
@@ -60,7 +60,7 @@ public:
   /// This affects whether or not the program will try to print progress information to the console.</param>
   /// <returns>A pointer to new CrowdSimulator object, or nullptr if the loading failed for any reason.</returns>
   static CrowdSimulator* FromConfigFile(const std::string& filename, bool isConsoleApplication);
-
+  
   /// <summary>Destroys this CrowdSimulator object.</summary>
   ~CrowdSimulator();
 

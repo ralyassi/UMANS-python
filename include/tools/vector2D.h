@@ -1,5 +1,5 @@
 /* UMANS: Unified Microscopic Agent Navigation Simulator
-** Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettré
+** Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettrï¿½
 **
 ** This program is free software: you can redistribute it and/or modify
 ** it under the terms of the GNU General Public License as published by
@@ -219,7 +219,7 @@ inline float counterClockwiseAngle(const Vector2D& va, const Vector2D& vb)
 
 #pragma endregion
 
-template<typename T> T clamp(T v, T min, T max)
+template<typename T> T v2D_clamp(T v, T min, T max)
 {
 	if (v < min) 
 		return min;
@@ -228,7 +228,7 @@ template<typename T> T clamp(T v, T min, T max)
 	return v;
 }
 
-inline Vector2D clamp(const Vector2D& v, float maxLength)
+inline Vector2D v2D_clamp(const Vector2D& v, float maxLength)
 {
 	float mag = v.magnitude();
 	if (mag <= maxLength)

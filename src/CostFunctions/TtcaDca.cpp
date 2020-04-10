@@ -1,5 +1,5 @@
 /* UMANS: Unified Microscopic Agent Navigation Simulator
-** Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettré
+** Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettrï¿½
 **
 ** This program is free software: you can redistribute it and/or modify
 ** it under the terms of the GNU General Public License as published by
@@ -229,7 +229,7 @@ Vector2D TtcaDca::GetGradient(const Vector2D& velocity, Agent* agent, const Worl
 	GradS += GradThS_movement.second;
 
 	// clamp the change in angle
-	//GradTh = clamp(GradTh, -1.f, 1.f);
+	//GradTh = v2D_clamp(GradTh, -1.f, 1.f);
 	
 	Vector2D Gradient;
 

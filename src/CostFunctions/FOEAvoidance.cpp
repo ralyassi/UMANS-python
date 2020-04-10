@@ -1,5 +1,5 @@
 /* UMANS: Unified Microscopic Agent Navigation Simulator
-** Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettré
+** Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettrï¿½
 **
 ** This program is free software: you can redistribute it and/or modify
 ** it under the terms of the GNU General Public License as published by
@@ -42,7 +42,7 @@ float Importance(float ttc)
 
 	float t0 = 5, I0 = 10, a = -I0 / t0;
 	float I = a * ttc + I0;
-	return clamp(I, 0.1f, 10.f);
+	return v2D_clamp(I, 0.1f, 10.f);
 	//return 1;
 }
 
@@ -125,9 +125,9 @@ Vector2D FOEAvoidance::GetGradient(const Vector2D& velocity, Agent* agent, const
 	// TODO: check neighboring obstacles
 	// ...
 
-	gradtheta = clamp(gradtheta, -0.1f, 0.1f);
+	gradtheta = v2D_clamp(gradtheta, -0.1f, 0.1f);
 	//gradtheta = -gradtheta;
-	//gradv = clamp(gradv, -1.f, 1.f);
+	//gradv = v2D_clamp(gradv, -1.f, 1.f);
 	//gradv = 0;
 
 	return -1 * R*(velocity.magnitude()*Vector2D(sin(gradtheta), 1 - cos(gradtheta)) + Vector2D(0, gradv));

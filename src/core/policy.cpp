@@ -1,5 +1,5 @@
 /* UMANS: Unified Microscopic Agent Navigation Simulator
-** Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettré
+** Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettrï¿½
 **
 ** This program is free software: you can redistribute it and/or modify
 ** it under the terms of the GNU General Public License as published by
@@ -61,10 +61,10 @@ Vector2D Policy::ComputeNewVelocity(Agent* agent, WorldBase * world)
 	}
 
 	// clamp to a maximum acceleration
-	acceleration = clamp(acceleration, agent->getMaximumAcceleration());
+	acceleration = v2D_clamp(acceleration, agent->getMaximumAcceleration());
 
 	// use this to compute a new velocity, clamped to a maximum speed
-	return clamp(currentVelocity + acceleration * dt, agent->getMaximumSpeed());
+	return v2D_clamp(currentVelocity + acceleration * dt, agent->getMaximumSpeed());
 }
 
 Vector2D Policy::getAccelerationFromGradient(Agent* agent, WorldBase * world)

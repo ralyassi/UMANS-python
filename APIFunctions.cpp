@@ -1,5 +1,5 @@
 /* UMANS: Unified Microscopic Agent Navigation Simulator
-** Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettré
+** Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettrï¿½
 **
 ** This program is free software: you can redistribute it and/or modify
 ** it under the terms of the GNU General Public License as published by
@@ -26,21 +26,29 @@
 #include <core/crowdSimulator.h>
 #include <algorithm>
 #include <omp.h>
+#include <cstring>
+#include <string>
+#include <unistd.h>
 
-extern "C" {
-
+extern "C"
+{
 	CrowdSimulator* cs;
 	AgentData* agentData;
 	size_t agentDataSize;
 
 	API_FUNCTION bool StartSimulation(const char* configFileName, int numberOfThreads)
 	{
+    	std::setlocale(LC_NUMERIC, "en_US.UTF-8");
+
 		omp_set_num_threads(numberOfThreads);
 
 		// initialize a new crowd simulation; we'll fill it with the contents of the given config file
 		cs = CrowdSimulator::FromConfigFile(configFileName, false);
 		if (cs == nullptr)
+		{
 			return false;
+		}
+
 
 		cs->GetWorld()->SetNumberOfThreads(numberOfThreads);
 
