@@ -42,13 +42,6 @@ namespace HelperFunctions
 	{
 		return std::chrono::duration_cast<std::chrono::nanoseconds>(endTime - startTime).count() / 1000000.0;
 	}
-
-	double GetRandomNumber(double minValue, double maxValue)
-	{
-		int range = (int)((maxValue - minValue) * 1000);
-		double val = (std::rand() % range) / 1000.0;
-		return minValue + val;
-	}
 	
 	std::vector<std::string> SplitString(const std::string& str, const char delim)
 	{
@@ -117,57 +110,6 @@ namespace HelperFunctions
 		std::stringstream ss;
 		ss << std::setw(length) << std::setfill('0') << value;
 		return ss.str();
-	}
-
-	/* 
-	 * Source: https://gist.github.com/kuathadianto/
-	 * H(Hue): 0 - 360 degree (integer)
-	 * S(Saturation): 0 - 1.00 (double)
-	 * V(Value): 0 - 1.00 (double)
-	 *
-	 * output[3]: Output, array size 3, int
-	 */
-	void HSVtoRGB(int H, double S, double V, int output[3])
-	{
-		double C = S * V;
-		double X = C * (1 - abs(fmod(H / 60.0, 2) - 1));
-		double m = V - C;
-		double Rs, Gs, Bs;
-
-		if (H >= 0 && H < 60) {
-			Rs = C;
-			Gs = X;
-			Bs = 0;
-		}
-		else if (H >= 60 && H < 120) {
-			Rs = X;
-			Gs = C;
-			Bs = 0;
-		}
-		else if (H >= 120 && H < 180) {
-			Rs = 0;
-			Gs = C;
-			Bs = X;
-		}
-		else if (H >= 180 && H < 240) {
-			Rs = 0;
-			Gs = X;
-			Bs = C;
-		}
-		else if (H >= 240 && H < 300) {
-			Rs = X;
-			Gs = 0;
-			Bs = C;
-		}
-		else {
-			Rs = C;
-			Gs = 0;
-			Bs = X;
-		}
-
-		output[0] = (int)((Rs + m) * 255);
-		output[1] = (int)((Gs + m) * 255);
-		output[2] = (int)((Bs + m) * 255);
 	}
 
 	bool DirectoryExists(const std::string &dirname)

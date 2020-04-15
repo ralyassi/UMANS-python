@@ -25,6 +25,8 @@
 #include <vector>
 #include <tools/vector2D.h>
 
+/// <summary>A wrapper for a 2D polygon defined by a list of Vector2D points.</summary>
+/// <details>Upon creation, a Polygon2D object pre-computes a list of edges *and* a triangulation.</details>
 class Polygon2D
 {
 private:
@@ -33,11 +35,16 @@ private:
 	std::vector<size_t> triangleIndices;
 
 public:
-	Polygon2D(const std::vector<Vector2D> & vertices);
+	/// <summary>Creates a Polygon2D with the given vertices.</summary>
+	Polygon2D(const std::vector<Vector2D>& vertices);
 
+	/// <summary>Returns the vertices of this Polygon2D.</summary>
 	inline const std::vector<Vector2D>& GetVertices() const { return vertices_; }
+	/// <summary>Returns the edges of this Polygon2D.</summary>
 	inline const std::vector<LineSegment2D>& GetEdges() const { return edges_; }
 
+	/// <summary>Creates and returns a triangulation of this Polygon2D. 
+	/// The triangle indices have been precomputed; this method only converts these triangles to actual objects.</summary>
 	std::vector<std::vector<Vector2D>> GetTriangles() const;
 
 private:

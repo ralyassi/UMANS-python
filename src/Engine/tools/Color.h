@@ -39,6 +39,64 @@ struct Color
 
 	/// Creates a Color with the given R, G, B, and A components.
 	Color(unsigned short r, unsigned short g, unsigned short b, unsigned short a=255) : r(r), g(g), b(b), a(a) {}
+
+	/// <summary>Creates a Color based on HSV (Hue, Saturation, Value) values.</summary>
+	/// <details>Source: https://gist.github.com/kuathadianto/. </details>
+	/// <param name="H">The H (Hue) component of the color, between 0 and 360.</param>
+	/// <param name="S">The S (Saturation) component of the color, between 0 and 1.</param>
+	/// <param name="V">The V (Vaue) component of the color, between 0 and 1.</param>
+	/// <returns>A Color with RGB values that constitute the same color as the given HSV values.</returns>
+	static Color FromHSV(int H, double S, double V)
+	{
+		H = H % 360;
+
+		double C = S * V;
+		double X = C * (1 - abs(fmod(H / 60.0, 2) - 1));
+		double m = V - C;
+		double Rs, Gs, Bs;
+
+		if (H < 60) // red --> yellow
+		{ 
+			Rs = C;
+			Gs = X;
+			Bs = 0;
+		}
+		else if (H < 120) // yellow --> green
+		{ 
+			Rs = X;
+			Gs = C;
+			Bs = 0;
+		}
+		else if (H < 180) // green --> cyan
+		{ 
+			Rs = 0;
+			Gs = C;
+			Bs = X;
+		}
+		else if (H < 240) // cyan --> blue
+		{ 
+			Rs = 0;
+			Gs = X;
+			Bs = C;
+		}
+		else if (H < 300) // blue --> magenta
+		{ 
+			Rs = X;
+			Gs = 0;
+			Bs = C;
+		}
+		else // magenta --> red
+		{ 
+			Rs = C;
+			Gs = 0;
+			Bs = X;
+		}
+
+		return Color(
+			(int)((Rs + m) * 255),
+			(int)((Gs + m) * 255),
+			(int)((Bs + m) * 255));
+	}
 };
 
 #endif //COLOR_H
