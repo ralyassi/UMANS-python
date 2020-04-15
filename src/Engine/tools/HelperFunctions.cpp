@@ -184,18 +184,28 @@ namespace HelperFunctions
 
 	bool CreateDirectoryIfNonExistent(const std::string& dirname)
 	{
-		// if the directory does not yet exist, try to create it
-		if (!DirectoryExists(dirname))
+		// if dirname contains a sequence of folders, try to create it step by step
+		size_t index = dirname.find_first_of("/");
+		do
 		{
-			int nError = 0;
+			const std::string& dirpart = dirname.substr(0, index);
+
+			// if the directory does not yet exist, try to create it
+			if (!DirectoryExists(dirpart))
+			{
+				int nError = 0;
 #if defined(_WIN32)
-			nError = _mkdir(dirname.c_str()); // can be used on Windows
+				nError = _mkdir(dirpart.c_str()); // can be used on Windows
 #else 
-			mode_t nMode = 0733;
-			nError = mkdir(dirname.c_str(), nMode); // can be used on non-Windows
+				mode_t nMode = 0733;
+				nError = mkdir(dirpart.c_str(), nMode); // can be used on non-Windows
 #endif
-			return (nError == 0);
-		}
+				if (nError != 0)
+					return false;
+			}
+
+			index = dirname.find_first_of("/", index+1);
+		} while (index != std::string::npos);
 
 		return true;
 	}
