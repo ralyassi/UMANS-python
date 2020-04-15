@@ -36,27 +36,35 @@ Please cite this publication when referring to UMANS in your work.
 To start using UMANS, perform the following steps:
 
 1. Clone or download the code from [our GitLab repository](https://gitlab.inria.fr/OCSR/UMANS/).
-2. Download and install [CMake](https://cmake.org/).
+2. Download and install [Qt](https://www.qt.io/) (optional) and [CMake](https://cmake.org/) (required).
+(Qt is only needed if you want to compile the *UMANS-GUI* application.)
 3. Use CMake to turn the codebase into a programming project for your IDE/compiler of choice. 
+(You can also disable the UMANS-GUI project here. If you disable it, you do not need a Qt installation.)
 4. Compile the code in your IDE/compiler.
-This should build two applications (see the [Main projects](#main-projects) section).
-5. Test the UMANS console application by running it from the command line, with the desired arguments.
+This should build several applications (see the [Main projects](#main-projects) section).
+5. If you have compiled the UMANS-GUI program, run it and see an example simulation in action!
+6. Test the UMANS console application by running it from the command line, with the desired arguments.
 If you run the program without any arguments, it will print more detailed usage instructions.
-6. Inspect the CSV files that the application has produced as output. 
+7. Inspect the CSV files that the application has produced as output. 
 Each CSV file contains the trajectory of one agent in the crowd.
 You could consider using the [ChAOS](https://gitlab.inria.fr/OCSR/ChAOS/) software to visualize the crowd in 3D.
 
 # Main projects
 
 In the source code of UMANS, the simulation engine itself is contained in a static library named *Engine*.
-This library can be used to compile two main applications:
+This library is used by three main applications:
 
 - *UMANS-ConsoleApplication*: A command-line-only program that can run a crowd-simulation scenario and report the results in various ways.
 - *UMANS-Library*: A dynamic library with an API that can be integrated into other software (e.g. as a DLL).
+- *UMANS-GUI*: A demo program with a (Qt) GUI, in which users can change the simulation with basic mouse and keyboard interaction.
 
 # Third-party code / licenses
 
-UMANS includes the following third-party code:
+UMANS relies on the following third-party code:
+
+### Qt
+- Website: https://www.qt.io/
+- License: Open Source (https://doc.qt.io/Qt-5/opensourcelicense.html)
 
 ### nanoflann (kd-trees)
 - Source code: https://github.com/jlblancoc/nanoflann
@@ -69,6 +77,10 @@ UMANS includes the following third-party code:
 ### ORCA (one of the collision-avoidance algorithms in UMANS)
 - Source code: https://github.com/snape/RVO2
 - License: Apache (https://github.com/snape/RVO2/blob/master/LICENSE)
+  
+### earcut (Polygon triangulation)
+- Source code: https://github.com/mapbox/earcut.hpp
+- License: ISC (https://github.com/mapbox/earcut.hpp/blob/master/LICENSE)
 
 # Copyright statement
 
