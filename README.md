@@ -57,7 +57,7 @@ To compile the UMANS codebase on your machine, perform the following steps:
 3. Use CMake to turn the codebase into a programming project for your IDE/compiler of choice. 
 (You can also disable the UMANS-GUI project here. If you disable it, you do not need a Qt installation.)
 4. Compile the code in your IDE/compiler.
-This should build several applications (see the [Main projects](#main-projects) section).
+This should build the three applications mentioned before.
 
 ### Input and output
 
