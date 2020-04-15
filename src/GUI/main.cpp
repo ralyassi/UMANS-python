@@ -22,8 +22,19 @@
 #include "UMANSQtGuiApplication.h"
 #include <QtWidgets/QApplication>
 
+void printBasicInfo()
+{
+	std::cout
+		<< "-----------------------------------------------------" << std::endl
+		<< "UMANS: Unified Microscopic Agent Navigation Simulator" << std::endl
+		<< "Copyright(C) 2018 - 2020 Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettre" << std::endl
+		<< "-----------------------------------------------------" << std::endl << std::endl;
+}
+
 int main(int argc, char *argv[])
 {
+	printBasicInfo(); 
+	
 	QApplication a(argc, argv);
 	UMANSQtGuiApplication w;
 	w.show();
