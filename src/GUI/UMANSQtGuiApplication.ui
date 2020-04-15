@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1250</width>
-    <height>1000</height>
+    <width>1200</width>
+    <height>950</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -82,7 +82,7 @@
       <property name="geometry">
        <rect>
         <x>10</x>
-        <y>350</y>
+        <y>300</y>
         <width>231</width>
         <height>221</height>
        </rect>
@@ -178,7 +178,7 @@
        <property name="font">
         <font>
          <family>Consolas</family>
-         <pointsize>18</pointsize>
+         <pointsize>22</pointsize>
          <weight>50</weight>
          <bold>false</bold>
          <kerning>true</kerning>
@@ -324,11 +324,11 @@
         <x>10</x>
         <y>150</y>
         <width>231</width>
-        <height>81</height>
+        <height>131</height>
        </rect>
       </property>
       <property name="title">
-       <string>Simulation input</string>
+       <string>Simulation input and output</string>
       </property>
       <widget class="QPushButton" name="Button_LoadScenario">
        <property name="geometry">
@@ -346,14 +346,30 @@
         <string>Load scenario (.xml)...</string>
        </property>
       </widget>
+      <widget class="QCheckBox" name="CheckBox_ToggleScreenshots">
+       <property name="geometry">
+        <rect>
+         <x>10</x>
+         <y>100</y>
+         <width>221</width>
+         <height>17</height>
+        </rect>
+       </property>
+       <property name="toolTip">
+        <string>If enabled, the program saves a screenshot of each frame.</string>
+       </property>
+       <property name="text">
+        <string>Make screenshots of frames</string>
+       </property>
+      </widget>
      </widget>
      <widget class="QGroupBox" name="Group_Visualization">
       <property name="geometry">
        <rect>
         <x>10</x>
-        <y>580</y>
+        <y>540</y>
         <width>231</width>
-        <height>111</height>
+        <height>101</height>
        </rect>
       </property>
       <property name="title">
@@ -399,7 +415,7 @@
       <property name="geometry">
        <rect>
         <x>10</x>
-        <y>700</y>
+        <y>660</y>
         <width>231</width>
         <height>221</height>
        </rect>
@@ -413,7 +429,7 @@
          <x>20</x>
          <y>40</y>
          <width>201</width>
-         <height>16</height>
+         <height>20</height>
         </rect>
        </property>
        <property name="text">
@@ -426,7 +442,7 @@
          <x>20</x>
          <y>60</y>
          <width>201</width>
-         <height>16</height>
+         <height>20</height>
         </rect>
        </property>
        <property name="text">
@@ -439,7 +455,7 @@
          <x>20</x>
          <y>170</y>
          <width>201</width>
-         <height>16</height>
+         <height>20</height>
         </rect>
        </property>
        <property name="text">
@@ -452,7 +468,7 @@
          <x>20</x>
          <y>100</y>
          <width>201</width>
-         <height>16</height>
+         <height>20</height>
         </rect>
        </property>
        <property name="text">
@@ -465,7 +481,7 @@
          <x>20</x>
          <y>190</y>
          <width>201</width>
-         <height>16</height>
+         <height>20</height>
         </rect>
        </property>
        <property name="text">
@@ -478,7 +494,7 @@
          <x>10</x>
          <y>150</y>
          <width>211</width>
-         <height>16</height>
+         <height>20</height>
         </rect>
        </property>
        <property name="text">
@@ -491,7 +507,7 @@
          <x>10</x>
          <y>20</y>
          <width>161</width>
-         <height>16</height>
+         <height>20</height>
         </rect>
        </property>
        <property name="text">
@@ -504,7 +520,7 @@
          <x>20</x>
          <y>80</y>
          <width>211</width>
-         <height>16</height>
+         <height>20</height>
         </rect>
        </property>
        <property name="text">
@@ -517,7 +533,7 @@
          <x>20</x>
          <y>120</y>
          <width>201</width>
-         <height>16</height>
+         <height>20</height>
         </rect>
        </property>
        <property name="text">
@@ -525,58 +541,13 @@
        </property>
       </widget>
      </widget>
-     <widget class="QGroupBox" name="Group_Output">
-      <property name="geometry">
-       <rect>
-        <x>10</x>
-        <y>240</y>
-        <width>231</width>
-        <height>101</height>
-       </rect>
-      </property>
-      <property name="title">
-       <string>Simulation output</string>
-      </property>
-      <widget class="QCheckBox" name="CheckBox_ToggleScreenshots">
-       <property name="geometry">
-        <rect>
-         <x>10</x>
-         <y>60</y>
-         <width>221</width>
-         <height>17</height>
-        </rect>
-       </property>
-       <property name="toolTip">
-        <string>If enabled, the program saves a screenshot of each frame.</string>
-       </property>
-       <property name="text">
-        <string>Make screenshots of frames</string>
-       </property>
-      </widget>
-      <widget class="QCheckBox" name="CheckBox_ToggleCSVOutput">
-       <property name="geometry">
-        <rect>
-         <x>10</x>
-         <y>30</y>
-         <width>221</width>
-         <height>17</height>
-        </rect>
-       </property>
-       <property name="toolTip">
-        <string>Whether to write the trajectories of agents to CSV files.</string>
-       </property>
-       <property name="text">
-        <string>Write output to CSV files</string>
-       </property>
-      </widget>
-     </widget>
      <widget class="QLabel" name="Logo_UMANS">
       <property name="geometry">
        <rect>
         <x>10</x>
-        <y>20</y>
+        <y>0</y>
         <width>231</width>
-        <height>121</height>
+        <height>151</height>
        </rect>
       </property>
       <property name="text">
@@ -595,9 +566,9 @@
      <widget class="QLabel" name="Logo_Inria">
       <property name="geometry">
        <rect>
-        <x>54</x>
-        <y>930</y>
-        <width>151</width>
+        <x>60</x>
+        <y>886</y>
+        <width>141</width>
         <height>51</height>
        </rect>
       </property>
@@ -615,6 +586,22 @@
       </property>
       <property name="openExternalLinks">
        <bool>false</bool>
+      </property>
+     </widget>
+     <widget class="QCheckBox" name="CheckBox_ToggleCSVOutput">
+      <property name="geometry">
+       <rect>
+        <x>20</x>
+        <y>220</y>
+        <width>221</width>
+        <height>17</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Whether to write the trajectories of agents to CSV files.</string>
+      </property>
+      <property name="text">
+       <string>Write output to CSV files</string>
       </property>
      </widget>
     </widget>
@@ -643,8 +630,6 @@
  </customwidgets>
  <tabstops>
   <tabstop>Button_LoadScenario</tabstop>
-  <tabstop>CheckBox_ToggleCSVOutput</tabstop>
-  <tabstop>CheckBox_ToggleScreenshots</tabstop>
   <tabstop>Button_Play</tabstop>
   <tabstop>Button_Pause</tabstop>
   <tabstop>Button_Reset</tabstop>
@@ -663,8 +648,8 @@
    <slot>PlaySimulation()</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>1080</x>
-     <y>222</y>
+     <x>1030</x>
+     <y>390</y>
     </hint>
     <hint type="destinationlabel">
      <x>475</x>
@@ -679,8 +664,8 @@
    <slot>PauseSimulation()</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>1160</x>
-     <y>222</y>
+     <x>1110</x>
+     <y>390</y>
     </hint>
     <hint type="destinationlabel">
      <x>309</x>
@@ -695,8 +680,8 @@
    <slot>SetPlaybackMultiplier(int)</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>1230</x>
-     <y>291</y>
+     <x>1180</x>
+     <y>470</y>
     </hint>
     <hint type="destinationlabel">
      <x>482</x>
@@ -711,8 +696,8 @@
    <slot>ZoomToFit()</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>1230</x>
-     <y>452</y>
+     <x>1180</x>
+     <y>600</y>
     </hint>
     <hint type="destinationlabel">
      <x>674</x>
@@ -727,8 +712,8 @@
    <slot>OpenScenarioFileDialog()</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>1230</x>
-     <y>62</y>
+     <x>1180</x>
+     <y>180</y>
     </hint>
     <hint type="destinationlabel">
      <x>798</x>
@@ -743,8 +728,8 @@
    <slot>ResetSimulation()</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>1230</x>
-     <y>222</y>
+     <x>1180</x>
+     <y>390</y>
     </hint>
     <hint type="destinationlabel">
      <x>782</x>
@@ -759,11 +744,11 @@
    <slot>ToggleGrid()</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>1026</x>
-     <y>375</y>
+     <x>1190</x>
+     <y>570</y>
     </hint>
     <hint type="destinationlabel">
-     <x>970</x>
+     <x>949</x>
      <y>376</y>
     </hint>
    </hints>
@@ -775,12 +760,12 @@
    <slot>ToggleCSVOutput()</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>1130</x>
-     <y>278</y>
+     <x>1009</x>
+     <y>230</y>
     </hint>
     <hint type="destinationlabel">
-     <x>499</x>
-     <y>499</y>
+     <x>925</x>
+     <y>230</y>
     </hint>
    </hints>
   </connection>
@@ -791,12 +776,12 @@
    <slot>ToggleScreenshots()</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>1130</x>
-     <y>308</y>
+     <x>978</x>
+     <y>260</y>
     </hint>
     <hint type="destinationlabel">
-     <x>499</x>
-     <y>499</y>
+     <x>889</x>
+     <y>270</y>
     </hint>
    </hints>
   </connection>
