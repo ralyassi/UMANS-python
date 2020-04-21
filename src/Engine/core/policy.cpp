@@ -115,7 +115,7 @@ Vector2D Policy::ComputeContactForces(Agent* agent, WorldBase * world)
 		// check all colliding agents
 		for (const auto& neighborAgent : neighbors.first)
 		{
-			const auto& diff = position - neighborAgent.position;
+			const auto& diff = position - neighborAgent.GetPosition();
 			const float intersectionDistance = radius + neighborAgent.realAgent->getRadius() - diff.magnitude();
 			if (intersectionDistance > 0)
 				totalForce += diff.getnormalized() * (contactForceScale_ * intersectionDistance);

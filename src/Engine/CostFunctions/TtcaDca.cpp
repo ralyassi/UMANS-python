@@ -79,12 +79,13 @@ float TtcaDca::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase *
 	// for each agent of the neighbourhood
 	for (const auto& neighbor : neighbors.first)
 	{
-		if (distanceSquared(neighbor.position, Position) >= rangeSquared)
+		const auto& neighborPos = neighbor.GetPosition();
+		if (distanceSquared(neighborPos, Position) >= rangeSquared)
 			continue;
 
 		// Compute relative velocity and relative position
-		const Vector2D& relPos = neighbor.position - Position;
-		const Vector2D& relVelocity = neighbor.velocity - velocity;
+		const Vector2D& relPos = neighborPos - Position;
+		const Vector2D& relVelocity = neighbor.GetVelocity() - velocity;
 
 		// Only see agents in front of the direction of motion
 		if (relPos.dot(velocity) < 0)
@@ -96,7 +97,7 @@ float TtcaDca::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase *
 			// computing ttc and dca
 			const auto& ttca_dca = ComputeTimeAndDistanceToClosestApproach(
 				Position, velocity, Radius,
-				neighbor.position, neighbor.velocity, neighbor.realAgent->getRadius());
+				neighborPos, neighbor.GetVelocity(), neighbor.realAgent->getRadius());
 
 			if (ttca_dca.first < 0) continue;
 
@@ -146,12 +147,12 @@ Vector2D TtcaDca::GetGradient(const Vector2D& velocity, Agent* agent, const Worl
 	// for each agent of the neighbourhood
 	for (const auto& neighbor : neighbors.first)
     {
-		if (distanceSquared(Position, neighbor.position) > rangeSquared)
+		if (distanceSquared(Position, neighbor.GetPosition()) > rangeSquared)
 			continue;
 		
 		// Compute relative velocity and relative position
-		const Vector2D& relPos = neighbor.position - Position;
-		const Vector2D& relVelocity = neighbor.velocity - velocity;
+		const Vector2D& relPos = neighbor.GetPosition() - Position;
+		const Vector2D& relVelocity = neighbor.GetVelocity() - velocity;
 
 		// Only see agents in front of the direction of motion
 		if (relPos.dot(velocity) < 0)

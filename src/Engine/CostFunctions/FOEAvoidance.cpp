@@ -64,11 +64,11 @@ float FOEAvoidance::GetCost(const Vector2D& velocity, Agent* agent, const WorldB
 	// check neighboring agents
 	for (const PhantomAgent& neighbor : neighbors.first)
 	{
-		if (distanceSquared(Position, neighbor.position) > rangeSquared)
+		if (distanceSquared(Position, neighbor.GetPosition()) > rangeSquared)
 			continue;
 
-		Vector2D Vel = RT * (neighbor.velocity - velocity);
-		Vector2D Pos = RT * (neighbor.position - Position);
+		Vector2D Vel = RT * (neighbor.GetVelocity() - velocity);
+		Vector2D Pos = RT * (neighbor.GetPosition() - Position);
 
 		if (Pos.y < MIN_DISTANCE || Vel.y > -MIN_VELOCITY)
 			continue;
@@ -108,11 +108,11 @@ Vector2D FOEAvoidance::GetGradient(const Vector2D& velocity, Agent* agent, const
 	// check neighboring agents
 	for (const PhantomAgent& neighbor : neighbors.first)
 	{
-		if (distanceSquared(Position, neighbor.position) > rangeSquared)
+		if (distanceSquared(Position, neighbor.GetPosition()) > rangeSquared)
 			continue;
 
-		Vector2D Vel = RT * (neighbor.velocity - velocity);
-		Vector2D Pos = RT * (neighbor.position - Position);
+		Vector2D Vel = RT * (neighbor.GetVelocity() - velocity);
+		Vector2D Pos = RT * (neighbor.GetPosition() - Position);
 
 		if (Pos.y < MIN_DISTANCE || Vel.y > -MIN_VELOCITY)
 			continue;

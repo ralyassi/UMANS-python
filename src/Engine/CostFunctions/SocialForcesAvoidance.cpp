@@ -45,7 +45,7 @@ Vector2D SocialForcesAvoidance::ComputeAgentInteractionForce(const Agent* agent,
 	// This means that the force always points exactly in the opposite direction of R.
 	// The complicated part is finding its *magnitude*.
 
-	const Vector2D& R = agent->getPosition() - other.position;
+	const Vector2D& R = agent->getPosition() - other.GetPosition();
 	float magR = R.magnitude();
 
 	// if the agents are already colliding right now, don't apply any force; we'll do this via contact forces instead
@@ -53,7 +53,7 @@ Vector2D SocialForcesAvoidance::ComputeAgentInteractionForce(const Agent* agent,
 		return Vector2D(0, 0);
 
 	// preferred velocity of the other agent
-	float vb = other.velocity.magnitude();
+	float vb = other.GetVelocity().magnitude();
 	const Vector2D& Eb = other.realAgent->getPreferredVelocity().getnormalized();
 
 	// B = semi-minor axis of an ellipse, describing the repulsive potential,

@@ -37,23 +37,27 @@
 /// Nearest-neighbor queries in WorldBase return results of this type.</summary>
 struct PhantomAgent
 {
-	/// <summary>The agent's position, possibly transposed to match the type of world in which the simulation takes place.</summary>
-	Vector2D position; 
-	
-	/// <summary>The agent's velocity, possibly transposed to match the type of world in which the simulation takes place.</summary>
-	Vector2D velocity;
+private:
+	/// <summary>The amount by which the neighboring Agent's position should be offset, e.g. to account for wrap-around in a toric world.</summary>
+	Vector2D positionOffset;
 
+public:
 	/// <summary>A pointer to the original Agent in the simulation.</summary>
 	const Agent* realAgent;
 
 	/// <summary>Creates a PhantomAgent with the given details.</summary>
-	/// <param name="pos">The position of the PhantomAgent.</param>
-	/// <param name="vel">The velocity of the PhantomAgent.</param>
 	/// <param name="agent">A pointer to the original Agent in the simulation.</param>
-	PhantomAgent(const Vector2D& pos, const Vector2D& vel, const Agent* agent) 
-		: position(pos), velocity(vel), realAgent(agent){}
+	/// <param name="posOffset">The amount by which the neighboring Agent's position should be offset, e.g. to account for wrap-around in a toric world.</param>
+	PhantomAgent(const Agent* agent, const Vector2D& posOffset = Vector2D(0, 0))
+		: realAgent(agent), positionOffset(posOffset) {}
 
 	PhantomAgent() : realAgent(nullptr) {}
+
+	/// <summary>Computes and returns this neighboring agent's position, translated by the offset of this PhantomAgent.</summary>
+	inline Vector2D GetPosition() const { return realAgent->getPosition() + positionOffset; }
+	/// <summary>Returns the velocity of this neighboring agent.</summary>
+	inline Vector2D GetVelocity() const { return realAgent->getVelocity(); }
+
 };
 
 /// <summary>An abstract class describing a world in which a simulation can take place.</summary>

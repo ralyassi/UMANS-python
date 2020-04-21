@@ -107,11 +107,11 @@ namespace ORCALibrary
 		/* Create agent ORCA lines. */
 		for (const PhantomAgent& other : agentNeighbors_)
 		{
-			if (distanceSquared(other.position, position_) > maxDistSq)
+			if (distanceSquared(other.GetPosition(), position_) > maxDistSq)
 				continue;
 
-			const Vector2D& relativePosition = other.position - position_;
-			const Vector2D& relativeVelocity = velocity_ - other.velocity;
+			const Vector2D& relativePosition = other.GetPosition() - position_;
+			const Vector2D& relativeVelocity = velocity_ - other.GetVelocity();
 			const float distSq = relativePosition.sqrMagnitude();
 			const float combinedRadius = radius_ + other.realAgent->getRadius();
 			const float combinedRadiusSq = combinedRadius * combinedRadius;

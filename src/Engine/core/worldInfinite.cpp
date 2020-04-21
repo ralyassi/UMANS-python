@@ -36,7 +36,7 @@ NeighborList WorldInfinite::ComputeNeighbors(const Vector2D& position, float sea
 		const auto& agents = computeNeighboringAgents_Flat(position, search_radius, queryingAgent);
 
 		for (const Agent* agent : agents)
-			phantoms.push_back(PhantomAgent(agent->getPosition(), agent->getVelocity(), agent));
+			phantoms.push_back(PhantomAgent(agent));
 	}
 
 	return { phantoms, computeNeighboringObstacles_Flat(position, search_radius) };
