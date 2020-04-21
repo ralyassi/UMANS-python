@@ -103,6 +103,7 @@ int main( int argc, char * argv[] )
 	CrowdSimulator* cs = CrowdSimulator::FromConfigFile(configFile, true);
 	if (cs != nullptr)
 	{
+		cs->GetWorld()->SetNumberOfThreads(nrThreads);
 		if (outputFolder != "")
 			cs->StartCSVOutput(outputFolder, false); // false = don't save any files until the simulation ends
 		cs->RunSimulationUntilEnd();
