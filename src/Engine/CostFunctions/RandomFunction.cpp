@@ -22,8 +22,6 @@
 #include <CostFunctions/RandomFunction.h>
 #include <core/agent.h>
 
-RandomFunction::RandomFunction() : CostFunction() {}
-
 float RandomFunction::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase * world) const
 {
 	return agent->ComputeRandomNumber(-1, 1);
