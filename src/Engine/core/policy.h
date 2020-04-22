@@ -132,6 +132,9 @@ public:
 	Policy(OptimizationMethod method, SamplingParameters params)
 		: optimizationMethod_(method), samplingParameters_(params) {}
 
+	/// <summary>Destroys this Policy and all cost functions inside it.</summary>
+	~Policy();
+
 	/// <summary>Computes and returns a new velocity for a given agent, using the cost functions and optimization method of this Policy.</summary>
 	/// <param name="agent">The agent for which a new velocity should be computed.</param>
 	/// <param name="world">The world in which the simulation takes place.</param>
@@ -146,7 +149,7 @@ public:
 	/// <summary>Adds a cost function to this Policy's list of cost functions.</summary>
 	/// <param name="costFunction">A pointer to an alraedy created cost function.</param>
 	/// <param name="params">An XML object containing all parameters that the cost function may want to read.</param>
-	void AddCostFunction(const std::shared_ptr<CostFunction>& costFunction, const CostFunctionParameters& params);
+	void AddCostFunction(CostFunction* costFunction, const CostFunctionParameters& params);
 
 	/// <summary>Returns the number of cost functions used by this Policy.</summary>
 	size_t GetNumberOfCostFunctions() const { return cost_functions_.size(); }

@@ -21,16 +21,15 @@
 
 #include <core/crowdSimulator.h>
 
-#include "tools/csvwriter.h"
-#include "core/worldInfinite.h"
-#include "core/worldToric.h"
-#include "core/costFunctionFactory.h"
-#include "CostFunctions/costFunctionRegistration.h"
+#include <tools/csvwriter.h>
+#include <core/worldInfinite.h>
+#include <core/worldToric.h>
+#include <core/costFunctionFactory.h>
 
 CrowdSimulator::CrowdSimulator(bool isConsoleApplication) 
 	: isConsoleApplication_(isConsoleApplication)
 {
-	RegisterCostFunctions();
+	CostFunctionFactory::RegisterAllCostFunctions();
 	writer_ = nullptr;
 	end_time_ = MaxFloat;
 }
@@ -110,10 +109,10 @@ void CrowdSimulator::RunSimulationUntilEnd()
 	for (int i = 0; i < nrIterations_; ++i)
 	{
 		RunSimulationSteps(1);
-		if (isConsoleApplication_ && i%p == 0) 
+		if (isConsoleApplication_ && i%p == 0)
 			std::cout << "#" << std::flush;
 	}
-	
+
 	if (isConsoleApplication_)
 		std::cout << "]" << std::endl;
 
@@ -360,8 +359,8 @@ bool CrowdSimulator::FromConfigFile_loadSinglePolicy(const tinyxml2::XMLElement*
 	while (funcElement != nullptr)
 	{
 		const auto& costFunctionName = funcElement->Attribute("name");
-		std::shared_ptr<CostFunction> costFunction = CostFunctionFactory::CreateCostFunction(costFunctionName);
-		if (costFunction)
+		CostFunction* costFunction = CostFunctionFactory::CreateCostFunction(costFunctionName);
+		if (costFunction != nullptr)
 			pl->AddCostFunction(costFunction, CostFunctionParameters(funcElement));
 
 		funcElement = funcElement->NextSiblingElement();

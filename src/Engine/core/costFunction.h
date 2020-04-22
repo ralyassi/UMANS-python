@@ -41,8 +41,7 @@ typedef std::vector<PhantomAgent> AgentNeighborList;
 typedef std::vector<LineSegment2D> ObstacleNeighborList;
 typedef std::pair<AgentNeighborList, ObstacleNeighborList> NeighborList;
 
-typedef std::vector<std::pair<std::shared_ptr<const CostFunction>, float>> CostFunctionList;
-typedef std::vector<std::pair<const CostFunction*, float>> CostFunctionList_Pointers;
+typedef std::vector<std::pair<const CostFunction*, float>> CostFunctionList;
 
 const float MaxFloat = std::numeric_limits<float>::max();
 
@@ -60,9 +59,8 @@ const float MaxFloat = std::numeric_limits<float>::max();
 /// <item>(optionally) parseParameters(): This method should parse any additional parameters that are specific to your cost function. 
 /// Make sure to call the parent version of parseParameters() here, to parse any parameters that were already defined.</item>
 /// </list>
-/// Finally, to be able to use your cost function, add the following line to the file core/costFunctionRegistration.cpp:
-///
-/// REGISTER_COST_FUNCTION(MyNewFunction)
+/// Finally, to be able to use your cost function, add the following line to the file core/costFunctionFactory.cpp:
+/// <code>registerCostFunction<MyNewFunction>();</code>
 ///
 /// This will make sure that the program can dynamically create instances of your cost function when it is used in an XML file.
 /// 
@@ -116,12 +114,12 @@ Add a file CostFunctions/MyNewFunction.cpp:
   }
   </code>
 
-Add the following lines to core/costFunctionRegistration.cpp:
+Add the following lines to core/costFunctionFactory.cpp:
 
   <code>
   #include <CostFunctions/MyNewFunction.h>
   //// ...
-  REGISTER_COST_FUNCTION(MyNewFunction)
+  registerCostFunction<MyNewFunction>();
   </code>
 
 */
@@ -187,7 +185,7 @@ public:
 	/// <param name="costFunctions">A list of cost functions to evaluate.</param>
 	/// <returns>The sample velocity for which the sum of all cost-function values is lowest.</param>
 	static Vector2D ApproximateGlobalMinimumBySampling(Agent* agent, const WorldBase* world, 
-		const SamplingParameters& params, const CostFunctionList_Pointers& costFunctions);
+		const SamplingParameters& params, const CostFunctionList& costFunctions);
 
 	/// <summary>Parses the parameters of the cost function.</summary>
 	/// <remarks>By default, this method already loads the "range" parameter. 

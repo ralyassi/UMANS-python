@@ -64,7 +64,7 @@ Vector2D CostFunction::GetGlobalMinimum(Agent* agent, const WorldBase* world) co
 }
 
 Vector2D CostFunction::ApproximateGlobalMinimumBySampling(Agent* agent, const WorldBase* world,
-	const SamplingParameters& params, const CostFunctionList_Pointers& costFunctions)
+	const SamplingParameters& params, const CostFunctionList& costFunctions)
 {
 	// --- Compute the range in which samples will be taken.
 
