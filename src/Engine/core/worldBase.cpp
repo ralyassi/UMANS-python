@@ -54,9 +54,9 @@ std::vector<const Agent*> WorldBase::computeNeighboringAgents_Flat(const Vector2
 	const auto& agentIDs = agentKDTree->FindAllAgentsInRange(position, search_radius, queryingAgent);
 
 	// convert them to agent pointers
-	std::vector<const Agent*> result;
-	for (const auto& ID : agentIDs)
-		result.push_back(GetAgent_const(ID));
+	std::vector<const Agent*> result(agentIDs.size());
+	for (int i = 0; i < agentIDs.size(); ++i)
+		result[i] = GetAgent_const(agentIDs[i]);
 
 	return result;
 }
