@@ -60,7 +60,7 @@ NeighborList WorldToric::ComputeNeighbors(const Vector2D& position, float search
 	if (position.y - search_radius < -0.5*height_)
 		computeNeighbors_Displaced(position, Vector2D(0, height_), search_radius, queryingAgent, result);
 
-	if (position.x + search_radius > 0.5*height_)
+	if (position.y + search_radius > 0.5*height_)
 		computeNeighbors_Displaced(position, Vector2D(0, -height_), search_radius, queryingAgent, result);
 
 	return result;
