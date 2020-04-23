@@ -55,6 +55,10 @@ Vector2D PowerLaw::ComputeAgentInteractionForce(const Agent* agent, const Phanto
 	if (tau < 0.001f)
 		return Vector2D(0, 0);
 
+	// ignore collisions that lie too far away
+	if (tau > tau0)
+		return Vector2D(0, 0);
+
 	float component1 = -k * exp(-tau / tau0) * (2 / tau + 1 / tau0) / (a * tau*tau);
 	const Vector2D& component2 = v - (a * x + b * v) / sqrtD;
 
