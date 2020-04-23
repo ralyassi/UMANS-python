@@ -142,7 +142,7 @@ Paris::NeighborAvoidanceRangeList Paris::ComputeAllNeighborAvoidanceRanges(const
 	// agents
 	for (const auto& neighbor : neighbors.first)
 	{
-		if (distanceSquared(Position, neighbor.GetPosition()) > rangeSquared)
+		if (neighbor.GetDistanceSquared() > rangeSquared)
 			continue;
 
 		result.push_back(ComputeNeighborAvoidanceRange(direction, agent, neighbor));

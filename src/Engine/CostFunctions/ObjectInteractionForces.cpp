@@ -33,7 +33,7 @@ Vector2D ObjectInteractionForces::ComputeForce(Agent* agent, const WorldBase * w
 	const auto& neighbors = agent->getNeighbors();
 	for (const PhantomAgent& other : neighbors.first)
 	{
-		if (distanceSquared(other.GetPosition(), Position) <= rangeSquared)
+		if (other.GetDistanceSquared() <= rangeSquared)
 			AgentForces += ComputeAgentInteractionForce(agent, other);
 	}
 

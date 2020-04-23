@@ -80,7 +80,7 @@ float TtcaDca::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase *
 	for (const auto& neighbor : neighbors.first)
 	{
 		const auto& neighborPos = neighbor.GetPosition();
-		if (distanceSquared(neighborPos, Position) >= rangeSquared)
+		if (neighbor.GetDistanceSquared() >= rangeSquared)
 			continue;
 
 		// Compute relative velocity and relative position
@@ -147,7 +147,7 @@ Vector2D TtcaDca::GetGradient(const Vector2D& velocity, Agent* agent, const Worl
 	// for each agent of the neighbourhood
 	for (const auto& neighbor : neighbors.first)
     {
-		if (distanceSquared(Position, neighbor.GetPosition()) > rangeSquared)
+		if (neighbor.GetDistanceSquared() > rangeSquared)
 			continue;
 		
 		// Compute relative velocity and relative position

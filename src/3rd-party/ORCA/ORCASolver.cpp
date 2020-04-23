@@ -107,7 +107,7 @@ namespace ORCALibrary
 		/* Create agent ORCA lines. */
 		for (const PhantomAgent& other : agentNeighbors_)
 		{
-			if (distanceSquared(other.GetPosition(), position_) > maxDistSq)
+			if (other.GetDistanceSquared() > maxDistSq)
 				continue;
 
 			const Vector2D& relativePosition = other.GetPosition() - position_;

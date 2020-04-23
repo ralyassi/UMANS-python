@@ -32,18 +32,30 @@ WorldToric::WorldToric(float width, float height)
 void WorldToric::computeNeighbors_Displaced(const Vector2D& position, const Vector2D& displacement, float search_radius, const Agent* queryingAgent,
 	NeighborList& result) const
 {
+	Vector2D minDisplacement(-displacement);
+	
 	if (agentKDTree != nullptr)
 	{
-		// agents
-		const auto& agents = computeNeighboringAgents_Flat(position + displacement, search_radius, queryingAgent);
-		for (const Agent* agent : agents)
-			result.first.push_back(PhantomAgent(agent, -displacement));
+		// compute neighboring agents
+		vector<const Agent*> agents;
+		computeNeighboringAgents_Flat(position + displacement, search_radius, queryingAgent, agents);
+
+		// efficiently add them to the result
+		size_t oldSize = result.first.size(), extraSize = agents.size();
+		result.first.resize(oldSize + extraSize);
+		for (size_t i = 0; i < extraSize; ++i)
+			result.first[oldSize + i] = PhantomAgent(agents[i], position, minDisplacement);
 	}
 
-	// obstacles
-	const auto& obstacles = computeNeighboringObstacles_Flat(position + displacement, search_radius);
-	for (const LineSegment2D& obs : obstacles)
-		result.second.push_back(LineSegment2D(obs.first - displacement, obs.second - displacement));
+	// compute neighboring obstacles
+	vector<LineSegment2D> obstacles;
+	computeNeighboringObstacles_Flat(position + displacement, search_radius, obstacles);
+
+	// efficiently add them to the result
+	size_t oldSize = result.second.size(), extraSize = obstacles.size();
+	result.second.resize(oldSize + extraSize);
+	for (size_t i = 0; i < extraSize; ++i)
+		result.second[oldSize + i] = LineSegment2D(obstacles[i].first - displacement, obstacles[i].second - displacement);
 }
 
 NeighborList WorldToric::ComputeNeighbors(const Vector2D& position, float search_radius, const Agent* queryingAgent) const

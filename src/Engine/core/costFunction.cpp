@@ -235,7 +235,7 @@ float CostFunction::ComputeTimeToFirstCollision(const Vector2D& position, const 
 	// check neighboring agents
 	for (const auto& neighborAgent : neighbors.first)
 	{
-		if (distanceSquared(position, neighborAgent.GetPosition()) > maxDistSquared)
+		if (neighborAgent.GetDistanceSquared() > maxDistSquared)
 			continue;
 
 		float ttc = ComputeTimeToCollision(position, velocity, radius, neighborAgent.GetPosition(), neighborAgent.GetVelocity(), neighborAgent.realAgent->getRadius());
