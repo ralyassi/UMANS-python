@@ -19,27 +19,31 @@
 ** See the file AUTHORS.md for a list of all contributors.
 */
 
-#include "core/costFunctionFactory.h"
+#include <core/costFunctionFactory.h>
 
-#include "CostFunctions/FOEAvoidance.h"
-#include "CostFunctions/GenericCost.h"
-#include "CostFunctions/GoalReachingForce.h"
-#include "CostFunctions/Karamouzas.h"
-#include "CostFunctions/Moussaid.h"
-#include "CostFunctions/ORCA.h"
-#include "CostFunctions/Paris.h"
-#include "CostFunctions/PLEdestrians.h"
-#include "CostFunctions/PowerLaw.h"
-#include "CostFunctions/RandomFunction.h"
-#include "CostFunctions/RVO.h"
-#include "CostFunctions/SocialForcesAvoidance.h"
-#include "CostFunctions/TtcaDca.h"
-#include "CostFunctions/VanToll.h"
+#include <CostFunctions/FOEAvoidance.h>
+#include <CostFunctions/GenericCost.h>
+#include <CostFunctions/GoalReachingForce.h>
+#include <CostFunctions/Karamouzas.h>
+#include <CostFunctions/Moussaid.h>
+#include <CostFunctions/ORCA.h>
+#include <CostFunctions/Paris.h>
+#include <CostFunctions/PLEdestrians.h>
+#include <CostFunctions/PowerLaw.h>
+#include <CostFunctions/RandomFunction.h>
+#include <CostFunctions/RVO.h>
+#include <CostFunctions/SocialForcesAvoidance.h>
+#include <CostFunctions/TtcaDca.h>
+#include <CostFunctions/VanToll.h>
 
 CostFunctionFactory::Registry CostFunctionFactory::registry = CostFunctionFactory::Registry();
 
 void CostFunctionFactory::RegisterAllCostFunctions()
 {
+	// do the registration only once
+	if (!registry.empty())
+		return;
+
 	registerCostFunction<FOEAvoidance>();
 	registerCostFunction<GenericCost>();
 	registerCostFunction<GoalReachingForce>();
