@@ -120,7 +120,7 @@ void UMANSOpenGLWidget::startNewSimulation(const std::string& scenarioFilename)
 	bool firstTime = simulator == nullptr;
 
 	// try to load a new simulation
-	CrowdSimulator* newSimulator = CrowdSimulator::FromConfigFile(scenarioFilename, false);
+	CrowdSimulator* newSimulator = CrowdSimulator::FromConfigFile(scenarioFilename);
 	if (newSimulator != nullptr)
 	{
 		// delete the current simulation, if applicable

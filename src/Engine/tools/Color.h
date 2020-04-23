@@ -41,7 +41,7 @@ struct Color
 	Color(unsigned short r, unsigned short g, unsigned short b, unsigned short a=255) : r(r), g(g), b(b), a(a) {}
 
 	/// <summary>Creates a Color based on HSV (Hue, Saturation, Value) values.</summary>
-	/// <details>Source: https://gist.github.com/kuathadianto/. </details>
+	/// <remarks>Source: https://gist.github.com/kuathadianto/.</remarks>
 	/// <param name="H">The H (Hue) component of the color, between 0 and 360.</param>
 	/// <param name="S">The S (Saturation) component of the color, between 0 and 1.</param>
 	/// <param name="V">The V (Vaue) component of the color, between 0 and 1.</param>

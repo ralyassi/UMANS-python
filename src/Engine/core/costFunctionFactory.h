@@ -58,7 +58,7 @@ public:
 	static void RegisterAllCostFunctions();
 
 	/// <summary>Creates and returns a new CostFunction instance whose name matches the given value.</summary>
-	/// <details>This method looks through the registry created in RegisterAllCostFunctions().</details>
+	/// <remarks>This method looks through the registry created in RegisterAllCostFunctions().</remarks>
 	/// <param name="name">The name of the cost function to create.</param>
 	/// <returns>A pointer to a new instance of the CostFunction subclass whose GetName() matches the "name" parameter.</returns>
 	static CostFunction* CreateCostFunction(const std::string& name)

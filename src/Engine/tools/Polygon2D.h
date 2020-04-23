@@ -26,7 +26,7 @@
 #include <tools/vector2D.h>
 
 /// <summary>A wrapper for a 2D polygon defined by a list of Vector2D points.</summary>
-/// <details>Upon creation, a Polygon2D object pre-computes a list of edges *and* a triangulation.</details>
+/// <remarks>Upon creation, a Polygon2D object pre-computes a list of edges *and* a triangulation.</remarks>
 class Polygon2D
 {
 private:

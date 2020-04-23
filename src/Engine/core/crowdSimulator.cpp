@@ -21,13 +21,13 @@
 
 #include <core/crowdSimulator.h>
 
+#include <tools/HelperFunctions.h>
 #include <tools/csvwriter.h>
 #include <core/worldInfinite.h>
 #include <core/worldToric.h>
 #include <core/costFunctionFactory.h>
 
-CrowdSimulator::CrowdSimulator(bool isConsoleApplication) 
-	: isConsoleApplication_(isConsoleApplication)
+CrowdSimulator::CrowdSimulator()
 {
 	CostFunctionFactory::RegisterAllCostFunctions();
 	writer_ = nullptr;
@@ -35,7 +35,7 @@ CrowdSimulator::CrowdSimulator(bool isConsoleApplication)
 }
 
 void CrowdSimulator::StartCSVOutput(const std::string &dirname, bool flushImmediately)
-{    
+{
 	// create the CSV writer if it did not exist yet
 	if (writer_ == nullptr)
 		writer_ = new CSVWriter(flushImmediately);
@@ -91,7 +91,7 @@ void CrowdSimulator::RunSimulationSteps(int nrSteps)
 	}
 }
 
-void CrowdSimulator::RunSimulationUntilEnd()
+void CrowdSimulator::RunSimulationUntilEnd(bool showProgressBar, bool measureTime)
 {
 	if (end_time_ == MaxFloat || end_time_ <= 0)
 	{
@@ -102,19 +102,52 @@ void CrowdSimulator::RunSimulationUntilEnd()
 
 	const int nrIterations_ = (int)ceilf(end_time_ / world_->GetDeltaTime());
 
-	int p = nrIterations_/50;
+	// get the current system time; useful for time measurements later on
+	const auto& startTime = HelperFunctions::GetCurrentTime();
 
-	if (isConsoleApplication_)
-		std::cout << "|--------------------------------------------------|100%" << std::endl << "[";
-	for (int i = 0; i < nrIterations_; ++i)
+	if (showProgressBar)
 	{
-		RunSimulationSteps(1);
-		if (isConsoleApplication_ && i%p == 0)
+		// do the simulation in K blocks, and show a progress bar with K blocks
+		const int nrProgressBarBlocks = 20;
+		int nrIterationsPerBlock = nrIterations_ / nrProgressBarBlocks;
+		int nrIterationsDone = 0;
+
+		// - print an empty progress bar first, to indicate how long the real bar will be
+		std::string progressBar = "Simulation progress: |";
+		for (int i = 0; i < nrProgressBarBlocks; ++i)
+			progressBar += "-";
+		progressBar += "|100%";
+		std::cout << std::endl << progressBar << std::endl;
+
+		// - on a new line, start writing a new progress bar
+		std::cout << "                     [";
+		for (int i = 0; i < nrProgressBarBlocks; ++i)
+		{
+			// run a block of iterations
+			int nrIterationsToDo = (i+1 == nrProgressBarBlocks ? nrIterations_ - nrIterationsDone : nrIterationsPerBlock);
+			RunSimulationSteps(nrIterationsToDo);
+
+			// augment the progress bar
 			std::cout << "#" << std::flush;
+			nrIterationsDone += nrIterationsToDo;
+		}
+		std::cout << "]" << std::endl << std::endl;
+	}
+	else
+	{
+		// do all steps at once without any printing
+		RunSimulationSteps(nrIterations_);
 	}
 
-	if (isConsoleApplication_)
-		std::cout << "]" << std::endl;
+	if (measureTime)
+	{
+		// report running times
+		const auto& endTime = HelperFunctions::GetCurrentTime();
+		const auto& timeSpent = HelperFunctions::GetIntervalMilliseconds(startTime, endTime);
+
+		std::cout << "Time simulated: " << world_->GetCurrentTime() << " seconds." << std::endl;
+		std::cout << "Computation time used: " << timeSpent / 1000 << " seconds." << std::endl;
+	}
 
 	if (writer_ != nullptr)
 		writer_->Flush();
@@ -291,7 +324,7 @@ bool CrowdSimulator::FromConfigFile_loadObstaclesBlock(const tinyxml2::XMLElemen
 bool CrowdSimulator::FromConfigFile_loadSinglePolicy(const tinyxml2::XMLElement* policyElement)
 {
 	// --- Read mandatory parameters
-	
+
 	// Unique policy ID
 	int policyID;
 	policyElement->QueryIntAttribute("id", &policyID);
@@ -319,7 +352,7 @@ bool CrowdSimulator::FromConfigFile_loadSinglePolicy(const tinyxml2::XMLElement*
 		const char * res = policyElement->Attribute("SamplingType");
 		if (res != nullptr && !SamplingParameters::TypeFromString(res, params.type))
 			std::cerr << "Policy " << policyID << ": sampling type invalid, using default (regular)." << std::endl;
-		
+
 		// base velocity (= origin of the cone or circle being sampled)
 		res = policyElement->Attribute("SamplingBase");
 		if (res != nullptr && !SamplingParameters::BaseFromString(res, params.base))
@@ -477,7 +510,7 @@ bool CrowdSimulator::FromConfigFile_loadSingleObstacle(const tinyxml2::XMLElemen
 	return true;
 }
 
-CrowdSimulator* CrowdSimulator::FromConfigFile(const std::string& filename, bool isConsoleApplication)
+CrowdSimulator* CrowdSimulator::FromConfigFile(const std::string& filename)
 {
 	// Parse the XML into the property tree.
 	// If the path cannot be resolved, an exception is thrown.
@@ -498,7 +531,7 @@ CrowdSimulator* CrowdSimulator::FromConfigFile(const std::string& filename, bool
 	{
 		// Location of the config file should be relative to the location of the *main* config file.
 		// Check if the main config file lies in a subfolder.
-		return CrowdSimulator::FromConfigFile(fileFolder + simConfigPathElement->Attribute("path"), isConsoleApplication);
+		return CrowdSimulator::FromConfigFile(fileFolder + simConfigPathElement->Attribute("path"));
 	}
 
 	// --- Otherwise, we assume that this is a "regular" config file that contains the simulation itself.
@@ -510,7 +543,7 @@ CrowdSimulator* CrowdSimulator::FromConfigFile(const std::string& filename, bool
 		return nullptr;
 	}
 
-	CrowdSimulator* crowdsimulator = new CrowdSimulator(isConsoleApplication);
+	CrowdSimulator* crowdsimulator = new CrowdSimulator();
 	crowdsimulator->scenarioFilename_ = filename;
 
 	//
@@ -546,7 +579,7 @@ CrowdSimulator* CrowdSimulator::FromConfigFile(const std::string& filename, bool
 		return nullptr;
 	}
 	crowdsimulator->GetWorld()->SetDeltaTime(delta_time);
-		
+
 	// the total simulation time (optional)
 	float end_time = -1;
 	simulationElement->QueryFloatAttribute("end_time", &crowdsimulator->end_time_);
