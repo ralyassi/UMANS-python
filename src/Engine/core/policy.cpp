@@ -23,6 +23,14 @@
 #include <core/agent.h>
 #include <core/worldBase.h>
 
+Policy::~Policy()
+{
+	// delete all cost functions
+	for (auto& costFunction : cost_functions_)
+		delete costFunction.first;
+	cost_functions_.clear();
+}
+
 float Policy::getInteractionRange() const
 {
 	float range = 0;
@@ -93,13 +101,7 @@ Vector2D Policy::getBestVelocityGlobal(Agent* agent, WorldBase * world)
 
 Vector2D Policy::getBestVelocitySampling(Agent* agent, WorldBase * world, const SamplingParameters& params)
 {
-	// convert the cost-function list to other types of pointers
-	size_t f = cost_functions_.size();
-	CostFunctionList_Pointers costFunctions_pointers(f);
-	for (size_t i = 0; i < f; ++i)
-		costFunctions_pointers[i] = { cost_functions_[i].first.get(), cost_functions_[i].second };
-
-	return CostFunction::ApproximateGlobalMinimumBySampling(agent, world, params, costFunctions_pointers);
+	return CostFunction::ApproximateGlobalMinimumBySampling(agent, world, params, cost_functions_);
 }
 
 Vector2D Policy::ComputeContactForces(Agent* agent, WorldBase * world)
@@ -115,7 +117,7 @@ Vector2D Policy::ComputeContactForces(Agent* agent, WorldBase * world)
 		// check all colliding agents
 		for (const auto& neighborAgent : neighbors.first)
 		{
-			const auto& diff = position - neighborAgent.position;
+			const auto& diff = position - neighborAgent.GetPosition();
 			const float intersectionDistance = radius + neighborAgent.realAgent->getRadius() - diff.magnitude();
 			if (intersectionDistance > 0)
 				totalForce += diff.getnormalized() * (contactForceScale_ * intersectionDistance);
@@ -138,7 +140,7 @@ Vector2D Policy::ComputeContactForces(Agent* agent, WorldBase * world)
 	return totalForce;
 }
 
-void Policy::AddCostFunction(const std::shared_ptr<CostFunction>& costFunction, const CostFunctionParameters &params)
+void Policy::AddCostFunction(CostFunction* costFunction, const CostFunctionParameters &params)
 {
 	float coefficient = 1;
 	params.ReadFloat("coeff", coefficient);

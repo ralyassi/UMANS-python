@@ -35,7 +35,7 @@
 class RandomFunction : public CostFunction
 {
 public:
-	RandomFunction();
+	RandomFunction() : CostFunction() { range_ = 0; }
 	virtual ~RandomFunction() {}
 	const static std::string GetName() { return "RandomFunction"; }
 

@@ -65,7 +65,7 @@ int main( int argc, char * argv[] )
 		{
 			std::cerr << "Input error: " << paramName << " is not a valid parameter name." << std::endl;
 			printUsageInfo(argv[0]);
-			return 0;
+			return -1;
 		}
 
 		if (paramName == "-i" || paramName == "-input")
@@ -81,7 +81,7 @@ int main( int argc, char * argv[] )
 	{
 		std::cerr << "Input error: Please specify an input scenario." << std::endl;
 		printUsageInfo(argv[0]);
-		return 0;
+		return -1;
 	}
 
 	// number of threads must be at least 1
@@ -89,7 +89,7 @@ int main( int argc, char * argv[] )
 	{
 		std::cerr << "Input error: Please specify a positive number of threads." << std::endl;
 		printUsageInfo(argv[0]);
-		return 0;
+		return -1;
 	}
 
 	// output folder may be empty; if so, show a warning
@@ -100,18 +100,17 @@ int main( int argc, char * argv[] )
 	}
 	
 	// run the simulation
-	CrowdSimulator* cs = CrowdSimulator::FromConfigFile(configFile, true);
-	if (cs != nullptr)
-	{
-		if (outputFolder != "")
-			cs->StartCSVOutput(outputFolder, false); // false = don't save any files until the simulation ends
-		cs->RunSimulationUntilEnd();
-	}
+	CrowdSimulator* cs = CrowdSimulator::FromConfigFile(configFile);
+	if (cs == nullptr) // the simulation could not be loaded (for reasons already written to the console)
+		return -1;
 
-	std::cout << "Simulation done" << std::endl;
+	cs->GetWorld()->SetNumberOfThreads(nrThreads);
+	if (outputFolder != "")
+		cs->StartCSVOutput(outputFolder, false); // false = don't save any files until the simulation ends
+
+	// run the full simulation; show a progress bar and measure the time
+	cs->RunSimulationUntilEnd(true, true);
 
 	delete cs;
-
-	std::cout << "---------------" << std::endl;
-
+	return 0;
 }

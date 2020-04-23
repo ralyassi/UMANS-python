@@ -48,24 +48,21 @@ void WorldBase::SetNumberOfThreads(int nrThreads)
 	omp_set_num_threads(nrThreads);
 }
 
-std::vector<const Agent*> WorldBase::computeNeighboringAgents_Flat(const Vector2D& position, float search_radius, const Agent* queryingAgent) const
+void WorldBase::computeNeighboringAgents_Flat(const Vector2D& position, float search_radius, const Agent* queryingAgent, std::vector<const Agent*>& result) const
 {
 	// get the IDs of neighbors
 	const auto& agentIDs = agentKDTree->FindAllAgentsInRange(position, search_radius, queryingAgent);
 
 	// convert them to agent pointers
-	std::vector<const Agent*> result;
-	for (const auto& ID : agentIDs)
-		result.push_back(GetAgent_const(ID));
-
-	return result;
+	result.resize(agentIDs.size());
+	for (int i = 0; i < agentIDs.size(); ++i)
+		result[i] = GetAgent_const(agentIDs[i]);
 }
 
-std::vector<LineSegment2D> WorldBase::computeNeighboringObstacles_Flat(const Vector2D& position, float search_radius) const
+void WorldBase::computeNeighboringObstacles_Flat(const Vector2D& position, float search_radius, std::vector<LineSegment2D>& result) const
 {
 	// TODO: implement more efficient neighbor search for obstacles
 	const float radiusSquared = search_radius * search_radius;
-	std::vector<LineSegment2D> result;
 
 	// loop over all obstacle edges
 	for (const auto& obs : obstacles_)
@@ -77,8 +74,6 @@ std::vector<LineSegment2D> WorldBase::computeNeighboringObstacles_Flat(const Vec
 				result.push_back(edge);
 		}
 	}
-
-	return result;
 }
 
 void WorldBase::DoStep()

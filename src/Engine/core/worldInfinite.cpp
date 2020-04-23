@@ -33,12 +33,21 @@ NeighborList WorldInfinite::ComputeNeighbors(const Vector2D& position, float sea
 	vector<PhantomAgent> phantoms; 
 	if (agentKDTree != nullptr)
 	{
-		const auto& agents = computeNeighboringAgents_Flat(position, search_radius, queryingAgent);
-
-		for (const Agent* agent : agents)
-			phantoms.push_back(PhantomAgent(agent->getPosition(), agent->getVelocity(), agent));
+		// compute neighboring agents
+		vector<const Agent*> agents;
+		computeNeighboringAgents_Flat(position, search_radius, queryingAgent, agents);
+		
+		// efficiently add them to the result
+		Vector2D offset(0, 0);
+		phantoms.resize(agents.size());
+		for (size_t i = 0; i < agents.size(); ++i)
+			phantoms[i] = PhantomAgent(agents[i], position, offset);
 	}
 
-	return { phantoms, computeNeighboringObstacles_Flat(position, search_radius) };
+	// compute neighboring obstacles
+	vector<LineSegment2D> obstacles;
+	computeNeighboringObstacles_Flat(position, search_radius, obstacles);
+
+	return { phantoms, obstacles };
 }
 

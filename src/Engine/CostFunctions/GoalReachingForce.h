@@ -35,7 +35,7 @@
 class GoalReachingForce : public ForceBasedFunction
 {
 public:
-	GoalReachingForce() : ForceBasedFunction() {}
+	GoalReachingForce() : ForceBasedFunction() { range_ = 0; }
 	virtual ~GoalReachingForce() {}
 	const static std::string GetName() { return "GoalReachingForce"; }
 

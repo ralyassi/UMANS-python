@@ -51,12 +51,11 @@ extern "C"
 		omp_set_num_threads(numberOfThreads);
 
 		// initialize a new crowd simulation; we'll fill it with the contents of the given config file
-		cs = CrowdSimulator::FromConfigFile(configFileName, false);
+		cs = CrowdSimulator::FromConfigFile(configFileName);
 		if (cs == nullptr)
 		{
 			return false;
 		}
-
 
 		cs->GetWorld()->SetNumberOfThreads(numberOfThreads);
 

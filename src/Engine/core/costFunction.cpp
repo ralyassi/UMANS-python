@@ -64,7 +64,7 @@ Vector2D CostFunction::GetGlobalMinimum(Agent* agent, const WorldBase* world) co
 }
 
 Vector2D CostFunction::ApproximateGlobalMinimumBySampling(Agent* agent, const WorldBase* world,
-	const SamplingParameters& params, const CostFunctionList_Pointers& costFunctions)
+	const SamplingParameters& params, const CostFunctionList& costFunctions)
 {
 	// --- Compute the range in which samples will be taken.
 
@@ -235,10 +235,10 @@ float CostFunction::ComputeTimeToFirstCollision(const Vector2D& position, const 
 	// check neighboring agents
 	for (const auto& neighborAgent : neighbors.first)
 	{
-		if (distanceSquared(position, neighborAgent.position) > maxDistSquared)
+		if (neighborAgent.GetDistanceSquared() > maxDistSquared)
 			continue;
 
-		float ttc = ComputeTimeToCollision(position, velocity, radius, neighborAgent.position, neighborAgent.velocity, neighborAgent.realAgent->getRadius());
+		float ttc = ComputeTimeToCollision(position, velocity, radius, neighborAgent.GetPosition(), neighborAgent.GetVelocity(), neighborAgent.realAgent->getRadius());
 		
 		// ignore current collisions?
 		if (ignoreCurrentCollisions && ttc == 0)

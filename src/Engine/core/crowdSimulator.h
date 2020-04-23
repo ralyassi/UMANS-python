@@ -39,10 +39,6 @@ private:
   /// <summary>A pointer to an optional CSVWriter that can write the simulation output to CSV files.</summary>
   CSVWriter* writer_;
 
-  /// <summary>Whether or not the simulation is running as a console application.
-  /// This affects whether the program can write progress to the console.</summary>
-  bool isConsoleApplication_;
-
   /// <summary>An optional time at which the simulation should end.
   /// Only used if this number is set in a configuration file.</summary>
   float end_time_;
@@ -58,10 +54,8 @@ public:
   /// <summary>Creates a new CrowdSimulator object by loading a given configuration file.</summary>
   /// <remarks>Note: The caller of this method is responsible for deleting the resulting CrowdSimulator object.</remarks>
   /// <param name="filename">The name of the configuration file to load.</param>
-  /// <param name="isConsoleApplication">Whether or not the simulation will run inside a console application. 
-  /// This affects whether or not the program will try to print progress information to the console.</param>
   /// <returns>A pointer to new CrowdSimulator object, or nullptr if the loading failed for any reason.</returns>
-  static CrowdSimulator* FromConfigFile(const std::string& filename, bool isConsoleApplication);
+  static CrowdSimulator* FromConfigFile(const std::string& filename);
   
   /// <summary>Destroys this CrowdSimulator object.</summary>
   ~CrowdSimulator();
@@ -83,7 +77,9 @@ public:
 
   /// <summary>Runs the crowd simulation for the number of iterations specified in the previously loaded config file.</summary>
   /// <remarks>If the config file does not specify a number of iterations, then this method will do nothing.</remarks>
-  void RunSimulationUntilEnd();
+  /// <param name="showProgressBar">Whether or not to print a progress bar in the console.</param>
+  /// <param name="measureTime">Whether or not to measure the total computation time and report it in the console.</param>
+  void RunSimulationUntilEnd(bool showProgressBar, bool measureTime);
   
   /// <summary>Returns a pointer to the world in which the simulation takes place.</summary>
   WorldBase* GetWorld() { return world_.get(); }
@@ -102,7 +98,7 @@ public:
   inline bool HasPolicies() const { return !policies_.empty(); }
 
 private:
-	CrowdSimulator(bool isConsoleApplication);
+	CrowdSimulator();
 
 	bool FromConfigFile_loadWorld(const tinyxml2::XMLElement* worldElement);
 

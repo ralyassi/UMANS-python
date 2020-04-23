@@ -89,13 +89,14 @@ std::pair<float, float> Paris::ComputeT1andT2(const Vector2D& origin, const Vect
 Paris::NeighborAvoidanceRange Paris::ComputeNeighborAvoidanceRange(const Vector2D& direction, const Agent* agent, const PhantomAgent& neighbor) const
 {
 	const auto& agentPos = agent->getPosition();
+	const auto& neighborPos = neighbor.GetPosition();
 	const float radius1 = agent->getRadius(), radius2 = neighbor.realAgent->getRadius();
 
 	// Find the point where the trajectories of 'agent' and 'neighbor' intersect
 	Vector2D X;
 	bool intersects = getLineIntersection(
 		agentPos, agentPos + direction,
-		neighbor.position, neighbor.position + neighbor.velocity, 
+		neighborPos, neighborPos + neighbor.GetVelocity(),
 		X);
 
 	// If there is no intersection, two things could be going on:
@@ -104,7 +105,7 @@ Paris::NeighborAvoidanceRange Paris::ComputeNeighborAvoidanceRange(const Vector2
 	if (!intersects)
 	{
 		// check if the agents are on collision course
-		float ttc = ComputeTimeToCollision(agentPos, direction, radius1, neighbor.position, neighbor.velocity, radius2);
+		float ttc = ComputeTimeToCollision(agentPos, direction, radius1, neighborPos, neighbor.GetVelocity(), radius2);
 
 		// if not (or if it's too far in the future), this direction is fine
 		if (ttc > t_max)
@@ -121,7 +122,7 @@ Paris::NeighborAvoidanceRange Paris::ComputeNeighborAvoidanceRange(const Vector2
 		return NeighborAvoidanceRange(t_max, 0, 0, std::numeric_limits<float>::max());
 	
 	// compute t1 and t2, the times at which 'neighbor' starts and stops touching the point X
-	const auto& t12 = ComputeT1andT2(neighbor.position, neighbor.velocity, X, radius1 + radius2);
+	const auto& t12 = ComputeT1andT2(neighborPos, neighbor.GetVelocity(), X, radius1 + radius2);
 
 	// compute s1 and s2, the speeds that 'agent' should use to reach X after exactly t1 and t2 seconds
 	float distToX = (X - agentPos).magnitude();
@@ -141,7 +142,7 @@ Paris::NeighborAvoidanceRangeList Paris::ComputeAllNeighborAvoidanceRanges(const
 	// agents
 	for (const auto& neighbor : neighbors.first)
 	{
-		if (distanceSquared(Position, neighbor.position) > rangeSquared)
+		if (neighbor.GetDistanceSquared() > rangeSquared)
 			continue;
 
 		result.push_back(ComputeNeighborAvoidanceRange(direction, agent, neighbor));

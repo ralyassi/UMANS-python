@@ -27,7 +27,9 @@
 #include <string>
 #include <queue>
 #include <limits>
+
 #include <unordered_map>
+typedef std::unordered_map<size_t, size_t> AgentIDMap;
 
 #include <tools/Polygon2D.h>
 #include <core/agent.h>
@@ -37,23 +39,43 @@
 /// Nearest-neighbor queries in WorldBase return results of this type.</summary>
 struct PhantomAgent
 {
-	/// <summary>The agent's position, possibly transposed to match the type of world in which the simulation takes place.</summary>
-	Vector2D position; 
-	
-	/// <summary>The agent's velocity, possibly transposed to match the type of world in which the simulation takes place.</summary>
-	Vector2D velocity;
+private:
+	/// <summary>The amount by which the neighboring Agent's position should be offset, e.g. to account for wrap-around in a toric world.</summary>
+	Vector2D positionOffset;
+	Vector2D position;
+	float distSqr;
 
+public:
 	/// <summary>A pointer to the original Agent in the simulation.</summary>
 	const Agent* realAgent;
 
 	/// <summary>Creates a PhantomAgent with the given details.</summary>
-	/// <param name="pos">The position of the PhantomAgent.</param>
-	/// <param name="vel">The velocity of the PhantomAgent.</param>
 	/// <param name="agent">A pointer to the original Agent in the simulation.</param>
-	PhantomAgent(const Vector2D& pos, const Vector2D& vel, const Agent* agent) 
-		: position(pos), velocity(vel), realAgent(agent){}
+	/// <param name="queryPosition">The query position used for finding neighbors; used for precomputing the distance to this PhantomAgent.</param>
+	/// <param name="posOffset">The amount by which the neighboring Agent's position should be offset, e.g. to account for wrap-around in a toric world.</param>
+	PhantomAgent(const Agent* agent, const Vector2D& queryPosition, const Vector2D& posOffset)
+		: realAgent(agent), positionOffset(posOffset) 
+	{
+		UpdatePositionAndDistance(queryPosition);
+	}
 
 	PhantomAgent() : realAgent(nullptr) {}
+
+	/// <summary>Returns the (precomputed) position of this neighboring agent, translated by the offset of this PhantomAgent.</summary>
+	inline Vector2D GetPosition() const { return position; }
+	/// <summary>Returns the velocity of this neighboring agent.</summary>
+	inline Vector2D GetVelocity() const { return realAgent->getVelocity(); }
+	/// <summary>Returns the (precomputed) squared distance from this PhantomAgent to the query position that was used to find it.</summary>
+	inline float GetDistanceSquared() const { return distSqr; }
+
+	/// <summary>Pre-computes (or re-computes) the translated position of this PhantomAgent, as well as its distance to a query point.
+	/// Use this method if you want to correct the PhantomAgent's data in a new frame, without having search the AgentKDTree again.</summary>
+	inline void UpdatePositionAndDistance(const Vector2D& queryPosition)
+	{
+		position = realAgent->getPosition() + positionOffset;
+		distSqr = distanceSquared(queryPosition, position);
+	}
+
 };
 
 /// <summary>An abstract class describing a world in which a simulation can take place.</summary>
@@ -85,7 +107,7 @@ private:
 	/// <remarks>Because agents can be removed during the simulation, the ID of an agent is not necessarily the same 
 	/// as its position in the list. This is why we need this extra administration.
 	/// (We could also put all agents directly in a map, but then we could not loop over the agents in parallel with OpenMP.)</remarks>
-	std::unordered_map<size_t, size_t> agentPositionsInVector;
+	AgentIDMap agentPositionsInVector;
 
 	/// <summary>The agent ID that will be used for the next agent that gets added.</summary>
 	size_t nextUnusedAgentID;
@@ -213,16 +235,16 @@ protected:
 	/// <summary>Creates a WorldBase object of the given type.</summary>
 	WorldBase(Type type);
 
-	/// <summary>Computes and returns a list of all agents that lie within a given radius of a given position.</summary>
+	/// <summary>Computes a list of all agents that lie within a given radius of a given position.</summary>
 	/// <param name="position">A query position.</param>
 	/// <param name="search_radius">A query radius.</param>
 	/// <param name="queryingAgent">A pointer to the Agent object performing the query. This agent will be excluded from the results.
 	/// Use nullptr to not exclude any agents.</param>
-	/// <returns>A list of pointers to agents queryingAgent lie within "search_radius" meters of "position", 
+	/// <param name="result">[out] Will store a list of pointers to agents queryingAgent lie within "search_radius" meters of "position", 
 	/// excluding the agent denoted by "queryingAgent" (if it exists).</returns>
-	std::vector<const Agent*> computeNeighboringAgents_Flat(const Vector2D& position, float search_radius, const Agent* queryingAgent) const;
+	void computeNeighboringAgents_Flat(const Vector2D& position, float search_radius, const Agent* queryingAgent, std::vector<const Agent*>& result) const;
 
-	std::vector<LineSegment2D> computeNeighboringObstacles_Flat(const Vector2D& position, float search_radius) const;
+	void computeNeighboringObstacles_Flat(const Vector2D& position, float search_radius, std::vector<LineSegment2D>& result) const;
 
 	/// <summary>Subroutine of DoStep() that moves all agents forward using their last computed "new velocities".</summary>
 	/// <remarks>Subclasses of WorldBase may override this method if they require special behavior (e.g. the wrap-around effect in WorldToric).</remarks>

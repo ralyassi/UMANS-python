@@ -120,7 +120,7 @@ void UMANSOpenGLWidget::startNewSimulation(const std::string& scenarioFilename)
 	bool firstTime = simulator == nullptr;
 
 	// try to load a new simulation
-	CrowdSimulator* newSimulator = CrowdSimulator::FromConfigFile(scenarioFilename, false);
+	CrowdSimulator* newSimulator = CrowdSimulator::FromConfigFile(scenarioFilename);
 	if (newSimulator != nullptr)
 	{
 		// delete the current simulation, if applicable
@@ -621,7 +621,7 @@ void UMANSOpenGLWidget::mouseReleaseEvent(QMouseEvent *event)
 			if (!nearest.first.empty())
 			{
 				// check the pixel distance between the mouse and the agent
-				double worldDistance = distance(nearest.first[0].position, p);
+				double worldDistance = distance(nearest.first[0].GetPosition(), p);
 				double screenDistance = worldDistance / getScreenToWorldScale().width();
 
 				// if the agent is close enough, select it

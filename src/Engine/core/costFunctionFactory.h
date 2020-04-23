@@ -22,41 +22,58 @@
 #ifndef _COST_FUNCTION_FACTORY_H
 #define _COST_FUNCTION_FACTORY_H
 
-#include <memory>
 #include <core/costFunction.h>
 #include <functional>
 #include <map>
 #include <string>
-#include <memory>
+#include <iostream>
 
+/// <summary>A static class that can create new instances of cost functions upon request.</summary>
 class CostFunctionFactory
 {
 public:
-	
-	typedef std::function < std::shared_ptr<CostFunction>() > Creator;
-	typedef std::map<std::string, Creator> Registry;
-
-    CostFunctionFactory();
-    ~CostFunctionFactory();
-    static std::shared_ptr<CostFunction> CreateCostFunction(const std::string& name);
-	static void RegisterCostFunction(const std::string &name, Creator creator);
+	typedef std::map<std::string, std::function<CostFunction*()>> Registry;
 
 private:
-	static Registry& GetRegistry();
-};
+	/// <summary>A mapping from names to CostFunction creators.</summary>
+	static Registry registry;
 
-template<typename Type>
-std::shared_ptr<CostFunction> DefaultObjectCreator() {
-	return std::make_shared<Type>();
-}
+private:
+	/// <summary>Adds the given CostFunction class type to the registry, and stores it under the name specified in that class's GetName() function. 
+	/// After completion of this method, CreateCostFunction() will be able to create instances of this class type.</summary>
+	template<typename CostFunctionType> static void registerCostFunction()
+	{
+		const std::string& name = CostFunctionType::GetName();
+		if (registry.count(name) > 0)
+		{
+			std::cerr << "Error: cost function " << name << " has already been registered." << std::endl;
+			return;
+		}
+		registry[name] = [] { return new CostFunctionType(); };
+	}
 
-class CostFunctionRegistrator {
 public:
-	CostFunctionRegistrator(const std::string &name, CostFunctionFactory::Creator creator);
+	/// <summary>Registers all possible types of cost functions that can exist. 
+	/// Call this method once before you start using CreateCostFunction().</summary>
+	static void RegisterAllCostFunctions();
+
+	/// <summary>Creates and returns a new CostFunction instance whose name matches the given value.</summary>
+	/// <remarks>This method looks through the registry created in RegisterAllCostFunctions().</remarks>
+	/// <param name="name">The name of the cost function to create.</param>
+	/// <returns>A pointer to a new instance of the CostFunction subclass whose GetName() matches the "name" parameter.</returns>
+	static CostFunction* CreateCostFunction(const std::string& name)
+	{
+		if (registry.count(name) == 0)
+		{
+			std::cerr << "Error: cost function " << name << " does not exist. The following cost functions are known: ";
+			for (auto &elm : registry)
+				std::cerr << ", " << elm.first;
+			std::cerr << "." << std::endl;
+			return nullptr;
+		}
+
+		return registry[name]();
+	}
 };
-
-#define REGISTER_COST_FUNCTION(classname) CostFunctionRegistrator g_##classname(classname::GetName(), DefaultObjectCreator<classname>);
-
 
 #endif
-

@@ -34,8 +34,8 @@ Vector2D PowerLaw::ComputeAgentInteractionForce(const Agent* agent, const Phanto
 	// Some constants appear to be wrong, but we have kept this to match the paper as closely as possible.
 
 	float R = other.realAgent->getRadius() + agent->getRadius();
-	const Vector2D& x = agent->getPosition() - other.position;
-	const Vector2D& v = agent->getVelocity() - other.velocity;
+	const Vector2D& x = agent->getPosition() - other.GetPosition();
+	const Vector2D& v = agent->getVelocity() - other.GetVelocity();
 	float a = v.dot(v);
 	float b = -x.dot(v);
 	float c = x.dot(x) - R * R;

@@ -42,15 +42,18 @@ std::vector<size_t> AgentKDTree::FindAllAgentsInRange(const Vector2D& position, 
 	auto nrResults = kdTree->radiusSearch(q, radius*radius, result_indicesAndDistances, params);
 
 	// convert the result to a list of agent IDs, possibly ignoring a certain agent
-	std::vector<size_t> result; 
+	std::vector<size_t> result(nrResults); size_t index = 0;
 	for (size_t i = 0; i < nrResults; ++i)
 	{
 		const size_t pointCloudIndex = result_indicesAndDistances[i].first;
 		const size_t agentID = pointCloud.agentPositions[pointCloudIndex].first;
 		if (agentToIgnore != nullptr && agentID == agentToIgnore->getID())
 			continue;
-		result.push_back(agentID);
+		result[index] = agentID;
+		++index;
 	}
+	if (index < nrResults) 
+		result.pop_back();
 
 	return result;
 }
