@@ -41,7 +41,7 @@ NeighborList WorldInfinite::ComputeNeighbors(const Vector2D& position, float sea
 		Vector2D offset(0, 0);
 		phantoms.resize(agents.size());
 		for (size_t i = 0; i < agents.size(); ++i)
-			phantoms.push_back(PhantomAgent(agents[i], position, offset));
+			phantoms[i] = PhantomAgent(agents[i], position, offset);
 	}
 
 	// compute neighboring obstacles
