@@ -49,7 +49,7 @@ bool CostFunctionParameters::ReadString(const std::string &name, std::string &va
 	if (str != nullptr)
 	{
 		value = std::string(str);
-		// delete[] str; //???
+		delete[] str;
 		return true;
 	}
 	return false;

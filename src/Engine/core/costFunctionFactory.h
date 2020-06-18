@@ -57,6 +57,10 @@ public:
 	/// Call this method once before you start using CreateCostFunction().</summary>
 	static void RegisterAllCostFunctions();
 
+	/// <summary>Clears the list of registered cost functions. 
+	/// Call this method when you destroy the Simulator.</summary>
+	static void ClearRegistry();
+
 	/// <summary>Creates and returns a new CostFunction instance whose name matches the given value.</summary>
 	/// <remarks>This method looks through the registry created in RegisterAllCostFunctions().</remarks>
 	/// <param name="name">The name of the cost function to create.</param>

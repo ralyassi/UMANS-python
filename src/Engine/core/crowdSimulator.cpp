@@ -69,6 +69,9 @@ CrowdSimulator::~CrowdSimulator()
 	for (auto& policy : policies_)
 		delete policy.second;
 	policies_.clear();
+
+	// clear all cost-function creation functions
+	CostFunctionFactory::ClearRegistry();
 }
 
 void CrowdSimulator::RunSimulationSteps(int nrSteps)

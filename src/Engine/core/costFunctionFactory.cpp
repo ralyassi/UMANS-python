@@ -59,3 +59,8 @@ void CostFunctionFactory::RegisterAllCostFunctions()
 	registerCostFunction<PLEdestrians>();
 	registerCostFunction<VanToll>();
 }
+
+void CostFunctionFactory::ClearRegistry()
+{
+	registry.clear();
+}
