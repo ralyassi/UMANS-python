@@ -33,12 +33,6 @@
 class ForceBasedFunction : public CostFunction
 {
 protected:
-	/// <summary>The mass of the agent according to this function. Most force-based methods assume unit mass.</summary>
-	/// <remarks>This value is used for converting a force to a gradient.
-	/// The value corresponds to the XML parameter "agentMass".</remarks> 
-	float agentMass = 1;
-
-protected:
 	ForceBasedFunction() : CostFunction() {}
 	virtual ~ForceBasedFunction() {}
 
@@ -60,6 +54,13 @@ public:
 	/// <param name="world">The world in which the simulation takes place.</param>
 	/// <returns>The gradient of the cost function, derived from the result of ComputeForce().</param>
 	virtual Vector2D GetGradient(const Vector2D& velocity, Agent* agent, const WorldBase * world) const override;
+
+	/// <summary>Computes the gradient of the cost at the agent's current velocity, in a way that is specific for force-based functions.</summary>
+	/// <remarks>In the case of ForceBasedFunction, this should simply return -F/m, and we can skip some computations from the regular GetGradient() function.</remarks>
+	/// <param name="agent">An agent in the simulation.</param>
+	/// <param name="world">The world in which the simulation takes place.</param>
+	/// <returns>The gradient of the cost function, derived from the result of ComputeForce().</param>
+	virtual Vector2D GetGradientFromCurrentVelocity(Agent* agent, const WorldBase * world) const override;
 
 	/// <summary>Computes the globally optimal velocity, in a way that is specific for force-based functions.</summary>
 	/// <remarks>In the case of ForceBasedFunction, this is the velocity that the agent would reach if it uses the force for one time step.</remarks>

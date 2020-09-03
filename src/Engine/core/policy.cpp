@@ -74,7 +74,7 @@ Vector2D Policy::getAccelerationFromGradient(Agent* agent, WorldBase * world)
 	// sum up the gradient of all cost functions
 	Vector2D TotalGradient(0, 0);
 	for (auto& costFunction : cost_functions_)
-		TotalGradient += costFunction.second * costFunction.first->GetGradient(CurrentVelocity, agent, world);
+		TotalGradient += costFunction.second * costFunction.first->GetGradientFromCurrentVelocity(agent, world);
 
 	// move in the opposite direction of this gradient
 	return -1 * TotalGradient;

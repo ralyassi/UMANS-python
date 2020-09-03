@@ -150,6 +150,8 @@ public:
 	inline float getMaximumSpeed() const { return settings_.max_speed_; };
 	/// <summary>Returns the agent's maximum acceleration.</summary>
 	inline float getMaximumAcceleration() const { return settings_.max_acceleration_; };
+	/// <summary>Returns the agent's mass.</summary>
+	inline float getMass() const { return settings_.mass_; };
 	/// <summary>Returns a pointer to the Policy that describes the agent's navigation behavior.</summary>
 	inline Policy* getPolicy() const { return settings_.policy_; }
 	/// <summary>Returns whether or not the agent wants to be removed from the simulation when it reaches its goal.</summary>

@@ -53,6 +53,11 @@ Vector2D CostFunction::GetGradient(const Vector2D& velocity, Agent* agent, const
 	return Vector2D(gradientX, gradientY);
 }
 
+Vector2D CostFunction::GetGradientFromCurrentVelocity(Agent* agent, const WorldBase* world) const
+{
+	return GetGradient(agent->getVelocity(), agent, world);
+}
+
 Vector2D CostFunction::GetGlobalMinimum(Agent* agent, const WorldBase* world) const
 {
 	// By default, we approximate the global optimum via sampling.
