@@ -54,6 +54,9 @@ public:
 
 		/// <summary>Whether or not the agent should be removed when it has reached its goal.</summary>
 		bool remove_at_goal_ = false;
+
+		/// <summary>The mass of the agent, used when applying an acceleration vector. A commonly used value is 1, so this is not a mass in kilograms.</summary>
+		float mass_ = 1.0f;
 	};
 
 private:
@@ -64,14 +67,15 @@ private:
 
 	Vector2D position_;
 	Vector2D velocity_;
-	Vector2D preferred_velocity_;
-	Vector2D next_velocity_;
-	Vector2D goal_;
-
-	Vector2D velocity_without_forces_;
-	Vector2D viewing_direction_;
-
+	Vector2D acceleration_;
 	Vector2D contact_forces_;
+
+	Vector2D preferred_velocity_;
+	Vector2D goal_; 
+	Vector2D viewing_direction_;
+	
+	Vector2D next_acceleration_;
+	Vector2D next_contact_forces_;
 
 	NeighborList neighbors_;
 
@@ -83,6 +87,10 @@ private:
 	std::default_random_engine RNGengine_;
 
 	ORCALibrary::Solution orcaSolution_;
+
+private:
+
+	void updateViewingDirection();
 
 public:
 
@@ -104,19 +112,19 @@ public:
 	/// with a length equal to the agent's preferred speed.</remarks>
 	void ComputePreferredVelocity();
 
-	/// <summary>Uses this agent's Policy to compute a new velocity for the agent.</summary>
+	/// <summary>Uses this agent's Policy to compute a new acceleration vector for the agent.</summary>
 	/// <remarks>The result will be stored internally in the agent.</remarks>
 	/// <param name="world">A reference to the world in which the simulation takes place.</param>
-	void ComputeNextVelocity(WorldBase* world);
+	void ComputeAcceleration(WorldBase* world);
 
 	/// <summary>Computes forces with neighboring agents that are currently colliding with this agent.</summary>
 	/// <remarks>The result will be stored internally in the agent.</remarks>
 	/// <param name="world">A reference to the world in which the simulation takes place.</param>
 	void ComputeContactForces(WorldBase* world);
 
-	/// <summary>Uses the last computed "next velocity" to update the agent's velocity and position.</summary>
-	/// <param name="dt">The time that is passing in the current simulation frame.</param>
-	void UpdateVelocityAndPosition(float dt);
+	/// <summary>Updates the velocity and position of this Agent via Euler integration, using the last computed acceleration and contact forces.</summary>
+	/// <param name="world">A reference to the world in which the simulation takes place.</param>
+	void UpdateVelocityAndPosition(WorldBase* world);
 
 	/// @}
 #pragma endregion
