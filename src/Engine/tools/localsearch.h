@@ -22,13 +22,14 @@
 #ifndef LOCALSEARCH_H
 #define LOCALSEARCH_H
 
-#include "vector2D.h"
+#include <tools/vector2D.h>
+#include <functional>
 
 class LocalSearch
 {
 public:
     LocalSearch() {}
-    static double backtr(Vector2D& x0, Vector2D grad, double (*F)(Vector2D), double alpha_0=1, double gamma=1e-4, double delta=0.5, double rhok=1e-8);
+    static double backtr(const Vector2D& x0, const Vector2D& grad, const std::function<float(const Vector2D&)>& F, double alpha_0=1, double gamma=1e-4, double delta=0.5, double rhok=1e-8);
 };
 
 #endif // LOCALSEARCH_H
