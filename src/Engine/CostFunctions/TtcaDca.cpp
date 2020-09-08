@@ -88,26 +88,31 @@ float TtcaDca::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase *
 		const Vector2D& relVelocity = neighbor.GetVelocity() - velocity;
 
 		// Only see agents in front of the direction of motion
-		if (relPos.dot(velocity) < 0)
-			continue;
+		// --> disabled because it makes the cost function non-smooth
+		//if (relPos.dot(velocity) < 0)
+		//	continue;
 
 		// there is adaptation only if relative velocity is not zero
-		if (relVelocity.sqrMagnitude() > eps)
-		{
-			// computing ttc and dca
-			const auto& ttca_dca = ComputeTimeAndDistanceToClosestApproach(
-				Position, velocity, Radius,
-				neighborPos, neighbor.GetVelocity(), neighbor.realAgent->getRadius());
+		// --> disabled because it makes the cost function non-smooth
+		//if (relVelocity.sqrMagnitude() <= eps)
+		//	continue;
 
-			if (ttca_dca.first < 0) continue;
+		// computing ttc and dca
+		const auto& ttca_dca = ComputeTimeAndDistanceToClosestApproach(
+			Position, velocity, Radius,
+			neighborPos, neighbor.GetVelocity(), neighbor.realAgent->getRadius());
 
-			// computing the cost for this neighbor
-			float scale = 1 / relPos.sqrMagnitude(); //simulate num of pixels of an agent in screen
-			ObstacleCostScale += scale;
+		// ignore TTCAs in the past
+		// --> disabled because it makes the cost function non-smooth
+		//if (ttca_dca.first < 0) 
+		//	continue;
 
-			float cost = costForTtcaDca(ttca_dca.first, ttca_dca.second) * scale;
-			ObstacleCost += cost;
-		}
+		// computing the cost for this neighbor
+		float scale = 1 / relPos.sqrMagnitude(); //simulate num of pixels of an agent in screen
+		ObstacleCostScale += scale;
+
+		float cost = costForTtcaDca(ttca_dca.first, ttca_dca.second) * scale;
+		ObstacleCost += cost;
 	}
 
 	// TODO: check neighboring obstacles
