@@ -75,6 +75,17 @@ Vector2D Policy::ComputeNewVelocity(Agent* agent, WorldBase * world)
 	return clampVector(currentVelocity + acceleration * dt, agent->getMaximumSpeed());
 }
 
+float Policy::ComputeCostForVelocity(const Vector2D& velocity, Agent* agent, WorldBase* world)
+{
+	// compute the cost for this velocity
+	float totalCost = 0;
+	for (auto& costFunction : cost_functions_)
+		totalCost += costFunction.second * costFunction.first->GetCost(velocity, agent, world);
+
+	return totalCost;
+
+}
+
 Vector2D Policy::getAccelerationFromGradient(Agent* agent, WorldBase * world)
 {
 	const Vector2D& CurrentVelocity = agent->getVelocity();

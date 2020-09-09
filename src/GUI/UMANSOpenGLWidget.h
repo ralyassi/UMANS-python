@@ -78,11 +78,16 @@ private:
 	QSizeF getScreenToWorldScale() const;
 
 	void drawSimulation();
-	void drawAgent(const Agent& agent);
+
+	void drawAgent(Agent& agent);
+	void drawAgentCostCircle(Agent& agent);
+	void drawAgentCostCircle_AddPoint(const Vector2D& basePos, const std::pair<Vector2D, float>& data, const float minCost, const float maxCost);
+
 	void drawEnvironment(const bool refresh = false);
 	void drawGrid(const bool refresh = false);
 	void addPointsToBuffer(const std::vector<Vector2D>& points, const QColor& color, const std::string& target, const double depth);
 	void addSegmentsToBuffer(const std::vector<LineSegment2D>& segments, const QColor& color, const std::string& target, const double depth);
+	void addContourToBuffer(const std::vector<Vector2D>& points, const QColor& color, const std::string& target, const double depth);
 
 	void updateCursor();
 	void updateSimulationTimerText();
