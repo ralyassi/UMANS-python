@@ -88,7 +88,7 @@ float TtcaDca::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase *
 		const Vector2D& relVelocity = neighbor.GetVelocity() - velocity;
 
 		// ignore neighbors that are behind the agent; the original Dutra method uses rendering, and agents always face forward
-		if (angle(relVelocity, agent->getVelocity()) > viewingAngleHalf_)
+		if (angle(relPos, agent->getVelocity()) > viewingAngleHalf_)
 			continue;
 
 		// there is adaptation only if relative velocity is not zero
