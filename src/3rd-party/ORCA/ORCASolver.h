@@ -64,8 +64,8 @@ namespace ORCALibrary
 	class Solver
 	{
 	public:
-		Solution solveOrcaProgram(const Agent& agent,
-			const float timeHorizon, const float currentTime, const float simulationTimeStep, const NeighborList& neighbors, const float maxDistance) const;
+		void solveOrcaProgram(const Agent& agent,
+			const float timeHorizon, const float currentTime, const float simulationTimeStep, const NeighborList& neighbors, const float maxDistance, Solution& result) const;
 
 	private:
 		/*void createObstacleOrcaLines(const Agent& agent, 
