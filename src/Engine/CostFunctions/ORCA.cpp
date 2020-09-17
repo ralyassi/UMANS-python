@@ -31,13 +31,19 @@ const ORCALibrary::Solution& ORCA::GetOrcaSolutionForAgent(Agent* agent, const W
 	{
 		// run ORCA and store the solution in the agent
 		ORCALibrary::Solver solver;
-		agent->SetOrcaSolution(
-			solver.solveOrcaProgram(*agent, timeHorizon, (float)world->GetCurrentTime(), world->GetDeltaTime(), agent->getNeighbors(), range_)
-		);
+		solver.solveOrcaProgram(*agent, timeHorizon, (float)world->GetCurrentTime(), world->GetDeltaTime(), agent->getNeighbors(), range_, agent->GetOrcaSolution());
 	}
 
 	// return the result
 	return agent->GetOrcaSolution();
+}
+
+inline float getSignedDistanceToOrcaLine(const Vector2D& velocity, const ORCALibrary::Line& line)
+{
+	//return (line.point - velocity).dot(Vector2D(line.direction.y, -line.direction.x));
+
+	const Vector2D& pMinV = line.point - velocity;
+	return line.direction.x * pMinV.y - line.direction.y * pMinV.x;
 }
 
 float ORCA::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase * world) const
@@ -53,8 +59,7 @@ float ORCA::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase * wo
 		// Because the ORCA program is feasible, there should be at least one velocity for which this is not the case.
 		for (const auto& orcaLine : orcaSolution.orcaLines)
 		{
-			float distanceToOrcaLine = (velocity - currentVelocity - 0.5f*orcaLine.point).dot(orcaLine.direction);
-			if (distanceToOrcaLine < 0)
+			if (getSignedDistanceToOrcaLine(velocity, orcaLine) > 0.0f)
 				return MaxFloat;
 		}
 
@@ -64,11 +69,11 @@ float ORCA::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase * wo
 	else
 	{
 		// In this case, the ORCA program is infeasible, so any velocity lies on the wrong side of at least one ORCA line.
-		// We should then look for the "least bad" velocity. The cost of a velocity is the largest of all line distances (= the max of all negative numbers).
+		// We should then look for the "least bad" velocity. The cost of a velocity is the largest of all signed line distances.
 		float bestDistance = -MaxFloat;
 		for (const auto& orcaLine : orcaSolution.orcaLines)
 		{
-			float distanceToOrcaLine = (velocity - currentVelocity - 0.5f*orcaLine.point).dot(orcaLine.direction);
+			float distanceToOrcaLine = getSignedDistanceToOrcaLine(velocity, orcaLine);
 			bestDistance = std::max(bestDistance, distanceToOrcaLine);
 		}
 

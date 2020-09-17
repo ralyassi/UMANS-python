@@ -201,8 +201,10 @@ public:
 	float ComputeRandomNumber(float min, float max);
 
 #pragma region [ORCA]
+
 	inline const ORCALibrary::Solution& GetOrcaSolution() const { return orcaSolution_; }
-	inline void SetOrcaSolution(const ORCALibrary::Solution& solution) { orcaSolution_ = solution; }
+	inline ORCALibrary::Solution& GetOrcaSolution() { return orcaSolution_; }
+
 #pragma endregion
 
 };
