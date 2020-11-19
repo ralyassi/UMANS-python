@@ -58,8 +58,9 @@ namespace ORCALibrary
 	}
 
 	/* Search for the best new velocity. */
-	Solution Solver::solveOrcaProgram(const Agent& agent, 
-		const float timeHorizon, const float currentTime, const float simulationTimeStep, const NeighborList& neighbors, const float maxDistance) const
+	void Solver::solveOrcaProgram(const Agent& agent, 
+		const float timeHorizon, const float currentTime, const float simulationTimeStep, const NeighborList& neighbors, const float maxDistance,
+		Solution& result) const
 	{
 		const Vector2D& prefVelocity_ = agent.getPreferredVelocity();
 		const float maxSpeed_ = agent.getMaximumSpeed();
@@ -73,7 +74,7 @@ namespace ORCALibrary
 		// radius = 2.0f;
 		// maxSpeed = 2.0f;
 
-		Solution result;
+		result = Solution();
 
 		createAgentOrcaLines(agent, result.orcaLines, timeHorizon, simulationTimeStep, neighbors.first, maxDistance);
 
@@ -90,8 +91,6 @@ namespace ORCALibrary
 		
 		// store the simulation time
 		result.currentSimulationTime = currentTime;
-
-		return result;
 	}
 
 	void Solver::createAgentOrcaLines(const Agent& agent, std::vector<Line>& orcaLines_, const float timeHorizon_, const float simulationTimeStep,

@@ -64,6 +64,8 @@ private:
 	float sigTtca_ = 1;
 	float sigDca_ = 0.3f;
 
+	const float viewingAngleHalf_ = (float)(PI / 2.0);
+
     float costForTtcaDca(float ttca, float dca) const;
 
 	float getMovementCost(const Vector2D& velocity, const Agent* agent) const;
