@@ -536,8 +536,10 @@ void UMANSOpenGLWidget::drawAgentCostCircle(Agent& agent)
 	addContourToBuffer(
 		approximateDisk_Outline(agentPos + agent.getPreferredVelocity(), 0.1f),
 		QColor(128, 128, 128), Target_Agents_Contours, Depth_Agents + 0.2);
-	addContourToBuffer(approximateDisk_Outline(
-		agentPos + agent.getPolicy()->ComputeNewVelocity(&agent, world), 0.1f),
+
+	const Vector2D& nextVelocity = agent.getVelocity() + agent.getPolicy()->ComputeAcceleration(&agent, world) * world->GetDeltaTime();
+	addContourToBuffer(
+		approximateDisk_Outline(agentPos + nextVelocity, 0.1f),
 		QColor(255, 255, 255), Target_Agents_Contours, Depth_Agents + 0.2);
 
 	// - draw ORCA lines, if they exist

@@ -89,7 +89,7 @@ void WorldToric::DoStep_MoveAllAgents()
 		Agent* agent = agents_[i];
 		
 		// update the agent's velocity and position as usual
-		agent->UpdateVelocityAndPosition(delta_time_);
+		agent->UpdateVelocityAndPosition(this);
 		
 		// if the agent has crossed the bounding rectangle, warp it to the other side
 		float x = agent->getPosition().x;

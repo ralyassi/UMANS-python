@@ -40,39 +40,31 @@ float Policy::getInteractionRange() const
 	return range;
 }
 
-Vector2D Policy::ComputeNewVelocity(Agent* agent, WorldBase * world)
+Vector2D Policy::ComputeAcceleration(Agent* agent, WorldBase * world)
 {
-	if (agent->getPreferredVelocity().isZero())
-		return Vector2D(0, 0);
-
 	const Vector2D& currentVelocity = agent->getVelocity();
 	float dt = world->GetDeltaTime();
 
+	// if the agent does not want to move, return a deceleration vector
+	if (agent->getPreferredVelocity().isZero())
+		return -currentVelocity / dt;
+
 	// compute a new acceleration using a certain optimization method
-	Vector2D acceleration;
 
 	// a) Gradient following: compute acceleration from cost-function gradients
 	if (optimizationMethod_ == OptimizationMethod::GRADIENT)
-		acceleration = getAccelerationFromGradient(agent, world);
+		return getAccelerationFromGradient(agent, world);
 
 	// b) Global optimization or sampling
-	else
-	{
-		// compute the ideal velocity according to the cost functions
-		const Vector2D& bestVelocity = (optimizationMethod_ == OptimizationMethod::GLOBAL
+	
+	// - compute the ideal velocity according to the cost functions
+	const Vector2D& bestVelocity = (optimizationMethod_ == OptimizationMethod::GLOBAL
 			? getBestVelocityGlobal(agent, world)
 			: getBestVelocitySampling(agent, world, samplingParameters_));
 
-		// convert this to an acceleration using a relaxation time
-		// Note: the relaxation time should be at least the length of a frame.
-		acceleration = (bestVelocity - currentVelocity) / std::max(agent->getPolicy()->getRelaxationTime(), dt);
-	}
-
-	// clamp to a maximum acceleration
-	acceleration = clampVector(acceleration, agent->getMaximumAcceleration());
-
-	// use this to compute a new velocity, clamped to a maximum speed
-	return clampVector(currentVelocity + acceleration * dt, agent->getMaximumSpeed());
+	// - convert this to an acceleration using a relaxation time
+	//   Note: the relaxation time should be at least the length of a frame.
+	return (bestVelocity - currentVelocity) / std::max(relaxationTime_, dt);
 }
 
 float Policy::ComputeCostForVelocity(const Vector2D& velocity, Agent* agent, WorldBase* world)
@@ -93,7 +85,7 @@ Vector2D Policy::getAccelerationFromGradient(Agent* agent, WorldBase * world)
 	// sum up the gradient of all cost functions
 	Vector2D TotalGradient(0, 0);
 	for (auto& costFunction : cost_functions_)
-		TotalGradient += costFunction.second * costFunction.first->GetGradient(CurrentVelocity, agent, world);
+		TotalGradient += costFunction.second * costFunction.first->GetGradientFromCurrentVelocity(agent, world);
 
 	// move in the opposite direction of this gradient
 	return -1 * TotalGradient;

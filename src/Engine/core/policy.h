@@ -87,11 +87,11 @@ struct SamplingParameters
 };
 
 /// <summary>A navigation policy that agents can use for local navigation.</summary>
-/// <remarks>In each frame of the simulation loop, an agent uses a policy to compute its next velocity to use. 
+/// <remarks>In each frame of the simulation loop, an agent uses a policy to compute an acceleration vector to apply in the upcoming step.
 /// To do this, a policy contains the following main ingredients:<list>
-/// <item>One or more *cost functions* that assign costs to velocities.</item>
-/// <item>An *optimization method* that describes how to use these cost functions to compute a "best velocity".</item>
-/// <item>Additional parameters that describe how to apply this "best velocity" to the agent.</item></list>
+/// <item>One or more *cost functions* that assign costs to (hypothetical) velocities.</item>
+/// <item>An *optimization method* that describes how to use these cost functions to compute an acceleration.</item>
+/// <item>(Optionally) Additional parameters that describe how to apply this acceleration to the agent.</item></list>
 /// The UMANS library can reproduce many local navigation algorithms by making particular choices for each ingredient.</remarks>
 class Policy
 {
@@ -99,12 +99,13 @@ public:
 	/// <summary>An enum describing the possible optimization methods of a Policy.</summary>
 	enum class OptimizationMethod
 	{
-		/// <summary>Indicates that a Policy computes a "best velocity" by following the gradient of its cost functions.</summary>
+		/// <summary>Indicates that a Policy computes an acceleration by following the gradient of its cost functions.</summary>
 		GRADIENT,
 		/// <summary>Indicates that a Policy uses sampling to create several candidate velocities, 
-		/// computes the cost of each candidate, and returns the candidate with the lowest cost.</summary>
+		/// computes the cost of each candidate, and returns an acceleration towards the candidate with the lowest cost.</summary>
 		SAMPLING,
-		/// <summary>Indicates that a Policy computes a "best velocity" by global optimization of its cost function.
+		/// <summary>Indicates that a Policy computes a "best velocity" by global optimization of its cost function, 
+		/// and returns an acceleration towards this best velocity.
 		/// This option is useful for cost functions that have a closed-form solution for finding the optimum.</summary>
 		GLOBAL
 	};
@@ -122,7 +123,7 @@ private:
 	/// In addition, specific cost functions may choose to use it (regardless of the optimization method).</summary>
 	float relaxationTime_ = 0;
 	/// <summary>A scaling factor to apply to contact forces. Use 0 to disable these forces completely.</summary>
-	float contactForceScale_ = 5000;
+	float contactForceScale_ = 5000.f / 80.f; // A constant of 5000 is often used, but in combination with an agent mass of 80 kg.
 
 public:
 	/// <summary>Creates a Policy with the given details.</summary>
@@ -135,10 +136,10 @@ public:
 	/// <summary>Destroys this Policy and all cost functions inside it.</summary>
 	~Policy();
 
-	/// <summary>Computes and returns a new velocity for a given agent, using the cost functions and optimization method of this Policy.</summary>
-	/// <param name="agent">The agent for which a new velocity should be computed.</param>
+	/// <summary>Computes and returns a new acceleration vector for a given agent, using the cost functions and optimization method of this Policy.</summary>
+	/// <param name="agent">The agent for which a new acceleration should be computed.</param>
 	/// <param name="world">The world in which the simulation takes place.</param>
-	Vector2D ComputeNewVelocity(Agent* agent, WorldBase* world);
+	Vector2D ComputeAcceleration(Agent* agent, WorldBase* world);
 
 	/// <summary>Computes and returns the cost that this Policy assigns to a (hypothetical) velocity for a given agent. 
 	/// This is useful for e.g. visualizing a cost function. For most purposes, ComputeNewVelocity() is better because it encapsulates more work.</summary>
