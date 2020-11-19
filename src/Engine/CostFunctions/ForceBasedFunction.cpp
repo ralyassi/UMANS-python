@@ -35,6 +35,11 @@ Vector2D ForceBasedFunction::GetGradient(const Vector2D& velocity, Agent* agent,
 	return (velocity - targetV) / world->GetDeltaTime();
 }
 
+Vector2D ForceBasedFunction::GetGradientFromCurrentVelocity(Agent* agent, const WorldBase * world) const
+{
+	return -ComputeForce(agent, world) / agent->getMass();
+}
+
 Vector2D ForceBasedFunction::GetGlobalMinimum(Agent* agent, const WorldBase* world) const
 {
 	return ComputeTargetVelocity(agent, world);
@@ -43,10 +48,9 @@ Vector2D ForceBasedFunction::GetGlobalMinimum(Agent* agent, const WorldBase* wor
 void ForceBasedFunction::parseParameters(const CostFunctionParameters & params)
 {
 	CostFunction::parseParameters(params);
-	params.ReadFloat("agentMass", agentMass);
 }
 
 Vector2D ForceBasedFunction::ComputeTargetVelocity(Agent* agent, const WorldBase* world) const
 {
-	return agent->getVelocity() + ComputeForce(agent, world) / agentMass * world->GetDeltaTime();
+	return agent->getVelocity() + ComputeForce(agent, world) / agent->getMass() * world->GetDeltaTime();
 }

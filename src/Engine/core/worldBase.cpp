@@ -103,10 +103,10 @@ void WorldBase::DoStep()
 	for (int i = 0; i < n; ++i)
 		agents_[i]->ComputePreferredVelocity();
 
-	// 4. perform local navigation for each agent, to compute a new velocity for them
+	// 4. perform local navigation for each agent, to compute an acceleration vector for them
 #pragma omp parallel for
 	for (int i = 0; i < n; ++i)
-		agents_[i]->ComputeNextVelocity(this);
+		agents_[i]->ComputeAcceleration(this);
 
 	// 5. compute contact forces for all agents
 #pragma omp parallel for
@@ -131,7 +131,7 @@ void WorldBase::DoStep_MoveAllAgents()
 {
 #pragma omp parallel for
 	for (int i = 0; i < (int)agents_.size(); i++)
-		agents_[i]->UpdateVelocityAndPosition(delta_time_);
+		agents_[i]->UpdateVelocityAndPosition(this);
 }
 
 #pragma region [Finding, adding, and removing agents]

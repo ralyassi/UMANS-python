@@ -433,6 +433,7 @@ bool CrowdSimulator::FromConfigFile_loadSingleAgent(const tinyxml2::XMLElement* 
 	agentElement->QueryFloatAttribute("pref_speed", &settings.preferred_speed_);
 	agentElement->QueryFloatAttribute("max_speed", &settings.max_speed_);
 	agentElement->QueryFloatAttribute("max_acceleration", &settings.max_acceleration_);
+	agentElement->QueryFloatAttribute("mass", &settings.mass_);
 	agentElement->QueryBoolAttribute("remove_at_goal", &settings.remove_at_goal_);
 
 	// position

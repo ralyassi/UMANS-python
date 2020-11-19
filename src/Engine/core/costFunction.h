@@ -164,6 +164,14 @@ public:
 	/// <returns>A 2D vector denoting the gradient of the cost function at the given velocity.</param>
 	virtual Vector2D GetGradient(const Vector2D& velocity, Agent* agent, const WorldBase* world) const;
 
+	/// <summary>Computes the gradient of the cost at the agent's current velocity.</summary>
+	/// <remarks>By default, this function simply calls GetGradient(), 
+	/// but a subclass might have a more efficient implementation that computes the same result.</remarks>
+	/// <param name="agent">An agent in the simulation.</param>
+	/// <param name="world">The world in which the simulation takes place.</param>
+	/// <returns>The gradient of the cost function, derived from the result of ComputeForce().</param>
+	virtual Vector2D GetGradientFromCurrentVelocity(Agent* agent, const WorldBase * world) const;
+
 	/// <summary>Computes the global minimum of the cost function, i.e. the velocity with minimum cost.</summary>
 	/// <remarks>By default, this method uses sampling to approximate the global minimum.
 	/// Subclasses of CostFunction may choose to implement a better (e.g. closed-form) solution.</remarks>

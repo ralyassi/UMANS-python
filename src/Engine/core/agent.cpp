@@ -21,18 +21,19 @@
 
 #include <core/agent.h>
 #include <core/worldBase.h>
-#include "../3rd-party/ORCA/ORCASolver.h"
+#include <3rd-party/ORCA/ORCASolver.h>
 
 Agent::Agent(size_t id, const Agent::Settings& settings) :
 	id_(id), settings_(settings),
 	position_(0, 0),
 	velocity_(0, 0),
-	preferred_velocity_(0, 0),
-	next_velocity_(0, 0),
-	goal_(0, 0),
-	velocity_without_forces_(0, 0),
+	acceleration_(0, 0),
 	contact_forces_(0, 0),
-	viewing_direction_(0, 0)
+	preferred_velocity_(0, 0),
+	goal_(0, 0),
+	viewing_direction_(0, 0),
+	next_acceleration_(0, 0),
+	next_contact_forces_(0, 0)
 {
 	// set the seed for random-number generation
 	RNGengine_.seed((unsigned int)id);
@@ -58,38 +59,43 @@ void Agent::ComputePreferredVelocity()
 		preferred_velocity_ = (goal_ - position_).getnormalized() * getPreferredSpeed();
 }
 
-void Agent::ComputeNextVelocity(WorldBase* world)
+void Agent::ComputeAcceleration(WorldBase* world)
 {
-	next_velocity_ = getPolicy()->ComputeNewVelocity(this, world);
+	next_acceleration_ = getPolicy()->ComputeAcceleration(this, world);
 }
 
 void Agent::ComputeContactForces(WorldBase* world)
 {
-	contact_forces_ = getPolicy()->ComputeContactForces(this, world);
+	next_contact_forces_ = getPolicy()->ComputeContactForces(this, world);
 }
 
-void Agent::UpdateVelocityAndPosition(float dt)
+void Agent::updateViewingDirection()
 {
-	// The concept of a "relaxation time" is already part of the policy. 
-	// So, we may assume that next_velocity_ can be used immediately, without interpolation.
-	velocity_without_forces_ = next_velocity_;
-
-	// apply forces
-	const float mass = 80.0f; // TODO: parameter?
-	const auto& acceleration_forces = contact_forces_ / mass;
-	velocity_ = velocity_without_forces_ + (acceleration_forces * dt);
-
 	// update the viewing direction:
-	// a) as a weighted average of the preferred and actual velocity
+	// weighted average of the preferred and actual velocity
 	const auto& vDiff = (2 * velocity_ + preferred_velocity_) / 3;
 	if (vDiff.sqrMagnitude() > 0.01)
 		viewing_direction_ = vDiff.getnormalized();
-	// b) based on the velocity that ignores contact forces
-	//if (velocity_without_forces_.sqrMagnitude() > 0.01)
-	//	viewing_direction_ = velocity_without_forces_.getnormalized();
+}
+
+void Agent::UpdateVelocityAndPosition(WorldBase* world)
+{
+	const float dt = world->GetDeltaTime();
+
+	// clamp the acceleration
+	acceleration_ = clampVector(next_acceleration_, getMaximumAcceleration());
+
+	// integrate the velocity; clamp to a maximum speed
+	velocity_ = clampVector(velocity_ + (acceleration_*dt), getMaximumSpeed());
+
+	// add contact forces
+	contact_forces_ = next_contact_forces_;
+	velocity_ += contact_forces_ / settings_.mass_ * dt;
 
 	// update the position
-	position_ = position_ + (velocity_ * dt);
+	position_ += velocity_ * dt;
+
+	updateViewingDirection();
 }
 
 #pragma endregion
@@ -113,7 +119,6 @@ void Agent::setPosition(const Vector2D &position)
 void Agent::setVelocity_ExternalApplication(const Vector2D &velocity, const Vector2D &viewingDirection)
 {
 	velocity_ = velocity;
-	velocity_without_forces_ = velocity;
 	viewing_direction_ = viewingDirection;
 }
 
