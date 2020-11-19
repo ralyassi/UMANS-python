@@ -70,8 +70,7 @@ public:
 	virtual Vector2D GetGlobalMinimum(Agent* agent, const WorldBase * world) const override;
 	
 	/// <summary>Parses the parameters of the cost function.</summary>
-	/// <remarks>By default, ForceBasedFunction loads the "agentMass" parameter, 
-	/// along with the parameters of the parent class CostFunction.
+	/// <remarks>By default, ForceBasedFunction simply calls the parent version, i.e. CostFunction::parseParameters().
 	/// Override this method to let it load any additional parameters of your interest.</remarks>
 	/// <param name="params">An XML block that contains all parameters of this cost function.</param>
 	void parseParameters(const CostFunctionParameters & params) override;

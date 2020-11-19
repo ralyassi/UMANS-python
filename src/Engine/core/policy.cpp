@@ -64,7 +64,7 @@ Vector2D Policy::ComputeAcceleration(Agent* agent, WorldBase * world)
 
 	// - convert this to an acceleration using a relaxation time
 	//   Note: the relaxation time should be at least the length of a frame.
-	return (bestVelocity - currentVelocity) / std::max(agent->getPolicy()->getRelaxationTime(), dt);
+	return (bestVelocity - currentVelocity) / std::max(relaxationTime_, dt);
 }
 
 Vector2D Policy::getAccelerationFromGradient(Agent* agent, WorldBase * world)
