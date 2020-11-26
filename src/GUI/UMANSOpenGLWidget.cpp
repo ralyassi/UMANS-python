@@ -130,6 +130,11 @@ void UMANSOpenGLWidget::startNewSimulation(const std::string& scenarioFilename)
 		setActiveAgent(nullptr);
 
 		simulator = newSimulator;
+
+		// Prepare a timer for update events, using the current value of playbackMultiplier.
+		// This works for the very first simulation, because playbackMultiplier=1 by default.
+		// In other cases, the new simulation may use a different framerate than the previous one, so we need to re-initialize the timer.
+		SetPlaybackMultiplier(playbackMultiplier);
 	}
 	else
 	{
@@ -532,9 +537,6 @@ void UMANSOpenGLWidget::initializeGL()
 
 	// initialize the simulation
 	startNewSimulation(DefaultScenarioFile);
-
-	// prepare a timer for updating the simulation
-	SetPlaybackMultiplier(1);
 
 	program.release();
 }
