@@ -22,10 +22,10 @@
 #ifndef LIB_CROWD_SIMULATOR_H
 #define LIB_CROWD_SIMULATOR_H
 
-#include <memory>
 #include <core/worldBase.h>
 #include <core/agent.h>
-#include <fstream>
+#include <map>
+
 class CSVWriter;
 
 /// <summary>Wrapper object that manages the overall crowd simulation.</summary>

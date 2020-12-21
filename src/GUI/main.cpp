@@ -21,6 +21,7 @@
 
 #include "UMANSQtGuiApplication.h"
 #include <QtWidgets/QApplication>
+#include <iostream>
 
 void printBasicInfo()
 {

@@ -27,6 +27,8 @@
 
 const double PI = 3.1415926535897;
 
+const float MaxFloat = std::numeric_limits<float>::max();
+
 /// <summary>A 2D vector, used for representing positions, velocities, etc.</summary>
 class Vector2D
 {

@@ -22,12 +22,10 @@
 #ifndef LIB_AGENT_H
 #define LIB_AGENT_H
 
-#include <iostream>
 #include <tools/vector2D.h>
 #include <core/policy.h>
-#include <memory>
+#include <3rd-party/ORCA/ORCALine.h>
 #include <random>
-#include "../3rd-party/ORCA/ORCALine.h"
 
 class WorldBase;
 

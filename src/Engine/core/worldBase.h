@@ -22,18 +22,13 @@
 #ifndef LIB_WORLD_BASE_H
 #define LIB_WORLD_BASE_H
 
-#include <vector>
-#include <memory>
-#include <string>
-#include <queue>
-#include <limits>
-
-#include <unordered_map>
-typedef std::unordered_map<size_t, size_t> AgentIDMap;
-
 #include <tools/Polygon2D.h>
 #include <core/agent.h>
 #include <core/AgentKDTree.h>
+
+#include <queue>
+#include <unordered_map>
+typedef std::unordered_map<size_t, size_t> AgentIDMap;
 
 /// <summary>A reference to an agent in the simulation, possibly with a transposed position.
 /// Nearest-neighbor queries in WorldBase return results of this type.</summary>
