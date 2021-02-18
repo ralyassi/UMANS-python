@@ -22,12 +22,9 @@
 #ifndef LIB_POLICY_H
 #define LIB_POLICY_H
 
-#include <3rd-party/tinyxml/tinyxml2.h>
-#include <core/costFunction.h>
 #include <tools/vector2D.h>
-#include <vector>
-#include <memory>
-#include <string>
+#include <core/costFunction.h>
+#include <3rd-party/tinyxml/tinyxml2.h>
 
 class WorldBase;
 class Agent;

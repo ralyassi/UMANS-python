@@ -133,6 +133,11 @@ void UMANSOpenGLWidget::startNewSimulation(const std::string& scenarioFilename)
 		setActiveAgent(nullptr);
 
 		simulator = newSimulator;
+
+		// Prepare a timer for update events, using the current value of playbackMultiplier.
+		// This works for the very first simulation, because playbackMultiplier=1 by default.
+		// In other cases, the new simulation may use a different framerate than the previous one, so we need to re-initialize the timer.
+		SetPlaybackMultiplier(playbackMultiplier);
 	}
 	else
 	{
@@ -203,28 +208,25 @@ void UMANSOpenGLWidget::SetPlaybackMultiplier(int value)
 {
 	playbackMultiplier = value;
 
-	bool simulationWasPlaying = false;
-
 	// prepare a timer for automatically running the simulation
 	if (simulationTimer == nullptr)
 		simulationTimer = new QTimer(this);
 	else
 	{
 		disconnect(simulationTimer, SIGNAL(timeout()), this, SLOT(updateSimulation()));
-
 		if (simulationTimer->isActive())
-		{
-			simulationWasPlaying = true;
 			simulationTimer->stop();
-		}
 	}
 
-	simulationTimer->setInterval((int)(1000 * simulator->GetWorld()->GetDeltaTime() / playbackMultiplier));
+	// determine how many milliseconds should be between two simulation updates
+	int desiredRefreshTime = (int)(1000 * simulator->GetWorld()->GetDeltaTime() / playbackMultiplier);
+
+	// schedule a Qt timer for periodically updating the simulation
+	simulationTimer->setInterval(desiredRefreshTime);
 	connect(simulationTimer, SIGNAL(timeout()), this, SLOT(updateSimulation()));
 
-
 	// if the simulation was running before we changed this multiplier, make sure it continues running
-	if (simulationWasPlaying)
+	if (simulationRunning)
 		simulationTimer->start();
 }
 
@@ -681,9 +683,6 @@ void UMANSOpenGLWidget::initializeGL()
 
 	// initialize the simulation
 	startNewSimulation(DefaultScenarioFile);
-
-	// prepare a timer for updating the simulation
-	SetPlaybackMultiplier(1);
 
 	program.release();
 }

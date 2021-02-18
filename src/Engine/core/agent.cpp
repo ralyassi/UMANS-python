@@ -21,7 +21,6 @@
 
 #include <core/agent.h>
 #include <core/worldBase.h>
-#include <3rd-party/ORCA/ORCASolver.h>
 
 Agent::Agent(size_t id, const Agent::Settings& settings) :
 	id_(id), settings_(settings),

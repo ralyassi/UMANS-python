@@ -114,7 +114,7 @@ private:
 	bool inAgentSelectMode;
 	bool panning;
 	bool simulationRunning;
-	int playbackMultiplier;
+	int playbackMultiplier = 1;
 
 	bool makeScreenshotsPerFrame;
 	bool writeCSVOutput;

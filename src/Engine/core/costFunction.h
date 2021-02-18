@@ -23,13 +23,7 @@
 #define LIB_COST_FUNCTION_H
 
 #include <core/costFunctionParameters.h>
-
 #include <tools/vector2D.h>
-#include <vector>
-#include <string>
-#include <map>
-#include <memory>
-#include <limits> // std::reference_wrapper
 
 class WorldBase;
 class Agent;
@@ -42,8 +36,6 @@ typedef std::vector<LineSegment2D> ObstacleNeighborList;
 typedef std::pair<AgentNeighborList, ObstacleNeighborList> NeighborList;
 
 typedef std::vector<std::pair<const CostFunction*, float>> CostFunctionList;
-
-const float MaxFloat = std::numeric_limits<float>::max();
 
 /// @defgroup costfunctions Cost functions
 /// Implementations of specific cost functions for local navigation.
