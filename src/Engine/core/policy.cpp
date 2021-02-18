@@ -75,7 +75,6 @@ float Policy::ComputeCostForVelocity(const Vector2D& velocity, Agent* agent, Wor
 		totalCost += costFunction.second * costFunction.first->GetCost(velocity, agent, world);
 
 	return totalCost;
-
 }
 
 Vector2D Policy::getAccelerationFromGradient(Agent* agent, WorldBase * world)

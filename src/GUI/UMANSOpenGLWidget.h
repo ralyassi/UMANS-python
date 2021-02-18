@@ -50,6 +50,7 @@ public slots:
 	void ToggleCSVOutput();
 	void ZoomToFit();
 	void ToggleGrid();
+	void ToggleShowCostFunction();
 	void ToggleScreenshots();
 	void MakeScreenshot();
 
@@ -117,6 +118,7 @@ private:
 
 	bool makeScreenshotsPerFrame;
 	bool writeCSVOutput;
+	bool showCostFunction;
 
 	/// <summary>The part of the world that is currently being shown in the OpenGL widget.</summary>
 	QRectF viewBounds;

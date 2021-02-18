@@ -37,6 +37,7 @@
 #include <tools/HelperFunctions.h>
 
 #include <Engine/core/worldToric.h>
+#include <Engine/core/policy.h>
 
 // Vertex shader: calculates the position of a vertex in the OpenGL view, and passes a color onto the fragment shader.
 static const char *vertexShaderSource =
@@ -84,6 +85,8 @@ UMANSOpenGLWidget::UMANSOpenGLWidget(QWidget *parent) : QOpenGLWidget(parent), s
 
 	writeCSVOutput = false;
 	makeScreenshotsPerFrame = false;
+
+	showCostFunction = false;
 
 	setFocusPolicy(Qt::FocusPolicy::ClickFocus);
 
@@ -186,6 +189,13 @@ void UMANSOpenGLWidget::ToggleGrid()
 {
 	// show or hide the grid
 	visualizationData[Target_Grid]->ToggleEnabled();
+	update();
+}
+
+void UMANSOpenGLWidget::ToggleShowCostFunction()
+{
+	// show or hide the cost function of the selected agent
+	showCostFunction = !showCostFunction;
 	update();
 }
 
@@ -423,7 +433,8 @@ void UMANSOpenGLWidget::drawAgent(Agent& agent)
 		addPointsToBuffer(approximateDisk_Triangles(agent.getGoal(), radius, 8), QColor(0, 255, 128), Target_Agents_Solid, Depth_Agents);
 
 		// draw the values of the agent's cost function
-		drawAgentCostCircle(agent);
+		if (showCostFunction)
+			drawAgentCostCircle(agent);
 	}
 
 	/*// draw the trajectory that the agent has traversed so far
@@ -471,6 +482,7 @@ void UMANSOpenGLWidget::drawAgentCostCircle(Agent& agent)
 	Vector2D zeroVector(0, 0);
 	const float zeroVectorCost = agent.getPolicy()->ComputeCostForVelocity(zeroVector, &agent, world);
 	float minCost = zeroVectorCost;
+	Vector2D minCostVelocity(0, 0);
 	float maxCost = zeroVectorCost;
 	costs.push_back({ {zeroVector, zeroVectorCost } });
 
@@ -484,6 +496,8 @@ void UMANSOpenGLWidget::drawAgentCostCircle(Agent& agent)
 			const Vector2D& v = rotateCounterClockwise(base, angleRadians);
 			float cost = agent.getPolicy()->ComputeCostForVelocity(v, &agent, world);
 			minCost = std::min(cost, minCost);
+			if (cost == minCost)
+				minCostVelocity = v;
 			maxCost = std::max(cost, maxCost);
 			costsForSpeed.push_back({ v, cost });
 		}
@@ -537,9 +551,8 @@ void UMANSOpenGLWidget::drawAgentCostCircle(Agent& agent)
 		approximateDisk_Outline(agentPos + agent.getPreferredVelocity(), 0.1f),
 		QColor(128, 128, 128), Target_Agents_Contours, Depth_Agents + 0.2);
 
-	const Vector2D& nextVelocity = agent.getVelocity() + agent.getPolicy()->ComputeAcceleration(&agent, world) * world->GetDeltaTime();
 	addContourToBuffer(
-		approximateDisk_Outline(agentPos + nextVelocity, 0.1f),
+		approximateDisk_Outline(agentPos + minCostVelocity, 0.1f),
 		QColor(255, 255, 255), Target_Agents_Contours, Depth_Agents + 0.2);
 
 	// - draw ORCA lines, if they exist
