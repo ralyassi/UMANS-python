@@ -138,6 +138,13 @@ public:
 	/// <param name="world">The world in which the simulation takes place.</param>
 	Vector2D ComputeAcceleration(Agent* agent, WorldBase* world);
 
+	/// <summary>Computes and returns the cost that this Policy assigns to a (hypothetical) velocity for a given agent. 
+	/// This is useful for e.g. visualizing a cost function. For most purposes, ComputeNewVelocity() is better because it encapsulates more work.</summary>
+	/// <param name="velocity">A velocity vector for which the cost should be computed.</param>
+	/// <param name="agent">The agent for which a new velocity should be computed.</param>
+	/// <param name="world">The world in which the simulation takes place.</param>
+	float ComputeCostForVelocity(const Vector2D& velocity, Agent* agent, WorldBase* world);
+
 	/// <summary>Computes and returns a 2D vector describing the contact forces experienced by a given agent due to collisions. 
 	/// This force is already scaled by the scaling factor stored in this Policy.</summary>
 	/// <param name="agent">The agent for which a new velocity should be computed.</param>
