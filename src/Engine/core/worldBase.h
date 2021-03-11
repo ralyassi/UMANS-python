@@ -236,7 +236,7 @@ protected:
 	/// <param name="queryingAgent">A pointer to the Agent object performing the query. This agent will be excluded from the results.
 	/// Use nullptr to not exclude any agents.</param>
 	/// <param name="result">[out] Will store a list of pointers to agents queryingAgent lie within "search_radius" meters of "position", 
-	/// excluding the agent denoted by "queryingAgent" (if it exists).</returns>
+	/// excluding the agent denoted by "queryingAgent" (if it exists).</param>
 	void computeNeighboringAgents_Flat(const Vector2D& position, float search_radius, const Agent* queryingAgent, std::vector<const Agent*>& result) const;
 
 	void computeNeighboringObstacles_Flat(const Vector2D& position, float search_radius, std::vector<LineSegment2D>& result) const;

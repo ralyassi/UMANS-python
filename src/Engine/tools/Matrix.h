@@ -54,7 +54,7 @@ public:
 		: a11_(v1.x), a12_(v2.x), a21_(v1.y), a22_(v2.y) {}
 
 	/// <summary>Computes and returns the transposed version of this Matrix.</summary>
-	/// <returns>A Matrix object similar to the current one, but with a21 and a12 swapped.</return>
+	/// <returns>A Matrix object similar to the current one, but with a21 and a12 swapped.</returns>
 	inline Matrix GetTransposed() const
 	{
 		return Matrix(a11_, a21_, a12_, a22_);

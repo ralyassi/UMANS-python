@@ -190,9 +190,10 @@ public:
 
 	/// <summary>Overrides the velocity and viewing direction of this agent with the given values, 
 	/// for example computed by an external application.</summary>
-	/// <remarks>Note: This us not the usual way to change the agent's velocity. 
+	/// <remarks>Note: This is not the usual way to change the agent's velocity. 
 	/// Only use this if you wish to override the agent's standard motion mechanism.</remarks>
-	/// <param name="position">The new position of the agent.</param>
+	/// <param name="velocity">The new velocity of the agent.</param>
+	/// <param name="viewingDirection">The new viewing direction of the agent.</param>
 	void setVelocity_ExternalApplication(const Vector2D& velocity, const Vector2D& viewingDirection);
 
 	/// <summary>Sets the goal position of this agent to the given value, and possibly updates the agent's viewing direction.</summary>

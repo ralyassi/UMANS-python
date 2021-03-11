@@ -60,7 +60,7 @@ private:
 
 public:
 	/// <summary>Creates a CSVWriter object.</summary>
-	/// <param name="flushImmediately">Whether or not this CSVWriter should immediately call Flush() at the end of each call to AppendAgentPositions().</summary>
+	/// <param name="flushImmediately">Whether or not this CSVWriter should immediately call Flush() at the end of each call to AppendAgentPositions().</param>
     CSVWriter(bool flushImmediately) : flushImmediately(flushImmediately) {}
 
 	/// <summary>Tries to set the directory to which CSV output files will be written.

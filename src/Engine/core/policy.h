@@ -125,7 +125,7 @@ private:
 public:
 	/// <summary>Creates a Policy with the given details.</summary>
 	/// <param name="method">The optimization method that this policy should use.</param>
-	/// <param name="samplingParameters">The sampling parameters that this policy should use. 
+	/// <param name="params">The sampling parameters that this policy should use. 
 	/// Only used if the optimization method is OptimizationMethod::SAMPLING.</param>
 	Policy(OptimizationMethod method, SamplingParameters params)
 		: optimizationMethod_(method), samplingParameters_(params) {}
