@@ -35,7 +35,6 @@
 #include <omp.h>
 #include <cstring>
 #include <string>
-#include <clocale>
 
 extern "C"
 {
@@ -53,9 +52,7 @@ extern "C"
 
 	API_FUNCTION bool StartSimulation(const char* configFileName, int numberOfThreads)
 	{
-    	std::setlocale(LC_NUMERIC, "en_US.UTF-8");
-
-		omp_set_num_threads(numberOfThreads);
+    	omp_set_num_threads(numberOfThreads);
 
 		// initialize a new crowd simulation; we'll fill it with the contents of the given config file
 		cs = CrowdSimulator::FromConfigFile(configFileName);
