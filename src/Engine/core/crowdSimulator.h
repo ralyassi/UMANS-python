@@ -32,6 +32,7 @@
 #include <core/worldBase.h>
 #include <core/agent.h>
 #include <map>
+#include <memory>
 
 class CSVWriter;
 

@@ -33,6 +33,7 @@
 #include <core/worldInfinite.h>
 #include <core/worldToric.h>
 #include <core/costFunctionFactory.h>
+#include <memory>
 
 CrowdSimulator::CrowdSimulator()
 {
