@@ -65,6 +65,11 @@ extern "C"{
 	/// <returns>true if the operation was successful; false otherwise, i.e. if the simulation has not been initialized (correctly) yet.</returns>
 	API_FUNCTION bool GetSimulationTimeStep(float& result_dt);
 
+	/// <summary>Sets the step size of the simulation, in seconds.</summary>
+	/// <param ref="result_dt">[out] Will set the step size of the simulation.</param>
+	/// <returns>true if the operation was successful; false otherwise, i.e. if the simulation has not been initialized (correctly) yet.</returns>
+	API_FUNCTION bool SetSimulationTimeStep(float result_dt);
+
 	/// <summary>Performs the given number of simulation steps. 
 	/// To obtain the resulting status of the simulation, use the GetAgentPositions() function.</summary>
 	/// <param ref="nrSteps">The number of steps to perform.</param>
@@ -117,4 +122,13 @@ extern "C"{
 	/// <summary>Cleans up some objects related to the simulation. Call this method just before you finish using the UMANS library.</summary>
 	/// <returns>true if the operation was successful; false otherwise, i.e. if the simulation has not been initialized (correctly) yet.</returns>
 	API_FUNCTION bool CleanUp();
+
+	/// <summary>Tries to add a new obstacle polygon to the simulation.</summary>
+	/// <param ref="points">the array of points (x1,y1,x2,y2...)</param>
+	/// <param ref="nbr_points">The number of points (half size of array)</param>
+	/// <returns>true if the operation was successful; false otherwise, 
+	///  i.e. if the simulation has not been initialized (correctly) yet, or if the obstacle could not be created</returns>
+
+	API_FUNCTION bool AddObstacle(float* points, int nbr_points);
+
 }

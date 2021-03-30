@@ -81,6 +81,15 @@ extern "C"
 		return true;
 	}
 
+	API_FUNCTION bool SetSimulationTimeStep(float result_dt)
+	{
+		if (cs == nullptr)
+			return false;
+
+		cs->GetWorld()->SetDeltaTime(result_dt);	
+		return true;	
+	}
+
 	API_FUNCTION bool DoSimulationSteps(int nrSteps)
 	{
 		if (cs == nullptr)
@@ -210,4 +219,26 @@ extern "C"
 
 		return true;
 	}
+
+    API_FUNCTION bool AddObstacle(float* points, int nbr_points)
+	{
+		if (cs == nullptr)
+			return false;
+
+		std::vector<Vector2D> poly(nbr_points);
+
+		int j = 0;
+		for(int i = 0; i < nbr_points; i++)
+		{
+			Vector2D p = Vector2D(points[j], points[j+1]);
+			poly[i] = p;
+			j = j+2;
+		}
+		
+		// try to add an wall obstacle
+		cs->GetWorld()->AddObstacle(poly);
+		
+		return true;
+	}
+
 }
