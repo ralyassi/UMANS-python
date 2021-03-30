@@ -33,6 +33,8 @@
 #include <core/worldInfinite.h>
 #include <core/worldToric.h>
 #include <core/costFunctionFactory.h>
+#include <memory>
+#include <clocale>
 
 CrowdSimulator::CrowdSimulator()
 {
@@ -523,6 +525,8 @@ bool CrowdSimulator::FromConfigFile_loadSingleObstacle(const tinyxml2::XMLElemen
 
 CrowdSimulator* CrowdSimulator::FromConfigFile(const std::string& filename)
 {
+	std::setlocale(LC_NUMERIC, "en_US.UTF-8");
+
 	// Parse the XML into the property tree.
 	// If the path cannot be resolved, an exception is thrown.
 	tinyxml2::XMLDocument doc;
