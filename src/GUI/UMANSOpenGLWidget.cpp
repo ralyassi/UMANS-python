@@ -513,6 +513,10 @@ void UMANSOpenGLWidget::drawAgentCostCircle(Agent& agent)
 		costs.push_back(costsForSpeed);
 	}
 
+	// If the agent uses ORCA, then the code above has caused its internal ORCA data to be overwritten. 
+	// To prevent changes in behavior, we now "invalidate" this internal data, so that it will be recomputed in the next frame as usual.
+	agent.GetOrcaSolution().currentSimulationTime = -1;
+
 	// - draw these values in a circle
 
 	const Vector2D& agentPos = agent.getPosition();
