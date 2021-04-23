@@ -52,6 +52,8 @@ namespace HelperFunctions
 
 	/// <summary>Tries to convert a string to a double.</summary>
 	double ParseDouble(const std::string& str);
+	/// <summary>Tries to convert a string to a float.</summary>
+	float ParseFloat(const std::string& str);
 	/// <summary>Tries to convert a string to an int.</summary>
 	int ParseInt(const std::string& str);
 	/// <summary>Tries to convert a string to a bool.</summary>
