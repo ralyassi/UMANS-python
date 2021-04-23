@@ -66,9 +66,9 @@ extern "C"{
 	API_FUNCTION bool GetSimulationTimeStep(float& result_dt);
 
 	/// <summary>Sets the step size of the simulation, in seconds.</summary>
-	/// <param ref="result_dt">[out] Will set the step size of the simulation.</param>
+	/// <param ref="result_dt">The new simulation time step to use.</param>
 	/// <returns>true if the operation was successful; false otherwise, i.e. if the simulation has not been initialized (correctly) yet.</returns>
-	API_FUNCTION bool SetSimulationTimeStep(float result_dt);
+	API_FUNCTION bool SetSimulationTimeStep(float dt);
 
 	/// <summary>Performs the given number of simulation steps. 
 	/// To obtain the resulting status of the simulation, use the GetAgentPositions() function.</summary>

@@ -78,12 +78,12 @@ extern "C"
 		return true;
 	}
 
-	API_FUNCTION bool SetSimulationTimeStep(float result_dt)
+	API_FUNCTION bool SetSimulationTimeStep(float dt)
 	{
 		if (cs == nullptr)
 			return false;
 
-		cs->GetWorld()->SetDeltaTime(result_dt);	
+		cs->GetWorld()->SetDeltaTime(dt);	
 		return true;	
 	}
 
