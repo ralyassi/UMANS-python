@@ -34,7 +34,7 @@
 #include <map>
 #include <memory>
 
-class CSVWriter;
+class TrajectoryCSVWriter;
 
 /// <summary>Wrapper object that manages the overall crowd simulation.</summary>
 class CrowdSimulator
@@ -44,8 +44,8 @@ private:
   /// <summary>The world in which the simulation takes place.</summary>
   std::unique_ptr<WorldBase> world_;
 
-  /// <summary>A pointer to an optional CSVWriter that can write the simulation output to CSV files.</summary>
-  CSVWriter* writer_;
+  /// <summary>A pointer to an optional TrajectoryCSVWriter that can write the simulation output to CSV files.</summary>
+  TrajectoryCSVWriter* writer_;
 
   /// <summary>An optional time at which the simulation should end.
   /// Only used if this number is set in a configuration file.</summary>
