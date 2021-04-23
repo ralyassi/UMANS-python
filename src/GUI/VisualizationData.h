@@ -122,15 +122,16 @@ private:
 			vbo.create();
 		vbo.bind();
 
-		const unsigned int elementSize = 3;
-		GLfloat* data = new GLfloat[list.size() * 3];
-		for (int i = 0; i < list.size(); ++i)
+		const size_t nrElements = list.size();
+		const size_t elementSize = 3;
+		GLfloat* data = new GLfloat[nrElements * 3];
+		for (size_t i = 0; i < nrElements; ++i)
 		{
 			data[i * 3] = f1(list[i]);
 			data[i * 3 + 1] = f2(list[i]);
 			data[i * 3 + 2] = f3(list[i]);
 		}
-		vbo.allocate(data, (int)(list.size() * elementSize * sizeof(GLfloat)));
+		vbo.allocate(data, (int)(nrElements * elementSize * sizeof(GLfloat)));
 
 		delete[] data;
 
