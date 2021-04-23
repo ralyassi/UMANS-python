@@ -429,7 +429,7 @@ void UMANSOpenGLWidget::drawAgent(Agent& agent)
 		Depth_Agents);
 
 	// draw the disk
-	Color agentColor(255, 180, 0);
+	const Color& agentColor = agent.getColor();
 	QColor agentQColor(agentColor.r, agentColor.g, agentColor.b);
 	addPointsToBuffer(approximateDisk_Triangles(agent.getPosition(), radius), agentQColor, Target_Agents_Solid, Depth_Agents);
 

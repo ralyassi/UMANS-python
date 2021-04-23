@@ -30,6 +30,7 @@
 #define LIB_AGENT_H
 
 #include <tools/vector2D.h>
+#include <tools/Color.h>
 #include <core/policy.h>
 #include <3rd-party/ORCA/ORCALine.h>
 #include <random>
@@ -62,13 +63,15 @@ public:
 
 		/// <summary>The mass of the agent, used when applying an acceleration vector. A commonly used value is 1, so this is not a mass in kilograms.</summary>
 		float mass_ = 1.0f;
+
+		/// <summary>The visualization color of the agent, used by the UMANS GUI when applicable.</summary>
+		Color color_ = Color(255, 180, 0);
 	};
 
 private:
 
 	size_t id_;
 	Agent::Settings settings_;
-	std::string color_;
 
 	Vector2D position_;
 	Vector2D velocity_;
@@ -161,6 +164,8 @@ public:
 	inline Policy* getPolicy() const { return settings_.policy_; }
 	/// <summary>Returns whether or not the agent wants to be removed from the simulation when it reaches its goal.</summary>
 	inline bool getRemoveAtGoal() const { return settings_.remove_at_goal_; }
+	/// <summary>Returns the agent's visualization color.</summary>
+	inline const Color& getColor() const { return settings_.color_; }
 	/// <summary>Returns the agent's goal position.</summary>
 	inline const Vector2D& getGoal() const { return goal_; }
 	/// <summary>Returns the agent's current viewing direction.</summary>
