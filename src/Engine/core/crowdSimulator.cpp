@@ -445,6 +445,17 @@ bool CrowdSimulator::FromConfigFile_loadSingleAgent(const tinyxml2::XMLElement* 
 	agentElement->QueryFloatAttribute("mass", &settings.mass_);
 	agentElement->QueryBoolAttribute("remove_at_goal", &settings.remove_at_goal_);
 
+	// optional color
+	auto* colorElement = agentElement->FirstChildElement("color");
+	if (colorElement)
+	{
+		 int r = -1, g = -1, b = -1;
+		 colorElement->QueryIntAttribute("r", &r);
+		 colorElement->QueryIntAttribute("g", &g);
+		 colorElement->QueryIntAttribute("b", &b);
+		 settings.color_ = Color((unsigned short)r, (unsigned short)g, (unsigned short)b);
+	}
+
 	// position
 	float x, y;
 	auto* positionElement = agentElement->FirstChildElement("pos");
