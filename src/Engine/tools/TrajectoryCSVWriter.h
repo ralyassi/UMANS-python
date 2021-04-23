@@ -26,49 +26,34 @@
 ** See the file AUTHORS.md for a list of all contributors.
 */
 
-//========================================================================
-/*!
-  @file		csvwriter.h
-  @class	CSVWriter
-  @date    	24/8/2018
-  @brief
-  @author  Javad Amirian, (C) 2018
-*/
-//========================================================================
+#ifndef LIB_TRAJECTORYCSVWRITER_H
+#define LIB_TRAJECTORYCSVWRITER_H
 
-#ifndef _CSV_WRITER_H
-#define _CSV_WRITER_H
-
-#include <tools/vector2D.h>
+#include <tools/Trajectory.h>
 
 #include <string>
 #include <vector>
 #include <mutex>
 #include <map>
 
+typedef std::map<size_t, TrajectoryPoint> AgentTrajectoryPoints;
+typedef std::map<size_t, Trajectory> AgentTrajectories;
+
 /// <summary>A class for writing agent trajectories to CSV files in a specified folder.</summary>
-class CSVWriter
+class TrajectoryCSVWriter
 {
 private:
-    struct TimeAndPos
-    {
-		double t_;
-		float x_, y_;
-        TimeAndPos(double t, float x, float y) {
-            t_ = t; x_ = x; y_ = y;
-        }
-    };
     std::mutex mtx_;
     std::string dirname_;
-    std::map<int, std::vector<TimeAndPos>> pos_log_;
+	AgentTrajectories pos_log_;
 
-	/// <summary>Whether or not this CSVWriter immediately calls Flush() at the end of each call to AppendAgentPositions().</summary>
+	/// <summary>Whether or not this TrajectoryCSVWriter immediately calls Flush() at the end of each call to AppendAgentPositions().</summary>
 	bool flushImmediately;
 
 public:
-	/// <summary>Creates a CSVWriter object.</summary>
-	/// <param name="flushImmediately">Whether or not this CSVWriter should immediately call Flush() at the end of each call to AppendAgentPositions().</param>
-    CSVWriter(bool flushImmediately) : flushImmediately(flushImmediately) {}
+	/// <summary>Creates a TrajectoryCSVWriter object.</summary>
+	/// <param name="flushImmediately">Whether or not this TrajectoryCSVWriter should immediately call Flush() at the end of each call to AppendAgentPositions().</param>
+    TrajectoryCSVWriter(bool flushImmediately) : flushImmediately(flushImmediately) {}
 
 	/// <summary>Tries to set the directory to which CSV output files will be written.
 	/// If this directory does not yet exist, the program will try to create it, but this operation might fail.</summary>
@@ -81,7 +66,7 @@ public:
 	/// Note: if the flushImmediately parameter is false, the result is not yet written to a file, and you need to call Flush() yourself.</summary>
 	/// <param name="poss">A list of agent positions, ordered by agent ID in a map.</param>
 	/// <param name="t">The current simulation time.</param>
-    void AppendAgentPositions(std::map<int, Vector2D> &poss, double t);
+    void AppendAgentData(const AgentTrajectoryPoints& data);
 
 	/// <summary>Writes all buffered output to CSV files, and then cleans the buffer.</summary>
 	/// <remarks>Call this method whenever you have finished gathering trajectory data via AppendAgentPositions().</remarks>
@@ -89,8 +74,8 @@ public:
 	/// false otherwise, e.g. if the output folder was never specified via SetOutputDirectory().</returns>
 	bool Flush();
 
-	/// <summary>Cleans up this CSVWriter for removal. This includes a final call to flush().</summary>
-	~CSVWriter();
+	/// <summary>Cleans up this TrajectoryCSVWriter for removal. This includes a final call to flush().</summary>
+	~TrajectoryCSVWriter();
 };
 
-#endif // _CSV_WRITER_H
+#endif // LIB_TRAJECTORYCSVWRITER_H

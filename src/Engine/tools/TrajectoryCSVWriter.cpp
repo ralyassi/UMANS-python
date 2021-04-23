@@ -26,22 +26,12 @@
 ** See the file AUTHORS.md for a list of all contributors.
 */
 
-//========================================================================
-/*!
-  @file		csvwriter.cpp
-  @class	CSVWriter
-  @date    	24/8/2018
-  @brief
-  @author  Javad Amirian, (C) 2018
-*/
-//========================================================================
-
-#include <tools/csvwriter.h>
+#include <tools/TrajectoryCSVWriter.h>
 #include <tools/HelperFunctions.h>
 
 #include <fstream>
 
-bool CSVWriter::SetOutputDirectory(const std::string &dirname)
+bool TrajectoryCSVWriter::SetOutputDirectory(const std::string &dirname)
 {
 	// if necessary, append a slash to the directory path
 	if (dirname.back() == '/')
@@ -54,41 +44,46 @@ bool CSVWriter::SetOutputDirectory(const std::string &dirname)
 	return HelperFunctions::DirectoryExists(this->dirname_);
 }
 
-bool CSVWriter::Flush()
+bool TrajectoryCSVWriter::Flush()
 {
 	if (dirname_.empty())
 		return false;
 
     mtx_.lock();
-    std::map<int, std::vector<TimeAndPos>> pos_log_copy = pos_log_;
+	AgentTrajectories pos_log_copy = pos_log_;
     pos_log_.clear();
     mtx_.unlock();
 
-    for (auto itr=pos_log_copy.begin(); itr != pos_log_copy.end(); itr++) {
+    for (auto& data : pos_log_copy)
+	{
         std::fstream file_i;
-        int id = itr->first;
+        size_t id = data.first;
         std::string file_name = dirname_ + "output_" + std::to_string(id) + ".csv";
         file_i.open(file_name, std::ios::app);
-        for (size_t i=0; i<itr->second.size(); i++)
-            file_i << itr->second[i].t_ << "," << itr->second[i].x_ << "," << itr->second[i].y_ << "\n";
+		for (const TrajectoryPoint& record : data.second)
+		{
+			file_i << record.time << ","
+				<< record.position.x << "," << record.position.y << ","
+				<< record.orientation.x << "," << record.orientation.y << "\n";
+		}
         file_i.close();
-        itr->second.clear();
+        data.second.clear();
     }
 
 	return true;
 }
-void CSVWriter::AppendAgentPositions(std::map<int, Vector2D> &poss, double t)
+void TrajectoryCSVWriter::AppendAgentData(const AgentTrajectoryPoints& data)
 {
     mtx_.lock();
-    for(auto itr=poss.begin(); itr != poss.end(); itr++)
-        pos_log_[itr->first].push_back(TimeAndPos(t, itr->second.x, itr->second.y));
+    for (const auto& d : data)
+        pos_log_[d.first].push_back(d.second);
     mtx_.unlock();
 
 	if (flushImmediately)
 		Flush();
 }
 
-CSVWriter::~CSVWriter()
+TrajectoryCSVWriter::~TrajectoryCSVWriter()
 {
 	Flush();
 }

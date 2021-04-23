@@ -29,7 +29,7 @@
 #include <core/crowdSimulator.h>
 
 #include <tools/HelperFunctions.h>
-#include <tools/csvwriter.h>
+#include <tools/TrajectoryCSVWriter.h>
 #include <core/worldInfinite.h>
 #include <core/worldToric.h>
 #include <core/costFunctionFactory.h>
@@ -47,7 +47,7 @@ void CrowdSimulator::StartCSVOutput(const std::string &dirname, bool flushImmedi
 {
 	// create the CSV writer if it did not exist yet
 	if (writer_ == nullptr)
-		writer_ = new CSVWriter(flushImmediately);
+		writer_ = new TrajectoryCSVWriter(flushImmediately);
 
 	// try to set the directory
 	if (!writer_->SetOutputDirectory(dirname))
@@ -94,11 +94,11 @@ void CrowdSimulator::RunSimulationSteps(int nrSteps)
 			double t = world_->GetCurrentTime();
 			const auto& agents = world_->GetAgents();
 
-			std::map<int, Vector2D> poss;
+			AgentTrajectoryPoints data;
 			for (const Agent* agent : agents)
-				poss[(int)agent->getID()] = agent->getPosition();
+				data[agent->getID()] = TrajectoryPoint(t, agent->getPosition(), agent->getViewingDirection());
 
-			writer_->AppendAgentPositions(poss, t);
+			writer_->AppendAgentData(data);
 		}
 	}
 }

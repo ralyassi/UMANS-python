@@ -85,6 +85,16 @@ namespace HelperFunctions
 		return val;
 	}
 
+	float ParseFloat(const std::string& str)
+	{
+		std::istringstream iss(str);
+
+		float val;
+		if (!(iss >> val))
+			throw std::string("Could not parse string to float.");
+		return val;
+	}
+
 	int ParseInt(const std::string& str)
 	{
 		std::istringstream iss(str);
