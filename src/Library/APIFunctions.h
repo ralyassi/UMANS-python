@@ -119,6 +119,24 @@ extern "C"{
 	///  i.e. if the simulation has not been initialized (correctly) yet, or if the agent with the given ID does not exist.</returns>
 	API_FUNCTION bool SetAgentGoal(int id, float x, float y);
 
+	/// <summary>Gets the visualization color of an agent.</summary>
+	/// <param ref="id">The ID of the agent to check.</param>
+	/// <param ref="r">[out] Will store the R component or the agent's new color, in the range [0-255].</param>
+	/// <param ref="g">[out] Will store the G component or the agent's new color, in the range [0-255].</param>
+	/// <param ref="b">[out] Will store the B component or the agent's new color, in the range [0-255].</param>
+	/// <returns>true if the operation was successful; false otherwise, 
+	///  i.e. if the simulation has not been initialized (correctly) yet, or if the agent with the given ID does not exist.</returns>
+	API_FUNCTION bool GetAgentColor(int id, int& result_r, int& result_g, int& result_b);
+
+	/// <summary>Changes the visualization color of an agent.</summary>
+	/// <param ref="id">The ID of the agent to change.</param>
+	/// <param ref="r">The R component or the agent's new color, in the range [0-255].</param>
+	/// <param ref="g">The G component or the agent's new color, in the range [0-255].</param>
+	/// <param ref="b">The B component or the agent's new color, in the range [0-255].</param>
+	/// <returns>true if the operation was successful; false otherwise, 
+	///  i.e. if the simulation has not been initialized (correctly) yet, or if the agent with the given ID does not exist.</returns>
+	API_FUNCTION bool SetAgentColor(int id, int r, int g, int b);
+
 	/// <summary>Cleans up some objects related to the simulation. Call this method just before you finish using the UMANS library.</summary>
 	/// <returns>true if the operation was successful; false otherwise, i.e. if the simulation has not been initialized (correctly) yet.</returns>
 	API_FUNCTION bool CleanUp();

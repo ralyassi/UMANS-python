@@ -204,6 +204,41 @@ extern "C"
 		return true;
 	}
 
+	API_FUNCTION bool GetAgentColor(int id, int& result_r, int& result_g, int& result_b)
+	{
+		if (cs == nullptr)
+			return false;
+
+		// try to find the agent
+		auto* agent = cs->GetWorld()->GetAgent(id);
+		if (agent == nullptr)
+			return false;
+
+		// get the color
+		const Color& color = agent->getColor();
+		result_r = color.r;
+		result_g = color.g;
+		result_b = color.b;
+
+		return true;
+	}
+
+	API_FUNCTION bool SetAgentColor(int id, int r, int g, int b)
+	{
+		if (cs == nullptr)
+			return false;
+
+		// try to find the agent
+		auto* agent = cs->GetWorld()->GetAgent(id);
+		if (agent == nullptr)
+			return false;
+
+		// set the color
+		agent->setColor(Color((unsigned short)r, (unsigned short)g, (unsigned short)b));
+
+		return true;
+	}
+
 	API_FUNCTION bool CleanUp()
 	{
 		if (cs == nullptr)
