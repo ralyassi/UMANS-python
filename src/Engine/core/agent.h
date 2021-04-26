@@ -212,6 +212,10 @@ public:
 	/// <param name="goal">The new goal position of this agent.</param>
 	void setGoal(const Vector2D &goal);
 
+	/// <summary>Sets the visualization color of this agent to the given value.</summary>
+	/// <param name="newColor">The new color to use.</param>
+	inline void setColor(const Color& newColor) { settings_.color_ = newColor; }
+
 	/// @}
 #pragma endregion
 
