@@ -249,10 +249,13 @@ inline bool isPointRightOfLine(const Vector2D& p, const Vector2D& la, const Vect
 
 inline Vector2D clampVector(const Vector2D& v, float maxLength)
 {
+	if (maxLength == MaxFloat)
+		return v;
+
 	float mag = v.magnitude();
 	if (mag <= maxLength)
 		return v;
-	return v.getnormalized() * maxLength;
+	return v / mag * maxLength;
 }
 
 inline bool getLineIntersection(const Vector2D& a, const Vector2D& b, const Vector2D& c, const Vector2D& d, Vector2D& result)

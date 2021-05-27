@@ -39,6 +39,8 @@
 ///
 /// ### Notes:
 /// <list>
+/// <item>This version of the SFM contains one important difference to the 1995 paper: the avoidance force F_ij uses the 
+/// *relative velocity* of agents i and j, and not the *absolute velocity* of j. This correction occurs in later SFM papers as well.</item>
 /// <item>This cost function does *not* include a goal-reaching component. 
 /// Thus, to bring agents to their goals, you need to combine this cost function with (for example) GoalReachingForce.</item>
 /// <item>The <tt>%SocialForces.xml</tt> policy in our example files reproduces the original algorithm, 
@@ -49,7 +51,8 @@
 /// 
 /// ### Parameters:
 /// <list>
-/// <item>dt (float): A time window parameter used in force calculations. It does not have a very intuitive meaning.</item>
+/// <item>dt (float): A time window parameter used in force calculations. 
+/// Could be interpreted as the lookahead time for estimating the future positions of agents.</item>
 /// <item>V0 (float): A scaling factor for all agent-avoidance forces.</item>
 /// <item>sigma (float): Determines the steepness of the exponential function defining an agent-avoidance force.
 /// Could be interpreted as the distance (in meters) that an agent wants to keep from another agent.</item>
@@ -61,7 +64,7 @@
 class SocialForcesAvoidance : public ObjectInteractionForces
 {
 private:
-	float dt = 1;
+	float dt = 2;
 	float V0 = 2.1f;
 	float sigma = 0.3f;
 	float U0 = 10;

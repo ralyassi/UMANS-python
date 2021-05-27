@@ -222,7 +222,7 @@ float CostFunction::ComputeTimeToCollision(
 	// =>   || PDiff + VDiff*t ||^2 = Radii^2
 	// =>   V.x^2*t^2 + 2*P.x*V.x*t + P.x^2 + (same for .y) = R^2
 	// =>   (V.x*V.x + V.y*V.y) * t^2 + 2*(P.x*V.x + P.y*V.y) * t + (P.x*P.x + P.y*P.y) = R^2
-	// =>   (V.V)*t^2 + 2*(P.)*t + (P.P) = R^2
+	// =>   (V.V)*t^2 + 2*(P.V)*t + (P.P) = R^2
 	const float a = VDiff.dot(VDiff);
 	const float b = 2 * PDiff.dot(VDiff);
 	const float c = PDiff.dot(PDiff) - RadiiSq;
@@ -234,7 +234,7 @@ float CostFunction::ComputeTimeToCollision(
 	if (t1 < 0) t1 = MaxFloat;
 	if (t2 < 0) t2 = MaxFloat;
 
-	// choose the solution that occurs first; could be MaxDouble if there are no solutions
+	// choose the solution that occurs first; could be MaxFloat if there are no solutions
 	return std::min(t1, t2);
 }
 
