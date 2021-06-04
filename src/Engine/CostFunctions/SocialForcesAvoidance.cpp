@@ -102,9 +102,7 @@ Vector2D SocialForcesAvoidance::ComputeAgentInteractionForce(const Agent* agent,
 	const Vector2D& Force = V0 / sigma * expf(-b/sigma) * (magR + magRminV) / (4 * b) * (R / magR + RminV / magRminV);
 
 	// scale the force down if the other agent is outside our view
-	const float viewingAngleHalf = (float)(100.0 * PI / 180.0);
-	const float ScaleOutsideView = 0.5f;
-	float Scale = (angle(agent->getVelocity(), -R) < viewingAngleHalf ? 1 : ScaleOutsideView);
+	float Scale = (angle(agent->getVelocity(), -R) < ViewingAngleHalf ? 1 : ScaleOutsideView);
 	return Scale * Force;
 }
 
@@ -125,11 +123,16 @@ Vector2D SocialForcesAvoidance::ComputeObstacleInteractionForce(const Agent* age
 	// 
 	// -d/dR U(R) = -1* -U0/sigma * e^(-||R|| / sigma) * d/dR ||R||
 	//           = U0/sigma * e^(-||R|| / sigma) * R / ||R||.
+	//           = R * U0 * e^(-||R|| / sigma) / (sigma * ||R||) 
 	//
 	// (Watch out: the 'sigma' here is actually called 'R' in the paper and in the code, 
 	// but our explanation uses naming that matches the one from ComputeAgentInteractionForce().)
-	//
-	return diff * U0 / (dist*R) * exp(-dist / R);
+	
+	const Vector2D& Force = diff * (U0 * exp(-dist / R) / (R * dist));
+
+	// scale the force down if the other agent is outside our view
+	float Scale = (angle(agent->getVelocity(), -diff) < ViewingAngleHalf ? 1 : ScaleOutsideView);
+	return Scale * Force;
 }
 
 void SocialForcesAvoidance::parseParameters(const CostFunctionParameters & params)
