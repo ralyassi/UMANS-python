@@ -275,9 +275,11 @@ inline bool getLineIntersection(const Vector2D& a, const Vector2D& b, const Vect
 	if (fabs(determinant) < 0.00001) // The lines are parallel.
 		return false;
 
+	double invDeterminant = 1 / determinant;
+
 	result = Vector2D(
-		(float)((b2*c1 - b1 * c2) / determinant),
-		(float)((a1*c2 - a2 * c1) / determinant)
+		(float)((b2 * c1 - b1 * c2) * invDeterminant),
+		(float)((a1 * c2 - a2 * c1) * invDeterminant)
 	);
 
 	return true;

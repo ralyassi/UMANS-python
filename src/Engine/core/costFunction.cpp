@@ -308,9 +308,14 @@ float CostFunction::ComputeTimeToCollision_LineSegmentInterior(const Vector2D& p
 	if (distanceToLineSquared(position, lineSegment.first, lineSegment.second, true) <= radius*radius)
 		return 0;
 
-	// Compute the intersection of the disk's future trajectory and the line segment, ignoring the disk's radius for now (we will correct this later)
+	// Displace the segment by the agent's radius. We already know in which direction, because obstacle boundaries are oriented!
+	Vector2D dir(lineSegment.second - lineSegment.first);
+	const Vector2D& shift = Vector2D(dir.y, -dir.x).getnormalized() * radius;
+	const Vector2D& L1_displaced = lineSegment.first + shift;
+	const Vector2D& L2_displaced = lineSegment.second + shift;
+
 	Vector2D intersection;
-	bool intersects = getLineIntersection(position, position + velocity, lineSegment.first, lineSegment.second, intersection);
+	bool intersects = getLineIntersection(position, position + velocity, L1_displaced, L2_displaced, intersection);
 	// - check if there is no intersection at all
 	if (!intersects)
 		return MaxFloat;
@@ -318,22 +323,12 @@ float CostFunction::ComputeTimeToCollision_LineSegmentInterior(const Vector2D& p
 	if (velocity.dot(intersection - position) < 0)
 		return MaxFloat;
 	// - check if the intersection point actually lies on the segment
-	bool pointIsOnSegment;
-	nearestPointOnLine(intersection, lineSegment.first, lineSegment.second, false, &pointIsOnSegment);
-	if (!pointIsOnSegment)
+	float segmentFraction = (intersection - L1_displaced).dot(dir) / dir.sqrMagnitude();
+	if (segmentFraction < 0 || segmentFraction > 1)
 		return MaxFloat;
 
 	// Compute the time after which this intersection will occur
-	float speed = velocity.magnitude();
-	float timeToCollision = (intersection - position).magnitude() / speed;
-
-	// We now know when a *point* agent would hit the line segment, but a *disk* agent will hit it sooner.
-	// Apply a correction for this:
-	float lineAngle = angle(velocity, lineSegment.second - lineSegment.first);
-	float distanceToSubtract = radius / sinf(lineAngle);
-	float timeToSubtract = distanceToSubtract / speed;
-
-	return std::max(0.0f, timeToCollision - timeToSubtract);
+	return sqrtf((intersection - position).sqrMagnitude() / velocity.sqrMagnitude());
 }
 
 /*std::pair<float, float> CostFunction::ComputeTimeAndDistanceToClosestApproach(
