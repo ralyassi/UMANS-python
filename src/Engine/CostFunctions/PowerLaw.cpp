@@ -38,7 +38,8 @@ Vector2D PowerLaw::ComputeAgentInteractionForce(const Agent* agent, const Phanto
 	// https://journals.aps.org/prl/supplemental/10.1103/PhysRevLett.113.238701/prl_supplemental.pdf
 
 	// This is based on a quadratic equation very similar to the one solved by ComputeTimeToCollision().
-	// Some constants appear to be wrong, but we have kept this to match the paper as closely as possible.
+	// Some constants are different, but it all cancels out in the end.
+	// We use the a/b/c/d definitions from the Power Law paper here, because they are used in the gradient as well.
 
 	float R = other.realAgent->getRadius() + agent->getRadius();
 	const Vector2D& x = agent->getPosition() - other.GetPosition();
@@ -51,7 +52,7 @@ Vector2D PowerLaw::ComputeAgentInteractionForce(const Agent* agent, const Phanto
 	if (c <= 0)
 		return Vector2D(0, 0);
 
-	// compute time to collision; this derivation seems incorrect, but let's use it for the sake of reproducing the paper
+	// compute time to collision
 	float d = b * b - a * c;
 	if (d <= 0) // no solution
 		return Vector2D(0, 0);
@@ -66,8 +67,12 @@ Vector2D PowerLaw::ComputeAgentInteractionForce(const Agent* agent, const Phanto
 	if (tau > tau0)
 		return Vector2D(0, 0);
 
+	// compute the negative gradient with respect to the vector x
 	float component1 = -k * exp(-tau / tau0) * (2 / tau + 1 / tau0) / (a * tau*tau);
-	const Vector2D& component2 = v - (a * x + b * v) / sqrtD;
+	const Vector2D& component2 = v - 2*(a * x + b * v) / sqrtD;
+	// NOTE: the 2* here is missing in the Power Law paper (and its source code), 
+	// but we believe it is part of the correct derivation.
+	// It also improves the model behaviorally.
 
 	return component1 * component2;
 }
