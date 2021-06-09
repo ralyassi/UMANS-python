@@ -69,10 +69,7 @@ Vector2D PowerLaw::ComputeAgentInteractionForce(const Agent* agent, const Phanto
 
 	// compute the negative gradient with respect to the vector x
 	float component1 = -k * exp(-tau / tau0) * (2 / tau + 1 / tau0) / (a * tau*tau);
-	const Vector2D& component2 = v - 2*(a * x + b * v) / sqrtD;
-	// NOTE: the 2* here is missing in the Power Law paper (and its source code), 
-	// but we believe it is part of the correct derivation.
-	// It also improves the model behaviorally.
+	const Vector2D& component2 = v - (a * x + b * v) / sqrtD;
 
 	return component1 * component2;
 }
