@@ -97,12 +97,12 @@ extern "C"{
 	/// <param ref="prefSpeed">The agent's preferred speed.</param>
 	/// <param ref="maxSpeed">The agent's maximum speed.</param>
 	/// <param ref="maxAcceleration">The agent's maximum acceleration.</param>
-	/// <param ref="policyID">The ID of the agent's policy to use for navigation.</param>
+	/// <param ref="policyID">The ID of the agent's policy to use for navigation. A policy with this ID needs to exist; otherwise, the agent cannot be added.</param>
 	/// <param ref="result_id">[out] Will store the ID of the agent that has been added.</param>
 	/// <param ref="desiredID">[optional] A desired custom ID to use for the agent. This ID will be used if it is still available; 
 	/// otherwise, the simulation will assign a different ID.</param>
 	/// <returns>true if the operation was successful; false otherwise, 
-	///  i.e. if the simulation has not been initialized (correctly) yet, or if the agent with the given ID does not exist.</returns>
+	///  i.e. if the simulation has not been initialized (correctly) yet, or if the policy with the given ID does not exist.</returns>
 	API_FUNCTION bool AddAgent(float x, float y, float radius, float prefSpeed, float maxSpeed, float maxAcceleration, int policyID, int& result_id, int desiredID = -1);
 
 	/// <summary>Tries to remove a specific agent from the simulation.</summary>

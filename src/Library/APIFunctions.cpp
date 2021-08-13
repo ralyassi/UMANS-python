@@ -162,6 +162,10 @@ extern "C"
 		settings.max_acceleration_ = maxAcceleration;
 		settings.policy_ = cs->GetPolicy(policyID);
 
+		// if the policy could not be found, then we cannot add the agent
+		if (settings.policy_ == nullptr)
+			return false;
+
 		// try to add an agent
 		auto agent = cs->GetWorld()->AddAgent(
 			Vector2D(x, y), 
@@ -176,7 +180,6 @@ extern "C"
 			// set the agent's goal to its current position, so that it doesn't start moving
 			agent->setGoal(agent->getPosition());
 		}
-			
 
 		return (agent != nullptr);
 	}
