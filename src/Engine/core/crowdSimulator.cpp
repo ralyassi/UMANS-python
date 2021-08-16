@@ -35,6 +35,7 @@
 #include <core/costFunctionFactory.h>
 #include <memory>
 #include <clocale>
+#include <filesystem>
 
 CrowdSimulator::CrowdSimulator()
 {
@@ -169,8 +170,9 @@ void CrowdSimulator::RunSimulationUntilEnd(bool showProgressBar, bool measureTim
 
 std::string getFolder(const std::string& filename)
 {
-	auto endOfPath = filename.find_last_of('/');
-	return (endOfPath == std::string::npos ? "" : filename.substr(0, endOfPath + 1));
+	std::filesystem::path path(filename);
+	path.remove_filename();
+	return path.string();
 }
 
 bool CrowdSimulator::FromConfigFile_loadWorld(const tinyxml2::XMLElement* worldElement)
