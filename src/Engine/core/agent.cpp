@@ -43,6 +43,9 @@ Agent::Agent(size_t id, const Agent::Settings& settings) :
 {
 	// set the seed for random-number generation
 	RNGengine_.seed((unsigned int)id);
+
+	// apply the navigation policy
+	setPolicy(settings_.policy_);
 }
 
 #pragma region [Simulation-loop methods]
@@ -135,6 +138,11 @@ void Agent::setGoal(const Vector2D &goal)
 	// look straight towards the goal
 	if (goal_ != position_)
 		viewing_direction_ = (goal_ - position_).getnormalized();
+}
+
+void Agent::setPolicy(Policy* policy)
+{
+	settings_.policy_ = policy;
 }
 
 #pragma endregion

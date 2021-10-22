@@ -207,6 +207,25 @@ extern "C"
 		return true;
 	}
 
+	API_FUNCTION bool SetAgentPolicy(int agentID, int policyID)
+	{
+		if (cs == nullptr)
+			return false;
+
+		// try to find the agent
+		auto* agent = cs->GetWorld()->GetAgent(agentID);
+		if (agent == nullptr)
+			return false;
+
+		// try to find the policy
+		auto* policy = cs->GetPolicy(policyID);
+		if (policy == nullptr)
+			return false;
+
+		agent->setPolicy(policy);
+		return true;
+	}
+
 	API_FUNCTION bool GetAgentColor(int id, int& result_r, int& result_g, int& result_b)
 	{
 		if (cs == nullptr)

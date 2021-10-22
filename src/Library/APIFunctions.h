@@ -119,6 +119,13 @@ extern "C"{
 	///  i.e. if the simulation has not been initialized (correctly) yet, or if the agent with the given ID does not exist.</returns>
 	API_FUNCTION bool SetAgentGoal(int id, float x, float y);
 
+	/// <summary>Changes the navigation policy of a single agent in the simulation.</summary>
+	/// <param ref="agentID">The ID of the agent to change.</param>
+	/// <param ref="agentID">The ID of the new policy to use.</param>
+	/// <returns>true if the operation was successful; false otherwise, 
+	///  i.e. if the simulation has not been initialized (correctly) yet, or if the agent or policy with the given ID does not exist.</returns>
+	API_FUNCTION bool SetAgentPolicy(int agentID, int policyID);
+
 	/// <summary>Gets the visualization color of an agent.</summary>
 	/// <param ref="id">The ID of the agent to check.</param>
 	/// <param ref="r">[out] Will store the R component or the agent's new color, in the range [0-255].</param>
