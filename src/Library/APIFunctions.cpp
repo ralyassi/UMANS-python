@@ -50,7 +50,7 @@ extern "C"
 
 	API_FUNCTION char* GetInfo()
 	{
-		std::string _versionInfo = "version TBD"; // @todo : Assign version as follow : version <version number> <commit hash number> (if gitlab CI)
+		std::string _versionInfo = "version v1.1.1"; // @todo : Assign version as follow : version <version number> <commit hash number> (if gitlab CI)
 		std::string _copyright = "Copyright(C) 2018 - 2023" ; // @todo : Assign version as follow "Copyright(C) 2018 - <year of compilation>" (if gitlab CI)
 		std::string _msgInfo = _versionInfo + " - UMANS: Unified Microscopic Agent Navigation Simulator - "+ _copyright +" - Inria Rennes Bretagne Atlantique - VirtUs - Julien Pettre";
 		char* result = new char[_msgInfo.length() + 1];
