@@ -55,6 +55,10 @@ extern "C"{
 		float viewingDirection_y;
 	};
 
+	/// <summary>Get basic info from the library </summary>
+	/// <returns>Char arrays (Char*)  with library information</returns>
+	API_FUNCTION char* GetInfo();
+
 	/// <summary>Sets up a simulation based on a configuration file. 
 	/// After this function call, the simulation will be ready for its first time step.</summary>
 	/// <returns>true if the operation was successful; false otherwise, e.g. if the configuration file is invalid.</returns>

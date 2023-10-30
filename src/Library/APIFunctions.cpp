@@ -33,8 +33,6 @@
 #include <core/crowdSimulator.h>
 #include <algorithm>
 #include <omp.h>
-#include <cstring>
-#include <string>
 
 extern "C"
 {
@@ -48,6 +46,16 @@ extern "C"
 			delete[] agentData;
 		agentDataSize = (size_t)pow(2, 1 + (int)ceil(log2(cs->GetWorld()->GetAgents().size())));
 		agentData = new AgentData[agentDataSize];
+	}
+
+	API_FUNCTION char* GetInfo()
+	{
+		std::string _versionInfo = "version TBD"; // @todo : Assign version as follow : version <version number> <commit hash number> (if gitlab CI)
+		std::string _copyright = "Copyright(C) 2018 - 2023" ; // @todo : Assign version as follow "Copyright(C) 2018 - <year of compilation>" (if gitlab CI)
+		std::string _msgInfo = _versionInfo + " - UMANS: Unified Microscopic Agent Navigation Simulator - "+ _copyright +" - Inria Rennes Bretagne Atlantique - VirtUs - Julien Pettre";
+		char* result = new char[_msgInfo.length() + 1];
+		strcpy(result, _msgInfo.c_str());
+		return result;
 	}
 
 	API_FUNCTION bool StartSimulation(const char* configFileName, int numberOfThreads)
