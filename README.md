@@ -54,6 +54,10 @@ The Doxygen documentation also facilitates development in an IDE such as Visual 
 If you run the Doxygen program on the UMANS root folder, it wil generate a *html* folder with all documentation pages. 
 (This folder is not part of the repository on purpose.)
 
+# Installation
+
+A brief guide to install UMANS with the visual GUI based on Qt is available in the doc folder. CMake and Visual Studio are needed before following the described steps. The specific version of Qt to download, as well as the steps to generate the VS project from CMake are detailed in the document. 
+
 # Third-party code / licenses
 
 UMANS relies on the following third-party code:
