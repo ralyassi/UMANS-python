@@ -56,7 +56,7 @@ If you run the Doxygen program on the UMANS root folder, it wil generate a *html
 
 # Installation from source
 
-UMANS is expected to be compiled using [cmake](https://cmake.org/) or cmake-gui (in graphical mode).
+UMANS is expected to be compiled using [cmake](https://cmake.org/) or cmake-gui (in graphical mode : recommended for Windows users).
 
 First clone the repository : ```git clone <repository_url.git>```
 
@@ -73,10 +73,16 @@ If you would like to build the GUI application ([QT5](https://www.qt.io/) requir
 
 ## (Graphical) Using cmake-gui and Visual Studio
 
-Open the file [*CMakeLists.txt*](CMakeLists.txt) in cmake-gui, set the correct flag and generate a Visual Studio projet.
-Then compile the project from Visual Studio.
+Open the file [*CMakeLists.txt*](CMakeLists.txt) in cmake-gui.
+Click on *Configure*, and set the correct flags. If you do not plan to use UMANS in GUI mode, you can disable the Qt flag (*UMANS_USE_GUI_APPLICATION*).
+Once all the flags are set, click *Generate*.
 
-A brief [guide](doc\UMANS_Installation_WithGUI.pdf) to install UMANS with the visual GUI based on Qt is available in the doc folder. CMake and Visual Studio are needed before following the described steps. The specific version of Qt to download, as well as the steps to generate the VS project from CMake are detailed in the document. 
+
+If you're on windows, this will generate a Visual Studio projet .sln (in your build folder).
+Open the project Visual Studio projet, compile it, and you should be ready to go.
+
+
+A brief [guide](./doc/UMANS_Installation_WithGUI.pdf) to install UMANS with the visual GUI based on Qt is available in the doc folder. CMake and Visual Studio are needed before following the described steps. The specific version of Qt to download, as well as the steps to generate the VS project from CMake are detailed in the document. 
 
 # Third-party code / licenses
 
