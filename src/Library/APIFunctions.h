@@ -56,7 +56,8 @@ extern "C"{
 	};
 
 	/// <summary>Get basic info from the library </summary>
-	/// <returns>Char arrays (Char*)  with library information</returns>
+	/// <remarks>Note: In the Returned arrays you'll get the library and git info's (branch name, version, repository info's)</</remarks>
+	/// <returns>Reference Char arrays (Char*) with library information</returns>
 	API_FUNCTION char* GetInfo();
 
 	/// <summary>Sets up a simulation based on a configuration file. 

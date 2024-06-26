@@ -38,11 +38,21 @@ file( GLOB_RECURSE src_ConsoleApplication src/ConsoleApplication/* )
 file( GLOB_RECURSE src_GUI src/GUI/* )
 
 # --- ensure that certain directories are recognized in "#include <...>" lines
-include_directories( ./src/ ./src/Engine/ )
+include_directories( ./src/ ./src/Engine/)
 
 # === Include the GUI application (which requires Qt)?
 
 option(UMANS_USE_GUI_APPLICATION "Include a GUI demo application (which relies on Qt)" ON)
+
+# === Get Git information
+## Extra info here : http://xit0.org/2013/04/cmake-use-git-branch-and-commit-details-in-project/
+
+# Add Include/CMakeList.txt whom generate the git version label
+add_subdirectory(${CMAKE_SOURCE_DIR}/src/Include/)
+
+# Add header
+include_directories(${CMAKE_BINARY_DIR}/generated)
+include_directories(${CMAKE_SOURCE_DIR}/Include)
 
 # === Use multithreading?
 

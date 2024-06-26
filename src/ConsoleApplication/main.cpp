@@ -26,6 +26,7 @@
 ** See the file AUTHORS.md for a list of all contributors.
 */
 
+#include <version.h> // this header file (host git version data) is automaticaly generated via the cmake script
 #include <core/crowdSimulator.h>
 
 #include <vector>
@@ -33,15 +34,6 @@
 #include <fstream>
 
 using namespace std;
-
-void printBasicInfo()
-{
-	std::cout
-		<< "-----------------------------------------------------" << std::endl
-		<< "UMANS: Unified Microscopic Agent Navigation Simulator" << std::endl
-		<< "Copyright(C) 2018 - 2023 Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettre" << std::endl
-		<< "-----------------------------------------------------" << std::endl << std::endl;
-}
 
 void printUsageInfo(const std::string& programName)
 {
@@ -51,15 +43,26 @@ void printUsageInfo(const std::string& programName)
 		<< "                       For help on creating scenario files, please see the UMANS documentation." << std::endl
 		<< "  -o (or -output)    = (optional) Name of a folder to which the simulation output will be written." << std::endl
 		<< "                       The program will write a CSV file for each agent's trajectory." << std::endl
+		<< "  -so (or -simpleOutput) = (optional, default output format) The outputed .csv files will be registered in their simpler data format" << std::endl
+		<< "  -co (or -complexOutput) = (optional, default=si) The outputed .csv files will be registered in their complex data format" << std::endl
 		<< "                       If you omit this, the program will run faster, but no results will be saved." << std::endl
 		<< "  -t (or -nrThreads) = (optional, default=1) The number of parallel threads to use." << std::endl << std::endl;
 }
 
+
 int main( int argc, char * argv[] )
 {
-	printBasicInfo();
-	
+	std::cout << version::version_getInfo(); // Display the software info and script status (ex: git info's)
+
 	std::string configFile = "", outputFolder = "";
+
+	enum outputformat { // define if the registered .csv files should be stored under a SIMPLE or COMPLEX format
+		SIMPLEOUTPUT = 1, // default value
+		COMPLEXOUTPUT = 2
+	};
+
+	enum outputformat _outputFormat = SIMPLEOUTPUT; // @TODO : need to be moved to the core engine
+
 	int nrThreads = 1;
 
 	// parse the arguments one by one
@@ -79,6 +82,10 @@ int main( int argc, char * argv[] )
 			configFile = paramValue;
 		else if (paramName == "-o" || paramName == "-output")
 			outputFolder = paramValue;
+		else if (paramName == "-so" || paramName == "-simpleOutput")
+			_outputFormat = COMPLEXOUTPUT;
+		else if (paramName == "-co" || paramName == "-complexOutput")
+			_outputFormat = COMPLEXOUTPUT;
 		else if (paramName == "-t" || paramName == "-nrThreads")
 			nrThreads = atoi(paramValue.c_str());
 	}
