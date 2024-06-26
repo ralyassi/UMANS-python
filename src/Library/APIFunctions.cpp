@@ -28,6 +28,7 @@
 
 #define DLL_EXPORT
 
+#include <version.h> // this header file (host git version data) is automaticaly generated via the cmake script
 #include "APIFunctions.h"
 
 #include <core/crowdSimulator.h>
@@ -50,9 +51,7 @@ extern "C"
 
 	API_FUNCTION char* GetInfo()
 	{
-		std::string _versionInfo = "version v1.1.1"; // @todo : Assign version as follow : version <version number> <commit hash number> (if gitlab CI)
-		std::string _copyright = "Copyright(C) 2018 - 2023" ; // @todo : Assign version as follow "Copyright(C) 2018 - <year of compilation>" (if gitlab CI)
-		std::string _msgInfo = _versionInfo + " - UMANS: Unified Microscopic Agent Navigation Simulator - "+ _copyright +" - Inria Rennes Bretagne Atlantique - VirtUs - Julien Pettre";
+		std::string _msgInfo = version::version_getInfo(); // Give software info and script status (ex: git info's)
 		char* result = new char[_msgInfo.length() + 1];
 		strcpy(result, _msgInfo.c_str());
 		return result;
