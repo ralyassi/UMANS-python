@@ -2,9 +2,9 @@
 // Tests the Social Forces model implementation
 
 #include <gtest/gtest.h>
-#include "Engine/CostFunctions/SocialForcesAvoidance.h"
-#include "Engine/core/costFunctionParameters.h"
-#include "test/unit/test_helpers.h"
+#include <Engine/CostFunctions/SocialForcesAvoidance.h>
+#include <Engine/core/costFunctionParameters.h>
+#include "../test_helpers.h"
 #include <memory>
 #include <3rd-party/tinyxml/tinyxml2.h>
 

@@ -27,7 +27,7 @@
 */
 
 #include <gtest/gtest.h>
-#include "core/policy.h"
+#include <Engine/core/policy.h>
 #include "../test_helpers.h"
 
 // Test fixture for Policy tests

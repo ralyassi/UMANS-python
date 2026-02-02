@@ -1,6 +1,6 @@
 /* UMANS: Unified Microscopic Agent Navigation Simulator
 ** MIT License
-** Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettré
+** Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettrï¿½
 **
 ** Permission is hereby granted, free of charge, to any person obtaining
 ** a copy of this software and associated documentation files (the
@@ -29,8 +29,20 @@
 #include <CostFunctions/Karamouzas.h>
 #include <core/worldBase.h>
 #include <core/agent.h>
+#include <thread>
 
 using namespace std;
+
+// OPTIMIZATION (Phase 2): Thread-local cache for TTC computations
+// Maps Agent pointer to cached TTC value
+namespace {
+	struct TTCCache {
+		float ttc_value;
+		const Agent* agent_ptr;
+	};
+	
+	thread_local TTCCache cached_ttc = {0, nullptr};
+}
 
 float Karamouzas::GetCost(const Vector2D& velocity, Agent* agent, const WorldBase * world) const
 {
@@ -40,14 +52,29 @@ float Karamouzas::GetCost(const Vector2D& velocity, Agent* agent, const WorldBas
 	const float maxSpeed = agent->getMaximumSpeed();
 	const auto& neighbors = agent->getNeighbors();
 
-	float TTC_preferred = ComputeTimeToFirstCollision(agent->getPosition(), prefVelocity, agent->getRadius(), neighbors, range_, true);
+	// OPTIMIZATION (Phase 2): Check if we have cached TTC for this agent
+	float TTC_preferred;
+	
+	if (cached_ttc.agent_ptr == agent) {
+		// Use cached value from previous velocity samples
+		TTC_preferred = cached_ttc.ttc_value;
+	} else {
+		// Compute and cache for this agent
+		TTC_preferred = ComputeTimeToFirstCollision(agent->getPosition(), prefVelocity, agent->getRadius(), neighbors, range_, true);
+		cached_ttc.ttc_value = TTC_preferred;
+		cached_ttc.agent_ptr = agent;
+	}
 
 	// This collision-avoidance method has a dynamic angular range, so ignore velocities that are outside it
 	if (angle(velocity, prefVelocity) > getMaxDeviationAngle(agent, TTC_preferred))
 		return MaxFloat;
 
+	// OPTIMIZATION (Phase 1): Cache speed ranges to avoid recomputation per velocity sample
+	const float minSpeed = getMinSpeed(agent, TTC_preferred);
+	const float maxSpeedRange = getMaxSpeed(agent, TTC_preferred);
+	
 	// same for speed
-	if (speed < getMinSpeed(agent, TTC_preferred) || speed > getMaxSpeed(agent, TTC_preferred))
+	if (speed < minSpeed || speed > maxSpeedRange)
 		return MaxFloat;
 
 	// compute time to collision at this candidate velocity
