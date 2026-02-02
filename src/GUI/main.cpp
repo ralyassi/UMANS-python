@@ -1,6 +1,6 @@
 /* UMANS: Unified Microscopic Agent Navigation Simulator
 ** MIT License
-** Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettr�
+** Copyright (C) 2018-2020  Centre Inria de l'Université de Rennes - Rainbow - Julien Pettr�
 **
 ** Permission is hereby granted, free of charge, to any person obtaining
 ** a copy of this software and associated documentation files (the
@@ -35,7 +35,7 @@ void printBasicInfo()
 	std::cout
 		<< "-----------------------------------------------------" << std::endl
 		<< "UMANS: Unified Microscopic Agent Navigation Simulator" << std::endl
-		<< "Copyright(C) 2018 - 2020 Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettre" << std::endl
+		<< "Copyright(C) 2018 - 2020 Centre Inria de l'Université de Rennes - Rainbow - Julien Pettre" << std::endl
 		<< "-----------------------------------------------------" << std::endl << std::endl;
 }
 

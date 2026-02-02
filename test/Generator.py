@@ -1,6 +1,6 @@
 # UMANS: Unified Microscopic Agent Navigation Simulator
 # MIT License
-# Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettré
+# Copyright (C) 2018-2020  Centre Inria de l'Université de Rennes - Rainbow - Julien Pettré
 # 
 # Permission is hereby granted, free of charge, to any person obtaining
 # a copy of this software and associated documentation files (the
@@ -314,13 +314,17 @@ def generate_xml(basic_name, selected_configuration, selected_method, testing=Fa
     
     # Write XML to file more efficiently
     version_line = '<?xml version="1.0" encoding="utf-8"?>\n'
-    simulation_line = f'<Simulation delta_time="{simulation_time}"/>\n'
     
     with open(file_name, 'w') as f:
         f.write(version_line)
-        f.write(simulation_line)
         # Use ElementTree to write directly (faster than prettify)
-        ElementTree.ElementTree(top).write(f, encoding='unicode', xml_declaration=False)
+        ElementTree.ElementTree(top).write(f, encoding='unicode')
+    
+    # Add Simulation line at the beginning
+    with open(file_name, 'r+') as f:
+        content = f.read()
+        f.seek(0, 0)
+        f.write('<?xml version="1.0" encoding="utf-8"?>\n<Simulation delta_time="' + str(simulation_time) + '">\n' + content.replace('<?xml version="1.0" encoding="utf-8"?>\n', '') + '\n</Simulation>')
     
     if debug:
         with open(file_name, 'r') as fh:
@@ -500,8 +504,11 @@ def generate_xml(basic_name, selected_configuration, selected_method, testing=Fa
 # ---------- generation examples --------------
 # ---------------------------------------------
 
-#0) TEST
-generate_xml("test.xml",Configurations.CROSSING_1TO1, Methods.ORCA, True)
+#0) TEST - Large scenario for benchmarking
+#generate_xml("test.xml",Configurations.CROSSING_1TO1, Methods.ORCA, True)
+
+# Large benchmark scenario
+generate_xml("benchmark_scenario.xml", Configurations.CROSSING_25TO25_PAR, Methods.Karamouzas, True)
 
 
 
