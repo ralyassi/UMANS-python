@@ -180,6 +180,7 @@ if(UMANS_BUILD_TESTS)
 		test/unit/tools/test_Polygon2D.cpp
 		test/unit/tools/test_TrajectoryCSVWriter.cpp
 		test/unit/core/test_AgentKDTree.cpp
+		test/unit/core/test_Agent.cpp
 		test/unit/core/test_Policy.cpp
 		test/unit/core/test_PolicyFactoryXml.cpp
 		test/unit/core/test_WorldToric.cpp
@@ -191,6 +192,14 @@ if(UMANS_BUILD_TESTS)
 		test/unit/costfunctions/test_Moussaid.cpp
 		test/unit/costfunctions/test_Karamouzas.cpp
 		test/unit/costfunctions/test_PowerLaw.cpp
+		test/unit/costfunctions/test_FOEAvoidance.cpp
+		test/unit/costfunctions/test_GenericCost.cpp
+		test/unit/costfunctions/test_GoalReachingForce.cpp
+		test/unit/costfunctions/test_PLEdestrians.cpp
+		test/unit/costfunctions/test_Paris.cpp
+		test/unit/costfunctions/test_RandomFunction.cpp
+		test/unit/costfunctions/test_TtcaDca.cpp
+		test/unit/costfunctions/test_VanToll.cpp
 	)
 	
 	target_link_libraries(UMANS-Tests

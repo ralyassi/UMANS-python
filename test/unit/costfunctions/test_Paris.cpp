@@ -1,0 +1,27 @@
+#include <gtest/gtest.h>
+#include <Engine/CostFunctions/Paris.h>
+#include <core/costFunctionFactory.h>
+
+using namespace std;
+
+TEST(ParisTest, GetName) {
+    EXPECT_EQ(Paris::GetName(), "Paris");
+}
+
+TEST(ParisTest, FactoryCreation) {
+    CostFunctionFactory::RegisterAllCostFunctions();
+    auto costFunc = CostFunctionFactory::CreateCostFunction("Paris");
+    ASSERT_NE(costFunc, nullptr);
+    delete costFunc;
+}
+
+TEST(ParisTest, ParseParameters) {
+    CostFunctionFactory::RegisterAllCostFunctions();
+    auto costFunc = CostFunctionFactory::CreateCostFunction("Paris");
+    
+    tinyxml2::XMLDocument doc;
+    auto element = doc.NewElement("CostFunction");
+    
+    EXPECT_NO_THROW(costFunc->parseParameters(element));
+    delete costFunc;
+}

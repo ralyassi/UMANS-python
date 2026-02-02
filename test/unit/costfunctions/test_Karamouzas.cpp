@@ -14,3 +14,14 @@ TEST(KaramouzasTest, FactoryCreation) {
     ASSERT_NE(costFunc, nullptr);
     delete costFunc;
 }
+
+TEST(KaramouzasTest, ParseParameters) {
+    CostFunctionFactory::RegisterAllCostFunctions();
+    auto costFunc = CostFunctionFactory::CreateCostFunction("Karamouzas");
+    
+    tinyxml2::XMLDocument doc;
+    auto element = doc.NewElement("CostFunction");
+    
+    EXPECT_NO_THROW(costFunc->parseParameters(element));
+    delete costFunc;
+}

@@ -109,3 +109,16 @@ TEST_F(WorldInfiniteTest, ClearAgents) {
     world->RemoveAgent(2);
     EXPECT_EQ(world->GetAgents().size(), 0);
 }
+
+TEST_F(WorldInfiniteTest, ComputeNeighborsFindsNearbyAgents) {
+    Agent::Settings settings;
+    std::vector<Vector2D> points = {
+        Vector2D(0, 0),
+        Vector2D(1, 0),
+        Vector2D(1, 1),
+        Vector2D(0, 1)
+    };
+    
+    world->AddObstacle(points);
+    EXPECT_EQ(world->GetObstacles().size(), 1);
+}

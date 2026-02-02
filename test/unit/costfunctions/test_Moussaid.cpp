@@ -14,3 +14,14 @@ TEST(MoussaidTest, FactoryCreation) {
     ASSERT_NE(costFunc, nullptr);
     delete costFunc;
 }
+
+TEST(MoussaidTest, ParseParameters) {
+    CostFunctionFactory::RegisterAllCostFunctions();
+    auto costFunc = CostFunctionFactory::CreateCostFunction("Moussaid");
+    
+    tinyxml2::XMLDocument doc;
+    auto element = doc.NewElement("CostFunction");
+    
+    EXPECT_NO_THROW(costFunc->parseParameters(element));
+    delete costFunc;
+}
