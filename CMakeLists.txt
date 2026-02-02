@@ -184,9 +184,13 @@ if(UMANS_BUILD_TESTS)
 		test/unit/core/test_PolicyFactoryXml.cpp
 		test/unit/core/test_WorldToric.cpp
 		test/unit/core/test_WorldBase.cpp
+		test/unit/core/test_WorldInfinite.cpp
 		test/unit/costfunctions/test_ORCA.cpp
 		test/unit/costfunctions/test_RVO.cpp
 		test/unit/costfunctions/test_SocialForcesAvoidance.cpp
+		test/unit/costfunctions/test_Moussaid.cpp
+		test/unit/costfunctions/test_Karamouzas.cpp
+		test/unit/costfunctions/test_PowerLaw.cpp
 	)
 	
 	target_link_libraries(UMANS-Tests
