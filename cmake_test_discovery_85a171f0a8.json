@@ -1,0 +1,233 @@
+{
+  "tests": 43,
+  "name": "AllTests",
+  "testsuites": [
+    {
+      "name": "Vector2DTest",
+      "tests": 31,
+      "testsuite": [
+        {
+          "name": "DefaultConstructor",
+          "file": "\/Users\/epoiseau\/Dev\/UMANS\/test\/unit\/tools\/test_Vector2D.cpp",
+          "line": 60
+        },
+        {
+          "name": "ParameterizedConstructor",
+          "file": "\/Users\/epoiseau\/Dev\/UMANS\/test\/unit\/tools\/test_Vector2D.cpp",
+          "line": 66
+        },
+        {
+          "name": "MagnitudeOfZeroVector",
+          "file": "\/Users\/epoiseau\/Dev\/UMANS\/test\/unit\/tools\/test_Vector2D.cpp",
+          "line": 74
+        },
+        {
+          "name": "MagnitudeOfUnitVectors",
+          "file": "\/Users\/epoiseau\/Dev\/UMANS\/test\/unit\/tools\/test_Vector2D.cpp",
+          "line": 78
+        },
+        {
+          "name": "MagnitudeCalculation",
+          "file": "\/Users\/epoiseau\/Dev\/UMANS\/test\/unit\/tools\/test_Vector2D.cpp",
+          "line": 83
+        },
+        {
+          "name": "SquaredMagnitude",
+          "file": "\/Users\/epoiseau\/Dev\/UMANS\/test\/unit\/tools\/test_Vector2D.cpp",
+          "line": 88
+        },
+        {
+          "name": "NormalizeRegularVector",
+          "file": "\/Users\/epoiseau\/Dev\/UMANS\/test\/unit\/tools\/test_Vector2D.cpp",
+          "line": 95
+        },
+        {
+          "name": "NormalizeZeroVector",
+          "file": "\/Users\/epoiseau\/Dev\/UMANS\/test\/unit\/tools\/test_Vector2D.cpp",
+          "line": 103
+        },
+        {
+          "name": "GetNormalized",
+          "file": "\/Users\/epoiseau\/Dev\/UMANS\/test\/unit\/tools\/test_Vector2D.cpp",
+          "line": 110
+        },
+        {
+          "name": "DotProductOrthogonal",
+          "file": "\/Users\/epoiseau\/Dev\/UMANS\/test\/unit\/tools\/test_Vector2D.cpp",
+          "line": 119
+        },
+        {
+          "name": "DotProductParallel",
+          "file": "\/Users\/epoiseau\/Dev\/UMANS\/test\/unit\/tools\/test_Vector2D.cpp",
+          "line": 123
+        },
+        {
+          "name": "DotProductGeneral",
+          "file": "\/Users\/epoiseau\/Dev\/UMANS\/test\/unit\/tools\/test_Vector2D.cpp",
+          "line": 127
+        },
+        {
+          "name": "Addition",
+          "file": "\/Users\/epoiseau\/Dev\/UMANS\/test\/unit\/tools\/test_Vector2D.cpp",
+          "line": 134
+        },
+        {
+          "name": "Subtraction",
+          "file": "\/Users\/epoiseau\/Dev\/UMANS\/test\/unit\/tools\/test_Vector2D.cpp",
+          "line": 140
+        },
+        {
+          "name": "ScalarMultiplication",
+          "file": "\/Users\/epoiseau\/Dev\/UMANS\/test\/unit\/tools\/test_Vector2D.cpp",
+          "line": 146
+        },
+        {
+          "name": "ScalarDivision",
+          "file": "\/Users\/epoiseau\/Dev\/UMANS\/test\/unit\/tools\/test_Vector2D.cpp",
+          "line": 156
+        },
+        {
+          "name": "Negation",
+          "file": "\/Users\/epoiseau\/Dev\/UMANS\/test\/unit\/tools\/test_Vector2D.cpp",
+          "line": 162
+        },
+        {
+          "name": "AdditionAssignment",
+          "file": "\/Users\/epoiseau\/Dev\/UMANS\/test\/unit\/tools\/test_Vector2D.cpp",
+          "line": 168
+        },
+        {
+          "name": "SubtractionAssignment",
+          "file": "\/Users\/epoiseau\/Dev\/UMANS\/test\/unit\/tools\/test_Vector2D.cpp",
+          "line": 175
+        },
+        {
+          "name": "Equality",
+          "file": "\/Users\/epoiseau\/Dev\/UMANS\/test\/unit\/tools\/test_Vector2D.cpp",
+          "line": 184
+        },
+        {
+          "name": "Inequality",
+          "file": "\/Users\/epoiseau\/Dev\/UMANS\/test\/unit\/tools\/test_Vector2D.cpp",
+          "line": 193
+        },
+        {
+          "name": "IsZero",
+          "file": "\/Users\/epoiseau\/Dev\/UMANS\/test\/unit\/tools\/test_Vector2D.cpp",
+          "line": 201
+        },
+        {
+          "name": "DistanceBetweenPoints",
+          "file": "\/Users\/epoiseau\/Dev\/UMANS\/test\/unit\/tools\/test_Vector2D.cpp",
+          "line": 209
+        },
+        {
+          "name": "DistanceSquared",
+          "file": "\/Users\/epoiseau\/Dev\/UMANS\/test\/unit\/tools\/test_Vector2D.cpp",
+          "line": 215
+        },
+        {
+          "name": "Rotate90DegreesCounterClockwise",
+          "file": "\/Users\/epoiseau\/Dev\/UMANS\/test\/unit\/tools\/test_Vector2D.cpp",
+          "line": 223
+        },
+        {
+          "name": "Rotate180Degrees",
+          "file": "\/Users\/epoiseau\/Dev\/UMANS\/test\/unit\/tools\/test_Vector2D.cpp",
+          "line": 229
+        },
+        {
+          "name": "RotateAroundPoint",
+          "file": "\/Users\/epoiseau\/Dev\/UMANS\/test\/unit\/tools\/test_Vector2D.cpp",
+          "line": 235
+        },
+        {
+          "name": "AngleBetweenOrthogonalVectors",
+          "file": "\/Users\/epoiseau\/Dev\/UMANS\/test\/unit\/tools\/test_Vector2D.cpp",
+          "line": 245
+        },
+        {
+          "name": "AngleBetweenParallelVectors",
+          "file": "\/Users\/epoiseau\/Dev\/UMANS\/test\/unit\/tools\/test_Vector2D.cpp",
+          "line": 250
+        },
+        {
+          "name": "AngleBetweenOppositeVectors",
+          "file": "\/Users\/epoiseau\/Dev\/UMANS\/test\/unit\/tools\/test_Vector2D.cpp",
+          "line": 255
+        },
+        {
+          "name": "AngleWithZeroVector",
+          "file": "\/Users\/epoiseau\/Dev\/UMANS\/test\/unit\/tools\/test_Vector2D.cpp",
+          "line": 260
+        }
+      ]
+    },
+    {
+      "name": "LocalSearchTest",
+      "tests": 12,
+      "testsuite": [
+        {
+          "name": "SimpleQuadraticDescentDirection",
+          "file": "\/Users\/epoiseau\/Dev\/UMANS\/test\/unit\/tools\/test_LocalSearch.cpp",
+          "line": 57
+        },
+        {
+          "name": "SimpleQuadraticWrongDirection",
+          "file": "\/Users\/epoiseau\/Dev\/UMANS\/test\/unit\/tools\/test_LocalSearch.cpp",
+          "line": 71
+        },
+        {
+          "name": "SimpleQuadraticAtMinimum",
+          "file": "\/Users\/epoiseau\/Dev\/UMANS\/test\/unit\/tools\/test_LocalSearch.cpp",
+          "line": 82
+        },
+        {
+          "name": "QuadraticBowlRadialDirection",
+          "file": "\/Users\/epoiseau\/Dev\/UMANS\/test\/unit\/tools\/test_LocalSearch.cpp",
+          "line": 94
+        },
+        {
+          "name": "QuadraticBowlAtOrigin",
+          "file": "\/Users\/epoiseau\/Dev\/UMANS\/test\/unit\/tools\/test_LocalSearch.cpp",
+          "line": 108
+        },
+        {
+          "name": "BacktrackingProducesPositiveStepSize",
+          "file": "\/Users\/epoiseau\/Dev\/UMANS\/test\/unit\/tools\/test_LocalSearch.cpp",
+          "line": 120
+        },
+        {
+          "name": "BacktrackingDecreasesFunctionValue",
+          "file": "\/Users\/epoiseau\/Dev\/UMANS\/test\/unit\/tools\/test_LocalSearch.cpp",
+          "line": 129
+        },
+        {
+          "name": "BacktrackingWithDifferentInitialStepSize",
+          "file": "\/Users\/epoiseau\/Dev\/UMANS\/test\/unit\/tools\/test_LocalSearch.cpp",
+          "line": 145
+        },
+        {
+          "name": "BacktrackingWithCustomParameters",
+          "file": "\/Users\/epoiseau\/Dev\/UMANS\/test\/unit\/tools\/test_LocalSearch.cpp",
+          "line": 158
+        },
+        {
+          "name": "ZeroGradientDirection",
+          "file": "\/Users\/epoiseau\/Dev\/UMANS\/test\/unit\/tools\/test_LocalSearch.cpp",
+          "line": 173
+        },
+        {
+          "name": "VerySmallStepSize",
+          "file": "\/Users\/epoiseau\/Dev\/UMANS\/test\/unit\/tools\/test_LocalSearch.cpp",
+          "line": 183
+        },
+        {
+          "name": "MultipleIterationsConvergence",
+          "file": "\/Users\/epoiseau\/Dev\/UMANS\/test\/unit\/tools\/test_LocalSearch.cpp",
+          "line": 197
+        }
+      ]
+    }
+  ]
+}

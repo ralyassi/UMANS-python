@@ -1,6 +1,6 @@
 /* UMANS: Unified Microscopic Agent Navigation Simulator
 ** MIT License
-** Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettré
+** Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettrï¿½
 **
 ** Permission is hereby granted, free of charge, to any person obtaining
 ** a copy of this software and associated documentation files (the
@@ -77,7 +77,7 @@ static const Qt::Key Key_DeleteRoute = Qt::Key::Key_R;
 
 static const int nrThreadsForSimulation = 4;
 
-static const std::string DefaultScenarioFile = "../examples/Circle15-RVO.xml";
+static const std::string DefaultScenarioFile = "examples/Circle15-RVO.xml";
 
 const double Depth_Grid = 0.1;
 const double Depth_GridBoundary = 0.15;

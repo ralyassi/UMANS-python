@@ -36,13 +36,14 @@ using namespace std;
 // (𝑥 − 2)^2  ==> 𝑥* = 2
 double testfunc(Vector2D x, Vector2D* grad = nullptr)
 {
-    double y = pow(x.x() -2, 2);
-    cout << "f(" << x.x() << ") = " << y << endl;
+    double y = pow(x.x - 2, 2);
+    cout << "f(" << x.x << ") = " << y << endl;
     if (grad)
     {
-        double g = 2 * pow((x.x()-2), 1);
-        cout << "grad(" << x.x() << ") = " << g << endl;
-        grad->set(g, 0);
+        double g = 2 * pow((x.x - 2), 1);
+        cout << "grad(" << x.x << ") = " << g << endl;
+        grad->x = g;
+        grad->y = 0;
     }
     return y;
 }
