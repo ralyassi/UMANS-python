@@ -12,3 +12,7 @@ make UMANS-Tests
 ./UMANS-Tests
 
 ctest --test-dir .
+
+
+# Generate coverage report
+xcrun llvm-cov report ./UMANS-Tests -instr-profile=umans.profdata ../src/Engine

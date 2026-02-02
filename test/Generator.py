@@ -117,7 +117,7 @@ def line_prepender(filename, line):
 # remove a line from the file filename at position line
 def remove_line(filename, line_number):
     with open(filename, "r+") as f:
-        succes = False
+        success = False
         d = f.readlines()
         if line_number <= (len(d) - 1) :
             success = True
@@ -128,7 +128,7 @@ def remove_line(filename, line_number):
                     f.write(i)
                 iter_i = iter_i+1
             f.truncate()
-    return succes 
+    return success 
 
 
 # ------------ main functions -----------------
@@ -149,47 +149,47 @@ def generate_xml(basic_name,selected_configuration, selected_method, testing = F
         #~~~~ XML FILE GENERATION ~~~  
         top = Element('World')
         #policies 
-        Policies = SubElement(top, 'Policies')
+        policies = SubElement(top, 'Policies')
         
         #0)Helbing: Social Forces
         if(selected_method == Methods.Helbing): 
-            Policy = SubElement(Policies, 'Policy', {'id':"0",'OptimizationMethod':"gradient"})
-            costfunction = SubElement(Policy, 'costfunction', {'name':"SocialForces",'range':str(neighbour_distance)})
+            policy = SubElement(policies, 'Policy', {'id':"0",'OptimizationMethod':"gradient"})
+            costfunction = SubElement(policy, 'costfunction', {'name':"SocialForces",'range':str(neighbour_distance)})
         
         #1)PowerLaw: 
         if (selected_method == Methods.PowerLaw): 
-            Policy = SubElement(Policies, 'Policy', {'id':"0", 'OptimizationMethod':"gradient"})
-            costfunction = SubElement(Policy, 'costfunction', {'name':"PowerLaw",'range':str(neighbour_distance)})
+            policy = SubElement(policies, 'Policy', {'id':"0", 'OptimizationMethod':"gradient"})
+            costfunction = SubElement(policy, 'costfunction', {'name':"PowerLaw",'range':str(neighbour_distance)})
         
         #2)RVO
         if (selected_method == Methods.RVO): 
-            Policy = SubElement(Policies, 'Policy', {'id':"0", 'OptimizationMethod':"sampling", 'SamplingType':"random", 'SamplingBase':"current velocity", 'SamplingBaseDirection':"unit", 'SamplingAngle':"360", 'RandomSamples':"250", 'SamplingRadius':"maximum acceleration"})
-            costfunction = SubElement(Policy, 'costfunction', {'name':"RVO",'range':str(neighbour_distance)})
+            policy = SubElement(policies, 'Policy', {'id':"0", 'OptimizationMethod':"sampling", 'SamplingType':"random", 'SamplingBase':"current velocity", 'SamplingBaseDirection':"unit", 'SamplingAngle':"360", 'RandomSamples':"250", 'SamplingRadius':"maximum acceleration"})
+            costfunction = SubElement(policy, 'costfunction', {'name':"RVO",'range':str(neighbour_distance)})
         
         #3)PLEdestrians
         if (selected_method == Methods.PLEdestrians): 
-            Policy = SubElement(Policies, 'Policy', {'id':"0", 'OptimizationMethod':"sampling", 'SamplingType':"regular", 'SamplingBase':"zero", 'SamplingBaseDirection':"unit", 'SamplingAngle':"360", 'SpeedSamples':"4", 'AngleSamples':"36", 'SamplingRadius':"maximum speed"})
-            costfunction = SubElement(Policy, 'costfunction', {'name':"PLEdestrians",'t_min':str(1),'t_max':str(2),'range':str(neighbour_distance)})
+            policy = SubElement(policies, 'Policy', {'id':"0", 'OptimizationMethod':"sampling", 'SamplingType':"regular", 'SamplingBase':"zero", 'SamplingBaseDirection':"unit", 'SamplingAngle':"360", 'SpeedSamples':"4", 'AngleSamples':"36", 'SamplingRadius':"maximum speed"})
+            costfunction = SubElement(policy, 'costfunction', {'name':"PLEdestrians",'t_min':str(1),'t_max':str(2),'range':str(neighbour_distance)})
         
         #4)Karamouzas
         if (selected_method == Methods.Karamouzas): 
-            Policy = SubElement(Policies, 'Policy', {'id':"0", 'OptimizationMethod':"sampling", 'SamplingType':"regular", 'SamplingBase':"zero", 'SamplingBaseDirection':"preferred velocity", 'SamplingAngle':"180", 'SpeedSamples':"15", 'AngleSamples':"19", 'SamplingRadius':"maximum speed", 'RelaxationTime':"0.5"})
-            costfunction = SubElement(Policy, 'costfunction', {'name':"Karamouzas",'range':str(neighbour_distance)})
+            policy = SubElement(policies, 'Policy', {'id':"0", 'OptimizationMethod':"sampling", 'SamplingType':"regular", 'SamplingBase':"zero", 'SamplingBaseDirection':"preferred velocity", 'SamplingAngle':"180", 'SpeedSamples':"15", 'AngleSamples':"19", 'SamplingRadius':"maximum speed", 'RelaxationTime':"0.5"})
+            costfunction = SubElement(policy, 'costfunction', {'name':"Karamouzas",'range':str(neighbour_distance)})
         
         #5)Moussaid
         if (selected_method == Methods.Moussaid): 
-            Policy = SubElement(Policies, 'Policy', {'id':"0", 'OptimizationMethod':"sampling", 'SamplingType':"regular", 'SamplingBase':"zero", 'SamplingBaseDirection':"preferred velocity", 'SamplingAngle':"180", 'SpeedSamples':"5", 'AngleSamples':"19", 'SamplingRadius':"preferred speed", 'RelaxationTime':"0.5"})
-            costfunction = SubElement(Policy, 'costfunction', {'name':"Moussaid",'range':str(neighbour_distance)})  
+            policy = SubElement(policies, 'Policy', {'id':"0", 'OptimizationMethod':"sampling", 'SamplingType':"regular", 'SamplingBase':"zero", 'SamplingBaseDirection':"preferred velocity", 'SamplingAngle':"180", 'SpeedSamples':"5", 'AngleSamples':"19", 'SamplingRadius':"preferred speed", 'RelaxationTime':"0.5"})
+            costfunction = SubElement(policy, 'costfunction', {'name':"Moussaid",'range':str(neighbour_distance)})  
         
         #6)ORCA
         if (selected_method == Methods.ORCA): 
-            Policy = SubElement(Policies, 'Policy', {'id':"0",'OptimizationMethod':"global"})
-            costfunction = SubElement(Policy, 'costfunction', {'name':"ORCA",'range':str(neighbour_distance)})
+            policy = SubElement(policies, 'Policy', {'id':"0",'OptimizationMethod':"global"})
+            costfunction = SubElement(policy, 'costfunction', {'name':"ORCA",'range':str(neighbour_distance)})
 
         #7)Dutra
         if (selected_method == Methods.Dutra): 
-            Policy = SubElement(Policies, 'Policy', {'id':"0", 'OptimizationMethod':"sampling", 'SamplingType':"regular", 'SamplingBase':"current velocity", 'SamplingBaseDirection':"unit", 'SamplingAngle':"360", 'SpeedSamples':"2", 'AngleSamples':"36", 'SamplingRadius':"maximum acceleration", 'RelaxationTime':"0.5"})
-            costfunction = SubElement(Policy, 'costfunction', {'name':"TtcaDca", 'sigmaTtca':str(1),'sigmaDca':str(0.3), 'sigmaAngle_goal':str(2), 'sigmaSpeed_goal':str(2),'range':str(neighbour_distance)})           
+            policy = SubElement(policies, 'Policy', {'id':"0", 'OptimizationMethod':"sampling", 'SamplingType':"regular", 'SamplingBase':"current velocity", 'SamplingBaseDirection':"unit", 'SamplingAngle':"360", 'SpeedSamples':"2", 'AngleSamples':"36", 'SamplingRadius':"maximum acceleration", 'RelaxationTime':"0.5"})
+            costfunction = SubElement(policy, 'costfunction', {'name':"TtcaDca", 'sigmaTtca':str(1),'sigmaDca':str(0.3), 'sigmaAngle_goal':str(2), 'sigmaSpeed_goal':str(2),'range':str(neighbour_distance)})           
 
 
 

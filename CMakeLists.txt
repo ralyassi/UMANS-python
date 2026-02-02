@@ -179,10 +179,13 @@ if(UMANS_BUILD_TESTS)
 		test/unit/tools/test_LocalSearch.cpp
 		test/unit/tools/test_Polygon2D.cpp
 		test/unit/tools/test_TrajectoryCSVWriter.cpp
+		test/unit/tools/test_Matrix.cpp
 		test/unit/core/test_AgentKDTree.cpp
 		test/unit/core/test_Agent.cpp
 		test/unit/core/test_Policy.cpp
 		test/unit/core/test_PolicyFactoryXml.cpp
+		test/unit/core/test_CostFunction.cpp
+		test/unit/core/test_CostFunctionParameters.cpp
 		test/unit/core/test_WorldToric.cpp
 		test/unit/core/test_WorldBase.cpp
 		test/unit/core/test_WorldInfinite.cpp
