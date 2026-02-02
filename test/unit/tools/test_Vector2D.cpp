@@ -28,14 +28,8 @@
 
 #include <gtest/gtest.h>
 #include "tools/vector2D.h"
+#include "../test_helpers.h"
 #include <cmath>
-
-// Utility function for floating point comparison
-const float EPSILON = 1e-5f;
-
-bool nearlyEqual(float a, float b, float epsilon = EPSILON) {
-    return std::abs(a - b) < epsilon;
-}
 
 // Test fixture for Vector2D tests
 class Vector2DTest : public ::testing::Test {

@@ -176,6 +176,13 @@ if(UMANS_BUILD_TESTS)
 	add_executable(UMANS-Tests
 		test/unit/tools/test_Vector2D.cpp
 		test/unit/tools/test_LocalSearch.cpp
+		test/unit/tools/test_Polygon2D.cpp
+		test/unit/core/test_Policy.cpp
+		test/unit/core/test_PolicyFactoryXml.cpp
+		test/unit/core/test_WorldBase.cpp
+		test/unit/costfunctions/test_ORCA.cpp
+		test/unit/costfunctions/test_RVO.cpp
+		test/unit/costfunctions/test_SocialForcesAvoidance.cpp
 	)
 	
 	target_link_libraries(UMANS-Tests
