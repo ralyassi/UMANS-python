@@ -31,9 +31,13 @@
 
 #include <QOpenGLWidget>
 #include <QOpenGLShaderProgram>
+#include <QPoint>
 
 #include "VisualizationData.h"
 #include <core/crowdSimulator.h>
+
+#include <unordered_map>
+#include <limits>
 
 class UMANSQtGuiApplication;
 
@@ -60,6 +64,8 @@ public slots:
 	void ToggleShowCostFunction();
 	void ToggleScreenshots();
 	void MakeScreenshot();
+	void RefreshVisualization();
+	void ApplyPolicyToAgents();
 
 private slots:
 	void updateSimulation();
@@ -81,6 +87,7 @@ private:
 	void showErrorMessage(const std::string& title, const std::string& details) const;
 	void startNewSimulation(const std::string& scenarioFilename);
 	void resetVisualization(bool deleteCurrentVisualization);
+	void applyDefaultPolicy();
 
 	Vector2D screenToWorld(const QPoint& screenPoint) const;
 	QSizeF getScreenToWorldScale() const;
@@ -101,6 +108,7 @@ private:
 	void updateSimulationTimerText();
 	void setActiveAgent(Agent* agent);
 	void checkActiveAgent();
+	void showAgentContextMenu(const QPoint& globalPos);
 
 
 private:
@@ -115,6 +123,9 @@ private:
 	CrowdSimulator* simulator;
 	Agent* activeAgent;
 	size_t activeAgentID;
+	bool moveAgentMode = false;
+	size_t moveAgentID = std::numeric_limits<size_t>::max();
+	std::unordered_map<std::string, Policy*> policyCache_;
 
 	std::vector<std::string> settingsFiles;
 
@@ -135,6 +146,10 @@ private:
 
 	/// <summary>The last screen position of the mouse.</summary>
 	QPoint m_lastPos;
+	bool mousePressConsumed = false;
+	
+	/// <summary>Track if Shift is currently pressed.</summary>
+	bool shiftPressed = false;
 
 	int matrixLocationInShader;
 	

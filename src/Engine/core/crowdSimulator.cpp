@@ -80,8 +80,11 @@ CrowdSimulator::~CrowdSimulator()
 		delete policy.second;
 	policies_.clear();
 
-	// clear all cost-function creation functions
-	CostFunctionFactory::ClearRegistry();
+	// Note: We do NOT clear the CostFunctionFactory registry here, because:
+	// 1. The registry is static and shared across all CrowdSimulator instances
+	// 2. Clearing it in destructor causes subsequent simulators to have an empty registry
+	// 3. The registry remains valid for the entire program lifetime
+	// 4. It only needs to be initialized once in the first CrowdSimulator constructor
 }
 
 void CrowdSimulator::RunSimulationSteps(int nrSteps)
@@ -690,4 +693,112 @@ Policy* CrowdSimulator::GetPolicy(int id)
 	if (findIt == policies_.end())
 		return nullptr;
 	return findIt->second;
+}
+
+Policy* CrowdSimulator::LoadPolicyFromFile(const std::string& filename)
+{
+	// load XML file
+	tinyxml2::XMLDocument doc;
+	doc.LoadFile(filename.c_str());
+	if (doc.ErrorID() != 0)
+	{
+		std::cerr << "Could not load or parse Policies XML file at " << filename << "." << std::endl;
+		return nullptr;
+	}
+
+	auto* policiesElement = doc.FirstChildElement("Policies");
+	if (!policiesElement)
+	{
+		std::cerr << "Error: Policies XML file " << filename << " does not contain a Policies element." << std::endl;
+		return nullptr;
+	}
+
+	auto* policyElement = policiesElement->FirstChildElement("Policy");
+	if (!policyElement)
+	{
+		std::cerr << "Error: Policies XML file " << filename << " does not contain any Policy elements." << std::endl;
+		return nullptr;
+	}
+
+	int policyID = 0;
+	policyElement->QueryIntAttribute("id", &policyID);
+	int assignedID = policyID;
+	while (policies_.find(assignedID) != policies_.end())
+		assignedID++;
+
+	// Optimization method
+	auto methodName = policyElement->Attribute("OptimizationMethod");
+	Policy::OptimizationMethod method;
+	if (!Policy::OptimizationMethodFromString(methodName == nullptr ? "" : methodName, method))
+	{
+		std::cerr << "Error in Policy from " << filename << ": Optimization method invalid." << std::endl;
+		return nullptr;
+	}
+
+	// Sampling parameters
+	SamplingParameters params;
+	if (method == Policy::OptimizationMethod::SAMPLING)
+	{
+		policyElement->QueryAttribute("SamplingAngle", &params.angle);
+		policyElement->QueryAttribute("SpeedSamples", &params.speedSamples);
+		policyElement->QueryAttribute("AngleSamples", &params.angleSamples);
+		policyElement->QueryAttribute("RandomSamples", &params.randomSamples);
+		policyElement->QueryBoolAttribute("IncludeBaseAsSample", &params.includeBaseAsSample);
+
+		const char * res = policyElement->Attribute("SamplingType");
+		if (res != nullptr && !SamplingParameters::TypeFromString(res, params.type))
+			std::cerr << "Policy from " << filename << ": sampling type invalid, using default (regular)." << std::endl;
+
+		res = policyElement->Attribute("SamplingBase");
+		if (res != nullptr && !SamplingParameters::BaseFromString(res, params.base))
+			std::cerr << "Policy from " << filename << ": sampling base invalid, using default (zero)." << std::endl;
+
+		res = policyElement->Attribute("SamplingBaseDirection");
+		if (res != nullptr && !SamplingParameters::BaseDirectionFromString(res, params.baseDirection))
+			std::cerr << "Policy from " << filename << ": sampling base direction invalid, using default (current velocity)." << std::endl;
+
+		res = policyElement->Attribute("SamplingRadius");
+		if (res != nullptr && !SamplingParameters::RadiusFromString(res, params.radius))
+			std::cerr << "Policy from " << filename << ": sampling radius type invalid, using default (preferred speed)." << std::endl;
+	}
+
+	// Create the policy
+	Policy* pl = new Policy(method, params);
+
+	// Optional parameters
+	float relaxationTime = 0;
+	if (policyElement->QueryFloatAttribute("RelaxationTime", &relaxationTime) == tinyxml2::XMLError::XML_SUCCESS)
+		pl->setRelaxationTime(relaxationTime);
+
+	float contactForceScale = 0;
+	if (policyElement->QueryFloatAttribute("ContactForceScale", &contactForceScale) == tinyxml2::XMLError::XML_SUCCESS)
+		pl->setContactForceScale(contactForceScale);
+
+	// Cost functions
+	auto* funcElement = policyElement->FirstChildElement("costfunction");
+	while (funcElement != nullptr)
+	{
+		const auto& costFunctionName = funcElement->Attribute("name");
+		CostFunction* costFunction = CostFunctionFactory::CreateCostFunction(costFunctionName);
+		if (costFunction != nullptr)
+			pl->AddCostFunction(costFunction, CostFunctionParameters(funcElement));
+
+		funcElement = funcElement->NextSiblingElement();
+	}
+
+	if (pl->GetNumberOfCostFunctions() == 0)
+	{
+		std::cerr << "Error: Policy from " << filename << " needs at least one cost function element." << std::endl;
+		delete pl;
+		return nullptr;
+	}
+
+	if (!AddPolicy(assignedID, pl))
+	{
+		std::cerr << "Error: Failed to add Policy from " << filename << " because its ID is already taken." << std::endl;
+		delete pl;
+		return nullptr;
+	}
+
+	return pl;
 }

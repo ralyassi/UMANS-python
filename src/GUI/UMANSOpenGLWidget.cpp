@@ -28,24 +28,34 @@
 
 #include "UMANSOpenGLWidget.h"
 #include "UMANSQtGuiApplication.h"
+#include "ConfigurationDialog.h"
 #include "VisualizationData.h"
 
 #include <QMouseEvent>
 #include <QTimer>
 #include <QOpenGLShaderProgram>
+#include <QGuiApplication>
 #include <QCoreApplication>
 #include <QFileDialog>
 #include <QMessageBox>
+#include <QMenu>
+#include <QAction>
+#include <QDir>
+#include <QFileInfo>
+#include <QSettings>
+#include <filesystem>
 
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <iostream>
 
 #include <tools/Color.h>
 #include <tools/HelperFunctions.h>
 
 #include <Engine/core/worldToric.h>
 #include <Engine/core/policy.h>
+#include <core/costFunctionFactory.h>
 
 // Vertex shader: calculates the position of a vertex in the OpenGL view, and passes a color onto the fragment shader.
 static const char *vertexShaderSource =
@@ -74,6 +84,7 @@ static const std::string Target_Agents_Contours = "ag2";
 static const Qt::Key Key_SelectAgent = Qt::Key::Key_Shift;
 static const Qt::Key Key_PauseResume = Qt::Key::Key_Space;
 static const Qt::Key Key_DeleteAgent = Qt::Key::Key_Delete;
+static const Qt::Key Key_DeleteAgent_Alt = Qt::Key::Key_Backspace; // Alternative for macOS
 static const Qt::Key Key_DeleteRoute = Qt::Key::Key_R;
 
 static const int nrThreadsForSimulation = 4;
@@ -87,6 +98,10 @@ const double Depth_Agents = 0.5;
 
 UMANSOpenGLWidget::UMANSOpenGLWidget(QWidget *parent) : QOpenGLWidget(parent), simulationTimer(nullptr), simulator(nullptr), activeAgent(nullptr)
 {
+	// Ensure all cost functions are registered early, before any simulation is created
+	// This is necessary in case the default scenario file doesn't exist at startup
+	CostFunctionFactory::RegisterAllCostFunctions();
+
 	panning = false;
 	simulationRunning = false;
 	inAgentSelectMode = false;
@@ -96,9 +111,16 @@ UMANSOpenGLWidget::UMANSOpenGLWidget(QWidget *parent) : QOpenGLWidget(parent), s
 
 	showCostFunction = false;
 
-	setFocusPolicy(Qt::FocusPolicy::ClickFocus);
+	setFocusPolicy(Qt::FocusPolicy::StrongFocus);
 
 	mainApplication = (UMANSQtGuiApplication*)parent;
+	
+	// Force focus to this widget so it can receive keyboard events
+	QTimer::singleShot(100, this, [this]() { 
+		setFocus(Qt::OtherFocusReason);
+		raise();
+		activateWindow();
+	});
 }
 
 void UMANSOpenGLWidget::resetVisualization(bool deleteCurrentVisualization)
@@ -111,8 +133,12 @@ void UMANSOpenGLWidget::resetVisualization(bool deleteCurrentVisualization)
 		ZoomToFit();
 	}
 
-	drawEnvironment();
-	drawSimulation();
+	// Only redraw if simulator is available
+	if (simulator != nullptr && simulator->GetWorld() != nullptr)
+	{
+		drawEnvironment();
+		drawSimulation();
+	}
 
 	// visualize the new simulation time
 	updateSimulationTimerText();
@@ -141,20 +167,160 @@ void UMANSOpenGLWidget::startNewSimulation(const std::string& scenarioFilename)
 		setActiveAgent(nullptr);
 
 		simulator = newSimulator;
+		policyCache_.clear();
+		moveAgentMode = false;
+		moveAgentID = std::numeric_limits<size_t>::max();
+		
+		// Initialize spatial structures by running one step (with 0 iterations if possible)
+		// This ensures ComputeNeighbors works before the user presses Play
+		if (simulator != nullptr)
+		{
+			simulator->GetWorld()->DoStep();
+		}
 
 		// Prepare a timer for update events, using the current value of playbackMultiplier.
 		// This works for the very first simulation, because playbackMultiplier=1 by default.
 		// In other cases, the new simulation may use a different framerate than the previous one, so we need to re-initialize the timer.
 		SetPlaybackMultiplier(playbackMultiplier);
+
+		if (mainApplication != nullptr)
+		{
+			mainApplication->GetUI().Button_Play->setEnabled(true);
+			mainApplication->GetUI().Button_Pause->setEnabled(false);
+		}
+		
+		// Apply the default policy from configuration to all agents
+		applyDefaultPolicy();
 	}
 	else
 	{
+		if (mainApplication != nullptr)
+		{
+			mainApplication->GetUI().Button_Play->setEnabled(false);
+			mainApplication->GetUI().Button_Pause->setEnabled(false);
+		}
+
 		showErrorMessage("Error",
 			"Failed to start a new simulation based on the file \"" + scenarioFilename + "\". Please see the console for more information.");
+		
+		// Propose to the user to open a scenario file
+		QMessageBox::StandardButton reply = QMessageBox::question(this,
+			"Open Scenario",
+			"Would you like to open a scenario file?",
+			QMessageBox::Yes | QMessageBox::No);
+		
+		if (reply == QMessageBox::Yes)
+		{
+			OpenScenarioFileDialog();
+		}
 	}
 
 	// reset the UI
 	resetVisualization(!firstTime);
+	
+	// Ensure the widget has focus to capture keyboard/mouse events
+	setFocus(Qt::OtherFocusReason);
+}
+
+void UMANSOpenGLWidget::applyDefaultPolicy()
+{
+	// Get the default policy from configuration settings
+	QSettings settings("UMANS", "GUI");
+	QString defaultPolicyName = settings.value("defaultPolicy", "").toString();
+	
+	// If no default policy is set, don't do anything
+	if (defaultPolicyName.isEmpty() || simulator == nullptr)
+		return;
+	
+	// Construct the path to the policy file
+	std::string policyFilename = defaultPolicyName.toStdString() + ".xml";
+	
+	// Search in common policy directories
+	QStringList searchPaths = {
+		"./policies",
+		"examples/policies",
+		"../examples/policies",
+		"../../examples/policies"
+	};
+	
+	std::string fullPath;
+	for (const QString& searchPath : searchPaths)
+	{
+		QString candidate = searchPath + "/" + defaultPolicyName + ".xml";
+		if (QFileInfo::exists(candidate))
+		{
+			fullPath = candidate.toStdString();
+			break;
+		}
+	}
+	
+	// If policy file not found, return silently
+	if (fullPath.empty())
+		return;
+	
+	// Load the policy from file
+	Policy* defaultPolicy = simulator->LoadPolicyFromFile(fullPath);
+	if (defaultPolicy == nullptr)
+		return;
+	
+	// Apply the policy to all agents
+	const std::vector<Agent*>& agents = simulator->GetWorld()->GetAgents();
+	for (Agent* agent : agents)
+	{
+		if (agent != nullptr)
+		{
+			agent->setPolicy(defaultPolicy);
+		}
+	}
+}
+
+void UMANSOpenGLWidget::ApplyPolicyToAgents()
+{
+	// Get the current default policy from configuration settings
+	QSettings settings("UMANS", "GUI");
+	QString policyName = settings.value("defaultPolicy", "").toString();
+	
+	// If no policy is set or no agents are loaded, don't do anything
+	if (policyName.isEmpty() || simulator == nullptr || simulator->GetWorld() == nullptr)
+		return;
+	
+	// Search for the policy file in common directories
+	QStringList searchPaths = {
+		"./policies",
+		"examples/policies",
+		"../examples/policies",
+		"../../examples/policies"
+	};
+	
+	std::string fullPath;
+	for (const QString& searchPath : searchPaths)
+	{
+		QString candidate = searchPath + "/" + policyName + ".xml";
+		if (QFileInfo::exists(candidate))
+		{
+			fullPath = candidate.toStdString();
+			break;
+		}
+	}
+	
+	// If policy file not found, return silently
+	if (fullPath.empty())
+		return;
+	
+	// Load the policy from file
+	Policy* policy = simulator->LoadPolicyFromFile(fullPath);
+	if (policy == nullptr)
+		return;
+	
+	// Apply the policy to all agents
+	const std::vector<Agent*>& agents = simulator->GetWorld()->GetAgents();
+	for (Agent* agent : agents)
+	{
+		if (agent != nullptr)
+		{
+			agent->setPolicy(policy);
+		}
+	}
 }
 
 UMANSOpenGLWidget::~UMANSOpenGLWidget()
@@ -181,7 +347,8 @@ void UMANSOpenGLWidget::PlaySimulation()
 void UMANSOpenGLWidget::PauseSimulation()
 {
 	simulationRunning = false;
-	simulationTimer->stop();
+	if (simulationTimer != nullptr)
+		simulationTimer->stop();
 
 	mainApplication->GetUI().Button_Play->setEnabled(true);
 	mainApplication->GetUI().Button_Pause->setEnabled(false);
@@ -210,6 +377,17 @@ void UMANSOpenGLWidget::ToggleShowCostFunction()
 	// show or hide the cost function of the selected agent
 	showCostFunction = !showCostFunction;
 	update();
+}
+
+void UMANSOpenGLWidget::RefreshVisualization()
+{
+	// refresh the OpenGL widget to update the visualization with current settings
+	// this is useful when configuration changes (e.g., policy change) need to be reflected
+	// only refresh if the simulator and world are valid
+	if (simulator != nullptr && simulator->GetWorld() != nullptr && showCostFunction)
+	{
+		update();
+	}
 }
 
 void UMANSOpenGLWidget::SetPlaybackMultiplier(int value)
@@ -241,9 +419,20 @@ void UMANSOpenGLWidget::SetPlaybackMultiplier(int value)
 void UMANSOpenGLWidget::OpenScenarioFileDialog()
 {
 	PauseSimulation();
-	// get the folder that contained the current environment
-	const std::string& currentEnvFilename = simulator->GetScenarioFilename();
-	const std::string& currentEnvFolder = currentEnvFilename.substr(0, currentEnvFilename.find_last_of('/'));
+	
+	// determine the starting folder for the dialog
+	std::string currentEnvFolder = "./";
+	
+	// if a simulator is loaded, use its folder
+	if (simulator != nullptr)
+	{
+		const std::string& currentEnvFilename = simulator->GetScenarioFilename();
+		const size_t lastSlash = currentEnvFilename.find_last_of('/');
+		if (lastSlash != std::string::npos)
+		{
+			currentEnvFolder = currentEnvFilename.substr(0, lastSlash);
+		}
+	}
 
 	// open a dialog that starts at that folder
 	const QString& fileName = QFileDialog::getOpenFileName(this,
@@ -259,6 +448,10 @@ void UMANSOpenGLWidget::OpenScenarioFileDialog()
 
 void UMANSOpenGLWidget::ZoomToFit()
 {
+	// Safety check: return if simulator is not available
+	if (simulator == nullptr || simulator->GetWorld() == nullptr)
+		return;
+	
 	// find the bbox and aspect ratio of the environment
 	std::pair<Vector2D, Vector2D> bbox;
 	if (simulator->GetWorld()->GetType() == WorldBase::Type::TORIC_WORLD)
@@ -319,10 +512,22 @@ void UMANSOpenGLWidget::ToggleCSVOutput()
 	if (writeCSVOutput)
 	{
 		const auto& scenarioName = getScenarioNameFromFullPath(simulator->GetScenarioFilename());
-		simulator->StartCSVOutput("../output/" + scenarioName + "/", true); // true = write output continuously
+		// Use current working directory for output path
+		std::string outputPath = std::filesystem::current_path().string() + "/output/" + scenarioName + "/";
+		
+		// Create the directory if it doesn't exist
+		std::filesystem::create_directories(outputPath);
+		
+		fprintf(stderr, "CSV Output enabled. Path: %s\n", outputPath.c_str());
+		fflush(stderr);
+		simulator->StartCSVOutput(outputPath, true); // true = write output continuously
 	}
 	else
+	{
+		fprintf(stderr, "CSV Output disabled.\n");
+		fflush(stderr);
 		simulator->StopCSVOutput();
+	}
 }
 
 void UMANSOpenGLWidget::MakeScreenshot()
@@ -402,6 +607,10 @@ void UMANSOpenGLWidget::addPointsToBuffer(const std::vector<Vector2D>& points, c
 
 void UMANSOpenGLWidget::drawSimulation()
 {
+	// Safety check: return if simulator is not available
+	if (simulator == nullptr || simulator->GetWorld() == nullptr)
+		return;
+	
 	visualizationData[Target_Agents_Solid]->ClearData();
 	visualizationData[Target_Agents_Contours]->ClearData();
 
@@ -583,6 +792,10 @@ void UMANSOpenGLWidget::drawAgentCostCircle(Agent& agent)
 
 void UMANSOpenGLWidget::drawEnvironment(const bool refresh)
 {
+	// Safety check: return if simulator is not available
+	if (simulator == nullptr || simulator->GetWorld() == nullptr)
+		return;
+	
 	const WorldBase* world = simulator->GetWorld();
 
 	// clear the old visualization?
@@ -694,7 +907,18 @@ void UMANSOpenGLWidget::initializeGL()
 	visualizationData[Target_Agents_Contours] = new VisualizationData(f, GL_LINES);
 
 	// initialize the simulation
-	startNewSimulation(DefaultScenarioFile);
+	// Check if the default scenario file exists
+	if (QFileInfo::exists(QString::fromStdString(DefaultScenarioFile)))
+	{
+		startNewSimulation(DefaultScenarioFile);
+	}
+	else
+	{
+		// If default file doesn't exist, try to open a file dialog
+		// but don't block initialization
+		std::cerr << "Default scenario file not found: " << DefaultScenarioFile << std::endl;
+		// The user will be prompted to open a file when they click "Load Scenario"
+	}
 
 	program.release();
 }
@@ -752,6 +976,7 @@ void UMANSOpenGLWidget::resizeGL(int w, int h)
 
 void UMANSOpenGLWidget::mousePressEvent(QMouseEvent *event)
 {
+	setFocus(Qt::MouseFocusReason);
 	if (event->button() == Qt::MouseButton::MiddleButton)
 	{
 		panning = true;
@@ -759,6 +984,94 @@ void UMANSOpenGLWidget::mousePressEvent(QMouseEvent *event)
 		m_lastPos = event->pos();
 
 		updateCursor();
+	}
+	else if (event->button() == Qt::MouseButton::LeftButton)
+	{
+		mousePressConsumed = false;
+		const auto modifiers = event->modifiers() | QGuiApplication::keyboardModifiers();
+		const bool shiftDetected = (modifiers & Qt::ShiftModifier) || shiftPressed;
+		const auto& p = screenToWorld(event->pos());
+
+		if (moveAgentMode)
+		{
+			Agent* agentToMove = (simulator != nullptr ? simulator->GetWorld()->GetAgent(moveAgentID) : nullptr);
+			if (agentToMove != nullptr)
+			{
+				agentToMove->setPosition(p);
+				setActiveAgent(agentToMove);
+
+				if (!simulationRunning && simulator != nullptr)
+					simulator->GetWorld()->DoStep();
+
+				drawSimulation();
+				update();
+			}
+
+			moveAgentMode = false;
+			moveAgentID = std::numeric_limits<size_t>::max();
+			mousePressConsumed = true;
+			return;
+		}
+
+		if (modifiers & Qt::ControlModifier)
+		{
+			// change the goal of the active agent
+			if (activeAgent != nullptr)
+			{
+				activeAgent->setGoal(p);
+				drawSimulation();
+				update();
+			}
+			mousePressConsumed = true;
+			return;
+		}
+
+		if (inAgentSelectMode || shiftDetected)
+		{
+			// select the agent closest to the mouse position, if it is nearby enough
+			if (simulator != nullptr)
+			{
+				const auto& nearest = simulator->GetWorld()->ComputeNeighbors(p, 50, nullptr);
+				if (!nearest.first.empty())
+				{
+					// check the pixel distance between the mouse and the agent
+					double worldDistance = distance(nearest.first[0].GetPosition(), p);
+					double screenDistance = worldDistance / getScreenToWorldScale().width();
+
+					// if the agent is close enough, select it
+					if (screenDistance <= 50)
+					{
+						Agent* selectedAgent = simulator->GetWorld()->GetAgent(nearest.first[0].realAgent->getID());
+						if (selectedAgent != nullptr)
+						{
+							setActiveAgent(selectedAgent);
+							showAgentContextMenu(event->globalPos());
+						}
+						else
+						{
+							setActiveAgent(nullptr);
+						}
+					}
+					// otherwise, don't select anything
+					else
+					{
+						setActiveAgent(nullptr);
+					}
+
+				}
+
+				// if there are no nearby agents at all, don't select anything
+				else
+				{
+					setActiveAgent(nullptr);
+				}
+			}
+
+			drawSimulation();
+			update();
+			mousePressConsumed = true;
+			return;
+		}
 	}
 }
 
@@ -772,9 +1085,30 @@ void UMANSOpenGLWidget::mouseReleaseEvent(QMouseEvent *event)
 		updateCursor();
 	}
 
+	else if (event->button() == Qt::MouseButton::LeftButton && mousePressConsumed)
+	{
+		mousePressConsumed = false;
+		return;
+	}
+
+	else if (event->button() == Qt::MouseButton::RightButton ||
+	         (event->button() == Qt::MouseButton::LeftButton && (event->modifiers() & Qt::ControlModifier)))
+	{
+		// change the goal of the active agent
+		if (activeAgent != nullptr)
+		{
+			activeAgent->setGoal(p);
+
+			drawSimulation();
+			update();
+		}
+	}
+
 	else if (event->button() == Qt::MouseButton::LeftButton)
 	{
-		if (inAgentSelectMode)
+		const auto modifiers = event->modifiers() | QGuiApplication::keyboardModifiers();
+		const bool selecting = inAgentSelectMode || (modifiers & Qt::ShiftModifier);
+		if (selecting && simulator != nullptr)
 		{
 			// select the agent closest to the mouse position, if it is nearby enough
 			const auto& nearest = simulator->GetWorld()->ComputeNeighbors(p, 50, nullptr);
@@ -798,7 +1132,6 @@ void UMANSOpenGLWidget::mouseReleaseEvent(QMouseEvent *event)
 			else
 				setActiveAgent(nullptr);
 		}
-
 		else
 		{
 			// add an agent at the mouse position
@@ -808,22 +1141,16 @@ void UMANSOpenGLWidget::mouseReleaseEvent(QMouseEvent *event)
 			Agent* agent = simulator->GetWorld()->AddAgent(p, settings);
 			agent->setGoal(p);
 			activeAgent = agent;
+			
+			// Initialize spatial structures for the new agent if simulation is not running
+			if (!simulationRunning && simulator != nullptr)
+			{
+				simulator->GetWorld()->DoStep();
+			}
 		}
 
 		drawSimulation();
 		update();
-	}
-
-	else if (event->button() == Qt::MouseButton::RightButton)
-	{
-		// change the goal of the active agent
-		if (activeAgent != nullptr)
-		{
-			activeAgent->setGoal(p);
-
-			drawSimulation();
-			update();
-		}
 	}
 }
 
@@ -869,6 +1196,7 @@ void UMANSOpenGLWidget::keyPressEvent(QKeyEvent* event)
 {
 	if (event->key() == Key_SelectAgent)
 	{
+		shiftPressed = true;
 		inAgentSelectMode = true;
 		updateCursor();
 	}
@@ -882,7 +1210,7 @@ void UMANSOpenGLWidget::keyPressEvent(QKeyEvent* event)
 			PlaySimulation();
 	}
 
-	else if (event->key() == Key_DeleteAgent)
+	else if (event->key() == Key_DeleteAgent || event->key() == Key_DeleteAgent_Alt)
 	{
 		// delete the selected agent
 		if (activeAgent != nullptr)
@@ -910,8 +1238,108 @@ void UMANSOpenGLWidget::keyReleaseEvent(QKeyEvent* event)
 {
 	if (event->key() == Key_SelectAgent)
 	{
+		shiftPressed = false;
 		inAgentSelectMode = false;
 		updateCursor();
+	}
+}
+
+void UMANSOpenGLWidget::showAgentContextMenu(const QPoint& globalPos)
+{
+	if (activeAgent == nullptr || simulator == nullptr)
+		return;
+
+	QMenu menu(this);
+	QAction* deleteAction = menu.addAction("Delete");
+	QMenu* policyMenu = menu.addMenu("Policy");
+	QAction* moveAction = menu.addAction("Move");
+
+	// Resolve policies directory based on current scenario
+	QString scenarioFile = QString::fromStdString(simulator->GetScenarioFilename());
+	QFileInfo scenarioInfo(scenarioFile);
+	QDir scenarioDir = scenarioInfo.dir();
+	QDir policiesDir;
+	if (scenarioDir.exists("policies"))
+		policiesDir = QDir(scenarioDir.filePath("policies"));
+	else if (scenarioDir.exists("Policies"))
+		policiesDir = QDir(scenarioDir.filePath("Policies"));
+	else
+	{
+		QDir cwd(QDir::currentPath());
+		if (cwd.exists("policies"))
+			policiesDir = QDir(cwd.filePath("policies"));
+		else if (cwd.exists("examples/policies"))
+			policiesDir = QDir(cwd.filePath("examples/policies"));
+	}
+
+	if (policiesDir.exists())
+	{
+		QStringList filters;
+		filters << "*.xml";
+		const QFileInfoList policyFiles = policiesDir.entryInfoList(filters, QDir::Files | QDir::Readable, QDir::Name);
+		if (policyFiles.isEmpty())
+		{
+			QAction* emptyAction = policyMenu->addAction("No policies found");
+			emptyAction->setEnabled(false);
+		}
+		else
+		{
+			for (const QFileInfo& info : policyFiles)
+			{
+				QAction* policyAction = policyMenu->addAction(info.baseName());
+				policyAction->setData(info.absoluteFilePath());
+			}
+		}
+	}
+	else
+	{
+		QAction* emptyAction = policyMenu->addAction("No policies found");
+		emptyAction->setEnabled(false);
+	}
+
+	QAction* selected = menu.exec(globalPos);
+	if (!selected)
+		return;
+
+	if (selected == deleteAction)
+	{
+		simulator->GetWorld()->RemoveAgent(activeAgent->getID());
+		setActiveAgent(nullptr);
+		moveAgentMode = false;
+		moveAgentID = std::numeric_limits<size_t>::max();
+		drawSimulation();
+		update();
+		return;
+	}
+
+	if (selected == moveAction)
+	{
+		moveAgentMode = true;
+		moveAgentID = activeAgent->getID();
+		return;
+	}
+
+	const QString policyFile = selected->data().toString();
+	if (!policyFile.isEmpty())
+	{
+		Policy* policy = nullptr;
+		const std::string policyKey = policyFile.toStdString();
+		auto it = policyCache_.find(policyKey);
+		if (it != policyCache_.end())
+			policy = it->second;
+		else
+		{
+			policy = simulator->LoadPolicyFromFile(policyKey);
+			if (policy != nullptr)
+				policyCache_[policyKey] = policy;
+		}
+
+		if (policy != nullptr && activeAgent != nullptr)
+		{
+			activeAgent->setPolicy(policy);
+			drawSimulation();
+			update();
+		}
 	}
 }
 
@@ -954,10 +1382,35 @@ void UMANSOpenGLWidget::updateSimulation()
 
 	// visualize the new simulation time
 	updateSimulationTimerText();
+
+	// check if all agents have reached their goals
+	const auto& agents = simulator->GetWorld()->GetAgents();
+	if (!agents.empty())
+	{
+		bool allReached = true;
+		for (const Agent* agent : agents)
+		{
+			if (!agent->hasReachedGoal())
+			{
+				allReached = false;
+				break;
+			}
+		}
+		
+		if (allReached)
+			PauseSimulation();
+	}
 }
 
 void UMANSOpenGLWidget::updateSimulationTimerText()
 {
+	// Safety check: only update if simulator is available
+	if (simulator == nullptr || simulator->GetWorld() == nullptr)
+	{
+		mainApplication->GetUI().Label_SimulationTime->setText("00:00.000");
+		return;
+	}
+	
 	auto simulationTime = simulator->GetWorld()->GetCurrentTime();
 
 	int totalMilliseconds = (int)round(1000 * simulationTime);

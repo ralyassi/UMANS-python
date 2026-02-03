@@ -75,13 +75,14 @@ def generate_n_random_velocities_in_range(n_vel, val_range):
 
 def generate_n_positions_in_range(n_pos,x_range, y_range, min_dist):
     generated_positions = [generate_random_position2D(x_range,y_range)]
+    max_attempts = 1000  # Increased max attempts for better coverage
     for x in range(1,n_pos):
         new_pos = generate_random_position2D(x_range,y_range)
-        while_iterations = 0
-        while(not check_position2D(new_pos,generated_positions,min_dist)):
+        attempts = 0
+        while not check_position2D(new_pos, generated_positions, min_dist) and attempts < max_attempts:
             new_pos = generate_random_position2D(x_range,y_range)
-            if(while_iterations > 500):
-                break
+            attempts += 1
+        # Add position even if min_dist not satisfied after max attempts (avoid infinite loops)
         generated_positions.append(new_pos)
     return generated_positions
 

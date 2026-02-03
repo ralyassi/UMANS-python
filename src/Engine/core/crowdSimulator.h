@@ -103,6 +103,11 @@ public:
   /// <returns>A pointer to the Policy stored under the given ID, or nullptr if no such Policy exists.</returns>
   Policy* GetPolicy(int id);
 
+  /// <summary>Loads a policy from a Policies XML file and stores it with a unique ID.</summary>
+  /// <param name="filename">Path to a Policies XML file containing at least one Policy element.</param>
+  /// <returns>The loaded Policy pointer, or nullptr on failure.</returns>
+  Policy* LoadPolicyFromFile(const std::string& filename);
+
   inline bool HasPolicies() const { return !policies_.empty(); }
 
 private:

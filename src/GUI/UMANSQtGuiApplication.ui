@@ -82,7 +82,7 @@
       <property name="geometry">
        <rect>
         <x>10</x>
-        <y>300</y>
+        <y>340</y>
         <width>231</width>
         <height>201</height>
        </rect>
@@ -92,7 +92,7 @@
       </property>
       <widget class="QPushButton" name="Button_Play">
        <property name="enabled">
-        <bool>true</bool>
+        <bool>false</bool>
        </property>
        <property name="geometry">
         <rect>
@@ -177,7 +177,7 @@
        </property>
        <property name="font">
         <font>
-         <family>Consolas</family>
+         <family>Courier New</family>
          <pointsize>22</pointsize>
          <weight>50</weight>
          <bold>false</bold>
@@ -324,7 +324,7 @@
         <x>10</x>
         <y>150</y>
         <width>231</width>
-        <height>131</height>
+        <height>180</height>
        </rect>
       </property>
       <property name="title">
@@ -346,11 +346,43 @@
         <string>Load scenario (.xml)...</string>
        </property>
       </widget>
+      <widget class="QPushButton" name="Button_Configuration">
+       <property name="geometry">
+        <rect>
+         <x>10</x>
+         <y>70</y>
+         <width>211</width>
+         <height>31</height>
+        </rect>
+       </property>
+       <property name="toolTip">
+        <string>Open the configuration dialog to adjust simulation parameters.</string>
+       </property>
+       <property name="text">
+        <string>Configuration...</string>
+       </property>
+      </widget>
+      <widget class="QCheckBox" name="CheckBox_ToggleCSVOutput">
+       <property name="geometry">
+        <rect>
+         <x>10</x>
+         <y>110</y>
+         <width>221</width>
+         <height>17</height>
+        </rect>
+       </property>
+       <property name="toolTip">
+        <string>Whether to write the trajectories of agents to CSV files.</string>
+       </property>
+       <property name="text">
+        <string>Write output to CSV files</string>
+       </property>
+      </widget>
       <widget class="QCheckBox" name="CheckBox_ToggleScreenshots">
        <property name="geometry">
         <rect>
          <x>10</x>
-         <y>100</y>
+         <y>135</y>
          <width>221</width>
          <height>17</height>
         </rect>
@@ -367,7 +399,7 @@
       <property name="geometry">
        <rect>
         <x>10</x>
-        <y>510</y>
+        <y>550</y>
         <width>231</width>
         <height>141</height>
        </rect>
@@ -507,7 +539,7 @@
         </rect>
        </property>
        <property name="text">
-        <string>&lt;i&gt;Del:&lt;/i&gt;&amp;nbsp;&amp;nbsp;Remove agent</string>
+        <string>&lt;i&gt;Del/Backspace:&lt;/i&gt;&amp;nbsp;&amp;nbsp;Remove agent</string>
        </property>
       </widget>
       <widget class="QLabel" name="Header_AgentSelected">
@@ -608,22 +640,6 @@
       </property>
       <property name="openExternalLinks">
        <bool>false</bool>
-      </property>
-     </widget>
-     <widget class="QCheckBox" name="CheckBox_ToggleCSVOutput">
-      <property name="geometry">
-       <rect>
-        <x>20</x>
-        <y>220</y>
-        <width>221</width>
-        <height>17</height>
-       </rect>
-      </property>
-      <property name="toolTip">
-       <string>Whether to write the trajectories of agents to CSV files.</string>
-      </property>
-      <property name="text">
-       <string>Write output to CSV files</string>
       </property>
      </widget>
     </widget>
@@ -732,6 +748,22 @@
    </hints>
   </connection>
   <connection>
+   <sender>Button_Configuration</sender>
+   <signal>clicked()</signal>
+   <receiver>Application</receiver>
+   <slot>OpenConfigurationDialog()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>1180</x>
+     <y>220</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>800</x>
+     <y>220</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
    <sender>Button_LoadScenario</sender>
    <signal>clicked()</signal>
    <receiver>SimulationView</receiver>
@@ -828,4 +860,7 @@
    </hints>
   </connection>
  </connections>
+ <slots>
+  <slot>OpenConfigurationDialog()</slot>
+ </slots>
 </ui>

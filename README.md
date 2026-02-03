@@ -114,7 +114,7 @@ UMANS: Unified Microscopic Agent Navigation Simulator
 
 MIT License
 
-Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettré
+Copyright (C) 2018-2020  Centre Inria de l'Université de Rennes - Rainbow - Julien Pettré
 
 Permission is hereby granted, free of charge, to any person obtaining
 a copy of this software and associated documentation files (the

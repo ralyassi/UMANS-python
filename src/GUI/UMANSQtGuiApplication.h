@@ -46,6 +46,9 @@ private:
 public:
 	UMANSQtGuiApplication(QWidget *parent = Q_NULLPTR);
 	inline Ui::Application& GetUI() { return ui; }
+
+public slots:
+	void OpenConfigurationDialog();
 };
 
 #endif //UMANSQTGUIAPPLICATION_H

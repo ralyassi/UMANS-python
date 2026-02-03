@@ -27,10 +27,34 @@
 */
 
 #include "UMANSQtGuiApplication.h"
+#include "ConfigurationDialog.h"
 
 UMANSQtGuiApplication::UMANSQtGuiApplication(QWidget *parent)
 	: QWidget(parent)
 {
 	ui.setupUi(this);
 	simulationView = ui.SimulationView;
+	// Ensure playback buttons are disabled until a scenario is loaded
+	ui.Button_Play->setEnabled(false);
+	ui.Button_Pause->setEnabled(false);
+}
+
+void UMANSQtGuiApplication::OpenConfigurationDialog()
+{
+	ConfigurationDialog dialog(this);
+	
+	// Show the dialog and check if user clicked OK
+	if (dialog.exec() == QDialog::Accepted)
+	{
+		// Refresh the visualization if cost function is being displayed
+		// The RefreshVisualization method will check if it's safe to update
+		if (simulationView != nullptr)
+		{
+			simulationView->RefreshVisualization();
+			// Apply the new default policy to all loaded agents
+			simulationView->ApplyPolicyToAgents();
+			// Reset and redraw the display
+			simulationView->update();
+		}
+	}
 }

@@ -59,7 +59,20 @@ bool TrajectoryCSVWriter::Flush()
         std::fstream file_i;
         size_t id = data.first;
         std::string file_name = dirname_ + "output_" + std::to_string(id) + ".csv";
+        
+        // Check if file exists to determine if we need to write header
+        std::ifstream check_file(file_name);
+        bool file_exists = check_file.good();
+        check_file.close();
+        
         file_i.open(file_name, std::ios::app);
+        
+        // Write header if file is new
+        if (!file_exists)
+        {
+            file_i << "time,position_x,position_y,orientation_x,orientation_y\n";
+        }
+        
 		for (const TrajectoryPoint& record : data.second)
 		{
 			file_i << record.time << ","

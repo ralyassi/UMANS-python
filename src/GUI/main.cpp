@@ -35,7 +35,7 @@ void printBasicInfo()
 	std::cout
 		<< "-----------------------------------------------------" << std::endl
 		<< "UMANS: Unified Microscopic Agent Navigation Simulator" << std::endl
-		<< "Copyright(C) 2018 - 2020 Centre Inria de l'Université de Rennes - Rainbow - Julien Pettre" << std::endl
+		<< "Copyright(C) 22018 - 2026 Centre Inria de l'Université de Rennes - Rainbow - Julien Pettre" << std::endl
 		<< "-----------------------------------------------------" << std::endl << std::endl;
 }
 

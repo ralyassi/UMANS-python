@@ -254,10 +254,11 @@ def generate_xml(basic_name, selected_configuration, selected_method, testing=Fa
         file_name = basic_name + selected_configuration.name + "_method_" + selected_method.name + ".xml"
 
     # ~~~~ XML FILE GENERATION ~~~
-    top = Element('World')
+    # Create root element (will be wrapped later with Simulation)
+    world = Element('World')
     
-    # policies
-    policies = SubElement(top, 'Policies')
+    # policies (sibling to World, not child!)
+    policies = Element('Policies')
     
     # Define policy attributes based on method
     policy_attrs = {
@@ -287,8 +288,8 @@ def generate_xml(basic_name, selected_configuration, selected_method, testing=Fa
     policy = SubElement(policies, 'Policy', policy_attrs.get(selected_method, {'id': '0'}))
     SubElement(policy, 'costfunction', costfunction_attrs.get(selected_method, {'name': 'SocialForces'}))
     
-    # Agents dispositions
-    agents = SubElement(top, 'Agents')
+    # Agents (sibling to World and Policies, not child!)
+    agents = Element('Agents')
     
     # Pre-convert common values to strings once
     rad_str = str(radius)
@@ -313,183 +314,49 @@ def generate_xml(basic_name, selected_configuration, selected_method, testing=Fa
             SubElement(agent, 'Policy', {'id': "0"})
     
     # Write XML to file more efficiently
-    version_line = '<?xml version="1.0" encoding="utf-8"?>\n'
+    # Build the complete content in memory with proper structure:
+    # <Simulation><World/><Policies>...</Policies><Agents>...</Agents></Simulation>
+    from io import StringIO
     
+    # Build individual sections
+    world_buffer = StringIO()
+    ElementTree.ElementTree(world).write(world_buffer, encoding='unicode', method='xml')
+    world_str = world_buffer.getvalue()
+    world_buffer.close()
+    
+    policies_buffer = StringIO()
+    ElementTree.ElementTree(policies).write(policies_buffer, encoding='unicode', method='xml')
+    policies_str = policies_buffer.getvalue()
+    policies_buffer.close()
+    
+    agents_buffer = StringIO()
+    ElementTree.ElementTree(agents).write(agents_buffer, encoding='unicode', method='xml')
+    agents_str = agents_buffer.getvalue()
+    agents_buffer.close()
+    
+    # Remove XML declarations from individual sections
+    if world_str.startswith('<?xml'):
+        world_str = world_str.split('\n', 1)[1] if '\n' in world_str else world_str.split('?>', 1)[1]
+    if policies_str.startswith('<?xml'):
+        policies_str = policies_str.split('\n', 1)[1] if '\n' in policies_str else policies_str.split('?>', 1)[1]
+    if agents_str.startswith('<?xml'):
+        agents_str = agents_str.split('\n', 1)[1] if '\n' in agents_str else agents_str.split('?>', 1)[1]
+    
+    # Assemble final XML with correct structure
+    final_content = ('<?xml version="1.0" encoding="utf-8"?>\n'
+                    '<Simulation delta_time="' + str(simulation_time) + '">\n' +
+                    world_str + '\n' +
+                    policies_str + '\n' +
+                    agents_str + '\n'
+                    '</Simulation>')
+    
+    # Write everything in one go
     with open(file_name, 'w') as f:
-        f.write(version_line)
-        # Use ElementTree to write directly (faster than prettify)
-        ElementTree.ElementTree(top).write(f, encoding='unicode')
-    
-    # Add Simulation line at the beginning
-    with open(file_name, 'r+') as f:
-        content = f.read()
-        f.seek(0, 0)
-        f.write('<?xml version="1.0" encoding="utf-8"?>\n<Simulation delta_time="' + str(simulation_time) + '">\n' + content.replace('<?xml version="1.0" encoding="utf-8"?>\n', '') + '\n</Simulation>')
+        f.write(final_content)
     
     if debug:
         with open(file_name, 'r') as fh:
             print(fh.read())
-        
-        #name of the file
-        if(testing):
-            file_name = basic_name
-        else:
-            file_name = basic_name + selected_configuration.name +"_method_"+ selected_method.name + ".xml"
-
-
-
-        #~~~~ XML FILE GENERATION ~~~  
-        top = Element('World')
-        #policies 
-        policies = SubElement(top, 'Policies')
-        
-        #0)Helbing: Social Forces
-        if(selected_method == Methods.Helbing): 
-            policy = SubElement(policies, 'Policy', {'id':"0",'OptimizationMethod':"gradient"})
-            costfunction = SubElement(policy, 'costfunction', {'name':"SocialForces",'range':str(neighbour_distance)})
-        
-        #1)PowerLaw: 
-        if (selected_method == Methods.PowerLaw): 
-            policy = SubElement(policies, 'Policy', {'id':"0", 'OptimizationMethod':"gradient"})
-            costfunction = SubElement(policy, 'costfunction', {'name':"PowerLaw",'range':str(neighbour_distance)})
-        
-        #2)RVO
-        if (selected_method == Methods.RVO): 
-            policy = SubElement(policies, 'Policy', {'id':"0", 'OptimizationMethod':"sampling", 'SamplingType':"random", 'SamplingBase':"current velocity", 'SamplingBaseDirection':"unit", 'SamplingAngle':"360", 'RandomSamples':"250", 'SamplingRadius':"maximum acceleration"})
-            costfunction = SubElement(policy, 'costfunction', {'name':"RVO",'range':str(neighbour_distance)})
-        
-        #3)PLEdestrians
-        if (selected_method == Methods.PLEdestrians): 
-            policy = SubElement(policies, 'Policy', {'id':"0", 'OptimizationMethod':"sampling", 'SamplingType':"regular", 'SamplingBase':"zero", 'SamplingBaseDirection':"unit", 'SamplingAngle':"360", 'SpeedSamples':"4", 'AngleSamples':"36", 'SamplingRadius':"maximum speed"})
-            costfunction = SubElement(policy, 'costfunction', {'name':"PLEdestrians",'t_min':str(1),'t_max':str(2),'range':str(neighbour_distance)})
-        
-        #4)Karamouzas
-        if (selected_method == Methods.Karamouzas): 
-            policy = SubElement(policies, 'Policy', {'id':"0", 'OptimizationMethod':"sampling", 'SamplingType':"regular", 'SamplingBase':"zero", 'SamplingBaseDirection':"preferred velocity", 'SamplingAngle':"180", 'SpeedSamples':"15", 'AngleSamples':"19", 'SamplingRadius':"maximum speed", 'RelaxationTime':"0.5"})
-            costfunction = SubElement(policy, 'costfunction', {'name':"Karamouzas",'range':str(neighbour_distance)})
-        
-        #5)Moussaid
-        if (selected_method == Methods.Moussaid): 
-            policy = SubElement(policies, 'Policy', {'id':"0", 'OptimizationMethod':"sampling", 'SamplingType':"regular", 'SamplingBase':"zero", 'SamplingBaseDirection':"preferred velocity", 'SamplingAngle':"180", 'SpeedSamples':"5", 'AngleSamples':"19", 'SamplingRadius':"preferred speed", 'RelaxationTime':"0.5"})
-            costfunction = SubElement(policy, 'costfunction', {'name':"Moussaid",'range':str(neighbour_distance)})  
-        
-        #6)ORCA
-        if (selected_method == Methods.ORCA): 
-            policy = SubElement(policies, 'Policy', {'id':"0",'OptimizationMethod':"global"})
-            costfunction = SubElement(policy, 'costfunction', {'name':"ORCA",'range':str(neighbour_distance)})
-
-        #7)Dutra
-        if (selected_method == Methods.Dutra): 
-            policy = SubElement(policies, 'Policy', {'id':"0", 'OptimizationMethod':"sampling", 'SamplingType':"regular", 'SamplingBase':"current velocity", 'SamplingBaseDirection':"unit", 'SamplingAngle':"360", 'SpeedSamples':"2", 'AngleSamples':"36", 'SamplingRadius':"maximum acceleration", 'RelaxationTime':"0.5"})
-            costfunction = SubElement(policy, 'costfunction', {'name':"TtcaDca", 'sigmaTtca':str(1),'sigmaDca':str(0.3), 'sigmaAngle_goal':str(2), 'sigmaSpeed_goal':str(2),'range':str(neighbour_distance)})           
-
-
-
-        #Agents dispositions
-        agents = SubElement(top, 'Agents')
-
-        # 1) CIRCLES 
-        if(selected_configuration == Configurations.CIRCLE_5):
-            agent_start = [[5,0], [1.5368,4.758], [-4.0553, 2.9248], [-4.0296,-2.9601], [1.5783, -4.7444]]
-            agent_goal = [[-5,0], [-1.5368,-4.758], [4.0553, -2.9248], [4.0296,2.9601], [-1.5783, 4.7444]]
-        if(selected_configuration == Configurations.CIRCLE_10):
-            agent_start = [[5,0], [4.0425,2.9425], [1.5368,4.758], [-1.5575,4.7512], [-4.0553,2.9248], [-5, -0.0218], [-4.0296,-2.9601], [-1.516,-4.7646], [1.5783,-4.7444], [4.0681, -2.907] ]
-            agent_goal =  [[-5,0], [-4.0425,-2.9425], [-1.5368,-4.758], [1.5575,-4.7512], [4.0553,-2.9248], [5,0.0218], [4.0296,2.9601], [1.516,4.7646], [-1.5783,4.7444], [-4.0681, 2.907] ]
-        if(selected_configuration == Configurations.CIRCLE_15):
-            agent_start = [[5,0], [4.5665,2.0363], [3.3413,3.7916], [1.5368,4.758], [-0.5342,4.9714], [-2.5126,4.3228], [-4.0533,2.9248], [-4.8949,1.0196], [-4.8858,-1.0623], [-4.0296,-2.9061], [-2.4747,-4.3346], [-0.4908,-4.9579], [1.5783,-4.7444], [3.3737,-3.6903], [4.5842,-1.9964] ]
-            agent_goal =  [[-5,0], [-4.5665,-2.0363], [-3.3413,-3.7916], [-1.5368,-4.758], [0.5342,-4.9714], [2.5126,-4.3228], [4.0533,-2.9248], [4.8949,-1.0196], [4.8858,1.0623], [4.0296,2.9061], [2.4747,4.3346], [0.4908,4.9579], [-1.5783,4.7444], [-3.3737,3.6903], [-4.5842,1.9964] ]
-        
-        # 2) CROSSINGS 
-        angle45 = (math.pi/4)
-        angle225 = 5*(math.pi/4)
-        cross_pos_x = 5*math.cos(angle45)
-        cross_pos_y = 5*math.sin(angle45)
-        cross_goal_x = 50000*math.cos(angle225)
-        cross_goal_y = 50000*math.sin(angle225)
-        if(selected_configuration == Configurations.CROSSING_1TO10_45):
-                agent_start = [[7.788,-0.2296], [0.9082,-0.7006], [4.4009,0.0814], [4.5742,1.1261], [6.3771,1.3731], [2.4071,0.5284], [6.9514,-1.296], [2.5479,-0.8279], [3.4446,0.8416], [6.0217,-0.3397], [cross_pos_x, cross_pos_y] ]
-                agent_goal =  [[-49992.212,-0.2296], [-49999.0918,-0.7006], [-49995.5991,0.0814], [-49995.5991,1.1261], [-49993.6229,1.3731], [-49997.5929,0.5284], [-49993.0486,-1.296], [-49997.4521,-0.8279], [-49996.5554,0.8416], [-49993.9783,-0.3397], [cross_goal_x,cross_goal_y] ]
-        if(selected_configuration == Configurations.CROSSING_1TO10):
-                agent_start = [[7.788,-0.2296], [0.9082,-0.7006], [4.4009,0.0814], [4.5742,1.1261], [6.3771,1.3731], [2.4071,0.5284], [6.9514,-1.296], [2.5479,-0.8279], [3.4446,0.8416], [6.0217,-0.3397], [0, 5] ]
-                agent_goal =  [[-49992.212,-0.2296], [-49999.0918,-0.7006], [-49995.5991,0.0814], [-49995.5991,1.1261], [-49993.6229,1.3731], [-49997.5929,0.5284], [-49993.0486,-1.296], [-49997.4521,-0.8279], [-49996.5554,0.8416], [-49993.9783,-0.3397], [0,-50000] ]
-        if(selected_configuration == Configurations.CROSSING_1TO10_PAR):
-            agent_start = [[7.788,-0.2296], [0.9082,-0.7006], [4.4009,0.0814], [4.5742,1.1261], [6.3771,1.3731], [2.4071,0.5284], [6.9514,-1.296], [2.5479,-0.8279], [3.4446,0.8416], [6.0217,-0.3397], [-5, 0] ]
-            agent_goal =  [[-49992.212,-0.2296], [-49999.0918,-0.7006], [-49995.5991,0.0814], [-49995.5991,1.1261], [-49993.6229,1.3731], [-49997.5929,0.5284], [-49993.0486,-1.296], [-49997.4521,-0.8279], [-49996.5554,0.8416], [-49993.9783,-0.3397], [50000,0] ]
-        if(selected_configuration == Configurations.CROSSING_1TO1_45):
-            agent_start = [[-5,0],  [cross_pos_x,cross_pos_y]]
-            agent_goal =  [[5,0], [cross_goal_x,cross_goal_y]]
-        if(selected_configuration == Configurations.CROSSING_1TO1):
-            agent_start = [[-5,0],  [0,5]]
-            agent_goal =  [[5,0], [0,-5]]
-        if(selected_configuration == Configurations.CROSSING_1TO1_PAR):
-            agent_start = [[-5,0],  [5,0]]
-            agent_goal =  [[5,0], [-5,0]]
-
-        #3) GENERATED
-        if(selected_configuration == Configurations.CROSSING_25TO25_PAR):
-            first_group_start = Dispositioner.generate_n_positions_in_range(25,[-11,-8],[-8,8],1)
-            second_group_start = Dispositioner.generate_n_positions_in_range(25,[8,11],[-8,8],1)
-            agent_start = first_group_start + second_group_start
-            first_group_goal = Dispositioner.translate_positions(first_group_start, [50000, 0])
-            second_group_goal = Dispositioner.translate_positions(second_group_start, [-50000, 0])
-            agent_goal =  first_group_goal + second_group_goal
-        if(selected_configuration == Configurations.CROSSING_25TO25):
-            first_group_start = Dispositioner.generate_n_positions_in_range(25,[-11,-8],[-5,5],1)
-            second_group_start = Dispositioner.generate_n_positions_in_range(25,[-5,5],[8,11],1)
-            agent_start = first_group_start + second_group_start
-            first_group_goal = Dispositioner.translate_positions(first_group_start, [50000, 0])
-            second_group_goal = Dispositioner.translate_positions(second_group_start, [0, -50000])
-            agent_goal =  first_group_goal + second_group_goal
-
-        #3b) GENERATED with RANDOM VELOCITIES
-        if(selected_configuration == Configurations.ONE_WAY_FLOW):
-            print("here ")
-            constant_velocities = False
-            number_of_agents = 200
-            base_velocity = 1.3
-            vel_delta = 0.3
-            min_dist = 0.5
-            agent_start = Dispositioner.generate_n_positions_in_range(number_of_agents,[-25,-20],[-25,25],min_dist)         
-            agent_goal =  Dispositioner.translate_positions(agent_start, [50000, 0])
-            agent_speed = Dispositioner.generate_n_random_velocities_in_range(number_of_agents, [base_velocity - vel_delta, base_velocity + vel_delta])
-            print("here and number of agent_speed :" + str(len(agent_speed)) )
-
-        #4) DEFAULT GENERATED
-        if(selected_configuration == Configurations.EXAMPLE_GENERATED):
-            agent_start = Dispositioner.generate_n_positions_in_range(10,[-8,-5],[-8,8],1)
-            first_group_goal = Dispositioner.translate_positions(first_group_start, [50000, 0])
-            second_group_goal = Dispositioner.translate_positions(second_group_start, [-50000, 0])
-            agent_goal =  first_group_goal + second_group_goal
-
-
-        if(constant_velocities): 
-            for ag_i in range(0,len(agent_start)):
-                agent = SubElement(agents, 'Agent', {'rad':str(radius), 'pref_speed':str(pref_speed), 'max_speed':str(max_speed)})
-                pos = SubElement(agent, 'pos', {'x':str(agent_start[ag_i][0]),'y':str(agent_start[ag_i][1])})
-                goal = SubElement(agent, 'goal', {'x':str(agent_goal[ag_i][0]),'y':str(agent_goal[ag_i][1])})
-                poly = SubElement(agent, 'Policy', {'id':"0"})
-        else: #one way flows
-            print("here and number of agent_speed :" + str(len(agent_speed)) )
-            for ag_i in range(0,len(agent_start)):
-                agent = SubElement(agents, 'Agent', {'rad':str(radius), 'pref_speed':str(agent_speed[ag_i]), 'max_speed':str(max_speed)})
-                pos = SubElement(agent, 'pos', {'x':str(agent_start[ag_i][0]),'y':str(agent_start[ag_i][1])})
-                goal = SubElement(agent, 'goal', {'x':str(agent_goal[ag_i][0]),'y':str(agent_goal[ag_i][1])})
-                poly = SubElement(agent, 'Policy', {'id':"0"})
-
-        #file generation
-        with open(file_name, 'w') as fh1:
-            fh1.write(prettify(top))
-            fh1.close()
-
-        #lines modifications 
-        version_name = '<?xml version="1.0" encoding="utf-8"?>'
-        subject_name = '<Simulation delta_time="'+ str(simulation_time) +'"/>'
-        remove_line(file_name,0)
-        line_prepender(file_name, version_name + '\n' + subject_name)
-
-        #print results
-        with open(file_name, 'r') as fh3:
-            print(fh3.read())
 
 
 
@@ -507,8 +374,9 @@ def generate_xml(basic_name, selected_configuration, selected_method, testing=Fa
 #0) TEST - Large scenario for benchmarking
 #generate_xml("test.xml",Configurations.CROSSING_1TO1, Methods.ORCA, True)
 
-# Large benchmark scenario
+# Benchmark scenarios
 generate_xml("benchmark_scenario.xml", Configurations.CROSSING_25TO25_PAR, Methods.Karamouzas, True)
+generate_xml("benchmark_large.xml", Configurations.CROSSING_25TO25_PAR, Methods.Karamouzas, True)
 
 
 

@@ -60,10 +60,15 @@ void WorldBase::computeNeighboringAgents_Flat(const Vector2D& position, float se
 	// get the IDs of neighbors
 	const auto& agentIDs = agentKDTree->FindAllAgentsInRange(position, search_radius, queryingAgent);
 
-	// convert them to agent pointers
-	result.resize(agentIDs.size());
+	// convert them to agent pointers, filtering out null pointers
+	result.clear();
+	result.reserve(agentIDs.size());
 	for (int i = 0; i < agentIDs.size(); ++i)
-		result[i] = GetAgent_const(agentIDs[i]);
+	{
+		const Agent* agent = GetAgent_const(agentIDs[i]);
+		if (agent != nullptr)
+			result.push_back(agent);
+	}
 }
 
 void WorldBase::computeNeighboringObstacles_Flat(const Vector2D& position, float search_radius, std::vector<LineSegment2D>& result) const
