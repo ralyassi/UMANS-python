@@ -32,12 +32,13 @@ TEST(FOEAvoidanceTest, ParseParameters) {
 TEST(FOEAvoidanceTest, GetCostWithZeroVelocity) {
     FOEAvoidance costFunc;
     WorldInfinite world;
-    Agent agent(&world);
-    agent.setPosition(Vector2D(0, 0));
-    agent.setVelocity(Vector2D(0, 0));
+    Agent::Settings settings;
+    settings.radius_ = 0.5f;
+    settings.preferred_speed_ = 1.0f;
+    auto agent = world.AddAgent(Vector2D(0, 0), settings, 1);
     
     Vector2D velocity(0, 0);
-    float cost = costFunc.GetCost(velocity, &agent, &world);
+    float cost = costFunc.GetCost(velocity, agent, &world);
     
     EXPECT_EQ(cost, 0.0f);
 }
@@ -45,12 +46,13 @@ TEST(FOEAvoidanceTest, GetCostWithZeroVelocity) {
 TEST(FOEAvoidanceTest, GetCostWithNoNeighbors) {
     FOEAvoidance costFunc;
     WorldInfinite world;
-    Agent agent(&world);
-    agent.setPosition(Vector2D(0, 0));
-    agent.setVelocity(Vector2D(1, 0));
+    Agent::Settings settings;
+    settings.radius_ = 0.5f;
+    settings.preferred_speed_ = 1.0f;
+    auto agent = world.AddAgent(Vector2D(0, 0), settings, 1);
     
     Vector2D velocity(1, 0);
-    float cost = costFunc.GetCost(velocity, &agent, &world);
+    float cost = costFunc.GetCost(velocity, agent, &world);
     
     EXPECT_GE(cost, 0.0f);
 }
@@ -58,11 +60,13 @@ TEST(FOEAvoidanceTest, GetCostWithNoNeighbors) {
 TEST(FOEAvoidanceTest, GetGradientWithZeroVelocity) {
     FOEAvoidance costFunc;
     WorldInfinite world;
-    Agent agent(&world);
-    agent.setPosition(Vector2D(0, 0));
+    Agent::Settings settings;
+    settings.radius_ = 0.5f;
+    settings.preferred_speed_ = 1.0f;
+    auto agent = world.AddAgent(Vector2D(0, 0), settings, 1);
     
     Vector2D velocity(0, 0);
-    Vector2D gradient = costFunc.GetGradient(velocity, &agent, &world);
+    Vector2D gradient = costFunc.GetGradient(velocity, agent, &world);
     
     // Gradient should be zero or defined
     EXPECT_TRUE(gradient.x == gradient.x); // Check for NaN
