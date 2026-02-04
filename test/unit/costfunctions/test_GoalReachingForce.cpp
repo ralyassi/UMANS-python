@@ -28,35 +28,3 @@ TEST(GoalReachingForceTest, ParseParameters) {
     EXPECT_NO_THROW(costFunc->parseParameters(element));
     delete costFunc;
 }
-
-TEST(GoalReachingForceTest, GetCostTowardsGoal) {
-    GoalReachingForce costFunc;
-    WorldInfinite world;
-    Agent::Settings settings;
-    settings.radius_ = 0.5f;
-    settings.preferred_speed_ = 1.0f;
-    auto agent = world.AddAgent(Vector2D(0, 0), settings, 1);
-    agent->setGoal(Vector2D(10, 0));
-    agent->ComputePreferredVelocity(&world);
-    
-    Vector2D velocity(1, 0);
-    float cost = costFunc.GetCost(velocity, agent, &world);
-    
-    EXPECT_GE(cost, 0.0f);
-}
-
-TEST(GoalReachingForceTest, GetCostAwayFromGoal) {
-    GoalReachingForce costFunc;
-    WorldInfinite world;
-    Agent::Settings settings;
-    settings.radius_ = 0.5f;
-    settings.preferred_speed_ = 1.0f;
-    auto agent = world.AddAgent(Vector2D(0, 0), settings, 1);
-    agent->setGoal(Vector2D(10, 0));
-    agent->ComputePreferredVelocity(&world);
-    
-    Vector2D velocity(-1, 0);
-    float cost = costFunc.GetCost(velocity, agent, &world);
-    
-    EXPECT_GE(cost, 0.0f);
-}

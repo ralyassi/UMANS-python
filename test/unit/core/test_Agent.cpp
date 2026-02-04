@@ -160,3 +160,57 @@ TEST_F(AgentTest, GettersReturnCorrectValues) {
     EXPECT_FLOAT_EQ(agent->getMass(), 1.0f);
 }
 
+TEST_F(AgentTest, SetMultipleGoals) {
+    auto agent = world->AddAgent(Vector2D(0, 0), settings, 1);
+    ASSERT_NE(agent, nullptr);
+    
+    vector<Vector2D> goals = {
+        Vector2D(5, 0),
+        Vector2D(5, 5),
+        Vector2D(0, 5)
+    };
+    
+    agent->setGoals(goals);
+    
+    // The agent should have the first goal
+    EXPECT_EQ(agent->getGoal(), Vector2D(5, 0));
+}
+
+TEST_F(AgentTest, AdvanceToNextGoal) {
+    auto agent = world->AddAgent(Vector2D(0, 0), settings, 1);
+    ASSERT_NE(agent, nullptr);
+    
+    vector<Vector2D> goals = {
+        Vector2D(5, 0),
+        Vector2D(5, 5),
+        Vector2D(0, 5)
+    };
+    
+    agent->setGoals(goals);
+    Vector2D firstGoal = agent->getGoal();
+    
+    // Advance to next goal
+    agent->advanceToNextGoal();
+    Vector2D secondGoal = agent->getGoal();
+    
+    // Goals should be different
+    EXPECT_NE(firstGoal, secondGoal);
+    EXPECT_EQ(secondGoal, Vector2D(5, 5));
+}
+
+TEST_F(AgentTest, GetRemainingGoals) {
+    auto agent = world->AddAgent(Vector2D(0, 0), settings, 1);
+    ASSERT_NE(agent, nullptr);
+    
+    vector<Vector2D> goals = {
+        Vector2D(5, 0),
+        Vector2D(5, 5),
+        Vector2D(0, 5)
+    };
+    
+    agent->setGoals(goals);
+    
+    size_t remaining = agent->getRemainingGoals();
+    EXPECT_EQ(remaining, 3);
+}
+

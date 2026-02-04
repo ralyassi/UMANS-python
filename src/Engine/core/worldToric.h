@@ -64,10 +64,10 @@ public:
 	/// <summary>Creates and returns two 2D vectors denoting this world's bounding box.</summary>
 	/// <returns>A pair of Vector2D objects: the first denotes the bottom-left corner of the toric world, 
 	/// and the second denotes the top-right corner.</returns>
-	inline std::pair<Vector2D, Vector2D> GetBoundingBox() const
+	std::pair<Vector2D, Vector2D> GetBoundingBox() const
 	{
 		float halfW = width_ / 2.f, halfH = height_ / 2.f;
-		return { Vector2D(-halfW,-halfH), Vector2D(halfW, halfH) };
+		return std::make_pair(Vector2D(-halfW,-halfH), Vector2D(halfW, halfH));
 	}
 
 private:
