@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
 #include <tools/Matrix.h>
-#include <tools/Vector2D.h>
+#include <tools/vector2D.h>
 #include <cmath>
 
 class MatrixTest : public ::testing::Test {

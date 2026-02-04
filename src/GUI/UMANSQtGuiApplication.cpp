@@ -34,9 +34,21 @@ UMANSQtGuiApplication::UMANSQtGuiApplication(QWidget *parent)
 {
 	ui.setupUi(this);
 	simulationView = ui.SimulationView;
+	if (simulationView != nullptr)
+		simulationView->SetMainApplication(this);
 	// Ensure playback buttons are disabled until a scenario is loaded
-	ui.Button_Play->setEnabled(false);
-	ui.Button_Pause->setEnabled(false);
+	if (ui.Button_Play != nullptr)
+		ui.Button_Play->setEnabled(false);
+	if (ui.Button_Pause != nullptr)
+		ui.Button_Pause->setEnabled(false);
+}
+
+void UMANSQtGuiApplication::LoadScenario(const QString& scenarioFilename)
+{
+	if (simulationView == nullptr)
+		return;
+
+	simulationView->LoadScenario(scenarioFilename);
 }
 
 void UMANSQtGuiApplication::OpenConfigurationDialog()

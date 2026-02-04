@@ -36,6 +36,7 @@
 #include <memory>
 #include <clocale>
 #include <filesystem>
+#include <random>
 
 CrowdSimulator::CrowdSimulator()
 {
@@ -195,7 +196,6 @@ bool CrowdSimulator::FromConfigFile_loadWorld(const tinyxml2::XMLElement* worldE
 	if (worldType == WorldBase::Type::INFINITE_WORLD)
 	{
 		world_ = std::make_unique<WorldInfinite>();
-		std::cout << "Created Infinite world." << std::endl;
 	}
 
 	// for toric worlds, load the width and height
@@ -435,14 +435,142 @@ bool CrowdSimulator::FromConfigFile_loadSinglePolicy(const tinyxml2::XMLElement*
 	return true;
 }
 
+bool CrowdSimulator::FromConfigFile_loadGroupsBlock_ExternallyOrNot(const tinyxml2::XMLElement* xmlBlock, const std::string& fileFolder)
+{
+	// - if this block refers to another file, read it
+	const char* externalFilename = xmlBlock->Attribute("file");
+	if (externalFilename != nullptr)
+	{
+		tinyxml2::XMLDocument externalDoc;
+		externalDoc.LoadFile((fileFolder + externalFilename).data());
+		if (externalDoc.ErrorID() != 0)
+		{
+			std::cerr << "Could not load or parse Groups XML file at " << (fileFolder + externalFilename) << "." << std::endl
+				<< "Please check this file location, or place your Groups in the main XML file itself." << std::endl;
+			return false;
+		}
+
+		return FromConfigFile_loadGroupsBlock(externalDoc.FirstChildElement("Groups"));
+	}
+
+	// - otherwise, read the groups straight from the file itself
+	return FromConfigFile_loadGroupsBlock(xmlBlock);
+}
+
+bool CrowdSimulator::FromConfigFile_loadGroupsBlock(const tinyxml2::XMLElement* xmlBlock)
+{
+	// load the groups one by one
+	const tinyxml2::XMLElement* element = xmlBlock->FirstChildElement("Group");
+	while (element != nullptr)
+	{
+		// load a single group
+		if (!FromConfigFile_loadSingleGroup(element))
+			return false;
+
+		// go to the next group
+		element = element->NextSiblingElement("Group");
+	}
+
+	return true;
+}
+
+bool CrowdSimulator::FromConfigFile_loadSingleGroup(const tinyxml2::XMLElement* groupElement)
+{
+	// --- Read mandatory group ID
+	const char* groupIDAttr = groupElement->Attribute("id");
+	if (groupIDAttr == nullptr)
+	{
+		std::cerr << "Error: Group without an id attribute." << std::endl;
+		return false;
+	}
+
+	AgentGroup group;
+	group.id = std::string(groupIDAttr);
+
+	// --- Read optional group properties
+
+	// Starting area
+	const char* startingAreaAttr = groupElement->Attribute("startingArea");
+	if (startingAreaAttr != nullptr)
+		group.startingAreaID = std::string(startingAreaAttr);
+
+	// Target area
+	const char* targetAreaAttr = groupElement->Attribute("targetArea");
+	if (targetAreaAttr != nullptr)
+		group.targetAreaID = std::string(targetAreaAttr);
+
+	// Policy
+	int policyID;
+	if (groupElement->QueryIntAttribute("policyID", &policyID) == tinyxml2::XMLError::XML_SUCCESS)
+		group.policyID = policyID;
+
+	// Agent settings
+	groupElement->QueryFloatAttribute("radius", &group.radius);
+	groupElement->QueryFloatAttribute("pref_speed", &group.preferredSpeed);
+	groupElement->QueryFloatAttribute("max_speed", &group.maxSpeed);
+	groupElement->QueryFloatAttribute("max_acceleration", &group.maxAcceleration);
+
+	// Color
+	const char* colorAttr = groupElement->Attribute("color");
+	if (colorAttr != nullptr)
+	{
+		// Parse color in format "r,g,b" or just use default
+		// For now, we'll skip hex parsing and just use a default color
+		group.color = Color(100, 150, 255);
+		group.hasColor = true;
+	}
+
+	// --- Save the group
+
+	if (groups_.find(group.id) != groups_.end())
+	{
+		std::cerr << "Warning: Group '" << group.id << "' is defined multiple times. Using the first definition." << std::endl;
+		return true;
+	}
+
+	groups_[group.id] = group;
+	return true;
+}
+
 bool CrowdSimulator::FromConfigFile_loadSingleAgent(const tinyxml2::XMLElement* agentElement)
 {
 	// optional ID
 	int agentID = -1;
 	agentElement->QueryIntAttribute("id", &agentID);
 
-	// optional agent parameters (if they are not provided, we use the default ones)
+	// Check if agent belongs to a group
+	const char* groupAttr = agentElement->Attribute("group");
+	AgentGroup* group = nullptr;
+	if (groupAttr != nullptr)
+	{
+		auto it = groups_.find(std::string(groupAttr));
+		if (it == groups_.end())
+		{
+			std::cerr << "Error: Agent " << agentID << " references non-existent group '" << groupAttr << "'." << std::endl;
+			return false;
+		}
+		group = &(it->second);
+	}
+
+	// optional agent parameters (if they are not provided, we use the default ones or group values)
 	Agent::Settings settings;
+	
+	// Use group values as defaults if available
+	if (group)
+	{
+		if (group->radius > 0)
+			settings.radius_ = group->radius;
+		if (group->preferredSpeed > 0)
+			settings.preferred_speed_ = group->preferredSpeed;
+		if (group->maxSpeed > 0)
+			settings.max_speed_ = group->maxSpeed;
+		if (group->maxAcceleration > 0)
+			settings.max_acceleration_ = group->maxAcceleration;
+		if (group->hasColor)
+			settings.color_ = group->color;
+	}
+	
+	// Agent-specific attributes override group defaults
 	agentElement->QueryFloatAttribute("rad", &settings.radius_);
 	agentElement->QueryFloatAttribute("pref_speed", &settings.preferred_speed_);
 	agentElement->QueryFloatAttribute("max_speed", &settings.max_speed_);
@@ -462,27 +590,111 @@ bool CrowdSimulator::FromConfigFile_loadSingleAgent(const tinyxml2::XMLElement* 
 	}
 
 	// position
-	float x, y;
+	float x = 0, y = 0;
 	auto* positionElement = agentElement->FirstChildElement("pos");
-	if (!positionElement)
+	
+	// Position might come from group if not explicitly defined
+	bool needsPosition = (positionElement == nullptr);
+	if (needsPosition && group && !group->startingAreaID.empty())
 	{
-		std::cerr << "Error: Agent " << agentID << " needs a position element." << std::endl;
+		// Use group's starting area
+		const Polygon2D* startingArea = world_->GetAreaByID(group->startingAreaID);
+		if (startingArea == nullptr)
+		{
+			std::cerr << "Error: Group '" << group->id << "' references non-existent starting area '" << group->startingAreaID << "'." << std::endl;
+			return false;
+		}
+		
+		// Create a virtual position element would be complex, so we'll generate the position directly
+		needsPosition = false;
+	}
+	else if (!needsPosition)
+	{
+		// Position element exists, continue normally
+	}
+	else
+	{
+		std::cerr << "Error: Agent " << agentID << " needs a position element or a group with startingArea." << std::endl;
 		return false;
 	}
-	positionElement->QueryFloatAttribute("x", &x);
-	positionElement->QueryFloatAttribute("y", &y);
-	Vector2D position(x, y);
+	
+	// Check if position is specified by area or by coordinates
+	const char* areaAttr = (positionElement != nullptr) ? positionElement->Attribute("area") : nullptr;
+	std::string areaID;
+	
+	// If no explicit area attribute, try to use group's starting area
+	if (areaAttr == nullptr && group && !group->startingAreaID.empty())
+		areaID = group->startingAreaID;
+	else if (areaAttr != nullptr)
+		areaID = std::string(areaAttr);
+	
+	Vector2D position(0, 0);
+	
+	if (!areaID.empty())
+	{
+		// Position is defined by a starting area - generate random position in that area
+		const Polygon2D* startingArea = world_->GetAreaByID(areaID);
+		if (startingArea == nullptr)
+		{
+			std::cerr << "Error: Agent " << agentID << " references non-existent starting area '" << areaID << "'." << std::endl;
+			return false;
+		}
+		
+		// Generate a random position inside the area
+		// Using a simple bounding box approach with rejection sampling
+		const auto& vertices = startingArea->GetVertices();
+		Vector2D minPt = vertices[0];
+		Vector2D maxPt = vertices[0];
+		for (const auto& v : vertices)
+		{
+			minPt.x = std::min(minPt.x, v.x);
+			minPt.y = std::min(minPt.y, v.y);
+			maxPt.x = std::max(maxPt.x, v.x);
+			maxPt.y = std::max(maxPt.y, v.y);
+		}
+		
+		// Rejection sampling: generate random points until we find one inside
+		std::random_device rd;
+		std::mt19937 gen(rd());
+		std::uniform_real_distribution<> disX(minPt.x, maxPt.x);
+		std::uniform_real_distribution<> disY(minPt.y, maxPt.y);
+		
+		do {
+			position.x = static_cast<float>(disX(gen));
+			position.y = static_cast<float>(disY(gen));
+		} while (!startingArea->ContainsPoint(position));
+	}
+	else
+	{
+		// Position is specified as coordinates
+		if (positionElement != nullptr)
+		{
+			positionElement->QueryFloatAttribute("x", &x);
+			positionElement->QueryFloatAttribute("y", &y);
+		}
+		position = Vector2D(x, y);
+	}
 
 	// policy
 	auto* policyElement = agentElement->FirstChildElement("Policy");
-	if (!policyElement)
+	int agentPolicyID = -1;
+	
+	// First check for explicit policy element
+	if (policyElement)
 	{
-		std::cerr << "Error: Agent " << agentID << "needs a policy element." << std::endl;
+		policyElement->QueryIntAttribute("id", &agentPolicyID);
+	}
+	// Otherwise, try to use group's policy
+	else if (group && group->policyID >= 0)
+	{
+		agentPolicyID = group->policyID;
+	}
+	else
+	{
+		std::cerr << "Error: Agent " << agentID << " needs a policy element or a group with policyID." << std::endl;
 		return false;
 	}
-
-	int agentPolicyID;
-	policyElement->QueryIntAttribute("id", &agentPolicyID);
+	
 	auto policy = GetPolicy(agentPolicyID);
 	if (policy == nullptr)
 	{
@@ -500,22 +712,224 @@ bool CrowdSimulator::FromConfigFile_loadSingleAgent(const tinyxml2::XMLElement* 
 
 	Agent* agent = world_->AddAgent(position, settings, (agentID >= 0 ? (size_t)agentID : std::numeric_limits<size_t>::max()), startTime);
 
-	// optional goal
+	// optional goal (either point-based or area)
 	Vector2D goal = position;
 	auto* goalElement = agentElement->FirstChildElement("goal");
-	if (!goalElement)
+	
+	// Collect all goal elements (support for sequential goals)
+	std::vector<Vector2D> pointGoals;
+	std::vector<std::string> areaGoals;
+	
+	for (auto* gelem = goalElement; gelem != nullptr; gelem = gelem->NextSiblingElement("goal"))
 	{
-		std::cerr << "Warning: Agent " << agentID << " has no goal element." << std::endl;
+		const char* goalType = gelem->Attribute("type");
+		
+		if (goalType == nullptr || std::string(goalType) == "point")
+		{
+			// Point-based goal
+			float gx = 0, gy = 0;
+			gelem->QueryFloatAttribute("x", &gx);
+			gelem->QueryFloatAttribute("y", &gy);
+			pointGoals.push_back(Vector2D(gx, gy));
+		}
+		else if (std::string(goalType) == "area")
+		{
+			// Area-based goal
+			const char* areaAttr = gelem->Attribute("area");
+			if (areaAttr != nullptr)
+				areaGoals.push_back(std::string(areaAttr));
+		}
+	}
+	
+	// Determine target area from goal elements or group
+	std::string targetAreaRef;
+	if (!areaGoals.empty())
+	{
+		// Area-based goals from goal elements
+		std::vector<size_t> targetAreaIDs;
+		for (const auto& areaID : areaGoals)
+		{
+			const Polygon2D* targetArea = world_->GetAreaByID(areaID);
+			if (targetArea != nullptr)
+			{
+				// Found by string ID - get its index
+				const auto& allAreas = world_->GetAreas();
+				for (size_t i = 0; i < allAreas.size(); ++i)
+				{
+					if (&allAreas[i] == targetArea)
+					{
+						targetAreaIDs.push_back(i);
+						break;
+					}
+				}
+			}
+			else
+			{
+				// Try to interpret as numeric index
+				try
+				{
+					size_t idx = std::stoul(areaID);
+					if (idx < world_->GetAreas().size())
+						targetAreaIDs.push_back(idx);
+					else
+						std::cerr << "Warning: Agent " << agentID << " targets non-existent area " << areaID << "." << std::endl;
+				}
+				catch (const std::exception& e)
+				{
+					std::cerr << "Warning: Agent " << agentID << " has invalid area reference '" << areaID << "': " << e.what() << std::endl;
+				}
+			}
+		}
+		
+		if (!targetAreaIDs.empty())
+		{
+			if (targetAreaIDs.size() == 1)
+			{
+				agent->setTargetAreaID(targetAreaIDs[0]);
+			}
+			else
+			{
+				agent->setTargetAreaIDs(targetAreaIDs);
+			}
+		}
+	}
+	// Check for group's target area if no goal elements specified
+	else if (goalElement == nullptr && group && !group->targetAreaID.empty())
+	{
+		targetAreaRef = group->targetAreaID;
+		
+		const Polygon2D* targetArea = world_->GetAreaByID(targetAreaRef);
+		if (targetArea != nullptr)
+		{
+			const auto& allAreas = world_->GetAreas();
+			for (size_t i = 0; i < allAreas.size(); ++i)
+			{
+				if (&allAreas[i] == targetArea)
+				{
+					agent->setTargetAreaID(i);
+					break;
+				}
+			}
+		}
+		else
+		{
+			try
+			{
+				size_t targetAreaID = std::stoul(targetAreaRef);
+				if (targetAreaID < world_->GetAreas().size())
+				{
+					agent->setTargetAreaID(targetAreaID);
+				}
+				else
+				{
+					std::cerr << "Warning: Agent " << agentID << " targets non-existent area " << targetAreaRef << "." << std::endl;
+				}
+			}
+			catch (const std::exception& e)
+			{
+				std::cerr << "Warning: Agent " << agentID << " has invalid area reference '" << targetAreaRef << "': " << e.what() << std::endl;
+			}
+		}
+	}
+	// Apply point-based goals if any
+	else if (!pointGoals.empty())
+	{
+		if (pointGoals.size() == 1)
+		{
+			agent->setGoal(pointGoals[0]);
+		}
+		else
+		{
+			agent->setGoals(pointGoals);
+		}
+	}
+	else if (goalElement == nullptr && targetAreaRef.empty())
+	{
+		std::cerr << "Warning: Agent " << agentID << " has no goal element and no group targetArea." << std::endl;
 		std::cerr << "This agent will not move." << std::endl;
+	}
+
+	return true;
+}
+
+bool CrowdSimulator::FromConfigFile_loadAreasBlock_ExternallyOrNot(const tinyxml2::XMLElement* xmlBlock, const std::string& fileFolder)
+{
+	const char* externalFilename = xmlBlock->Attribute("file");
+
+	if (externalFilename != nullptr)
+	{
+		tinyxml2::XMLDocument externalDoc;
+		if (externalDoc.LoadFile((fileFolder + externalFilename).c_str()) != tinyxml2::XML_SUCCESS)
+		{
+			std::cerr << "Could not load or parse Areas XML file at " << (fileFolder + externalFilename) << "." << std::endl
+				<< "Please check this file location, or place your Areas in the main XML file itself." << std::endl;
+			return false;
+		}
+
+		return FromConfigFile_loadAreasBlock(externalDoc.FirstChildElement("Areas"));
+	}
+
+	return FromConfigFile_loadAreasBlock(xmlBlock);
+}
+
+bool CrowdSimulator::FromConfigFile_loadAreasBlock(const tinyxml2::XMLElement* xmlBlock)
+{
+	if (xmlBlock == nullptr)
+		return true;  // Areas block is optional
+
+	for (auto element = xmlBlock->FirstChildElement("Area"); element != nullptr; element = element->NextSiblingElement("Area"))
+	{
+		if (!FromConfigFile_loadSingleArea(element))
+			return false;
+	}
+
+	return true;
+}
+
+bool CrowdSimulator::FromConfigFile_loadSingleArea(const tinyxml2::XMLElement* targetAreaElement)
+{
+	std::vector<Vector2D> points;
+
+	auto* pointElement = targetAreaElement->FirstChildElement("Point");
+	if (pointElement == nullptr)
+	{
+		std::cerr << "Error: Area has no points." << std::endl;
+		return false;
+	}
+
+	float x = 0, y = 0;
+	for (; pointElement != nullptr; pointElement = pointElement->NextSiblingElement("Point"))
+	{
+		pointElement->QueryFloatAttribute("x", &x);
+		pointElement->QueryFloatAttribute("y", &y);
+		points.push_back(Vector2D(x, y));
+	}
+
+	if (points.size() < 3)
+	{
+		std::cerr << "Warning: Area has " << points.size() << " points. Ignoring this area." << std::endl;
+		return true;  // Skip this area but continue loading
+	}
+
+	// Check if area has an ID attribute
+	const char* idAttr = targetAreaElement->Attribute("id");
+	
+	if (idAttr != nullptr)
+	{
+		// Add area with explicit ID
+		size_t result = world_->AddArea(std::string(idAttr), points);
+		if (result == std::numeric_limits<size_t>::max())
+		{
+			std::cerr << "Error: Failed to add area with ID '" << idAttr << "'." << std::endl;
+			return false;
+		}
 	}
 	else
 	{
-		goalElement->QueryFloatAttribute("x", &x);
-		goalElement->QueryFloatAttribute("y", &y);
-		goal = Vector2D(x, y);
+		// Add area without explicit ID (backward compatibility)
+		world_->AddArea(points);
 	}
-
-	agent->setGoal(goal);
+	
 	return true;
 }
 
@@ -638,8 +1052,47 @@ CrowdSimulator* CrowdSimulator::FromConfigFile(const std::string& filename)
 		return nullptr;
 	}
 
+	// 
+	// --- Read obstacles
 	//
-	// --- Read agents
+
+	// read the block with all obstacles
+	tinyxml2::XMLElement* obstaclesElement = worldElement->FirstChildElement("Obstacles");
+	if (obstaclesElement != nullptr && !crowdsimulator->FromConfigFile_loadObstaclesBlock_ExternallyOrNot(obstaclesElement, fileFolder))
+	{
+		std::cerr << "Error while loading obstacles. The simulation cannot be loaded." << std::endl;
+		delete crowdsimulator;
+		return nullptr;
+	}
+
+	// 
+	// --- Read areas (BEFORE groups and agents, so they can reference them)
+	//
+
+	// read the block with all areas
+	tinyxml2::XMLElement* targetAreasElement = worldElement->FirstChildElement("Areas");
+	if (targetAreasElement != nullptr && !crowdsimulator->FromConfigFile_loadAreasBlock_ExternallyOrNot(targetAreasElement, fileFolder))
+	{
+		std::cerr << "Error while loading areas. The simulation cannot be loaded." << std::endl;
+		delete crowdsimulator;
+		return nullptr;
+	}
+
+	// 
+	// --- Read groups (AFTER areas, BEFORE agents)
+	//
+
+	// read the block with all groups (optional)
+	tinyxml2::XMLElement* groupsElement = simulationElement->FirstChildElement("Groups");
+	if (groupsElement != nullptr && !crowdsimulator->FromConfigFile_loadGroupsBlock_ExternallyOrNot(groupsElement, fileFolder))
+	{
+		std::cerr << "Error while loading groups. The simulation cannot be loaded." << std::endl;
+		delete crowdsimulator;
+		return nullptr;
+	}
+
+	//
+	// --- Read agents (AFTER areas and groups, so they can reference them)
 	//
 
 	// read the block with all agents
@@ -656,19 +1109,6 @@ CrowdSimulator* CrowdSimulator::FromConfigFile(const std::string& filename)
 	{
 		std::cerr << "Warning: Failed to load any agents for the simulation." << std::endl
 			<< "The simulation will start without agents." << std::endl;
-	}
-
-	// 
-	// --- Read obstacles
-	//
-
-	// read the block with all obstacles
-	tinyxml2::XMLElement* obstaclesElement = worldElement->FirstChildElement("Obstacles");
-	if (obstaclesElement != nullptr && !crowdsimulator->FromConfigFile_loadObstaclesBlock_ExternallyOrNot(obstaclesElement, fileFolder))
-	{
-		std::cerr << "Error while loading obstacles. The simulation cannot be loaded." << std::endl;
-		delete crowdsimulator;
-		return nullptr;
 	}
 
 	return crowdsimulator;

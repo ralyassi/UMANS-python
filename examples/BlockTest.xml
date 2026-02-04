@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Simulation delta_time="0.1">
-	<World type="Infinite">
-		<Obstacles file="obstacles/Block.xml" />
+	<World type="infinite">
+		<Obstacles file="obstacles/Corridor.xml" />
 	</World>
 	<Policies file="policies/SocialForces.xml" />
+	<Agents file="agents/Circle10.xml" />
+
 </Simulation>

@@ -30,6 +30,7 @@
 #define UMANSQTGUIAPPLICATION_H
 
 #include <QtWidgets/QWidget>
+#include <QString>
 #include "ui_UMANSQtGuiApplication.h"
 
 class OGLWidget;
@@ -46,6 +47,7 @@ private:
 public:
 	UMANSQtGuiApplication(QWidget *parent = Q_NULLPTR);
 	inline Ui::Application& GetUI() { return ui; }
+	void LoadScenario(const QString& scenarioFilename);
 
 public slots:
 	void OpenConfigurationDialog();

@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<Areas>
+	<!-- Spawn area for civilians -->
+	<Area id="civilian_spawn">
+		<Point x="0" y="0"/>
+		<Point x="10" y="0"/>
+		<Point x="10" y="10"/>
+		<Point x="0" y="10"/>
+	</Area>
+	
+	<!-- Target area for civilians (exit zone) -->
+	<Area id="civilian_exit">
+		<Point x="90" y="40"/>
+		<Point x="100" y="40"/>
+		<Point x="100" y="60"/>
+		<Point x="90" y="60"/>
+	</Area>
+	
+	<!-- Spawn area for security agents -->
+	<Area id="security_spawn">
+		<Point x="45" y="0"/>
+		<Point x="55" y="0"/>
+		<Point x="55" y="10"/>
+		<Point x="45" y="10"/>
+	</Area>
+	
+	<!-- Target area for security (patrol zone) -->
+	<Area id="security_patrol">
+		<Point x="45" y="80"/>
+		<Point x="55" y="80"/>
+		<Point x="55" y="90"/>
+		<Point x="45" y="90"/>
+	</Area>
+</Areas>

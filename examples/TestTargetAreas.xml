@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Simulation delta_time="0.1" end_time="100">
+	<World type="toric" width="60" height="60">
+		<!-- Define two simple areas -->
+		<Areas>
+			<!-- First area (triangle) -->
+			<Area id="zone_entry">
+				<Point x="10" y="10"/>
+				<Point x="15" y="10"/>
+				<Point x="12.5" y="15"/>
+			</Area>
+			<!-- Second area (square) -->
+			<Area id="zone_exit">
+				<Point x="40" y="40"/>
+				<Point x="50" y="40"/>
+				<Point x="50" y="50"/>
+				<Point x="40" y="50"/>
+			</Area>
+		</Areas>
+
+		<!-- Some obstacles -->
+		<Obstacles>
+			<Obstacle>
+				<Point x="25" y="20"/>
+				<Point x="30" y="20"/>
+				<Point x="30" y="25"/>
+				<Point x="25" y="25"/>
+			</Obstacle>
+		</Obstacles>
+	</World>
+
+	<Policies file="policies/RVO.xml" />
+
+	<!-- Agents using point-based goals -->
+	<Agents>
+		<Agent rad="0.24" pref_speed="1.4" max_speed="1.8">
+			<pos x="5" y="5"/>
+			<goal x="55" y="55"/>
+			<Policy id="0"/>
+		</Agent>
+	</Agents>
+
+</Simulation>

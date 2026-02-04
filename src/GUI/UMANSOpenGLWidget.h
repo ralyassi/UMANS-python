@@ -32,6 +32,7 @@
 #include <QOpenGLWidget>
 #include <QOpenGLShaderProgram>
 #include <QPoint>
+#include <QString>
 
 #include "VisualizationData.h"
 #include <core/crowdSimulator.h>
@@ -51,12 +52,14 @@ class UMANSOpenGLWidget : public QOpenGLWidget
 public:
 	UMANSOpenGLWidget(QWidget *parent = nullptr);
 	~UMANSOpenGLWidget();
+	void SetMainApplication(UMANSQtGuiApplication* application);
 
 public slots:
 	void PlaySimulation();
 	void PauseSimulation();
 	void ResetSimulation();
 	void SetPlaybackMultiplier(int value);
+	void LoadScenario(const QString& scenarioFilename);
 	void OpenScenarioFileDialog();
 	void ToggleCSVOutput();
 	void ZoomToFit();
@@ -137,6 +140,8 @@ private:
 	bool makeScreenshotsPerFrame;
 	bool writeCSVOutput;
 	bool showCostFunction;
+	bool glInitialized = false;
+	QString pendingScenario;
 
 	/// <summary>The part of the world that is currently being shown in the OpenGL widget.</summary>
 	QRectF viewBounds;

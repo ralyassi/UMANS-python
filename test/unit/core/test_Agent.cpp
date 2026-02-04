@@ -81,7 +81,7 @@ TEST_F(AgentTest, ComputePreferredVelocityTowardsGoal) {
     agent->setPosition(Vector2D(0, 0));
     agent->setGoal(Vector2D(10.0f, 0));
     
-    agent->ComputePreferredVelocity();
+    agent->ComputePreferredVelocity(world.get());
     Vector2D prefVel = agent->getPreferredVelocity();
     
     // Should be normalized direction * preferred speed
@@ -95,7 +95,7 @@ TEST_F(AgentTest, ComputePreferredVelocityZeroAtGoal) {
     agent->setPosition(Vector2D(0, 0));
     agent->setGoal(Vector2D(0, 0));  // Already at goal
     
-    agent->ComputePreferredVelocity();
+    agent->ComputePreferredVelocity(world.get());
     Vector2D prefVel = agent->getPreferredVelocity();
     
     EXPECT_TRUE(prefVel.isZero());

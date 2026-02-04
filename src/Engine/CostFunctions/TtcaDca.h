@@ -83,8 +83,8 @@ public:
 	virtual ~TtcaDca() {}
 	const static std::string GetName() { return "TtcaDca"; }
 
-	virtual float GetCost(const Vector2D& velocity, Agent* agent, const WorldBase * world) const;
-	virtual Vector2D GetGradient(const Vector2D& velocity, Agent* agent, const WorldBase * world) const;
+	float GetCost(const Vector2D& velocity, Agent* agent, const WorldBase * world) const override;
+	Vector2D GetGradient(const Vector2D& velocity, Agent* agent, const WorldBase * world) const override;
 
 	void parseParameters(const CostFunctionParameters & params) override;
 

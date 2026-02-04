@@ -28,6 +28,7 @@
 
 #include <core/agent.h>
 #include <core/worldBase.h>
+#include <iostream>
 
 Agent::Agent(size_t id, const Agent::Settings& settings) :
 	id_(id), settings_(settings),
@@ -59,13 +60,52 @@ void Agent::ComputeNeighbors(WorldBase* world)
 	neighbors_ = world->ComputeNeighbors(position_, range, this);
 }
 
-void Agent::ComputePreferredVelocity()
+void Agent::ComputePreferredVelocity(WorldBase* world)
 {
-	if (hasReachedGoal())
-		preferred_velocity_ = Vector2D(0, 0);
+	// For point-based goals, check if we've reached the goal
+	if (!hasTargetArea() && hasReachedGoal())
+	{
+		// Try to advance to next goal
+		if (getRemainingGoals() > 1)
+		{
+			advanceToNextGoal();
+		}
+		else
+		{
+			preferred_velocity_ = Vector2D(0, 0);
+			return;
+		}
+	}
 
-	else
-		preferred_velocity_ = (goal_ - position_).getnormalized() * getPreferredSpeed();
+	// For target-area goals, check if we're inside the area using the world
+	if (hasTargetArea() && world != nullptr && hasReachedGoal(world))
+	{
+		// Try to advance to next target-area
+		if (currentTargetAreaIndex_ + 1 < targetAreaIDs_.size())
+		{
+			advanceToNextTargetArea();
+		}
+		else
+		{
+			preferred_velocity_ = Vector2D(0, 0);
+			return;
+		}
+	}
+
+	Vector2D targetPoint = goal_;
+
+	// If agent has a target-area goal, use the target-area centroid as the target
+	if (hasTargetArea() && world != nullptr)
+	{
+		const Polygon2D* targetArea = world->GetArea(targetAreaID_);
+		if (targetArea != nullptr)
+		{
+			// Use the centroid of the polygon as the target
+			targetPoint = targetArea->GetCentroid();
+		}
+	}
+
+	preferred_velocity_ = (targetPoint - position_).getnormalized() * getPreferredSpeed();
 }
 
 void Agent::ComputeAcceleration(WorldBase* world)
@@ -113,7 +153,35 @@ void Agent::UpdateVelocityAndPosition(WorldBase* world)
 
 bool Agent::hasReachedGoal() const
 {
-	return (goal_ - position_).sqrMagnitude() <= getRadius() * getRadius();
+	// For point-based goals
+	if (!hasTargetArea())
+		return (goal_ - position_).sqrMagnitude() <= getRadius() * getRadius();
+	
+	// For target-area goals, the goal is reached when the agent is inside the area
+	// Note: We need access to the world to get the target-area polygon
+	// For now, we cannot check this here without world access
+	// This will be handled by the simulation logic
+	return false;
+}
+
+bool Agent::hasReachedGoal(const WorldBase* world) const
+{
+	// For point-based goals
+	if (!hasTargetArea())
+		return (goal_ - position_).sqrMagnitude() <= getRadius() * getRadius();
+	
+	// For target-area goals, check if the agent is close to the area centroid
+	if (world != nullptr)
+	{
+		const Polygon2D* targetArea = world->GetArea(targetAreaID_);
+		if (targetArea != nullptr)
+		{
+			const Vector2D centroid = targetArea->GetCentroid();
+			return (centroid - position_).sqrMagnitude() <= getRadius() * getRadius();
+		}
+	}
+	
+	return false;
 }
 
 #pragma endregion
@@ -134,10 +202,84 @@ void Agent::setVelocity_ExternalApplication(const Vector2D &velocity, const Vect
 void Agent::setGoal(const Vector2D &goal)
 {
 	goal_ = goal;
+	goals_.clear();
+	goals_.push_back(goal);
+	currentGoalIndex_ = 0;
 
 	// look straight towards the goal
 	if (goal_ != position_)
 		viewing_direction_ = (goal_ - position_).getnormalized();
+}
+
+void Agent::setGoals(const std::vector<Vector2D>& goals)
+{
+	goals_ = goals;
+	currentGoalIndex_ = 0;
+	if (!goals_.empty())
+	{
+		goal_ = goals_[0];
+		if (goal_ != position_)
+			viewing_direction_ = (goal_ - position_).getnormalized();
+	}
+}
+
+void Agent::addGoal(const Vector2D& goal)
+{
+	goals_.push_back(goal);
+	if (currentGoalIndex_ == 0 && goals_.size() == 1)
+	{
+		goal_ = goal;
+		if (goal_ != position_)
+			viewing_direction_ = (goal_ - position_).getnormalized();
+	}
+}
+
+void Agent::advanceToNextGoal()
+{
+	if (currentGoalIndex_ + 1 < goals_.size())
+	{
+		currentGoalIndex_++;
+		goal_ = goals_[currentGoalIndex_];
+		if (goal_ != position_)
+			viewing_direction_ = (goal_ - position_).getnormalized();
+	}
+}
+
+size_t Agent::getRemainingGoals() const
+{
+	return (currentGoalIndex_ < goals_.size()) ? (goals_.size() - currentGoalIndex_) : 0;
+}
+
+void Agent::setTargetAreaIDs(const std::vector<size_t>& targetAreaIDs)
+{
+	targetAreaIDs_ = targetAreaIDs;
+	currentTargetAreaIndex_ = 0;
+	if (!targetAreaIDs_.empty())
+	{
+		targetAreaID_ = targetAreaIDs_[0];
+	}
+}
+
+void Agent::addTargetAreaID(size_t targetAreaID)
+{
+	targetAreaIDs_.push_back(targetAreaID);
+	if (currentTargetAreaIndex_ == 0 && targetAreaIDs_.size() == 1)
+	{
+		targetAreaID_ = targetAreaID;
+	}
+}
+
+void Agent::advanceToNextTargetArea()
+{
+	if (currentTargetAreaIndex_ + 1 < targetAreaIDs_.size())
+	{
+		currentTargetAreaIndex_++;
+		targetAreaID_ = targetAreaIDs_[currentTargetAreaIndex_];
+	}
+	else
+	{
+		targetAreaID_ = std::numeric_limits<size_t>::max();
+	}
 }
 
 void Agent::setPolicy(Policy* policy)

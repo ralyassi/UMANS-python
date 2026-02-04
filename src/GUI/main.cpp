@@ -28,6 +28,7 @@
 
 #include "UMANSQtGuiApplication.h"
 #include <QtWidgets/QApplication>
+#include <QString>
 #include <iostream>
 
 void printBasicInfo()
@@ -35,7 +36,7 @@ void printBasicInfo()
 	std::cout
 		<< "-----------------------------------------------------" << std::endl
 		<< "UMANS: Unified Microscopic Agent Navigation Simulator" << std::endl
-		<< "Copyright(C) 22018 - 2026 Centre Inria de l'Université de Rennes - Rainbow - Julien Pettre" << std::endl
+		<< "Copyright(C) 2018 - 2026 Centre Inria de l'Université de Rennes - Rainbow - Julien Pettre" << std::endl
 		<< "-----------------------------------------------------" << std::endl << std::endl;
 }
 
@@ -45,6 +46,23 @@ int main(int argc, char *argv[])
 	
 	QApplication a(argc, argv);
 	UMANSQtGuiApplication w;
+
+	QString scenarioPath;
+	for (int i = 1; i < argc; ++i)
+	{
+		const QString arg = QString::fromLocal8Bit(argv[i]);
+		if (arg == "-h" || arg == "--help")
+		{
+			std::cout << "Usage: UMANS-GUI [scenario.xml]" << std::endl;
+			return 0;
+		}
+		if (scenarioPath.isEmpty() && !arg.startsWith("-"))
+			scenarioPath = arg;
+	}
+
+	if (!scenarioPath.isEmpty())
+		w.LoadScenario(scenarioPath);
+
 	w.show();
 	return a.exec();
 }

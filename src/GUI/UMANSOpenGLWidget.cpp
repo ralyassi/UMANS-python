@@ -94,6 +94,7 @@ static const std::string DefaultScenarioFile = "examples/Circle15-RVO.xml";
 const double Depth_Grid = 0.1;
 const double Depth_GridBoundary = 0.15;
 const double Depth_Obstacles = 0.2;
+const double Depth_TargetAreas = 0.25;
 const double Depth_Agents = 0.5;
 
 UMANSOpenGLWidget::UMANSOpenGLWidget(QWidget *parent) : QOpenGLWidget(parent), simulationTimer(nullptr), simulator(nullptr), activeAgent(nullptr)
@@ -113,7 +114,7 @@ UMANSOpenGLWidget::UMANSOpenGLWidget(QWidget *parent) : QOpenGLWidget(parent), s
 
 	setFocusPolicy(Qt::FocusPolicy::StrongFocus);
 
-	mainApplication = (UMANSQtGuiApplication*)parent;
+	mainApplication = qobject_cast<UMANSQtGuiApplication*>(parent);
 	
 	// Force focus to this widget so it can receive keyboard events
 	QTimer::singleShot(100, this, [this]() { 
@@ -123,6 +124,11 @@ UMANSOpenGLWidget::UMANSOpenGLWidget(QWidget *parent) : QOpenGLWidget(parent), s
 	});
 }
 
+void UMANSOpenGLWidget::SetMainApplication(UMANSQtGuiApplication* application)
+{
+	mainApplication = application;
+}
+
 void UMANSOpenGLWidget::resetVisualization(bool deleteCurrentVisualization)
 {
 	if (deleteCurrentVisualization)
@@ -130,8 +136,10 @@ void UMANSOpenGLWidget::resetVisualization(bool deleteCurrentVisualization)
 		// delete all visualization
 		for (auto& vis : visualizationData)
 			vis.second->ClearData();
-		ZoomToFit();
 	}
+
+	// Always zoom to fit when resetting visualization
+	ZoomToFit();
 
 	// Only redraw if simulator is available
 	if (simulator != nullptr && simulator->GetWorld() != nullptr)
@@ -360,6 +368,19 @@ void UMANSOpenGLWidget::ResetSimulation()
 	PauseSimulation();
 }
 
+void UMANSOpenGLWidget::LoadScenario(const QString& scenarioFilename)
+{
+	if (scenarioFilename.isEmpty())
+		return;
+	if (!glInitialized)
+	{
+		pendingScenario = scenarioFilename;
+		return;
+	}
+
+	startNewSimulation(scenarioFilename.toStdString());
+}
+
 void UMANSOpenGLWidget::ToggleScreenshots()
 {
 	makeScreenshotsPerFrame = !makeScreenshotsPerFrame;
@@ -452,20 +473,96 @@ void UMANSOpenGLWidget::ZoomToFit()
 	if (simulator == nullptr || simulator->GetWorld() == nullptr)
 		return;
 	
+	// Safety check: if window size is not valid yet, use the widget's actual size
+	double width_window = windowSize.width();
+	double height_window = windowSize.height();
+	
+	if (width_window <= 0 || height_window <= 0)
+	{
+		width_window = width();
+		height_window = height();
+	}
+	if (width_window <= 0 || height_window <= 0)
+		return;
+	
 	// find the bbox and aspect ratio of the environment
 	std::pair<Vector2D, Vector2D> bbox;
 	if (simulator->GetWorld()->GetType() == WorldBase::Type::TORIC_WORLD)
 		bbox = dynamic_cast<const WorldToric*>(simulator->GetWorld())->GetBoundingBox();
 	else
-		bbox = { {-10, -10}, {10, 10} };
+	{
+		// For WorldInfinite, calculate bbox from all elements (agents, areas, obstacles)
+		bbox = { {1e6, 1e6}, {-1e6, -1e6} };
+		bool hasElements = false;
+		
+		// Include agents
+		const auto& agents = simulator->GetWorld()->GetAgents();
+		for (const auto& agent : agents)
+		{
+			const auto& pos = agent->getPosition();
+			float radius = agent->getRadius();
+			bbox.first.x = std::min(bbox.first.x, pos.x - radius);
+			bbox.first.y = std::min(bbox.first.y, pos.y - radius);
+			bbox.second.x = std::max(bbox.second.x, pos.x + radius);
+			bbox.second.y = std::max(bbox.second.y, pos.y + radius);
+			hasElements = true;
+		}
+		
+		// Include areas (target areas)
+		const auto& areas = simulator->GetWorld()->GetAreas();
+		for (const auto& area : areas)
+		{
+			// Get bounds of each vertex in the polygon
+			for (const auto& vertex : area.GetVertices())
+			{
+				float vx = static_cast<float>(vertex.x);
+				float vy = static_cast<float>(vertex.y);
+				bbox.first.x = std::min(bbox.first.x, vx);
+				bbox.first.y = std::min(bbox.first.y, vy);
+				bbox.second.x = std::max(bbox.second.x, vx);
+				bbox.second.y = std::max(bbox.second.y, vy);
+				hasElements = true;
+			}
+		}
+		
+		// Include obstacles
+		const auto& obstacles = simulator->GetWorld()->GetObstacles();
+		for (const auto& obstacle : obstacles)
+		{
+			// Get bounds of each vertex in the polygon
+			for (const auto& vertex : obstacle.GetVertices())
+			{
+				float vx = static_cast<float>(vertex.x);
+				float vy = static_cast<float>(vertex.y);
+				bbox.first.x = std::min(bbox.first.x, vx);
+				bbox.first.y = std::min(bbox.first.y, vy);
+				bbox.second.x = std::max(bbox.second.x, vx);
+				bbox.second.y = std::max(bbox.second.y, vy);
+				hasElements = true;
+			}
+		}
+		
+		if (!hasElements)
+		{
+			// No elements found, use default bbox
+			bbox = { {-10, -10}, {10, 10} };
+		}
+		else
+		{
+			// Add some padding
+			float padding = 2.0f;
+			bbox.first.x -= padding;
+			bbox.first.y -= padding;
+			bbox.second.x += padding;
+			bbox.second.y += padding;
+		}
+	}
 
 	double width_environment = bbox.second.x - bbox.first.x;
 	double height_environment = bbox.second.y - bbox.first.y;
 	double aspect_environment = width_environment / height_environment;
 
 	// compare it with the aspect ratio of the window
-	double width_window = windowSize.width();
-	double height_window = windowSize.height();
 	double aspect_window = width_window / height_window;
 
 	double xmin = bbox.first.x, ymin = bbox.first.y, xmax = bbox.second.x, ymax = bbox.second.y;
@@ -810,6 +907,15 @@ void UMANSOpenGLWidget::drawEnvironment(const bool refresh)
 		for (const auto& t : ob.GetTriangles())
 			addPointsToBuffer(t, QColor(195, 195, 195), Target_Environment_Solid, Depth_Obstacles);
 
+	// - draw the interior of all target-areas
+	const auto& targetAreas = world->GetAreas();
+	for (size_t i = 0; i < targetAreas.size(); ++i)
+	{
+		// Draw with a semi-transparent green color
+		for (const auto& t : targetAreas[i].GetTriangles())
+			addPointsToBuffer(t, QColor(100, 200, 100, 128), Target_Environment_Solid, Depth_TargetAreas);
+	}
+
 	// - draw a grid
 	drawGrid(refresh);
 }
@@ -906,18 +1012,29 @@ void UMANSOpenGLWidget::initializeGL()
 	visualizationData[Target_Agents_Solid] = new VisualizationData(f, GL_TRIANGLES);
 	visualizationData[Target_Agents_Contours] = new VisualizationData(f, GL_LINES);
 
+	glInitialized = true;
+
 	// initialize the simulation
-	// Check if the default scenario file exists
-	if (QFileInfo::exists(QString::fromStdString(DefaultScenarioFile)))
+	// Load scenario requested from command line if available, otherwise default
+	if (!pendingScenario.isEmpty())
 	{
-		startNewSimulation(DefaultScenarioFile);
+		startNewSimulation(pendingScenario.toStdString());
+		pendingScenario.clear();
 	}
 	else
 	{
-		// If default file doesn't exist, try to open a file dialog
-		// but don't block initialization
-		std::cerr << "Default scenario file not found: " << DefaultScenarioFile << std::endl;
-		// The user will be prompted to open a file when they click "Load Scenario"
+		// Check if the default scenario file exists
+		if (QFileInfo::exists(QString::fromStdString(DefaultScenarioFile)))
+		{
+			startNewSimulation(DefaultScenarioFile);
+		}
+		else
+		{
+			// If default file doesn't exist, try to open a file dialog
+			// but don't block initialization
+			std::cerr << "Default scenario file not found: " << DefaultScenarioFile << std::endl;
+			// The user will be prompted to open a file when they click "Load Scenario"
+		}
 	}
 
 	program.release();
@@ -1045,7 +1162,7 @@ void UMANSOpenGLWidget::mousePressEvent(QMouseEvent *event)
 						if (selectedAgent != nullptr)
 						{
 							setActiveAgent(selectedAgent);
-							showAgentContextMenu(event->globalPos());
+							showAgentContextMenu(event->globalPosition().toPoint());
 						}
 						else
 						{

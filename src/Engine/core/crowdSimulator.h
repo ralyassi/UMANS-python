@@ -41,6 +41,26 @@ class CrowdSimulator
 {
 private:
 
+  /// <summary>Structure to hold default properties for a group of agents.</summary>
+  struct AgentGroup
+  {
+    std::string id;
+    
+    // Optional group properties - empty strings/negative values mean "not set"
+    std::string startingAreaID;
+    std::string targetAreaID;
+    int policyID = -1;
+    
+    // Agent settings with default values
+    float radius = -1.0f;
+    float preferredSpeed = -1.0f;
+    float maxSpeed = -1.0f;
+    float maxAcceleration = -1.0f;
+    
+    Color color = Color(0, 0, 0); // Black means "not set"
+    bool hasColor = false;
+  };
+
   /// <summary>The world in which the simulation takes place.</summary>
   std::unique_ptr<WorldBase> world_;
 
@@ -54,6 +74,9 @@ private:
   /// <summary>A list containing all navigation policies, ordered by ID.
   /// Each agent uses one of these policies for its navigation.</summary>
   std::map<int, Policy*> policies_;
+
+  /// <summary>A map of agent groups, ordered by group ID string.</summary>
+  std::map<std::string, AgentGroup> groups_;
 
   std::string scenarioFilename_;
 
@@ -119,6 +142,10 @@ private:
 	bool FromConfigFile_loadPoliciesBlock(const tinyxml2::XMLElement* policiesBlock);
 	bool FromConfigFile_loadSinglePolicy(const tinyxml2::XMLElement* policyElement);
 
+	bool FromConfigFile_loadGroupsBlock_ExternallyOrNot(const tinyxml2::XMLElement* groupsBlock, const std::string& fileFolder);
+	bool FromConfigFile_loadGroupsBlock(const tinyxml2::XMLElement* groupsBlock);
+	bool FromConfigFile_loadSingleGroup(const tinyxml2::XMLElement* groupElement);
+
 	bool FromConfigFile_loadAgentsBlock_ExternallyOrNot(const tinyxml2::XMLElement* agentsBlock, const std::string& fileFolder);
 	bool FromConfigFile_loadAgentsBlock(const tinyxml2::XMLElement* agentsBlock);
 	bool FromConfigFile_loadSingleAgent(const tinyxml2::XMLElement* agentElement);
@@ -126,6 +153,10 @@ private:
 	bool FromConfigFile_loadObstaclesBlock_ExternallyOrNot(const tinyxml2::XMLElement* obstaclesBlock, const std::string& fileFolder);
 	bool FromConfigFile_loadObstaclesBlock(const tinyxml2::XMLElement* obstaclesBlock);
 	bool FromConfigFile_loadSingleObstacle(const tinyxml2::XMLElement* obstacleElement);
+
+	bool FromConfigFile_loadAreasBlock_ExternallyOrNot(const tinyxml2::XMLElement* targetAreasBlock, const std::string& fileFolder);
+	bool FromConfigFile_loadAreasBlock(const tinyxml2::XMLElement* targetAreasBlock);
+	bool FromConfigFile_loadSingleArea(const tinyxml2::XMLElement* targetAreaElement);
 };
 
 #endif

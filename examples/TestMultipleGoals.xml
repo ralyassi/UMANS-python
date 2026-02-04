@@ -1,0 +1,65 @@
+<?xml version="1.0"?>
+<Simulation delta_time="0.1" end_time="30">
+
+	<Policies file="policies/PowerLaw.xml" />
+
+	<World type="infinite">
+		<Areas>
+			<!-- Starting area -->
+			<Area id="start">
+				<Point x="-10" y="-5"/>
+				<Point x="-5" y="-5"/>
+				<Point x="-5" y="5"/>
+				<Point x="-10" y="5"/>
+			</Area>
+			
+			<!-- First waypoint -->
+			<Area id="waypoint1">
+				<Point x="0" y="-5"/>
+				<Point x="5" y="-5"/>
+				<Point x="5" y="5"/>
+				<Point x="0" y="5"/>
+			</Area>
+			
+			<!-- Second waypoint / exit -->
+			<Area id="exit">
+				<Point x="10" y="-5"/>
+				<Point x="15" y="-5"/>
+				<Point x="15" y="5"/>
+				<Point x="10" y="5"/>
+			</Area>
+		</Areas>
+
+		<Obstacles>
+		</Obstacles>
+	</World>
+
+	<!-- Agents with multiple sequential goals -->
+	<Agents>
+		<!-- Agent that visits waypoint1 then exit (using areas) -->
+		<Agent id="1">
+			<pos x="-7.5" y="0"/>
+			<Policy id="0"/>
+			<goal type="area" area="waypoint1"/>
+			<goal type="area" area="exit"/>
+			<rad>0.24</rad>
+			<pref_speed>1.4</pref_speed>
+			<max_speed>1.8</max_speed>
+			<max_acceleration>5.0</max_acceleration>
+		</Agent>
+		
+		<!-- Agent that visits multiple point goals -->
+		<Agent id="2">
+			<pos x="-7.5" y="3"/>
+			<Policy id="0"/>
+			<goal x="0" y="0"/>
+			<goal x="5" y="5"/>
+			<goal x="12.5" y="3"/>
+			<rad>0.24</rad>
+			<pref_speed>3.4</pref_speed>
+			<max_speed>5.8</max_speed>
+			<max_acceleration>5.0</max_acceleration>
+		</Agent>
+	</Agents>
+
+</Simulation>
