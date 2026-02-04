@@ -42,12 +42,12 @@ protected:
 // === WorldBase::Type Tests ===
 
 TEST_F(WorldBaseTest, StringToWorldTypeInfinite) {
-    WorldBase::Type type = WorldBase::StringToWorldType("Infinite");
+    WorldBase::Type type = WorldBase::StringToWorldType("infinite");
     EXPECT_EQ(type, WorldBase::Type::INFINITE_WORLD);
 }
 
 TEST_F(WorldBaseTest, StringToWorldTypeToric) {
-    WorldBase::Type type = WorldBase::StringToWorldType("Toric");
+    WorldBase::Type type = WorldBase::StringToWorldType("toric");
     EXPECT_EQ(type, WorldBase::Type::TORIC_WORLD);
 }
 
@@ -62,12 +62,15 @@ TEST_F(WorldBaseTest, StringToWorldTypeInvalid) {
 }
 
 TEST_F(WorldBaseTest, StringToWorldTypeCaseSensitive) {
-    // Test that it IS case sensitive
+    // Now it should be case insensitive
     WorldBase::Type type1 = WorldBase::StringToWorldType("infinite");
-    EXPECT_EQ(type1, WorldBase::Type::UNKNOWN_WORLD_TYPE);  // lowercase not recognized
+    EXPECT_EQ(type1, WorldBase::Type::INFINITE_WORLD);  // lowercase now works
     
     WorldBase::Type type2 = WorldBase::StringToWorldType("Infinite");
-    EXPECT_EQ(type2, WorldBase::Type::INFINITE_WORLD);  // proper case works
+    EXPECT_EQ(type2, WorldBase::Type::INFINITE_WORLD);  // proper case still works
+    
+    WorldBase::Type type3 = WorldBase::StringToWorldType("INFINITE");
+    EXPECT_EQ(type3, WorldBase::Type::INFINITE_WORLD);  // uppercase now works too
 }
 
 TEST_F(WorldBaseTest, StringToWorldTypeEmptyString) {
@@ -209,8 +212,8 @@ TEST_F(WorldBaseTest, WorldTypeEnumValues) {
 }
 
 TEST_F(WorldBaseTest, WorldTypeAllKnownTypes) {
-    // Test all known world type strings (case-sensitive)
-    std::vector<std::string> validTypes = {"Infinite", "Toric"};
+    // Test all known world type strings (now case-insensitive)
+    std::vector<std::string> validTypes = {"infinite", "toric", "Infinite", "Toric", "INFINITE", "TORIC"};
     
     for (const auto& typeStr : validTypes) {
         WorldBase::Type type = WorldBase::StringToWorldType(typeStr);

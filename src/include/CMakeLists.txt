@@ -96,11 +96,11 @@ message(STATUS "Makefile generated on ${BUILD_DATE} on year ${BUILD_DATE_YEAR}")
 message(STATUS "Generating version.h in ${CMAKE_BINARY_DIR}/generated/")
 
 configure_file(
-  ${CMAKE_SOURCE_DIR}/src/Include/version.h.in
+  ${CMAKE_SOURCE_DIR}/src/include/version.h.in
   ${CMAKE_BINARY_DIR}/generated/version.h
 )
 
 include_directories(${CMAKE_BINARY_DIR}/generated)
-include_directories(${CMAKE_SOURCE_DIR}/src/Include)
+include_directories(${CMAKE_SOURCE_DIR}/src/include)
 
 #add_subdirectory(src)

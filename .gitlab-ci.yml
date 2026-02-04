@@ -1,0 +1,148 @@
+# GitLab CI configuration for UMANS project
+
+stages:
+  - build
+  - test
+  - benchmark
+
+variables:
+  # Use a newer image with modern compilers
+  DOCKER_IMAGE: "ubuntu:22.04"
+  # Avoid interactive prompts during apt-get install
+  DEBIAN_FRONTEND: "noninteractive"
+  TZ: "Europe/Paris"
+
+# Template for standard jobs
+.default_job_template: &default_job_settings
+  tags:
+    - ci.inria.fr
+    - linux
+  image: $DOCKER_IMAGE
+
+before_script:
+  # Update package lists
+  - apt-get update
+  
+  # Install essential build tools
+  - apt-get install -y build-essential cmake git pkg-config
+  
+  # Install Qt6 development packages (Ubuntu 22.04 compatible)
+  - apt-get install -y qt6-base-dev qt6-base-dev-tools libqt6opengl6-dev
+  
+  # Install additional dependencies
+  - apt-get install -y libomp-dev libtinyxml2-dev libgl1-mesa-dev libglu1-mesa-dev
+  
+  # Install Python for some tools
+  - apt-get install -y python3 python3-pip
+  
+  # Create missing directories if needed
+  - mkdir -p src/Include
+
+build:
+  <<: *default_job_settings
+  stage: build
+  script:
+    # Create build directory
+    - mkdir -p build
+    - cd build
+    
+    # Configure with CMake
+    - cmake .. -DCMAKE_BUILD_TYPE=Release
+    
+    # Build all targets
+    - make -j$(nproc)
+    
+    # Verify build outputs
+    - ls -la bin/
+    - ls -la lib/
+  
+  artifacts:
+    paths:
+      - build/bin/
+      - build/lib/
+    expire_in: 1 week
+
+unit_tests:
+  <<: *default_job_settings
+  stage: test
+  dependencies:
+    - build
+  script:
+    # Copy built files to expected locations
+    - cp -r build/bin/* bin/ 2>/dev/null || true
+    - cp -r build/lib/* lib/ 2>/dev/null || true
+    
+    # Run unit tests
+    - cd build
+    - ./bin/UMANS-Tests
+    
+    # Show test summary
+    - echo "Unit tests completed successfully"
+
+code_coverage:
+  <<: *default_job_settings
+  stage: test
+  dependencies:
+    - build
+  script:
+    # Install coverage tools
+    - apt-get install -y lcov gcovr
+    
+    # Rebuild with coverage flags using our CMake option
+    - cd build
+    - cmake .. -DCMAKE_BUILD_TYPE=Debug -DCOVERAGE=ON
+    - make -j$(nproc)
+    
+    # Run tests to generate coverage data
+    - ./bin/UMANS-Tests
+    
+    # Generate HTML coverage report
+    - lcov --capture --directory . --output-file coverage.info
+    - lcov --remove coverage.info '/usr/*' '*/_deps/*' '*/test/*' --output-file coverage.info
+    - genhtml coverage.info --output-directory ../coverage_report
+    
+    # Generate Cobertura XML for GitLab integration
+    - gcovr --xml coverage.xml --exclude '.*_deps.*' --exclude '.*/test/.*'
+  
+  artifacts:
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: build/coverage.xml
+    paths:
+      - coverage_report/
+    expire_in: 1 week
+
+benchmark_tests:
+  <<: *default_job_settings
+  stage: benchmark
+  dependencies:
+    - build
+  script:
+    # Copy benchmark XML files to build directory
+    - cp benchmark_*.xml build/ 2>/dev/null || true
+    
+    # Run benchmark executable from build directory
+    - cd build
+    - if [ -f "./bin/UMANS-Benchmark" ]; then ./bin/UMANS-Benchmark ../benchmark_scenario.xml; else echo "Benchmark executable not found"; fi
+    
+    # Show benchmark results
+    - echo "Benchmark tests completed"
+
+# Allow manual triggering for debugging
+.debug_shell:
+  <<: *default_job_settings
+  script:
+    - /bin/bash
+  when: manual
+  allow_failure: true
+
+debug_build:
+  extends: .debug_shell
+  stage: build
+
+debug_tests:
+  extends: .debug_shell
+  stage: test
+  dependencies:
+    - build

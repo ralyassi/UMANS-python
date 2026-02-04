@@ -29,6 +29,9 @@ cmake_minimum_required( VERSION 3.16 )
 project( UMANS )
 set (CMAKE_CXX_STANDARD 17)
 
+# Suppress OpenGL deprecation warnings on macOS
+add_compile_definitions(GL_SILENCE_DEPRECATION)
+
 # === Enable testing
 option(UMANS_BUILD_TESTS "Build unit tests with Google Test" ON)
 if(UMANS_BUILD_TESTS)
@@ -44,7 +47,24 @@ if(UMANS_BUILD_TESTS)
 	FetchContent_MakeAvailable(googletest)
 endif()
 
-#set(EXECUTABLE_OUTPUT_PATH bin/${CMAKE_BUILD_TYPE})
+# Coverage support
+option(COVERAGE "Enable code coverage reporting" OFF)
+if(COVERAGE)
+	if(CMAKE_COMPILER_IS_GNUCXX)
+		add_compile_options(--coverage)
+		set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} --coverage")
+		set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} --coverage")
+	elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+		add_compile_options(-fprofile-instr-generate -fcoverage-mapping)
+		set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -fprofile-instr-generate")
+		set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -fprofile-instr-generate")
+	endif()
+endif()
+
+# Output directories
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
+set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 
 file( GLOB_RECURSE src_All src/*)
 file( GLOB_RECURSE src_Engine src/Engine/* src/3rd-party/* )
@@ -63,7 +83,7 @@ option(UMANS_USE_GUI_APPLICATION "Include a GUI demo application (which relies o
 ## Extra info here : http://xit0.org/2013/04/cmake-use-git-branch-and-commit-details-in-project/
 
 # Add Include/CMakeList.txt whom generate the git version label
-add_subdirectory(${CMAKE_SOURCE_DIR}/src/Include/)
+add_subdirectory(${CMAKE_SOURCE_DIR}/src/include/)
 
 # Add header
 include_directories(${CMAKE_BINARY_DIR}/generated)
@@ -101,9 +121,9 @@ endif (UMANS_USE_MULTITHREADING)
 
 if (NOT MSVC)
 	if (APPLE)
-		add_definitions(-O3 -fPIC -shared)
+		add_definitions(-O3 -fPIC)
 	else()
-		add_definitions(-O3 -lstdc++fs -fPIC -shared)
+		add_definitions(-O3 -lstdc++fs -fPIC)
 	endif()
 endif() 
 

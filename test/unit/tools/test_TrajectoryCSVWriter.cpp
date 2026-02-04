@@ -23,8 +23,11 @@ TEST(TrajectoryCSVWriterTest, WritesCsvOnFlush)
 
 	std::ifstream in(filePath);
 	std::string line;
+	// Skip header line
 	ASSERT_TRUE(std::getline(in, line));
-	EXPECT_NE(line.find("0.5"), std::string::npos);
+	// Read data line
+	ASSERT_TRUE(std::getline(in, line));
+	EXPECT_NE(line.find("0.5"), std::string::npos) << "Line: " << line;
 
 	std::filesystem::remove_all(outDir);
 }

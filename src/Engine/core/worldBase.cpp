@@ -29,15 +29,21 @@
 #include <core/worldBase.h>
 #include <omp.h>
 #include <iostream>
+#include <algorithm>
+#include <cctype>
 
 using namespace nanoflann;
 using namespace std;
 
 WorldBase::Type WorldBase::StringToWorldType(const std::string& type)
 {
-	if (type == "infinite")
+	// Convert to lowercase for case-insensitive comparison
+	std::string lowerType = type;
+	std::transform(lowerType.begin(), lowerType.end(), lowerType.begin(), ::tolower);
+	
+	if (lowerType == "infinite")
 		return Type::INFINITE_WORLD;
-	else if (type == "toric")
+	else if (lowerType == "toric")
 		return Type::TORIC_WORLD;
 	else
 		return Type::UNKNOWN_WORLD_TYPE;
