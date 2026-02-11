@@ -106,6 +106,10 @@ public:
   /// <param name="nrSteps">The number of simulation steps to run; should be at least 1, otherwise nothing happens.</param>
   void RunSimulationSteps(int nrSteps=1);
 
+  /// <summary>Writes the current state of all agents to the CSV output (if enabled).</summary>
+  /// <remarks>This method can be used to write the initial state (step 0) before running the simulation.</remarks>
+  void WriteCurrentStateToCSV();
+
   /// <summary>Runs the crowd simulation for the number of iterations specified in the previously loaded config file.</summary>
   /// <remarks>If the config file does not specify a number of iterations, then this method will do nothing.</remarks>
   /// <param name="showProgressBar">Whether or not to print a progress bar in the console.</param>

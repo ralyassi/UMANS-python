@@ -5,6 +5,8 @@
 #include <core/agent.h>
 #include <test/unit/test_helpers.h>
 
+#include <memory>
+
 using namespace std;
 
 TEST(GoalReachingForceTest, GetName) {
@@ -13,18 +15,17 @@ TEST(GoalReachingForceTest, GetName) {
 
 TEST(GoalReachingForceTest, FactoryCreation) {
     CostFunctionFactory::RegisterAllCostFunctions();
-    auto costFunc = CostFunctionFactory::CreateCostFunction("GoalReachingForce");
+    std::unique_ptr<CostFunction> costFunc(CostFunctionFactory::CreateCostFunction("GoalReachingForce"));
     ASSERT_NE(costFunc, nullptr);
-    delete costFunc;
 }
 
 TEST(GoalReachingForceTest, ParseParameters) {
     CostFunctionFactory::RegisterAllCostFunctions();
-    auto costFunc = CostFunctionFactory::CreateCostFunction("GoalReachingForce");
+    std::unique_ptr<CostFunction> costFunc(CostFunctionFactory::CreateCostFunction("GoalReachingForce"));
+    ASSERT_NE(costFunc, nullptr);
     
     tinyxml2::XMLDocument doc;
     auto element = doc.NewElement("CostFunction");
     
     EXPECT_NO_THROW(costFunc->parseParameters(element));
-    delete costFunc;
 }

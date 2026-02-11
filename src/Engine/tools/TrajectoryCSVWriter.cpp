@@ -29,7 +29,9 @@
 #include <tools/TrajectoryCSVWriter.h>
 #include <tools/HelperFunctions.h>
 
+#include <filesystem>
 #include <fstream>
+#include <iostream>
 
 bool TrajectoryCSVWriter::SetOutputDirectory(const std::string &dirname)
 {
@@ -49,29 +51,43 @@ bool TrajectoryCSVWriter::Flush()
 	if (dirname_.empty())
 		return false;
 
-    mtx_.lock();
-	AgentTrajectories pos_log_copy = pos_log_;
-    pos_log_.clear();
-    mtx_.unlock();
+    AgentTrajectories pos_log_copy;
+    {
+        std::lock_guard<std::mutex> lock(mtx_);
+        pos_log_copy = pos_log_;
+        pos_log_.clear();
+    }
+
+    // If we fail to write for some agents (e.g. directory not writable), keep the data
+    // so it can be flushed later instead of silently losing it.
+    AgentTrajectories failed;
+    bool all_ok = true;
 
     for (auto& data : pos_log_copy)
 	{
-        std::fstream file_i;
+        // Ensure output directory still exists (it could have been deleted after StartCSVOutput)
+        if (!HelperFunctions::DirectoryExists(this->dirname_))
+            HelperFunctions::CreateDirectoryIfNonExistent(this->dirname_);
+
         size_t id = data.first;
         std::string file_name = dirname_ + "output_" + std::to_string(id) + ".csv";
-        
-        // Check if file exists to determine if we need to write header
-        std::ifstream check_file(file_name);
-        bool file_exists = check_file.good();
-        check_file.close();
-        
-        file_i.open(file_name, std::ios::app);
-        
-        // Write header if file is new
-        if (!file_exists)
+
+        std::error_code ec;
+        const bool file_exists = std::filesystem::exists(file_name, ec);
+        const auto file_size = (!ec && file_exists) ? std::filesystem::file_size(file_name, ec) : 0ULL;
+        const bool needs_header = (!file_exists) || (!ec && file_size == 0ULL);
+
+        std::ofstream file_i(file_name, std::ios::out | std::ios::app);
+        if (!file_i.is_open())
         {
-            file_i << "time,position_x,position_y,orientation_x,orientation_y\n";
+            all_ok = false;
+            failed.emplace(id, std::move(data.second));
+            std::cerr << "TrajectoryCSVWriter::Flush(): failed to open '" << file_name << "' for writing" << std::endl;
+            continue;
         }
+
+        if (needs_header)
+            file_i << "time,position_x,position_y,orientation_x,orientation_y\n";
         
 		for (const TrajectoryPoint& record : data.second)
 		{
@@ -79,11 +95,25 @@ bool TrajectoryCSVWriter::Flush()
 				<< record.position.x << "," << record.position.y << ","
 				<< record.orientation.x << "," << record.orientation.y << "\n";
 		}
-        file_i.close();
-        data.second.clear();
+        if (!file_i.good())
+        {
+            all_ok = false;
+            failed.emplace(id, std::move(data.second));
+            std::cerr << "TrajectoryCSVWriter::Flush(): write failed for '" << file_name << "'" << std::endl;
+        }
     }
 
-	return true;
+    if (!failed.empty())
+    {
+        std::lock_guard<std::mutex> lock(mtx_);
+        for (auto& kv : failed)
+        {
+            auto& dest = pos_log_[kv.first];
+            dest.insert(dest.end(), kv.second.begin(), kv.second.end());
+        }
+    }
+
+    return all_ok;
 }
 void TrajectoryCSVWriter::AppendAgentData(const AgentTrajectoryPoints& data)
 {

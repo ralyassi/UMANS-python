@@ -91,6 +91,11 @@ void ConfigurationDialog::setupUI()
     checkAutoSave->setToolTip("Active/désactive la sauvegarde automatique des trajectoires");
     layoutOutput->addWidget(checkAutoSave);
 
+    checkScenarioSubfolder = new QCheckBox("Créer un sous-dossier par scénario", this);
+    checkScenarioSubfolder->setChecked(DEFAULT_SCENARIO_SUBFOLDER);
+    checkScenarioSubfolder->setToolTip("Si activé, les CSV sont écrits dans outputFolder/<scenarioName>/... (recommandé si vous changez souvent de scénario)");
+    layoutOutput->addWidget(checkScenarioSubfolder);
+
     QHBoxLayout* layoutFolder = new QHBoxLayout();
     QLabel* labelFolder = new QLabel("Dossier de sortie:", this);
     editOutputFolder = new QLineEdit(this);
@@ -135,6 +140,7 @@ void ConfigurationDialog::loadSettings()
     spinTimeStep->setValue(settings.value("timeStep", DEFAULT_TIMESTEP).toDouble());
     checkAutoSave->setChecked(settings.value("autoSave", DEFAULT_AUTOSAVE).toBool());
     editOutputFolder->setText(settings.value("outputFolder", "").toString());
+    checkScenarioSubfolder->setChecked(settings.value("outputSubfolderPerScenario", DEFAULT_SCENARIO_SUBFOLDER).toBool());
     
     QString format = settings.value("outputFormat", "simple").toString();
     int index = comboOutputFormat->findData(format);
@@ -155,6 +161,7 @@ void ConfigurationDialog::saveSettings()
     settings.setValue("timeStep", spinTimeStep->value());
     settings.setValue("autoSave", checkAutoSave->isChecked());
     settings.setValue("outputFolder", editOutputFolder->text());
+    settings.setValue("outputSubfolderPerScenario", checkScenarioSubfolder->isChecked());
     settings.setValue("outputFormat", comboOutputFormat->currentData().toString());
     settings.setValue("defaultPolicy", comboPolicy->currentText());
 }

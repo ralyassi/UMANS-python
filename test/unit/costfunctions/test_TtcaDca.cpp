@@ -5,6 +5,9 @@
 #include <core/agent.h>
 #include <test/unit/test_helpers.h>
 
+#include <memory>
+#include <type_traits>
+
 using namespace std;
 
 TEST(TtcaDcaTest, GetName) {
@@ -13,18 +16,21 @@ TEST(TtcaDcaTest, GetName) {
 
 TEST(TtcaDcaTest, FactoryCreation) {
     CostFunctionFactory::RegisterAllCostFunctions();
-    auto costFunc = CostFunctionFactory::CreateCostFunction("TtcaDca");
-    ASSERT_NE(costFunc, nullptr);
-    delete costFunc;
+
+    auto* rawCostFunc = CostFunctionFactory::CreateCostFunction("TtcaDca");
+    std::unique_ptr<std::remove_pointer_t<decltype(rawCostFunc)>> costFunc(rawCostFunc);
+
+    ASSERT_NE(costFunc.get(), nullptr);
 }
 
 TEST(TtcaDcaTest, ParseParameters) {
     CostFunctionFactory::RegisterAllCostFunctions();
-    auto costFunc = CostFunctionFactory::CreateCostFunction("TtcaDca");
+
+    auto* rawCostFunc = CostFunctionFactory::CreateCostFunction("TtcaDca");
+    std::unique_ptr<std::remove_pointer_t<decltype(rawCostFunc)>> costFunc(rawCostFunc);
     
     tinyxml2::XMLDocument doc;
     auto element = doc.NewElement("CostFunction");
     
     EXPECT_NO_THROW(costFunc->parseParameters(element));
-    delete costFunc;
 }

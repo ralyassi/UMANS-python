@@ -2,6 +2,8 @@
 #include <core/crowdSimulator.h>
 #include <core/worldBase.h>
 
+#include <memory>
+
 using namespace std;
 
 class CrowdSimulatorTest : public ::testing::Test {
@@ -12,25 +14,21 @@ protected:
 
 // Test loading a valid scenario
 TEST_F(CrowdSimulatorTest, LoadValidScenario) {
-    auto sim = CrowdSimulator::FromConfigFile(TEST_SCENARIO);
-    EXPECT_NE(sim, nullptr);
-    if (sim) {
-        delete sim;
-    }
+    std::unique_ptr<CrowdSimulator> sim(CrowdSimulator::FromConfigFile(TEST_SCENARIO));
+    EXPECT_NE(sim.get(), nullptr);
 }
 
 // Test loading a non-existent scenario
 TEST_F(CrowdSimulatorTest, LoadNonExistentScenario) {
-    auto sim = CrowdSimulator::FromConfigFile("non_existent_scenario_12345.xml");
-    EXPECT_EQ(sim, nullptr);
+    std::unique_ptr<CrowdSimulator> sim(CrowdSimulator::FromConfigFile("non_existent_scenario_12345.xml"));
+    EXPECT_EQ(sim.get(), nullptr);
 }
 
 // Test loading a scenario and get the filename
 TEST_F(CrowdSimulatorTest, GetScenarioFilename) {
-    auto sim = CrowdSimulator::FromConfigFile(TEST_SCENARIO);
+    std::unique_ptr<CrowdSimulator> sim(CrowdSimulator::FromConfigFile(TEST_SCENARIO));
     if (sim) {
         // Filename should not be empty
         EXPECT_FALSE(sim->GetScenarioFilename().empty());
-        delete sim;
     }
 }

@@ -5,6 +5,9 @@
 #include <core/agent.h>
 #include <test/unit/test_helpers.h>
 
+#include <memory>
+#include <type_traits>
+
 using namespace std;
 
 TEST(KaramouzasTest, GetName) {
@@ -13,18 +16,23 @@ TEST(KaramouzasTest, GetName) {
 
 TEST(KaramouzasTest, FactoryCreation) {
     CostFunctionFactory::RegisterAllCostFunctions();
-    auto costFunc = CostFunctionFactory::CreateCostFunction("Karamouzas");
-    ASSERT_NE(costFunc, nullptr);
-    delete costFunc;
+
+    using CostFuncRawPtr = decltype(CostFunctionFactory::CreateCostFunction("Karamouzas"));
+    using CostFuncType = std::remove_pointer_t<CostFuncRawPtr>;
+    std::unique_ptr<CostFuncType> costFunc(CostFunctionFactory::CreateCostFunction("Karamouzas"));
+
+    ASSERT_NE(costFunc.get(), nullptr);
 }
 
 TEST(KaramouzasTest, ParseParameters) {
     CostFunctionFactory::RegisterAllCostFunctions();
-    auto costFunc = CostFunctionFactory::CreateCostFunction("Karamouzas");
+
+    using CostFuncRawPtr = decltype(CostFunctionFactory::CreateCostFunction("Karamouzas"));
+    using CostFuncType = std::remove_pointer_t<CostFuncRawPtr>;
+    std::unique_ptr<CostFuncType> costFunc(CostFunctionFactory::CreateCostFunction("Karamouzas"));
     
     tinyxml2::XMLDocument doc;
     auto element = doc.NewElement("CostFunction");
     
     EXPECT_NO_THROW(costFunc->parseParameters(element));
-    delete costFunc;
 }

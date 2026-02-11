@@ -91,6 +91,7 @@ private:
 	void startNewSimulation(const std::string& scenarioFilename);
 	void resetVisualization(bool deleteCurrentVisualization);
 	void applyDefaultPolicy();
+	bool startCSVOutputForCurrentScenario(bool promptOnExistingFiles);
 
 	Vector2D screenToWorld(const QPoint& screenPoint) const;
 	QSizeF getScreenToWorldScale() const;

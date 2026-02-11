@@ -1,21 +1,27 @@
 #include <gtest/gtest.h>
 #include <core/worldInfinite.h>
 #include <core/agent.h>
+#include <core/AgentKDTree.h>
 #include <memory>
 
 using namespace std;
 
+class TestWorldInfinite : public WorldInfinite {
+public:
+    void SetKDTree(AgentKDTree* tree) { agentKDTree = tree; }
+};
+
 class WorldInfiniteTest : public ::testing::Test {
 protected:
     void SetUp() override {
-        world = make_unique<WorldInfinite>();
+        world = make_unique<TestWorldInfinite>();
     }
 
     void TearDown() override {
         world.reset();
     }
 
-    unique_ptr<WorldInfinite> world;
+    unique_ptr<TestWorldInfinite> world;
 };
 
 TEST_F(WorldInfiniteTest, AddAndRemoveAgent) {
@@ -249,4 +255,116 @@ TEST_F(WorldInfiniteTest, AgentPositionAfterAddition) {
     
     ASSERT_NE(agent, nullptr);
     EXPECT_EQ(agent->getPosition(), pos);
+}
+
+TEST_F(WorldInfiniteTest, ComputeNeighborsReturnsEmptyWithNoAgents) {
+    auto neighbors = world->ComputeNeighbors(Vector2D(0, 0), 5.0f, nullptr);
+    EXPECT_EQ(neighbors.first.size(), 0);
+}
+
+TEST_F(WorldInfiniteTest, ComputeNeighborsFindsSingleAgentInRange) {
+    Agent::Settings settings;
+    settings.max_speed_ = 1.4f;
+    settings.preferred_speed_ = 1.4f;
+    settings.radius_ = 0.24f;
+    
+    auto agent = world->AddAgent(Vector2D(0, 0), settings, 1);
+    ASSERT_NE(agent, nullptr);
+    
+    // Build KDTree after adding agents
+    AgentKDTree* tree = new AgentKDTree(world->GetAgents());
+    world->SetKDTree(tree);
+    
+    auto neighbors = world->ComputeNeighbors(Vector2D(2, 0), 5.0f, nullptr);
+    EXPECT_EQ(neighbors.first.size(), 1);
+}
+
+TEST_F(WorldInfiniteTest, ComputeNeighborsExcludesAgentsBeyondRange) {
+    Agent::Settings settings;
+    settings.max_speed_ = 1.4f;
+    settings.preferred_speed_ = 1.4f;
+    settings.radius_ = 0.24f;
+    
+    auto agent1 = world->AddAgent(Vector2D(0, 0), settings, 1);
+    auto agent2 = world->AddAgent(Vector2D(10, 10), settings, 2);
+    ASSERT_NE(agent1, nullptr);
+    ASSERT_NE(agent2, nullptr);
+    
+    // Build KDTree after adding agents
+    AgentKDTree* tree = new AgentKDTree(world->GetAgents());
+    world->SetKDTree(tree);
+    
+    auto neighbors = world->ComputeNeighbors(Vector2D(1, 0), 2.0f, nullptr);
+    // Only agent1 should be in range (distance < 2.0 from (1,0))
+    EXPECT_LE(neighbors.first.size(), 1);
+}
+
+TEST_F(WorldInfiniteTest, ComputeNeighborsWithMultipleAgents) {
+    Agent::Settings settings;
+    settings.max_speed_ = 1.4f;
+    settings.preferred_speed_ = 1.4f;
+    settings.radius_ = 0.24f;
+    
+    auto agent1 = world->AddAgent(Vector2D(0, 0), settings, 1);
+    auto agent2 = world->AddAgent(Vector2D(1, 0), settings, 2);
+    auto agent3 = world->AddAgent(Vector2D(0, 1), settings, 3);
+    
+    ASSERT_NE(agent1, nullptr);
+    ASSERT_NE(agent2, nullptr);
+    ASSERT_NE(agent3, nullptr);
+    
+    // Build KDTree after adding agents
+    AgentKDTree* tree = new AgentKDTree(world->GetAgents());
+    world->SetKDTree(tree);
+    
+    // Query from center looking for neighbors within 1.5 units
+    auto neighbors = world->ComputeNeighbors(Vector2D(0, 0), 1.5f, agent1);
+    // Should find agent2 and agent3, but not agent1 itself (querying agent is excluded)
+    EXPECT_EQ(neighbors.first.size(), 2);
+}
+
+TEST_F(WorldInfiniteTest, ComputeNeighborsWithLargeSearchRadius) {
+    Agent::Settings settings;
+    settings.max_speed_ = 1.4f;
+    settings.preferred_speed_ = 1.4f;
+    settings.radius_ = 0.24f;
+    
+    auto agent1 = world->AddAgent(Vector2D(0, 0), settings, 1);
+    auto agent2 = world->AddAgent(Vector2D(50, 50), settings, 2);
+    
+    ASSERT_NE(agent1, nullptr);
+    ASSERT_NE(agent2, nullptr);
+    
+    // Build KDTree after adding agents
+    AgentKDTree* tree = new AgentKDTree(world->GetAgents());
+    world->SetKDTree(tree);
+    
+    auto neighbors = world->ComputeNeighbors(Vector2D(0, 0), 100.0f, nullptr);
+    // Both agents should be found with large radius
+    EXPECT_EQ(neighbors.first.size(), 2);
+}
+
+TEST_F(WorldInfiniteTest, ComputeNeighborsIgnoresQueryingAgent) {
+    Agent::Settings settings;
+    settings.max_speed_ = 1.4f;
+    settings.preferred_speed_ = 1.4f;
+    settings.radius_ = 0.24f;
+    
+    auto agent1 = world->AddAgent(Vector2D(0, 0), settings, 1);
+    auto agent2 = world->AddAgent(Vector2D(1, 0), settings, 2);
+    
+    ASSERT_NE(agent1, nullptr);
+    ASSERT_NE(agent2, nullptr);
+    
+    // Build KDTree after adding agents
+    AgentKDTree* tree = new AgentKDTree(world->GetAgents());
+    world->SetKDTree(tree);
+    
+    // Query with agent1 as the querying agent
+    auto neighbors = world->ComputeNeighbors(Vector2D(0, 0), 5.0f, agent1);
+    
+    // agent1 should be excluded from its own query, only agent2 should be found
+    ASSERT_EQ(neighbors.first.size(), 1);
+    EXPECT_NE(neighbors.first[0].realAgent, agent1);
+    EXPECT_EQ(neighbors.first[0].realAgent, agent2);
 }

@@ -108,6 +108,21 @@ void CrowdSimulator::RunSimulationSteps(int nrSteps)
 	}
 }
 
+void CrowdSimulator::WriteCurrentStateToCSV()
+{
+	if (writer_ != nullptr && world_ != nullptr)
+	{
+		double t = world_->GetCurrentTime();
+		const auto& agents = world_->GetAgents();
+
+		AgentTrajectoryPoints data;
+		for (const Agent* agent : agents)
+			data[agent->getID()] = TrajectoryPoint(t, agent->getPosition(), agent->getViewingDirection());
+
+		writer_->AppendAgentData(data);
+	}
+}
+
 void CrowdSimulator::RunSimulationUntilEnd(bool showProgressBar, bool measureTime)
 {
 	if (end_time_ == MaxFloat || end_time_ <= 0)

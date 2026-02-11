@@ -43,6 +43,8 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QSettings>
+#include <QPushButton>
+#include <QStandardPaths>
 #include <filesystem>
 
 #include <math.h>
@@ -58,6 +60,9 @@
 #include <core/costFunctionFactory.h>
 
 // Vertex shader: calculates the position of a vertex in the OpenGL view, and passes a color onto the fragment shader.
+
+// Forward declaration (defined further below)
+std::string getScenarioNameFromFullPath(const std::string& scenarioPath);
 static const char *vertexShaderSource =
 "attribute vec3 vertex;\n"
 "attribute vec3 color;\n"
@@ -170,7 +175,12 @@ void UMANSOpenGLWidget::startNewSimulation(const std::string& scenarioFilename)
 	{
 		// delete the current simulation, if applicable
 		if (simulator != nullptr)
+		{
+			// Ensure any pending CSV data is flushed before switching scenarios.
+			if (writeCSVOutput)
+				simulator->StopCSVOutput();
 			delete simulator;
+		}
 
 		setActiveAgent(nullptr);
 
@@ -199,6 +209,13 @@ void UMANSOpenGLWidget::startNewSimulation(const std::string& scenarioFilename)
 		
 		// Apply the default policy from configuration to all agents
 		applyDefaultPolicy();
+
+		// If CSV output was enabled, restart it for the newly loaded scenario (path depends on scenario name).
+		if (writeCSVOutput)
+		{
+			if (!startCSVOutputForCurrentScenario(true))
+				writeCSVOutput = false;
+		}
 	}
 	else
 	{
@@ -228,6 +245,104 @@ void UMANSOpenGLWidget::startNewSimulation(const std::string& scenarioFilename)
 	
 	// Ensure the widget has focus to capture keyboard/mouse events
 	setFocus(Qt::OtherFocusReason);
+}
+
+bool UMANSOpenGLWidget::startCSVOutputForCurrentScenario(bool promptOnExistingFiles)
+{
+	if (simulator == nullptr)
+		return false;
+
+	const auto& scenarioName = getScenarioNameFromFullPath(simulator->GetScenarioFilename());
+
+	QSettings settings("UMANS", "GUI");
+	QString configuredOutputRoot = settings.value("outputFolder", "").toString().trimmed();
+	const bool hasConfiguredOutputRoot = !configuredOutputRoot.isEmpty();
+	const bool createScenarioSubfolder = settings.value("outputSubfolderPerScenario", true).toBool();
+
+	QString baseOutputRootQt;
+	if (hasConfiguredOutputRoot)
+	{
+		if (QDir::isRelativePath(configuredOutputRoot))
+			baseOutputRootQt = QDir(QCoreApplication::applicationDirPath()).absoluteFilePath(configuredOutputRoot);
+		else
+			baseOutputRootQt = QDir(configuredOutputRoot).absolutePath();
+		baseOutputRootQt = QDir::cleanPath(baseOutputRootQt);
+	}
+	else
+	{
+		QString appDataDir = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
+		if (appDataDir.isEmpty())
+			appDataDir = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+		baseOutputRootQt = QDir(appDataDir).filePath("output");
+	}
+
+	std::filesystem::path outputDir;
+	if (hasConfiguredOutputRoot)
+	{
+		if (createScenarioSubfolder)
+			outputDir = std::filesystem::path(baseOutputRootQt.toStdString()) / scenarioName;
+		else
+			outputDir = std::filesystem::path(baseOutputRootQt.toStdString());
+	}
+	else
+	{
+		outputDir = std::filesystem::path(baseOutputRootQt.toStdString()) / scenarioName;
+	}
+
+	const QString outputDirQt = QString::fromStdString(outputDir.string());
+	QDir outDir(outputDirQt);
+
+	if (promptOnExistingFiles && outDir.exists())
+	{
+		const QStringList existingCsv = outDir.entryList(QStringList() << "output_*.csv", QDir::Files);
+		if (!existingCsv.isEmpty())
+		{
+			QMessageBox msgBox(this);
+			msgBox.setIcon(QMessageBox::Warning);
+			msgBox.setWindowTitle("CSV déjà existants");
+			msgBox.setText(QString("Le dossier de sortie contient déjà %1 fichier(s) CSV.").arg(existingCsv.size()));
+			msgBox.setInformativeText(QString("Dossier : %1\n\nVoulez-vous ajouter à la suite (risque de mélanger des runs), écraser (supprimer les CSV existants), ou annuler ?")
+				.arg(outputDirQt));
+			QPushButton* appendBtn = msgBox.addButton("Ajouter", QMessageBox::AcceptRole);
+			QPushButton* overwriteBtn = msgBox.addButton("Écraser", QMessageBox::DestructiveRole);
+			QPushButton* cancelBtn = msgBox.addButton("Annuler", QMessageBox::RejectRole);
+			msgBox.setDefaultButton(cancelBtn);
+			msgBox.exec();
+
+			if (msgBox.clickedButton() == cancelBtn)
+				return false;
+			if (msgBox.clickedButton() == overwriteBtn)
+			{
+				bool ok = true;
+				for (const QString& f : existingCsv)
+					ok = ok && outDir.remove(f);
+				if (!ok)
+				{
+					QMessageBox::critical(this, "Erreur", "Impossible de supprimer tous les CSV existants dans le dossier de sortie.");
+					return false;
+				}
+			}
+			(void)appendBtn;
+		}
+	}
+
+	std::error_code ec;
+	std::filesystem::create_directories(outputDir, ec);
+	if (ec)
+	{
+		QMessageBox::critical(this, "Erreur",
+			QString("Impossible de créer le dossier de sortie CSV : %1\n%2")
+				.arg(outputDirQt)
+				.arg(QString::fromStdString(ec.message())));
+		return false;
+	}
+
+	fprintf(stderr, "CSV Output enabled. Path: %s\n", outputDir.string().c_str());
+	fflush(stderr);
+
+	simulator->StartCSVOutput(outputDir.string(), true);
+	simulator->WriteCurrentStateToCSV();
+	return true;
 }
 
 void UMANSOpenGLWidget::applyDefaultPolicy()
@@ -608,16 +723,8 @@ void UMANSOpenGLWidget::ToggleCSVOutput()
 	writeCSVOutput = !writeCSVOutput;
 	if (writeCSVOutput)
 	{
-		const auto& scenarioName = getScenarioNameFromFullPath(simulator->GetScenarioFilename());
-		// Use current working directory for output path
-		std::string outputPath = std::filesystem::current_path().string() + "/output/" + scenarioName + "/";
-		
-		// Create the directory if it doesn't exist
-		std::filesystem::create_directories(outputPath);
-		
-		fprintf(stderr, "CSV Output enabled. Path: %s\n", outputPath.c_str());
-		fflush(stderr);
-		simulator->StartCSVOutput(outputPath, true); // true = write output continuously
+		if (!startCSVOutputForCurrentScenario(true))
+			writeCSVOutput = false;
 	}
 	else
 	{

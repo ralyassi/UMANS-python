@@ -5,6 +5,8 @@
 #include <core/agent.h>
 #include <test/unit/test_helpers.h>
 
+#include <memory>
+
 using namespace std;
 
 TEST(RandomFunctionTest, GetName) {
@@ -13,18 +15,16 @@ TEST(RandomFunctionTest, GetName) {
 
 TEST(RandomFunctionTest, FactoryCreation) {
     CostFunctionFactory::RegisterAllCostFunctions();
-    auto costFunc = CostFunctionFactory::CreateCostFunction("RandomFunction");
-    ASSERT_NE(costFunc, nullptr);
-    delete costFunc;
+    std::unique_ptr<CostFunction> costFunc(CostFunctionFactory::CreateCostFunction("RandomFunction"));
+    ASSERT_NE(costFunc.get(), nullptr);
 }
 
 TEST(RandomFunctionTest, ParseParameters) {
     CostFunctionFactory::RegisterAllCostFunctions();
-    auto costFunc = CostFunctionFactory::CreateCostFunction("RandomFunction");
+    std::unique_ptr<CostFunction> costFunc(CostFunctionFactory::CreateCostFunction("RandomFunction"));
     
     tinyxml2::XMLDocument doc;
     auto element = doc.NewElement("CostFunction");
     
     EXPECT_NO_THROW(costFunc->parseParameters(element));
-    delete costFunc;
 }

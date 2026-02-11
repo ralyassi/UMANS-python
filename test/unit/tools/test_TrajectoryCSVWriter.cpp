@@ -7,7 +7,7 @@
 
 TEST(TrajectoryCSVWriterTest, WritesCsvOnFlush)
 {
-	const std::string outDir = "umans_csv_test";
+	const std::filesystem::path outDir = "umans_csv_test";
 	std::filesystem::remove_all(outDir);
 
 	TrajectoryCSVWriter writer(false);
@@ -18,7 +18,7 @@ TEST(TrajectoryCSVWriterTest, WritesCsvOnFlush)
 	writer.AppendAgentData(data);
 	ASSERT_TRUE(writer.Flush());
 
-	const std::filesystem::path filePath = std::filesystem::path(outDir) / "output_1.csv";
+	const std::filesystem::path filePath = outDir / "output_1.csv";
 	ASSERT_TRUE(std::filesystem::exists(filePath));
 
 	std::ifstream in(filePath);
@@ -34,7 +34,7 @@ TEST(TrajectoryCSVWriterTest, WritesCsvOnFlush)
 
 TEST(TrajectoryCSVWriterTest, WritesCsvWhenFlushImmediately)
 {
-	const std::string outDir = "umans_csv_test_immediate";
+	const std::filesystem::path outDir = "umans_csv_test_immediate";
 	std::filesystem::remove_all(outDir);
 
 	TrajectoryCSVWriter writer(true);
@@ -44,7 +44,7 @@ TEST(TrajectoryCSVWriterTest, WritesCsvWhenFlushImmediately)
 	data[2] = TrajectoryPoint(1.0, Vector2D(3.0f, 4.0f), Vector2D(1.0f, 0.0f));
 	writer.AppendAgentData(data);
 
-	const std::filesystem::path filePath = std::filesystem::path(outDir) / "output_2.csv";
+	const std::filesystem::path filePath = outDir / "output_2.csv";
 	ASSERT_TRUE(std::filesystem::exists(filePath));
 
 	std::filesystem::remove_all(outDir);

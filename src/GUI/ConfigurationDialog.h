@@ -70,6 +70,7 @@ private:
     QSpinBox* spinThreads;
     QDoubleSpinBox* spinTimeStep;
     QCheckBox* checkAutoSave;
+    QCheckBox* checkScenarioSubfolder;
     QLineEdit* editOutputFolder;
     QPushButton* btnBrowseFolder;
     QComboBox* comboOutputFormat;
@@ -81,6 +82,7 @@ private:
     static constexpr int DEFAULT_THREADS = 1;
     static constexpr double DEFAULT_TIMESTEP = 0.1;
     static constexpr bool DEFAULT_AUTOSAVE = false;
+    static constexpr bool DEFAULT_SCENARIO_SUBFOLDER = true;
 };
 
 #endif // CONFIGURATIONDIALOG_H

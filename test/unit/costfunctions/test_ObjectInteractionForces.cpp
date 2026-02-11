@@ -5,6 +5,8 @@
 #include <core/agent.h>
 #include <test/unit/test_helpers.h>
 
+#include <memory>
+
 using namespace std;
 
 TEST(ObjectInteractionForcesTest, GetName) {
@@ -13,18 +15,19 @@ TEST(ObjectInteractionForcesTest, GetName) {
 
 TEST(ObjectInteractionForcesTest, FactoryCreation) {
     CostFunctionFactory::RegisterAllCostFunctions();
-    auto costFunc = CostFunctionFactory::CreateCostFunction("ObjectInteractionForces");
+    std::unique_ptr<CostFunction> costFunc(
+        CostFunctionFactory::CreateCostFunction("ObjectInteractionForces"));
     ASSERT_NE(costFunc, nullptr);
-    delete costFunc;
 }
 
 TEST(ObjectInteractionForcesTest, ParseParameters) {
     CostFunctionFactory::RegisterAllCostFunctions();
-    auto costFunc = CostFunctionFactory::CreateCostFunction("ObjectInteractionForces");
+    std::unique_ptr<CostFunction> costFunc(
+        CostFunctionFactory::CreateCostFunction("ObjectInteractionForces"));
     
     tinyxml2::XMLDocument doc;
     auto element = doc.NewElement("CostFunction");
     
+    ASSERT_NE(costFunc, nullptr);
     EXPECT_NO_THROW(costFunc->parseParameters(element));
-    delete costFunc;
 }
