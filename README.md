@@ -84,6 +84,34 @@ Open the project Visual Studio projet, compile it, and you should be ready to go
 
 A brief [guide](./doc/UMANS_Installation_WithGUI.pdf) to install UMANS with the visual GUI based on Qt is available in the doc folder. CMake and Visual Studio are needed before following the described steps. The specific version of Qt to download, as well as the steps to generate the VS project from CMake are detailed in the document. 
 
+
+# Lancer la couverture de code (Linux)
+# 1. Nettoyer et reconfigurer avec l'option COVERAGE
+rm -rf CMakeCache.txt CMakeFiles/
+cmake -DCMAKE_BUILD_TYPE=Debug -DCOVERAGE=ON .
+
+# 2. Recompiler avec les flags de couverture
+make clean
+make -j$(nproc)
+
+# 3. Exécuter les tests pour générer les données de couverture
+./bin/UMANS-Tests
+
+# 4. Installer lcov et genhtml si nécessaire (sur macOS)
+brew install lcov
+
+# 5. Capturer les données de couverture
+lcov --capture --directory . --output-file coverage.info
+
+# 6. Filtrer les fichiers externes (système, dépendances, tests)
+lcov --remove coverage.info '/usr/*' '*/_deps/*' '*/test/*' --output-file coverage.info
+
+# 7. Générer le rapport HTML
+genhtml coverage.info --output-directory coverage_report
+
+# 8. Ouvrir le rapport
+open coverage_report/index.html
+
 # Third-party code / licenses
 
 UMANS relies on the following third-party code:
