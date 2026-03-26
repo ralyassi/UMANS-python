@@ -1,6 +1,6 @@
 /* UMANS: Unified Microscopic Agent Navigation Simulator
 ** MIT License
-** Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettré
+** Copyright (C) 2018-2020  Centre Inria de l'UniversitÃ© de Rennes - Rainbow - Julien Pettrï¿½
 **
 ** Permission is hereby granted, free of charge, to any person obtaining
 ** a copy of this software and associated documentation files (the
@@ -27,10 +27,46 @@
 */
 
 #include "UMANSQtGuiApplication.h"
+#include "ConfigurationDialog.h"
 
 UMANSQtGuiApplication::UMANSQtGuiApplication(QWidget *parent)
 	: QWidget(parent)
 {
 	ui.setupUi(this);
 	simulationView = ui.SimulationView;
+	if (simulationView != nullptr)
+		simulationView->SetMainApplication(this);
+	// Ensure playback buttons are disabled until a scenario is loaded
+	if (ui.Button_Play != nullptr)
+		ui.Button_Play->setEnabled(false);
+	if (ui.Button_Pause != nullptr)
+		ui.Button_Pause->setEnabled(false);
+}
+
+void UMANSQtGuiApplication::LoadScenario(const QString& scenarioFilename)
+{
+	if (simulationView == nullptr)
+		return;
+
+	simulationView->LoadScenario(scenarioFilename);
+}
+
+void UMANSQtGuiApplication::OpenConfigurationDialog()
+{
+	ConfigurationDialog dialog(this);
+	
+	// Show the dialog and check if user clicked OK
+	if (dialog.exec() == QDialog::Accepted)
+	{
+		// Refresh the visualization if cost function is being displayed
+		// The RefreshVisualization method will check if it's safe to update
+		if (simulationView != nullptr)
+		{
+			simulationView->RefreshVisualization();
+			// Apply the new default policy to all loaded agents
+			simulationView->ApplyPolicyToAgents();
+			// Reset and redraw the display
+			simulationView->update();
+		}
+	}
 }

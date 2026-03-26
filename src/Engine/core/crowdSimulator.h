@@ -1,6 +1,6 @@
 /* UMANS: Unified Microscopic Agent Navigation Simulator
 ** MIT License
-** Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettré
+** Copyright (C) 2018-2020  Centre Inria de l'Université de Rennes - Rainbow - Julien Pettré
 **
 ** Permission is hereby granted, free of charge, to any person obtaining
 ** a copy of this software and associated documentation files (the
@@ -41,6 +41,26 @@ class CrowdSimulator
 {
 private:
 
+  /// <summary>Structure to hold default properties for a group of agents.</summary>
+  struct AgentGroup
+  {
+    std::string id;
+    
+    // Optional group properties - empty strings/negative values mean "not set"
+    std::string startingAreaID;
+    std::string targetAreaID;
+    int policyID = -1;
+    
+    // Agent settings with default values
+    float radius = -1.0f;
+    float preferredSpeed = -1.0f;
+    float maxSpeed = -1.0f;
+    float maxAcceleration = -1.0f;
+    
+    Color color = Color(0, 0, 0); // Black means "not set"
+    bool hasColor = false;
+  };
+
   /// <summary>The world in which the simulation takes place.</summary>
   std::unique_ptr<WorldBase> world_;
 
@@ -54,6 +74,9 @@ private:
   /// <summary>A list containing all navigation policies, ordered by ID.
   /// Each agent uses one of these policies for its navigation.</summary>
   std::map<int, Policy*> policies_;
+
+  /// <summary>A map of agent groups, ordered by group ID string.</summary>
+  std::map<std::string, AgentGroup> groups_;
 
   std::string scenarioFilename_;
 
@@ -83,6 +106,10 @@ public:
   /// <param name="nrSteps">The number of simulation steps to run; should be at least 1, otherwise nothing happens.</param>
   void RunSimulationSteps(int nrSteps=1);
 
+  /// <summary>Writes the current state of all agents to the CSV output (if enabled).</summary>
+  /// <remarks>This method can be used to write the initial state (step 0) before running the simulation.</remarks>
+  void WriteCurrentStateToCSV();
+
   /// <summary>Runs the crowd simulation for the number of iterations specified in the previously loaded config file.</summary>
   /// <remarks>If the config file does not specify a number of iterations, then this method will do nothing.</remarks>
   /// <param name="showProgressBar">Whether or not to print a progress bar in the console.</param>
@@ -103,6 +130,11 @@ public:
   /// <returns>A pointer to the Policy stored under the given ID, or nullptr if no such Policy exists.</returns>
   Policy* GetPolicy(int id);
 
+  /// <summary>Loads a policy from a Policies XML file and stores it with a unique ID.</summary>
+  /// <param name="filename">Path to a Policies XML file containing at least one Policy element.</param>
+  /// <returns>The loaded Policy pointer, or nullptr on failure.</returns>
+  Policy* LoadPolicyFromFile(const std::string& filename);
+
   inline bool HasPolicies() const { return !policies_.empty(); }
 
 private:
@@ -114,6 +146,10 @@ private:
 	bool FromConfigFile_loadPoliciesBlock(const tinyxml2::XMLElement* policiesBlock);
 	bool FromConfigFile_loadSinglePolicy(const tinyxml2::XMLElement* policyElement);
 
+	bool FromConfigFile_loadGroupsBlock_ExternallyOrNot(const tinyxml2::XMLElement* groupsBlock, const std::string& fileFolder);
+	bool FromConfigFile_loadGroupsBlock(const tinyxml2::XMLElement* groupsBlock);
+	bool FromConfigFile_loadSingleGroup(const tinyxml2::XMLElement* groupElement);
+
 	bool FromConfigFile_loadAgentsBlock_ExternallyOrNot(const tinyxml2::XMLElement* agentsBlock, const std::string& fileFolder);
 	bool FromConfigFile_loadAgentsBlock(const tinyxml2::XMLElement* agentsBlock);
 	bool FromConfigFile_loadSingleAgent(const tinyxml2::XMLElement* agentElement);
@@ -121,6 +157,10 @@ private:
 	bool FromConfigFile_loadObstaclesBlock_ExternallyOrNot(const tinyxml2::XMLElement* obstaclesBlock, const std::string& fileFolder);
 	bool FromConfigFile_loadObstaclesBlock(const tinyxml2::XMLElement* obstaclesBlock);
 	bool FromConfigFile_loadSingleObstacle(const tinyxml2::XMLElement* obstacleElement);
+
+	bool FromConfigFile_loadAreasBlock_ExternallyOrNot(const tinyxml2::XMLElement* targetAreasBlock, const std::string& fileFolder);
+	bool FromConfigFile_loadAreasBlock(const tinyxml2::XMLElement* targetAreasBlock);
+	bool FromConfigFile_loadSingleArea(const tinyxml2::XMLElement* targetAreaElement);
 };
 
 #endif

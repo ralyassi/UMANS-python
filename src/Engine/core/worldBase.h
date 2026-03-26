@@ -1,6 +1,6 @@
 /* UMANS: Unified Microscopic Agent Navigation Simulator
 ** MIT License
-** Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettré
+** Copyright (C) 2018-2020  Centre Inria de l'Université de Rennes - Rainbow - Julien Pettré
 **
 ** Permission is hereby granted, free of charge, to any person obtaining
 ** a copy of this software and associated documentation files (the
@@ -34,6 +34,7 @@
 #include <core/AgentKDTree.h>
 
 #include <queue>
+#include <map>
 #include <unordered_map>
 typedef std::unordered_map<size_t, size_t> AgentIDMap;
 
@@ -121,6 +122,13 @@ protected:
 
 	std::vector<Polygon2D> obstacles_;
 
+	/// <summary>A list of target areas (polygons) where agents can be directed.</summary>
+	/// <remarks>Areas can be used for various purposes (spawn zones, target zones, etc.) and have explicit string IDs stored in areaIDMap_.</remarks>
+	std::vector<Polygon2D> areas_;
+
+	/// <summary>A map from area ID (string) to its index in the areas_ vector.</summary>
+	std::map<std::string, size_t> areaIDMap_;
+
 	/// <summary>A list containing all agents that are currently in the crowd.</summary>
 	std::vector<Agent*> agents_;
 
@@ -147,6 +155,16 @@ public:
 	/// <summary>Returns the list of obstacles.</summary>
 	/// <returns>A non-mutable reference to the list of Polygon2D objects, each representing one obstacle in the world.</returns>
 	inline const std::vector<Polygon2D>& GetObstacles() const { return obstacles_; }
+
+	/// <summary>Returns the list of target areas.</summary>
+	/// <returns>A non-mutable reference to the list of Polygon2D objects, each representing one area in the world.</returns>
+	inline const std::vector<Polygon2D>& GetAreas() const { return areas_; }
+	inline size_t GetNumberOfAreas() const { return areas_.size(); }
+
+	/// <summary>Returns a specific area by ID.</summary>
+	/// <param name="id">The ID (index) of the area.</param>
+	/// <returns>A non-mutable pointer to the Polygon2D representing the area, or nullptr if the ID is invalid.</returns>
+	const Polygon2D* GetArea(size_t id) const;
 
 	/// <summary>Returns the current simulation time (in seconds).</summary>
 	/// <returns>The time (in seconds) that has been simulated since the simulation started.</returns>
@@ -228,6 +246,28 @@ public:
 	/// <summary>Adds an obstacle with the given vertices to the world.</summary>
 	/// <param name="points">A sequence of 2D points defining the obstacle's boundary vertices.</param>
 	virtual void AddObstacle(const std::vector<Vector2D>& points);
+
+	/// <summary>Adds an area with the given vertices to the world.</summary>
+	/// <remarks>Areas are indexed sequentially; the ID of an area is its index in the list.</remarks>
+	/// <param name="points">A sequence of 2D points defining the area's boundary vertices.</param>
+	/// <returns>The ID of the newly created area (its index in the areas_ list).</returns>
+	size_t AddArea(const std::vector<Vector2D>& points);
+
+	/// <summary>Adds an area with the given ID and vertices to the world.</summary>
+	/// <param name="id">A unique string identifier for this area.</param>
+	/// <param name="points">A sequence of 2D points defining the area's boundary vertices.</param>
+	/// <returns>The index of the newly created area, or std::numeric_limits<size_t>::max() if the ID already exists.</returns>
+	size_t AddArea(const std::string& id, const std::vector<Vector2D>& points);
+
+	/// <summary>Gets an area by its string ID.</summary>
+	/// <param name="id">The string identifier of the area.</param>
+	/// <returns>A non-mutable pointer to the Polygon2D, or nullptr if the ID does not exist.</returns>
+	const Polygon2D* GetAreaByID(const std::string& id) const;
+
+	/// <summary>Gets the string ID of an area by its index.</summary>
+	/// <param name="index">The index of the area in the vector.</param>
+	/// <returns>The string ID, or empty string if index is invalid.</returns>
+	std::string GetAreaID(size_t index) const;
 
 	/// <summary>Cleans up this WorldBase object for removal.</summary>
 	virtual ~WorldBase();

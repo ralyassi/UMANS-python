@@ -1,6 +1,6 @@
 /* UMANS: Unified Microscopic Agent Navigation Simulator
 ** MIT License
-** Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettré
+** Copyright (C) 2018-2020  Centre Inria de l'UniversitÃ© de Rennes - Rainbow - Julien Pettrï¿½
 **
 ** Permission is hereby granted, free of charge, to any person obtaining
 ** a copy of this software and associated documentation files (the
@@ -28,15 +28,22 @@
 
 #include <core/worldBase.h>
 #include <omp.h>
+#include <iostream>
+#include <algorithm>
+#include <cctype>
 
 using namespace nanoflann;
 using namespace std;
 
 WorldBase::Type WorldBase::StringToWorldType(const std::string& type)
 {
-	if (type == "Infinite")
+	// Convert to lowercase for case-insensitive comparison
+	std::string lowerType = type;
+	std::transform(lowerType.begin(), lowerType.end(), lowerType.begin(), ::tolower);
+	
+	if (lowerType == "infinite")
 		return Type::INFINITE_WORLD;
-	else if (type == "Toric")
+	else if (lowerType == "toric")
 		return Type::TORIC_WORLD;
 	else
 		return Type::UNKNOWN_WORLD_TYPE;
@@ -60,10 +67,15 @@ void WorldBase::computeNeighboringAgents_Flat(const Vector2D& position, float se
 	// get the IDs of neighbors
 	const auto& agentIDs = agentKDTree->FindAllAgentsInRange(position, search_radius, queryingAgent);
 
-	// convert them to agent pointers
-	result.resize(agentIDs.size());
+	// convert them to agent pointers, filtering out null pointers
+	result.clear();
+	result.reserve(agentIDs.size());
 	for (int i = 0; i < agentIDs.size(); ++i)
-		result[i] = GetAgent_const(agentIDs[i]);
+	{
+		const Agent* agent = GetAgent_const(agentIDs[i]);
+		if (agent != nullptr)
+			result.push_back(agent);
+	}
 }
 
 void WorldBase::computeNeighboringObstacles_Flat(const Vector2D& position, float search_radius, std::vector<LineSegment2D>& result) const
@@ -108,7 +120,7 @@ void WorldBase::DoStep()
 	// 3. compute a preferred velocity for each agent
 #pragma omp parallel for
 	for (int i = 0; i < n; ++i)
-		agents_[i]->ComputePreferredVelocity();
+		agents_[i]->ComputePreferredVelocity(this);
 
 	// 4. perform local navigation for each agent, to compute an acceleration vector for them
 #pragma omp parallel for
@@ -246,6 +258,66 @@ void WorldBase::removeAgentAtListIndex(size_t index)
 void WorldBase::AddObstacle(const std::vector<Vector2D>& points)
 {
 	obstacles_.push_back(Polygon2D(points));
+}
+
+size_t WorldBase::AddArea(const std::vector<Vector2D>& points)
+{
+	areas_.push_back(Polygon2D(points));
+	return areas_.size() - 1;
+}
+
+const Polygon2D* WorldBase::GetArea(size_t id) const
+{
+	if (id >= areas_.size())
+		return nullptr;
+	return &areas_[id];
+}
+
+size_t WorldBase::AddArea(const std::string& id, const std::vector<Vector2D>& points)
+{
+	// Check if ID already exists
+	if (areaIDMap_.find(id) != areaIDMap_.end())
+	{
+		std::cerr << "Error: Area ID '" << id << "' already exists." << std::endl;
+		return std::numeric_limits<size_t>::max();
+	}
+
+	// Add the area
+	areas_.push_back(Polygon2D(points));
+	size_t index = areas_.size() - 1;
+	
+	// Register the ID
+	areaIDMap_[id] = index;
+	
+	return index;
+}
+
+const Polygon2D* WorldBase::GetAreaByID(const std::string& id) const
+{
+	auto it = areaIDMap_.find(id);
+	if (it == areaIDMap_.end())
+		return nullptr;
+	
+	size_t index = it->second;
+	if (index >= areas_.size())
+		return nullptr;
+	
+	return &areas_[index];
+}
+
+std::string WorldBase::GetAreaID(size_t index) const
+{
+	if (index >= areas_.size())
+		return "";
+	
+	// Find the ID that maps to this index
+	for (const auto& pair : areaIDMap_)
+	{
+		if (pair.second == index)
+			return pair.first;
+	}
+	
+	return "";
 }
 
 WorldBase::~WorldBase()

@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<Groups>
+	<!-- Civilian group: smaller, slower agents -->
+	<Group id="civilians" 
+	       startingArea="civilian_spawn" 
+	       targetArea="civilian_exit"
+	       policyID="0"
+	       radius="0.24"
+	       pref_speed="1.3"
+	       max_speed="1.6"
+	       max_acceleration="5.0"/>
+	
+	<!-- Security group: larger, faster agents -->
+	<Group id="security" 
+	       startingArea="security_spawn" 
+	       targetArea="security_patrol"
+	       policyID="0"
+	       radius="0.28"
+	       pref_speed="1.8"
+	       max_speed="2.2"
+	       max_acceleration="6.0"/>
+</Groups>

@@ -1,6 +1,6 @@
 /* UMANS: Unified Microscopic Agent Navigation Simulator
 ** MIT License
-** Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettré
+** Copyright (C) 2018-2020  Centre Inria de l'UniversitÃ© de Rennes - Rainbow - Julien Pettrï¿½
 **
 ** Permission is hereby granted, free of charge, to any person obtaining
 ** a copy of this software and associated documentation files (the
@@ -31,9 +31,14 @@
 
 #include <QOpenGLWidget>
 #include <QOpenGLShaderProgram>
+#include <QPoint>
+#include <QString>
 
 #include "VisualizationData.h"
 #include <core/crowdSimulator.h>
+
+#include <unordered_map>
+#include <limits>
 
 class UMANSQtGuiApplication;
 
@@ -47,12 +52,14 @@ class UMANSOpenGLWidget : public QOpenGLWidget
 public:
 	UMANSOpenGLWidget(QWidget *parent = nullptr);
 	~UMANSOpenGLWidget();
+	void SetMainApplication(UMANSQtGuiApplication* application);
 
 public slots:
 	void PlaySimulation();
 	void PauseSimulation();
 	void ResetSimulation();
 	void SetPlaybackMultiplier(int value);
+	void LoadScenario(const QString& scenarioFilename);
 	void OpenScenarioFileDialog();
 	void ToggleCSVOutput();
 	void ZoomToFit();
@@ -60,6 +67,8 @@ public slots:
 	void ToggleShowCostFunction();
 	void ToggleScreenshots();
 	void MakeScreenshot();
+	void RefreshVisualization();
+	void ApplyPolicyToAgents();
 
 private slots:
 	void updateSimulation();
@@ -81,6 +90,8 @@ private:
 	void showErrorMessage(const std::string& title, const std::string& details) const;
 	void startNewSimulation(const std::string& scenarioFilename);
 	void resetVisualization(bool deleteCurrentVisualization);
+	void applyDefaultPolicy();
+	bool startCSVOutputForCurrentScenario(bool promptOnExistingFiles);
 
 	Vector2D screenToWorld(const QPoint& screenPoint) const;
 	QSizeF getScreenToWorldScale() const;
@@ -101,6 +112,7 @@ private:
 	void updateSimulationTimerText();
 	void setActiveAgent(Agent* agent);
 	void checkActiveAgent();
+	void showAgentContextMenu(const QPoint& globalPos);
 
 
 private:
@@ -115,6 +127,9 @@ private:
 	CrowdSimulator* simulator;
 	Agent* activeAgent;
 	size_t activeAgentID;
+	bool moveAgentMode = false;
+	size_t moveAgentID = std::numeric_limits<size_t>::max();
+	std::unordered_map<std::string, Policy*> policyCache_;
 
 	std::vector<std::string> settingsFiles;
 
@@ -126,6 +141,8 @@ private:
 	bool makeScreenshotsPerFrame;
 	bool writeCSVOutput;
 	bool showCostFunction;
+	bool glInitialized = false;
+	QString pendingScenario;
 
 	/// <summary>The part of the world that is currently being shown in the OpenGL widget.</summary>
 	QRectF viewBounds;
@@ -135,6 +152,10 @@ private:
 
 	/// <summary>The last screen position of the mouse.</summary>
 	QPoint m_lastPos;
+	bool mousePressConsumed = false;
+	
+	/// <summary>Track if Shift is currently pressed.</summary>
+	bool shiftPressed = false;
 
 	int matrixLocationInShader;
 	

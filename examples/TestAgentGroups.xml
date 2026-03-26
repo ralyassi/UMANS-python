@@ -1,0 +1,64 @@
+<?xml version="1.0"?>
+<Simulation delta_time="0.1" end_time="60">
+
+	<Policies file="policies/RVO.xml" />
+
+	<World type="infinite">
+
+		<!-- Load areas from external file -->
+		<Areas file="areas/test_groups_areas.xml"/>
+
+		<!-- No obstacles in this simple test -->
+		<Obstacles>
+		</Obstacles>
+
+	</World>
+
+	<!-- Load groups from external file -->
+	<Groups file="groups/test_agent_groups.xml"/>
+
+	<!-- Agents inherit properties from their groups -->
+	<Agents>
+		<!-- 10 civilian agents - all inherit from civilians group -->
+		<Agent id="0" group="civilians"> 
+			<goal type="area" area="civilian_exit" />
+			<goal type="area" area="security_patrol"/>
+			<color r="160" g="76" b="157" />
+		</Agent>
+		<Agent id="1" group="civilians"/>
+		<Agent id="2" group="civilians"/>
+		<Agent id="3" group="civilians"/>
+		<Agent id="4" group="civilians"/>
+		<Agent id="5" group="civilians"/>
+		<Agent id="6" group="civilians"/>
+		<Agent id="7" group="civilians"/>
+		<Agent id="8" group="civilians"/>
+		<Agent id="9" group="civilians"/>
+		
+		<!-- 5 security agents - inherit from security group -->
+		<Agent id="10" group="security"/>
+		<Agent id="11" group="security"/>
+		<Agent id="12" group="security"/>
+		<Agent id="13" group="security"/>
+		<Agent id="14" group="security"/>
+		
+		<!-- 2 civilian agents with overrides -->
+		<!-- This agent is faster than normal civilians -->
+		<Agent id="15" group="civilians" pref_speed="1.8"/>
+		
+		<!-- This agent is larger than normal civilians -->
+		<Agent id="16" group="civilians" rad="0.30"/>
+		
+		<!-- One agent without a group (must specify everything explicitly) -->
+		<Agent id="17">
+			<pos x="50" y="50"/>
+			<Policy id="0"/>
+			<goal x="50" y="90"/>
+			<rad>0.26</rad>
+			<pref_speed>1.5</pref_speed>
+			<max_speed>2.0</max_speed>
+			<max_acceleration>5.5</max_acceleration>
+		</Agent>
+	</Agents>
+
+</Simulation>

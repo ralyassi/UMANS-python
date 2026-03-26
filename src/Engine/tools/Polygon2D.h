@@ -1,6 +1,6 @@
 /* UMANS: Unified Microscopic Agent Navigation Simulator
 ** MIT License
-** Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettré
+** Copyright (C) 2018-2020  Centre Inria de l'UniversitÃ© de Rennes - Rainbow - Julien Pettrï¿½
 **
 ** Permission is hereby granted, free of charge, to any person obtaining
 ** a copy of this software and associated documentation files (the
@@ -53,6 +53,20 @@ public:
 	/// <summary>Creates and returns a triangulation of this Polygon2D. 
 	/// The triangle indices have been precomputed; this method only converts these triangles to actual objects.</summary>
 	std::vector<std::vector<Vector2D>> GetTriangles() const;
+
+	/// <summary>Computes the closest point on this polygon to the given point.</summary>
+	/// <param name="point">The point to test.</param>
+	/// <returns>The closest point on the polygon's boundary.</returns>
+	Vector2D GetClosestPoint(const Vector2D& point) const;
+
+	/// <summary>Computes the centroid (center of mass) of this polygon.</summary>
+	/// <returns>The centroid of the polygon.</returns>
+	Vector2D GetCentroid() const;
+
+	/// <summary>Tests if a point is inside this polygon.</summary>
+	/// <param name="point">The point to test.</param>
+	/// <returns>True if the point is inside the polygon, false otherwise.</returns>
+	bool ContainsPoint(const Vector2D& point) const;
 
 private:
 	void computeTriangulation();

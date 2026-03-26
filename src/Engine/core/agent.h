@@ -1,6 +1,6 @@
 /* UMANS: Unified Microscopic Agent Navigation Simulator
 ** MIT License
-** Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettré
+** Copyright (C) 2018-2020  Centre Inria de l'UniversitÃ© de Rennes - Rainbow - Julien Pettrï¿½
 **
 ** Permission is hereby granted, free of charge, to any person obtaining
 ** a copy of this software and associated documentation files (the
@@ -82,6 +82,21 @@ private:
 	Vector2D goal_; 
 	Vector2D viewing_direction_;
 	
+	/// <summary>List of sequential goals the agent must reach in order.</summary>
+	std::vector<Vector2D> goals_;
+	
+	/// <summary>Current goal index in the goals_ vector. When the agent reaches a goal, this is incremented.</summary>
+	size_t currentGoalIndex_ = 0;
+	
+	/// <summary>If this is not max value, the agent is targeting a target-area instead of a point goal.</summary>
+	size_t targetAreaID_ = std::numeric_limits<size_t>::max();
+	
+	/// <summary>List of sequential target-area IDs. When the agent reaches a target-area, this is incremented.</summary>
+	std::vector<size_t> targetAreaIDs_;
+	
+	/// <summary>Current target-area index in the targetAreaIDs_ vector.</summary>
+	size_t currentTargetAreaIndex_ = 0;
+	
 	Vector2D next_acceleration_;
 	Vector2D next_contact_forces_;
 
@@ -117,8 +132,10 @@ public:
 	/// <summary>Computes a preferred velocity for the agent.</summary>
 	/// <remarks>Because this framework only considers local navigation, 
 	/// the preferred velocity is always the vector that points straight towards the goal, 
-	/// with a length equal to the agent's preferred speed.</remarks>
-	void ComputePreferredVelocity();
+	/// with a length equal to the agent's preferred speed.
+	/// For target-area goals, computes the closest point on the target-area and navigates towards it.</remarks>
+	/// <param name="world">A reference to the world (needed for target-area goal resolution).</param>
+	void ComputePreferredVelocity(WorldBase* world);
 
 	/// <summary>Uses this agent's Policy to compute a new acceleration vector for the agent.</summary>
 	/// <remarks>The result will be stored internally in the agent.</remarks>
@@ -186,6 +203,11 @@ public:
 	/// <returns>true if the agent's current position is sufficiently close to its goal; false otherwise.</returns>
 	bool hasReachedGoal() const;
 
+	/// <summary>Checks and returns whether the agent has reached its goal position or target-area.</summary>
+	/// <param name="world">A reference to the world (needed for target-area polygon lookup).</param>
+	/// <returns>true if the agent has reached its goal; false otherwise.</returns>
+	bool hasReachedGoal(const WorldBase* world) const;
+
 	/// @}
 #pragma endregion
 
@@ -212,6 +234,21 @@ public:
 	/// <param name="goal">The new goal position of this agent.</param>
 	void setGoal(const Vector2D &goal);
 
+	/// <summary>Sets multiple sequential goals for this agent. The agent will reach them in order.</summary>
+	/// <param name="goals">A vector of goal positions to reach sequentially.</param>
+	void setGoals(const std::vector<Vector2D>& goals);
+
+	/// <summary>Adds a goal to the end of the agent's goal queue.</summary>
+	/// <param name="goal">The goal position to add.</param>
+	void addGoal(const Vector2D& goal);
+
+	/// <summary>Advances to the next goal in the sequence. Called internally when a goal is reached.</summary>
+	void advanceToNextGoal();
+
+	/// <summary>Gets the number of goals remaining (including current goal).</summary>
+	/// <returns>The number of remaining goals.</returns>
+	size_t getRemainingGoals() const;
+
 	/// <summary>Applies a new navigation policy to the agent.</summary>
 	/// <param name="policy">The new policy to apply.</param>
 	void setPolicy(Policy* policy);
@@ -219,6 +256,29 @@ public:
 	/// <summary>Sets the visualization color of this agent to the given value.</summary>
 	/// <param name="newColor">The new color to use.</param>
 	inline void setColor(const Color& newColor) { settings_.color_ = newColor; }
+
+	/// <summary>Sets the target-area ID for this agent. Use std::numeric_limits<size_t>::max() to clear target-area and use point-based goal.</summary>
+	/// <param name="targetAreaID">The ID of the target-area (index in world's target-area list).</param>
+	inline void setTargetAreaID(size_t targetAreaID) { targetAreaID_ = targetAreaID; currentTargetAreaIndex_ = 0; targetAreaIDs_.clear(); }
+
+	/// <summary>Sets multiple sequential target-area IDs for this agent. The agent will visit them in order.</summary>
+	/// <param name="targetAreaIDs">A vector of target-area IDs to visit sequentially.</param>
+	void setTargetAreaIDs(const std::vector<size_t>& targetAreaIDs);
+
+	/// <summary>Adds a target-area to the end of the agent's target-area queue.</summary>
+	/// <param name="targetAreaID">The target-area ID to add.</param>
+	void addTargetAreaID(size_t targetAreaID);
+
+	/// <summary>Advances to the next target-area in the sequence. Called internally when a target-area is reached.</summary>
+	void advanceToNextTargetArea();
+
+	/// <summary>Gets the target-area ID for this agent.</summary>
+	/// <returns>The target-area ID, or std::numeric_limits<size_t>::max() if agent uses point-based goal.</returns>
+	inline size_t getTargetAreaID() const { return targetAreaID_; }
+
+	/// <summary>Checks if this agent is targeting a target-area (instead of a point goal).</summary>
+	/// <returns>true if agent has a valid target-area ID; false if using point-based goal.</returns>
+	inline bool hasTargetArea() const { return targetAreaID_ != std::numeric_limits<size_t>::max(); }
 
 	/// @}
 #pragma endregion

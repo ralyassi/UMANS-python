@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Simulation delta_time="0.1" end_time="100">
+	<World type="toric" width="60" height="60">
+		<!-- Define areas with explicit IDs -->
+		<Areas>
+			<!-- First area (left zone) -->
+			<Area id="zone_left">
+				<Point x="5" y="15"/>
+				<Point x="15" y="15"/>
+				<Point x="15" y="25"/>
+				<Point x="5" y="25"/>
+			</Area>
+			<!-- Second area (right zone) -->
+			<Area id="zone_right">
+				<Point x="4" y="2"/>
+				<Point x="5" y="2"/>
+				<Point x="5" y="3"/>
+				<Point x="4" y="3"/>
+			</Area>
+		</Areas>
+</World>
+
+<Policies file="policies/RVO.xml" />
+
+<!-- Agents targeting areas by ID -->
+<Agents>
+		<!-- Agent going to zone_left target-area -->
+		<Agent rad="0.24" pref_speed="1.4" max_speed="1.8">
+			<pos x="10" y="10"/>
+			<goal targetArea="zone_left"/>
+			<Policy id="0"/>
+		</Agent>
+		<!-- Agent going to zone_right target-area -->
+		<Agent rad="0.24" pref_speed="1.4" max_speed="1.8">
+			<pos x="-10" y="-20"/>
+			<goal targetArea="zone_right"/>
+			<Policy id="0"/>
+		</Agent>
+		<!-- Agent with traditional point goal (for comparison) -->
+		<Agent rad="0.24" pref_speed="1.4" max_speed="1.8">
+			<pos x="5" y="0"/>
+			<goal x="10" y="10"/>
+			<Policy id="0"/>
+		</Agent>
+	</Agents>
+
+</Simulation>

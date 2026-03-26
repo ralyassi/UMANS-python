@@ -29,7 +29,7 @@ namespace version{
 		buffer 
 			<< "-----------------------------------------------------" << std::endl
 			<< "UMANS: Unified Microscopic Agent Navigation Simulator" << std::endl
-			<< "Copyright(C) 2018 - " << BUILD_DATE_YEAR << " Inria Rennes Bretagne Atlantique - VirtUS - Julien Pettre" << std::endl
+			<< "Copyright(C) 2018 - " << BUILD_DATE_YEAR << " Centre Inria de l'Université de Rennes - VirtUS - Julien Pettre" << std::endl
 			<< "-----------------------------------------------------" << std::endl;
 		
 		// This provide the git info's and script status when compiled

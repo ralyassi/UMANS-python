@@ -1,6 +1,6 @@
 /* UMANS: Unified Microscopic Agent Navigation Simulator
 ** MIT License
-** Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettré
+** Copyright (C) 2018-2020  Centre Inria de l'UniversitÃ© de Rennes - Rainbow - Julien Pettrï¿½
 **
 ** Permission is hereby granted, free of charge, to any person obtaining
 ** a copy of this software and associated documentation files (the
@@ -59,7 +59,7 @@ public:
 	virtual ~VanToll() {}
 	const static std::string GetName() { return "VanToll"; }
 
-	virtual float GetCost(const Vector2D& velocity, Agent* agent, const WorldBase * world) const;
+	float GetCost(const Vector2D& velocity, Agent* agent, const WorldBase * world) const override;
 	void parseParameters(const CostFunctionParameters & params) override;
 };
 

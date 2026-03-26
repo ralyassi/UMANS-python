@@ -1,6 +1,6 @@
 /* UMANS: Unified Microscopic Agent Navigation Simulator
 ** MIT License
-** Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettré
+** Copyright (C) 2018-2020  Centre Inria de l'Université de Rennes - Rainbow - Julien Pettré
 **
 ** Permission is hereby granted, free of charge, to any person obtaining
 ** a copy of this software and associated documentation files (the
@@ -78,8 +78,21 @@ float Policy::ComputeCostForVelocity(const Vector2D& velocity, Agent* agent, Wor
 {
 	// compute the cost for this velocity
 	float totalCost = 0;
-	for (auto& costFunction : cost_functions_)
-		totalCost += costFunction.second * costFunction.first->GetCost(velocity, agent, world);
+	const float COST_THRESHOLD = 1e6f;  // Early exit threshold for infeasible velocities
+	
+	for (auto& costFunction : cost_functions_) {
+		float cost = costFunction.first->GetCost(velocity, agent, world);
+		
+		// Early exit: if cost is already very high, no point computing further
+		if (cost >= COST_THRESHOLD)
+			return COST_THRESHOLD;
+		
+		totalCost += costFunction.second * cost;
+		
+		// Early exit: total cost already exceeds threshold
+		if (totalCost >= COST_THRESHOLD)
+			return COST_THRESHOLD;
+	}
 
 	return totalCost;
 }

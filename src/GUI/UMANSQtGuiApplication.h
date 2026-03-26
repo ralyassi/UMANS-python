@@ -1,6 +1,6 @@
 /* UMANS: Unified Microscopic Agent Navigation Simulator
 ** MIT License
-** Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettré
+** Copyright (C) 2018-2020  Centre Inria de l'UniversitÃ© de Rennes - Rainbow - Julien Pettrï¿½
 **
 ** Permission is hereby granted, free of charge, to any person obtaining
 ** a copy of this software and associated documentation files (the
@@ -30,6 +30,7 @@
 #define UMANSQTGUIAPPLICATION_H
 
 #include <QtWidgets/QWidget>
+#include <QString>
 #include "ui_UMANSQtGuiApplication.h"
 
 class OGLWidget;
@@ -46,6 +47,10 @@ private:
 public:
 	UMANSQtGuiApplication(QWidget *parent = Q_NULLPTR);
 	inline Ui::Application& GetUI() { return ui; }
+	void LoadScenario(const QString& scenarioFilename);
+
+public slots:
+	void OpenConfigurationDialog();
 };
 
 #endif //UMANSQTGUIAPPLICATION_H

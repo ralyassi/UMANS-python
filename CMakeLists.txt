@@ -1,6 +1,6 @@
 # UMANS: Unified Microscopic Agent Navigation Simulator
 # MIT License
-# Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettré
+# Copyright (C) 2018-2020  Centre Inria de l'Université de Rennes - Rainbow - Julien Pettré
 # 
 # Permission is hereby granted, free of charge, to any person obtaining
 # a copy of this software and associated documentation files (the
@@ -25,11 +25,46 @@
 # Website: https://project.inria.fr/crowdscience/
 # See the file AUTHORS.md for a list of all contributors.
 
-cmake_minimum_required( VERSION 3.10 )
+cmake_minimum_required( VERSION 3.16 )
 project( UMANS )
 set (CMAKE_CXX_STANDARD 17)
 
-#set(EXECUTABLE_OUTPUT_PATH bin/${CMAKE_BUILD_TYPE})
+# Suppress OpenGL deprecation warnings on macOS
+add_compile_definitions(GL_SILENCE_DEPRECATION)
+
+# === Enable testing
+option(UMANS_BUILD_TESTS "Build unit tests with Google Test" ON)
+if(UMANS_BUILD_TESTS)
+	enable_testing()
+	include(FetchContent)
+	FetchContent_Declare(
+		googletest
+		GIT_REPOSITORY https://github.com/google/googletest.git
+		GIT_TAG v1.14.0
+	)
+	# For Windows: Prevent overriding the parent project's compiler/linker settings
+	set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+	FetchContent_MakeAvailable(googletest)
+endif()
+
+# Coverage support
+option(COVERAGE "Enable code coverage reporting" OFF)
+if(COVERAGE)
+	if(CMAKE_COMPILER_IS_GNUCXX)
+		add_compile_options(--coverage)
+		set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} --coverage")
+		set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} --coverage")
+	elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+		add_compile_options(-fprofile-instr-generate -fcoverage-mapping)
+		set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -fprofile-instr-generate")
+		set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -fprofile-instr-generate")
+	endif()
+endif()
+
+# Output directories
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
+set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 
 file( GLOB_RECURSE src_All src/*)
 file( GLOB_RECURSE src_Engine src/Engine/* src/3rd-party/* )
@@ -48,7 +83,7 @@ option(UMANS_USE_GUI_APPLICATION "Include a GUI demo application (which relies o
 ## Extra info here : http://xit0.org/2013/04/cmake-use-git-branch-and-commit-details-in-project/
 
 # Add Include/CMakeList.txt whom generate the git version label
-add_subdirectory(${CMAKE_SOURCE_DIR}/src/Include/)
+add_subdirectory(${CMAKE_SOURCE_DIR}/src/include/)
 
 # Add header
 include_directories(${CMAKE_BINARY_DIR}/generated)
@@ -60,6 +95,23 @@ option(UMANS_USE_MULTITHREADING "Allow the program to use multiple parallel thre
 if (UMANS_USE_MULTITHREADING)
 	if (MSVC)
 	  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /MP /openmp")
+	elseif (APPLE)
+	  # macOS with Homebrew libomp
+	  if(EXISTS /opt/homebrew/opt/libomp)
+		include_directories(/opt/homebrew/opt/libomp/include)
+		link_directories(/opt/homebrew/opt/libomp/lib)
+		set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Xpreprocessor -fopenmp")
+		set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -lomp")
+		set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -lomp")
+	  elseif(EXISTS /usr/local/opt/libomp)
+		include_directories(/usr/local/opt/libomp/include)
+		link_directories(/usr/local/opt/libomp/lib)
+		set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Xpreprocessor -fopenmp")
+		set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -lomp")
+		set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -lomp")
+	  else()
+		message(WARNING "libomp not found. Install it with: brew install libomp. Multithreading will be disabled.")
+	  endif()
 	else()
 	  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fopenmp")
     endif ()
@@ -68,7 +120,11 @@ endif (UMANS_USE_MULTITHREADING)
 # === Linux compatibility compiler option
 
 if (NOT MSVC)
-	add_definitions(-O3 -lstdc++fs -fPIC -shared)
+	if (APPLE)
+		add_definitions(-O3 -fPIC)
+	else()
+		add_definitions(-O3 -lstdc++fs -fPIC)
+	endif()
 endif() 
 
 # === Engine project: a static library that performs the simulation
@@ -104,28 +160,84 @@ if (UMANS_USE_GUI_APPLICATION)
 	set(CMAKE_AUTORCC ON)
 	
 	# find relevant packages
-	find_package(Qt5Core REQUIRED)
-	find_package(Qt5Widgets REQUIRED)
+	find_package(Qt6Core REQUIRED)
+	find_package(Qt6Widgets REQUIRED)
+	find_package(Qt6OpenGLWidgets REQUIRED)
 	find_package(OpenGL REQUIRED)
 
 	# --- include the Qt resources, so that the application icon gets shown
 	set(UI_RESOURCES src/GUI/UMANSQtGuiApplication.qrc)
-	qt5_add_resources(UI_RESOURCES_RCC ${UI_RESOURCES})
+	qt_add_resources(UI_RESOURCES_RCC ${UI_RESOURCES})
 	
 	# --- define the project itself
 	add_executable(UMANS-GUI src/GUI/main.cpp ${src_GUI} ${UI_RESOURCES_RCC} ${UI_HEADERS})
 
 	# --- the project depends on some libraries
-	target_link_libraries(UMANS-GUI Engine Qt5::Core Qt5::Widgets ${OPENGL_LIBRARIES})
+	target_link_libraries(UMANS-GUI Engine Qt6::Core Qt6::Widgets Qt6::OpenGLWidgets ${OPENGL_LIBRARIES})
 
 	# --- post-build command: copy the required Qt DLLs, to prevent runtime errors
 	add_custom_command(TARGET UMANS-GUI POST_BUILD
-		COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:Qt5::Core> $<TARGET_FILE_DIR:UMANS-GUI>
-		COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:Qt5::Gui> $<TARGET_FILE_DIR:UMANS-GUI>
-		COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:Qt5::Widgets> $<TARGET_FILE_DIR:UMANS-GUI>
+		COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:Qt6::Core> $<TARGET_FILE_DIR:UMANS-GUI>
+		COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:Qt6::Gui> $<TARGET_FILE_DIR:UMANS-GUI>
+		COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:Qt6::Widgets> $<TARGET_FILE_DIR:UMANS-GUI>
 		)
 
 endif (UMANS_USE_GUI_APPLICATION)
+
+# === Test executable
+
+add_executable(UMANS-TestLocalSearch test/TestLocalSearch.cpp)
+target_link_libraries(UMANS-TestLocalSearch Engine)
+
+# === Benchmark executable
+
+add_executable(UMANS-Benchmark benchmark_runner.cpp)
+target_link_libraries(UMANS-Benchmark Engine)
+
+# === Google Test Suite
+
+if(UMANS_BUILD_TESTS)
+	# Unit tests
+	add_executable(UMANS-Tests
+		test/unit/tools/test_Vector2D.cpp
+		test/unit/tools/test_HelperFunctions.cpp
+		test/unit/tools/test_LocalSearch.cpp
+		test/unit/tools/test_Polygon2D.cpp
+		test/unit/tools/test_TrajectoryCSVWriter.cpp
+		test/unit/tools/test_Matrix.cpp
+		test/unit/core/test_AgentKDTree.cpp
+		test/unit/core/test_Agent.cpp
+		test/unit/core/test_Policy.cpp
+		test/unit/core/test_PolicyFactoryXml.cpp
+		test/unit/core/test_CostFunction.cpp
+		test/unit/core/test_CostFunctionParameters.cpp
+		test/unit/core/test_WorldToric.cpp
+		test/unit/core/test_WorldBase.cpp
+		test/unit/core/test_WorldInfinite.cpp
+		test/unit/costfunctions/test_ORCA.cpp
+		test/unit/costfunctions/test_RVO.cpp
+		test/unit/costfunctions/test_SocialForcesAvoidance.cpp
+		test/unit/costfunctions/test_Moussaid.cpp
+		test/unit/costfunctions/test_Karamouzas.cpp
+		test/unit/costfunctions/test_PowerLaw.cpp
+		test/unit/costfunctions/test_FOEAvoidance.cpp
+		test/unit/costfunctions/test_GenericCost.cpp
+		test/unit/costfunctions/test_GoalReachingForce.cpp
+		test/unit/costfunctions/test_PLEdestrians.cpp
+		test/unit/costfunctions/test_Paris.cpp
+		test/unit/costfunctions/test_RandomFunction.cpp
+		test/unit/costfunctions/test_TtcaDca.cpp
+		test/unit/costfunctions/test_VanToll.cpp
+	)
+	
+	target_link_libraries(UMANS-Tests
+		Engine
+		GTest::gtest_main
+	)
+	
+	include(GoogleTest)
+	gtest_discover_tests(UMANS-Tests)
+endif()
 
 # === Clean up the project's directory structure
 

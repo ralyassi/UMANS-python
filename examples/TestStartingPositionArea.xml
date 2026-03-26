@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Simulation delta_time="0.1" end_time="100">
+	<World type="toric" width="60" height="60">
+		<!-- Define areas that can be used for both starting positions and target areas -->
+		<Areas>
+			<!-- Spawn zone (left side) -->
+			<Area id="spawn_zone">
+				<Point x="5" y="15"/>
+				<Point x="15" y="15"/>
+				<Point x="15" y="25"/>
+				<Point x="5" y="25"/>
+			</Area>
+			<!-- Target zone (right side) -->
+			<Area id="target_zone">
+				<Point x="2" y="1"/>
+				<Point x="5" y="1"/>
+				<Point x="5" y="3"/>
+				<Point x="2" y="3"/>
+			</Area>
+		</Areas>
+	</World>
+
+	<Policies file="policies/RVO.xml" />
+
+	<!-- Agents spawning in the spawn_zone area and going to target_zone -->
+	<Agents>
+		<!-- Agent 1 spawned randomly in spawn_zone, going to target_zone -->
+		<Agent rad="0.24" pref_speed="1.4" max_speed="1.8">
+			<pos area="spawn_zone"/>
+			<goal targetArea="target_zone"/>
+			<Policy id="0"/>
+		</Agent>
+		<!-- Agent 2 spawned randomly in spawn_zone, going to target_zone -->
+		<Agent rad="0.24" pref_speed="1.4" max_speed="1.8">
+			<pos area="spawn_zone"/>
+			<goal targetArea="target_zone"/>
+			<Policy id="0"/>
+		</Agent>
+		<!-- Agent 3 spawned randomly in spawn_zone, going to target_zone -->
+		<Agent rad="0.24" pref_speed="1.4" max_speed="1.8">
+			<pos area="spawn_zone"/>
+			<goal targetArea="target_zone"/>
+			<Policy id="0"/>
+		</Agent>
+		<!-- Agent 4 with fixed position for comparison -->
+		<Agent rad="0.24" pref_speed="1.4" max_speed="1.8">
+			<pos x="10" y="20"/>
+			<goal targetArea="target_zone"/>
+			<Policy id="0"/>
+		</Agent>
+	</Agents>
+
+</Simulation>

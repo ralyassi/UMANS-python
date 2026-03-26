@@ -1,6 +1,6 @@
 # UMANS: Unified Microscopic Agent Navigation Simulator
 # MIT License
-# Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettré
+# Copyright (C) 2018-2020  Centre Inria de l'Université de Rennes - Rainbow - Julien Pettré
 # 
 # Permission is hereby granted, free of charge, to any person obtaining
 # a copy of this software and associated documentation files (the
@@ -96,11 +96,11 @@ message(STATUS "Makefile generated on ${BUILD_DATE} on year ${BUILD_DATE_YEAR}")
 message(STATUS "Generating version.h in ${CMAKE_BINARY_DIR}/generated/")
 
 configure_file(
-  ${CMAKE_SOURCE_DIR}/src/Include/version.h.in
+  ${CMAKE_SOURCE_DIR}/src/include/version.h.in
   ${CMAKE_BINARY_DIR}/generated/version.h
 )
 
 include_directories(${CMAKE_BINARY_DIR}/generated)
-include_directories(${CMAKE_SOURCE_DIR}/src/Include)
+include_directories(${CMAKE_SOURCE_DIR}/src/include)
 
 #add_subdirectory(src)

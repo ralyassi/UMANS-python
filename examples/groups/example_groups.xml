@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<Groups>
+	<!-- Groupe de piétons normaux -->
+	<Group id="pedestrians">
+		<Agent number="50" r="0.24">
+			<StartPosition type="randomArea" area="start_left"/>
+			<Goal type="area" area="target_top"/>
+			<Policy name="PowerLaw"/>
+		</Agent>
+	</Group>
+
+	<!-- Groupe de cyclistes -->
+	<Group id="cyclists">
+		<Agent number="25" r="0.3">
+			<StartPosition type="randomArea" area="start_right"/>
+			<Goal type="area" area="target_bottom"/>
+			<Policy name="ORCA"/>
+		</Agent>
+	</Group>
+</Groups>

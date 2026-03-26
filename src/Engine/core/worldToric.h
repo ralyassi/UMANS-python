@@ -1,6 +1,6 @@
 /* UMANS: Unified Microscopic Agent Navigation Simulator
 ** MIT License
-** Copyright (C) 2018-2020  Inria Rennes Bretagne Atlantique - Rainbow - Julien Pettré
+** Copyright (C) 2018-2020  Centre Inria de l'UniversitÃ© de Rennes - Rainbow - Julien Pettrï¿½
 **
 ** Permission is hereby granted, free of charge, to any person obtaining
 ** a copy of this software and associated documentation files (the
@@ -64,10 +64,10 @@ public:
 	/// <summary>Creates and returns two 2D vectors denoting this world's bounding box.</summary>
 	/// <returns>A pair of Vector2D objects: the first denotes the bottom-left corner of the toric world, 
 	/// and the second denotes the top-right corner.</returns>
-	inline std::pair<Vector2D, Vector2D> GetBoundingBox() const
+	std::pair<Vector2D, Vector2D> GetBoundingBox() const
 	{
 		float halfW = width_ / 2.f, halfH = height_ / 2.f;
-		return { Vector2D(-halfW,-halfH), Vector2D(halfW, halfH) };
+		return std::make_pair(Vector2D(-halfW,-halfH), Vector2D(halfW, halfH));
 	}
 
 private:
