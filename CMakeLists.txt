@@ -131,6 +131,22 @@ endif()
 
 add_library(Engine STATIC ${src_Engine})
 
+# === pybind11 Python module (umans) — added for the SocialNav reference planner (boost-free) ===
+
+option(WITH_PYBIND11_API "Build the pybind11 Python module (umans), no Boost needed" OFF)
+if (WITH_PYBIND11_API)
+	find_package(pybind11 CONFIG REQUIRED)
+	pybind11_add_module(umans src/PyBind/pybind_umans.cpp ${src_Engine})
+	target_include_directories(umans PRIVATE ./src ./src/Engine)
+	if (UMANS_USE_MULTITHREADING)
+		find_package(OpenMP)
+		if (OpenMP_CXX_FOUND)
+			target_link_libraries(umans PRIVATE OpenMP::OpenMP_CXX)
+		endif()
+	endif()
+	install(TARGETS umans LIBRARY DESTINATION .)  # for pip / scikit-build-core wheels
+endif(WITH_PYBIND11_API)
+
 # === Console application
 
 if (WIN32)

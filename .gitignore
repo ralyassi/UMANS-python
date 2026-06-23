@@ -6,6 +6,13 @@ build/
 /.vs
 /bin
 
+# Python build artifacts (pybind11 module / scikit-build wheels)
+*.so
+*.whl
+*.egg-info/
+_skbuild/
+dist/
+
 # Prerequisites
 *.d
 

@@ -1,0 +1,23 @@
+[build-system]
+requires = ["scikit-build-core>=0.10", "pybind11>=2.12"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "umans"
+version = "0.1.0"
+description = "pybind11 Python bindings for UMANS (Unified Microscopic Agent Navigation Simulator)"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+dependencies = ["numpy"]
+
+# UMANS is MIT-licensed; this pybind11 binding is distributed under the same MIT license.
+[tool.scikit-build]
+cmake.version = ">=3.15"
+cmake.args = [
+    "-DWITH_PYBIND11_API=ON",
+    "-DUMANS_USE_GUI_APPLICATION=OFF",   # no Qt needed
+    "-DUMANS_BUILD_TESTS=OFF",           # skip the googletest fetch
+]
+build.targets = ["umans"]   # build only the pybind module (skip the boost PyAPI / Console / GUI targets)
+wheel.install-dir = "."

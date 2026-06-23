@@ -3,6 +3,28 @@ UMANS (Unified Microscopic Agent Navigation Simulator)
 
 ![](doc/UMANS-Logo-Transparent-Medium.png)
 
+## Python bindings (this fork)
+
+This is a redistribution of UMANS with **pybind11 Python bindings** added, so the simulator can be driven
+from Python (NumPy array I/O, no Boost). It is published for reproducibility — the bindings are used as a
+*reference planner* to validate an independent crowd-navigation project's algorithms.
+
+- **License:** unchanged — **MIT** (see `COPYING`), © Inria / Julien Pettré et al.
+- **Based on** upstream Inria UMANS (https://gitlab.inria.fr/OCSR/UMANS) at commit `6ac29c7`.
+- **Added vs upstream** (nothing in the core algorithm changed):
+  - `src/PyBind/pybind_umans.cpp` — a pybind11 module exposing the `CrowdSimulator` API with NumPy I/O.
+  - `pyproject.toml` — pip / scikit-build-core packaging (builds only the `umans` module).
+  - `CMakeLists.txt` — a `WITH_PYBIND11_API` option (OFF by default).
+- **Install:**
+  ```bash
+  pip install git+https://github.com/ralyassi/UMANS-python
+  python -c "import umans"   # the module imports as `umans`
+  ```
+
+Everything below is the original UMANS README.
+
+---
+
 [UMANS](https://project.inria.fr/crowdscience/project/ocsr/umans/) (short for Unified Microscopic Agent Navigation Simulator) is an easy-to-use crowd-simulation engine that models each person in the crowd as an intelligent agent (i.e., the simulation is "microscopic"). UMANS currently focuses on the *local* aspects of navigation.
 
 Many algorithms for microscopic crowd simulation have been developed over the past decades. However, each implementation has its own settings and details that can greatly influence the results. The purpose of UMANS is to reproduce as many existing algorithms as possible via one principle, while unifying as many overall settings as possible. This allows for a more honest and meaningful comparison of simulation algorithms.

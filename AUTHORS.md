@@ -11,6 +11,9 @@
 - Alexandre Bonneau
 - Benjamin Niay
 
+### Python bindings (this distribution)
+- Rashid Alyassi — pybind11 Python bindings (`src/PyBind/`) + pip packaging
+
 ### Supervisor
 Julien Pettré
 
